@@ -11131,6 +11131,70 @@ export default {
         interfaces: [],
       },
       {
+        kind: 'OBJECT',
+        name: 'FriendshipRequestByAttendancePayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'FriendshipRequestPayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
         kind: 'INTERFACE',
         name: 'GeographyGeometry',
         fields: [
@@ -11158,7 +11222,387 @@ export default {
         possibleTypes: [
           {
             kind: 'OBJECT',
+            name: 'GeographyGeometryCollection',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineString',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineString',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPoint',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygon',
+          },
+          {
+            kind: 'OBJECT',
             name: 'GeographyPoint',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygon',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyGeometryCollection',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'geometries',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyGeometry',
+                kind: 'INTERFACE',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyGeometryCollectionM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'geometries',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyGeometryM',
+                kind: 'INTERFACE',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyGeometryCollectionZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'geometries',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyGeometryZ',
+                kind: 'INTERFACE',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyGeometryCollectionZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'geometries',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyGeometryZM',
+                kind: 'INTERFACE',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'INTERFACE',
+        name: 'GeographyGeometryM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+        possibleTypes: [
+          {
+            kind: 'OBJECT',
+            name: 'GeographyGeometryCollectionM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineStringM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineStringM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPointM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygonM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPointM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygonM',
+          },
+        ],
+      },
+      {
+        kind: 'INTERFACE',
+        name: 'GeographyGeometryZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+        possibleTypes: [
+          {
+            kind: 'OBJECT',
+            name: 'GeographyGeometryCollectionZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineStringZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineStringZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPointZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygonZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPointZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygonZ',
+          },
+        ],
+      },
+      {
+        kind: 'INTERFACE',
+        name: 'GeographyGeometryZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+        possibleTypes: [
+          {
+            kind: 'OBJECT',
+            name: 'GeographyGeometryCollectionZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineStringZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineStringZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPointZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygonZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPointZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygonZM',
           },
         ],
       },
@@ -11190,7 +11634,867 @@ export default {
         possibleTypes: [
           {
             kind: 'OBJECT',
+            name: 'GeographyGeometryCollection',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyGeometryCollectionM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyGeometryCollectionZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyGeometryCollectionZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineString',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineStringM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineStringZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyLineStringZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineString',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineStringM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineStringZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiLineStringZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPoint',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPointM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPointZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPointZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygon',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygonM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygonZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyMultiPolygonZM',
+          },
+          {
+            kind: 'OBJECT',
             name: 'GeographyPoint',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPointM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPointZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPointZM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygon',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygonM',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygonZ',
+          },
+          {
+            kind: 'OBJECT',
+            name: 'GeographyPolygonZM',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyLineString',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPoint',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyLineStringM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPointM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyLineStringZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPointZ',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyLineStringZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPointZM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiLineString',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'lines',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineString',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiLineStringM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'lines',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineStringM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiLineStringZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'lines',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineStringZ',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiLineStringZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'lines',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineStringZM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPoint',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPoint',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPointM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPointM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPointZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPointZ',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPointZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'points',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPointZM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPolygon',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'polygons',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPolygon',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPolygonM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'polygons',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPolygonM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPolygonZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'polygons',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPolygonZ',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyMultiPolygonZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'polygons',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyPolygonZM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
           },
         ],
       },
@@ -11244,6 +12548,423 @@ export default {
           {
             kind: 'INTERFACE',
             name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPointM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'latitude',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'longitude',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPointZ',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'height',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'latitude',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'longitude',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPointZM',
+        fields: [
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'height',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'latitude',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'longitude',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPolygon',
+        fields: [
+          {
+            name: 'exterior',
+            type: {
+              kind: 'OBJECT',
+              name: 'GeographyLineString',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'interiors',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineString',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometry',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPolygonM',
+        fields: [
+          {
+            name: 'exterior',
+            type: {
+              kind: 'OBJECT',
+              name: 'GeographyLineStringM',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'interiors',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineStringM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryM',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPolygonZ',
+        fields: [
+          {
+            name: 'exterior',
+            type: {
+              kind: 'OBJECT',
+              name: 'GeographyLineStringZ',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'interiors',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineStringZ',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZ',
+          },
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyInterface',
+          },
+        ],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'GeographyPolygonZM',
+        fields: [
+          {
+            name: 'exterior',
+            type: {
+              kind: 'OBJECT',
+              name: 'GeographyLineStringZM',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'geojson',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'interiors',
+            type: {
+              kind: 'LIST',
+              ofType: {
+                name: 'GeographyLineStringZM',
+                kind: 'OBJECT',
+                ofType: null,
+              },
+            },
+            args: [],
+          },
+          {
+            name: 'srid',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+        ],
+        interfaces: [
+          {
+            kind: 'INTERFACE',
+            name: 'GeographyGeometryZM',
           },
           {
             kind: 'INTERFACE',
@@ -14178,6 +15899,46 @@ export default {
             ],
           },
           {
+            name: 'friendshipRequest',
+            type: {
+              kind: 'OBJECT',
+              name: 'FriendshipRequestPayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'friendshipRequestByAttendance',
+            type: {
+              kind: 'OBJECT',
+              name: 'FriendshipRequestByAttendancePayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
             name: 'jwtCreate',
             type: {
               kind: 'OBJECT',
@@ -14258,6 +16019,26 @@ export default {
             ],
           },
           {
+            name: 'jwtUpdateGuestRemove',
+            type: {
+              kind: 'OBJECT',
+              name: 'JwtUpdateGuestRemovePayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
             name: 'notificationAcknowledge',
             type: {
               kind: 'OBJECT',
@@ -14302,26 +16083,6 @@ export default {
             type: {
               kind: 'OBJECT',
               name: 'UpdateAccountPayload',
-              ofType: null,
-            },
-            args: [
-              {
-                name: 'input',
-                type: {
-                  kind: 'NON_NULL',
-                  ofType: {
-                    kind: 'SCALAR',
-                    name: 'Any',
-                  },
-                },
-              },
-            ],
-          },
-          {
-            name: 'jwtUpdateGuestRemove',
-            type: {
-              kind: 'OBJECT',
-              name: 'JwtUpdateGuestRemovePayload',
               ofType: null,
             },
             args: [
@@ -19694,6 +21455,25 @@ export default {
             args: [
               {
                 name: 'rowId',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'friendshipStatusByAttendance',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [
+              {
+                name: 'attendanceId',
                 type: {
                   kind: 'NON_NULL',
                   ofType: {

@@ -1,7 +1,6 @@
 export const FEATURE_FLAGS = [
   'calendar-google',
   'developer-tools',
-  'friends',
   'guest-selection',
   'location-live',
   'notifications',
@@ -35,8 +34,8 @@ const parseFeatureFlags = (value?: unknown | null): FeatureFlag[] => {
  *
  * @example
  * const { enableFeature, isFeatureEnabled } = useFeatureFlags()
- * enableFeature('friends')
- * if (isFeatureEnabled('friends').value) { ... }
+ * enableFeature('guest-selection')
+ * if (isFeatureEnabled('guest-selection').value) { ... }
  */
 export const useFeatureFlags = () => {
   const isSecure = useIsSecure()

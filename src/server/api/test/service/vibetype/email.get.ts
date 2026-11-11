@@ -49,6 +49,18 @@ const getDemoEmailProps = (locale: AppLocale) =>
       stackDomain: 'example.com',
       timeZone: 'America/New_York',
     },
+    [EMAIL_NAMES.enum.friendship_accepted]: {
+      emailAddress: 'user@example.com',
+      friendshipLink: 'https://example.com/account/view/jane_doe',
+      locale,
+      senderUsername: 'jane_doe',
+    },
+    [EMAIL_NAMES.enum.friendship_requested]: {
+      emailAddress: 'user@example.com',
+      friendshipLink: 'https://example.com/account/view/john_doe/friend',
+      locale,
+      senderUsername: 'jane_doe',
+    },
   }) as const
 
 const generateEmailContent = async (
