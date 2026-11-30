@@ -116,7 +116,7 @@
         variant="ghost"
         @click="void share(guest)"
       >
-        <AppIconPaperAirplane />
+        <AppIconShare />
       </AppButton>
       <AppDropdown>
         <AppDropdownItem
@@ -124,7 +124,7 @@
           :disabled="isDraft"
           @select="share(guest)"
         >
-          <AppIconPaperAirplane />
+          <AppIconShare />
           <span>
             {{ shareLabel }}
           </span>
@@ -170,7 +170,7 @@
           :disabled="pending.feedbacks.includes(guest.rowId)"
           @select="setFeedback(guest.rowId, InvitationFeedback.Accepted)"
         >
-          <AppIconCheckCircleSolid />
+          <AppIconCheckCircleSolid class="text-link" />
           <span>
             {{ t('guestFeedbackAccept') }}
           </span>
@@ -183,7 +183,7 @@
           :disabled="pending.feedbacks.includes(guest.rowId)"
           @select="setFeedback(guest.rowId, InvitationFeedback.Canceled)"
         >
-          <AppIconXCircleSolid />
+          <AppIconXCircleSolid class="text-error" />
           <span>
             {{ t('guestFeedbackCancel') }}
           </span>
@@ -207,7 +207,7 @@
               })
             "
           >
-            <AppIconCheckCircleSolid />
+            <AppIconCheckCircleSolid class="text-link" />
             <span>
               {{ t('companionApprove') }}
             </span>
@@ -217,7 +217,7 @@
             :disabled="pending.companions.includes(guest.rowId)"
             @select="isCompanionDrawerOpen = true"
           >
-            <AppIconCheckCircleSolid />
+            <AppIconCheckCircleSolid class="text-link" />
             <span>
               {{ t('companionApproveFewer') }}
             </span>
@@ -230,7 +230,7 @@
               })
             "
           >
-            <AppIconXCircleSolid />
+            <AppIconXCircleSolid class="text-error" />
             <span>
               {{ t('companionReject') }}
             </span>
