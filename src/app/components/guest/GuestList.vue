@@ -196,12 +196,42 @@ const { event } = defineProps<{
 }>()
 
 const localePath = useLocalePath()
+const route = useRoute()
+const router = useRouter()
 const isSelectionEnabled = useFeatureFlags().isFeatureEnabled('guest-selection')
 const { t } = useI18n()
 
 // data
 const after = ref<string | null>()
-const feedbackFilter = ref<string>('all')
+// the filter lives in the URL as `?feedback`, so returning from a contact edit,
+// a reload, or a shared link keeps it; unknown values fall back to all
+const FEEDBACK_FILTER_VALUES: string[] = [
+  InvitationFeedback.Accepted,
+  InvitationFeedback.Canceled,
+  'none',
+]
+const feedbackFilter = computed({
+  get: () => {
+    const value = route.query.feedback
+
+    return (
+      FEEDBACK_FILTER_VALUES.find(
+        (filter) =>
+          typeof value === 'string' &&
+          filter.toLowerCase() === value.toLowerCase(),
+      ) ?? 'all'
+    )
+  },
+  set: (value: string) => {
+    const { feedback: _feedback, ...queryRest } = route.query
+    router.replace({
+      query:
+        value === 'all'
+          ? queryRest
+          : { ...queryRest, feedback: value.toLowerCase() },
+    })
+  },
+})
 const guestRowIdsSelected = ref<string[]>([])
 const isDrawerGuestOpen = ref<boolean>()
 const searchString = ref<string>('')
