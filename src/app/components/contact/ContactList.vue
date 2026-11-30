@@ -19,6 +19,7 @@
             </template>
           </AppButton>
           <AppButton
+            v-if="!isApp"
             :aria-label="t('contactImport')"
             class="flex-1 whitespace-nowrap sm:flex-none"
             :to="localePath('contact-import')"
@@ -114,6 +115,7 @@
           </template>
         </AppButton>
         <AppButton
+          v-if="!isApp"
           :aria-label="t('contactImport')"
           :to="localePath('contact-import')"
           variant="secondary"
@@ -159,6 +161,7 @@ import {
 import { getContactsByGroupFilter } from '~~/shared/utils/contactGroup'
 
 const localePath = useLocalePath()
+const { isApp } = usePlatform()
 const route = useRoute()
 const { t } = useI18n()
 const store = useStore()

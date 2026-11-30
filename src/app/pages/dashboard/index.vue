@@ -133,7 +133,11 @@
           <h2 :id="templateIdTopPick" class="py-1 text-title3 text-balance">
             {{ t('topPickTitle') }}
           </h2>
-          <EventCard :event="eventTopPick" variant="recommendation" />
+          <EventCard
+            :event="eventTopPick.event"
+            :match-score="eventTopPick.matchScore"
+            variant="recommendation"
+          />
         </section>
         <section
           :aria-labelledby="templateIdPosterHunt"
@@ -218,9 +222,10 @@
             class="flex flex-col gap-4"
           >
             <EventCard
-              v-for="event in eventRecommendationsOther"
+              v-for="{ event, matchScore } in eventRecommendationsOther"
               :key="event.rowId"
               :event
+              :match-score
               variant="recommendation"
             />
           </div>
@@ -349,22 +354,31 @@ const { data: eventRecommendations, pending: eventRecommendationsPending } =
       const eventIds = await requestFetch(
         '/api/service/reccoom/recommendations',
       )
-      const events = (
+      return (
         await Promise.all(
-          eventIds.map(
-            async (recommendation) =>
-              (
-                await $urql.value
-                  .query(eventQuery, {
-                    id: recommendation.event_id,
-                  })
-                  .toPromise()
-              ).data?.eventByRowId,
-          ),
+          eventIds.map(async (recommendation) => ({
+            event: (
+              await $urql.value
+                .query(eventQuery, {
+                  id: recommendation.event_id,
+                })
+                .toPromise()
+            ).data?.eventByRowId,
+            // only these score types express how well an event matches
+            matchScore: ['preference', 'similarity', 'testing'].includes(
+              recommendation.score_type,
+            )
+              ? recommendation.score
+              : undefined,
+          })),
         )
-      ).filter(isNeitherNullNorUndefined)
-
-      return events
+      ).filter(
+        (
+          recommendation,
+        ): recommendation is typeof recommendation & {
+          event: NonNullable<typeof recommendation.event>
+        } => isNeitherNullNorUndefined(recommendation.event),
+      )
     },
     { enabled: () => authentication.value.isSignedIn },
   )
@@ -492,8 +506,8 @@ useHeadDefault({ title })
 // poster hunt
 const posterPicked = usePosterPicked()
 const { isCameraAvailable, pickFromCamera, pickFromLibrary } = usePosterPicker(
-  async (file) => {
-    posterPicked.value = file
+  async (file, { isCaptured }) => {
+    posterPicked.value = { file, isCaptured }
     await navigateTo(localePath('event-ingest-image'))
   },
 )
@@ -518,7 +532,7 @@ de:
   feedbackTitle: Hilf uns, @.upper:{'globalSiteName'} besser zu machen
   hunt: Jagd
   notifications: Benachrichtigungen
-  posterHuntDescription: Du hast eine spannende Veranstaltung außerhalb von @.upper:{'globalSiteName'} gesehen?
+  posterHuntDescription: Du hast eine Veranstaltung außerhalb von @.upper:{'globalSiteName'} entdeckt? Schick sie uns und sammle Punkte.
   posterHuntImage: Bild hochladen
   posterHuntLink: Link angeben
   posterHuntPhoto: Foto aufnehmen
@@ -544,7 +558,7 @@ en:
   feedbackTitle: Help us improve @.upper:{'globalSiteName'}
   hunt: Hunt
   notifications: Notifications
-  posterHuntDescription: Saw an interesting event outside of @.upper:{'globalSiteName'}?
+  posterHuntDescription: Spotted an event outside of @.upper:{'globalSiteName'}? Send it to us and earn points.
   posterHuntImage: Upload image
   posterHuntLink: Provide link
   posterHuntPhoto: Take photo
