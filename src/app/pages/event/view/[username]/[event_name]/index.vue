@@ -280,10 +280,10 @@
             </section>
             <section v-if="isLocationVisible" class="flex flex-col gap-2">
               <h2 class="text-headline">{{ t('location') }}</h2>
-              <EventDashletLocation :address class="text-fg-2" :event />
+              <EventDashletLocation :address :event />
               <AppMap
                 v-if="positionInitial"
-                class="isolate h-48 rounded-medium"
+                class="isolate h-42 rounded-large"
                 :events
                 :position-initial
               />
