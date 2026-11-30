@@ -67,6 +67,7 @@ const setState = (groupId: string, state: AppFilterChipState | undefined) => {
 
 // lifecycle
 // A deleted group loses its chip, so a filter by it could no longer be lifted and would hide every contact.
+// It runs on mount too, as a filter from the URL can name a group deleted since.
 watch(
   () => groups,
   () => {
@@ -81,6 +82,7 @@ watch(
         groupIds.has(id),
       )
   },
+  { immediate: true },
 )
 </script>
 
