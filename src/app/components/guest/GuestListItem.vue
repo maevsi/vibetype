@@ -72,25 +72,40 @@
           </AppButton>
         </span>
       </div>
-      <button
+      <div
         v-if="guest.feedbackReason"
-        :aria-expanded="isFeedbackReasonExpanded"
-        :aria-label="t('feedbackReason', { reason: guest.feedbackReason })"
-        class="mt-2 flex max-w-full items-start gap-2 rounded-medium rounded-tl-none bg-surface-raised px-3 py-2 text-left text-body-small text-fg-1"
-        type="button"
-        @click="isFeedbackReasonExpanded = !isFeedbackReasonExpanded"
+        class="mt-2 flex max-w-full items-start gap-2 rounded-medium rounded-tl-none bg-surface-raised px-3 py-2 text-body-small text-fg-1"
       >
         <AppIconChatBubbleBottomCenterText
           aria-hidden="true"
           class="mt-0.5 size-4 shrink-0 text-fg-2"
         />
-        <span
-          class="min-w-0 break-words whitespace-pre-line"
-          :class="{ 'line-clamp-2': !isFeedbackReasonExpanded }"
-        >
-          {{ guest.feedbackReason }}
-        </span>
-      </button>
+        <div class="flex min-w-0 flex-col items-start gap-1">
+          <p
+            :id="`guest-${guest.rowId}-note`"
+            ref="feedbackReasonElement"
+            class="m-0 break-words whitespace-pre-line"
+            :class="{ 'line-clamp-2': !isFeedbackReasonExpanded }"
+          >
+            <span class="sr-only">{{ t('feedbackReason') }}</span>
+            {{ guest.feedbackReason }}
+          </p>
+          <button
+            v-if="isFeedbackReasonClamped || isFeedbackReasonExpanded"
+            :aria-controls="`guest-${guest.rowId}-note`"
+            :aria-expanded="isFeedbackReasonExpanded"
+            class="text-link hover:text-link-hover"
+            type="button"
+            @click="isFeedbackReasonExpanded = !isFeedbackReasonExpanded"
+          >
+            {{
+              isFeedbackReasonExpanded
+                ? t('feedbackReasonLess')
+                : t('feedbackReasonMore')
+            }}
+          </button>
+        </div>
+      </div>
     </ContactPreview>
     <div class="flex shrink-0 items-center gap-4 text-fg-1">
       <AppButton
@@ -256,7 +271,7 @@
 
 <script setup lang="ts">
 import { useMutation } from '@urql/vue'
-import { useMagicKeys } from '@vueuse/core'
+import { useMagicKeys, useResizeObserver } from '@vueuse/core'
 
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import { graphql } from '~~/gql/generated'
@@ -297,7 +312,9 @@ const isSelected = defineModel<boolean>('selected')
 
 // data
 const isCompanionDrawerOpen = ref(false)
+const isFeedbackReasonClamped = ref(false)
 const isFeedbackReasonExpanded = ref(false)
+const feedbackReasonElement = useTemplateRef('feedbackReasonElement')
 const isDeleteDrawerOpen = ref(false)
 const pending = reactive({
   companions: ref<string[]>([]),
@@ -361,6 +378,14 @@ const updateGuestCompanionByRowIdMutation = useMutation(
     }
   `),
 )
+
+// the toggle only shows for a note the clamp actually cuts off
+useResizeObserver(feedbackReasonElement, ([entry]) => {
+  if (!entry || isFeedbackReasonExpanded.value) return
+
+  isFeedbackReasonClamped.value =
+    entry.target.scrollHeight > entry.target.clientHeight
+})
 
 // methods
 const getLink = (guest: Pick<GuestItemFragment, 'rowId'>) =>
@@ -522,7 +547,9 @@ de:
   contactEdit: Kontakt bearbeiten
   disabledReasonDraft: Veröffentliche die Veranstaltung, um Einladungen zu teilen.
   copySuccess: Der Einladungslink wurde in die Zwischenablage kopiert.
-  feedbackReason: 'Notiz des Gasts: {reason}'
+  feedbackReason: 'Notiz des Gasts:'
+  feedbackReasonLess: Weniger anzeigen
+  feedbackReasonMore: Mehr anzeigen
   guestDelete: Gast löschen
   guestFeedbackAccept: Als zugesagt markieren
   guestFeedbackCancel: Als abgesagt markieren
@@ -547,7 +574,9 @@ en:
   contactEdit: Edit contact
   disabledReasonDraft: Publish the event to share invitations.
   copySuccess: The guest link has been copied to the clipboard.
-  feedbackReason: "Guest's note: {reason}"
+  feedbackReason: "Guest's note:"
+  feedbackReasonLess: Show less
+  feedbackReasonMore: Show more
   guestDelete: Delete guest
   guestFeedbackAccept: Mark as accepted
   guestFeedbackCancel: Mark as declined
