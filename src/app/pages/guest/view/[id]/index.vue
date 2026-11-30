@@ -130,10 +130,10 @@
                 <div class="flex flex-col gap-2">
                   <EventDashletStart :contact :event :guest />
                   <EventDashletDuration :event />
-                  <EventDashletLocation :address :event />
                   <EventDashletVisibility :event with-text />
                   <!-- <EventDashletAttendanceType :event />
               <EventDashletLink :event /> -->
+                  <EventDashletLocation :address :event />
                 </div>
                 <AppMap
                   v-if="positionInitial"
