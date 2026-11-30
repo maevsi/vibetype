@@ -12,45 +12,101 @@
       :aria-label="t('guestSelect', { name: contactName })"
       class="ml-2"
     />
-    <div class="flex min-w-0 flex-1 flex-col gap-1">
-      <ContactPreview
-        :contact
-        :feedback="getGuestFeedback(guest)"
-        :is-feedback-override="guest.feedbackOverride !== null"
-      />
-      <button
-        v-if="guest.feedbackReason"
-        :aria-expanded="isFeedbackReasonExpanded"
-        class="text-left text-body-small text-fg-2"
-        :class="
-          isFeedbackReasonExpanded
-            ? 'break-words whitespace-pre-line'
-            : 'truncate'
-        "
-        type="button"
-        @click="isFeedbackReasonExpanded = !isFeedbackReasonExpanded"
-      >
-        {{ guest.feedbackReason }}
-      </button>
+    <ContactPreview
+      :contact
+      :feedback="getGuestFeedback(guest)"
+      :is-feedback-override="guest.feedbackOverride !== null"
+    >
       <div
         v-if="guest.companionCount || guest.companionCountRequested !== null"
-        class="flex flex-wrap items-center gap-2 text-body-small"
+        class="mt-2 flex flex-wrap items-center gap-2 text-body-small"
       >
-        <span v-if="guest.companionCount" class="text-fg-2">
+        <span
+          v-if="guest.companionCount"
+          class="inline-flex h-7 items-center gap-1 rounded-full bg-surface-raised px-2.5 text-fg-1"
+          :title="t('companionCountTitle', { count: guest.companionCount })"
+        >
+          <AppIconUsers aria-hidden="true" class="size-4" />
           {{ t('companionCount', { count: guest.companionCount }) }}
+          <span class="sr-only">
+            {{ t('companionCountTitle', { count: guest.companionCount }) }}
+          </span>
         </span>
         <span
           v-if="guest.companionCountRequested !== null"
-          class="rounded-full bg-surface-raised px-2 text-fg-1 ring-1 ring-line"
+          class="inline-flex h-7 items-center gap-1 rounded-full bg-warning-tint pr-1 pl-2.5 text-fg-1"
         >
+          <AppIconHourglassOutline aria-hidden="true" class="size-4" />
           {{
             t('companionCountRequested', {
               count: guest.companionCountRequested,
             })
           }}
+          <AppButton
+            :aria-label="t('companionApprove')"
+            class="ml-1 size-6 justify-center rounded-full hover:bg-surface"
+            :disabled="pending.companions.includes(guest.rowId)"
+            size="none"
+            variant="ghost"
+            @click="
+              setCompanionCount(guest.rowId, {
+                companionCount: guest.companionCountRequested,
+              })
+            "
+          >
+            <AppIconCheckCircle class="size-5" />
+          </AppButton>
+          <AppButton
+            :aria-label="t('companionReject')"
+            class="size-6 justify-center rounded-full hover:bg-surface"
+            :disabled="pending.companions.includes(guest.rowId)"
+            size="none"
+            variant="ghost"
+            @click="
+              setCompanionCount(guest.rowId, {
+                companionCountRequested: null,
+              })
+            "
+          >
+            <AppIconClose class="size-5" />
+          </AppButton>
         </span>
       </div>
-    </div>
+      <div
+        v-if="guest.feedbackReason"
+        class="mt-2 flex max-w-full items-start gap-2 rounded-medium rounded-tl-none bg-surface-raised px-3 py-2 text-body-small text-fg-1"
+      >
+        <AppIconChatBubbleBottomCenterText
+          aria-hidden="true"
+          class="mt-0.5 size-4 shrink-0 text-fg-2"
+        />
+        <div class="flex min-w-0 flex-col items-start gap-1">
+          <p
+            :id="`guest-${guest.rowId}-note`"
+            ref="feedbackReasonElement"
+            class="m-0 break-words whitespace-pre-line"
+            :class="{ 'line-clamp-2': !isFeedbackReasonExpanded }"
+          >
+            <span class="sr-only">{{ t('feedbackReason') }}</span>
+            {{ guest.feedbackReason }}
+          </p>
+          <button
+            v-if="isFeedbackReasonClamped || isFeedbackReasonExpanded"
+            :aria-controls="`guest-${guest.rowId}-note`"
+            :aria-expanded="isFeedbackReasonExpanded"
+            class="text-link hover:text-link-hover"
+            type="button"
+            @click="isFeedbackReasonExpanded = !isFeedbackReasonExpanded"
+          >
+            {{
+              isFeedbackReasonExpanded
+                ? t('feedbackReasonLess')
+                : t('feedbackReasonMore')
+            }}
+          </button>
+        </div>
+      </div>
+    </ContactPreview>
     <div class="flex shrink-0 items-center gap-4 text-fg-1">
       <AppButton
         :aria-label="shareLabel"
@@ -215,7 +271,7 @@
 
 <script setup lang="ts">
 import { useMutation } from '@urql/vue'
-import { useMagicKeys } from '@vueuse/core'
+import { useMagicKeys, useResizeObserver } from '@vueuse/core'
 
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import { graphql } from '~~/gql/generated'
@@ -256,7 +312,9 @@ const isSelected = defineModel<boolean>('selected')
 
 // data
 const isCompanionDrawerOpen = ref(false)
+const isFeedbackReasonClamped = ref(false)
 const isFeedbackReasonExpanded = ref(false)
+const feedbackReasonElement = useTemplateRef('feedbackReasonElement')
 const isDeleteDrawerOpen = ref(false)
 const pending = reactive({
   companions: ref<string[]>([]),
@@ -320,6 +378,14 @@ const updateGuestCompanionByRowIdMutation = useMutation(
     }
   `),
 )
+
+// the toggle only shows for a note the clamp actually cuts off
+useResizeObserver(feedbackReasonElement, ([entry]) => {
+  if (!entry || isFeedbackReasonExpanded.value) return
+
+  isFeedbackReasonClamped.value =
+    entry.target.scrollHeight > entry.target.clientHeight
+})
 
 // methods
 const getLink = (guest: Pick<GuestItemFragment, 'rowId'>) =>
@@ -473,13 +539,17 @@ de:
   companionApprove: Weitere Gäste zusagen
   companionApproveFewer: Weniger weitere Gäste zusagen
   companionCount: '+{count}'
-  companionCountRequested: '+{count} angefragt'
+  companionCountRequested: 'Fragt +{count} an'
+  companionCountTitle: '{count} weiterer Gast | {count} weitere Gäste'
   companionErrorSeats: Es sind nicht genug Plätze frei. Erhöhe das Limit in den Veranstaltungseinstellungen oder sage weniger Gäste zu.
   companionReject: Weitere Gäste ablehnen
   companionSuccess: Die Anfrage für weitere Gäste wurde bearbeitet.
   contactEdit: Kontakt bearbeiten
   disabledReasonDraft: Veröffentliche die Veranstaltung, um Einladungen zu teilen.
   copySuccess: Der Einladungslink wurde in die Zwischenablage kopiert.
+  feedbackReason: 'Notiz des Gasts:'
+  feedbackReasonLess: Weniger anzeigen
+  feedbackReasonMore: Mehr anzeigen
   guestDelete: Gast löschen
   guestFeedbackAccept: Als zugesagt markieren
   guestFeedbackCancel: Als abgesagt markieren
@@ -496,13 +566,17 @@ en:
   companionApprove: Approve additional guests
   companionApproveFewer: Approve fewer additional guests
   companionCount: '+{count}'
-  companionCountRequested: '+{count} requested'
+  companionCountRequested: 'Asks for +{count}'
+  companionCountTitle: '{count} additional guest | {count} additional guests'
   companionErrorSeats: Not enough seats are left. Raise the limit in the event settings or approve fewer guests.
   companionReject: Reject additional guests
   companionSuccess: The request for additional guests was processed.
   contactEdit: Edit contact
   disabledReasonDraft: Publish the event to share invitations.
   copySuccess: The guest link has been copied to the clipboard.
+  feedbackReason: "Guest's note:"
+  feedbackReasonLess: Show less
+  feedbackReasonMore: Show more
   guestDelete: Delete guest
   guestFeedbackAccept: Mark as accepted
   guestFeedbackCancel: Mark as declined

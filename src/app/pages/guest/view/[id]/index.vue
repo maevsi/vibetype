@@ -33,7 +33,9 @@
                 <p>{{ t('greetingDescription') }}</p>
               </div>
               <AppButton
-                v-if="guest.feedback === InvitationFeedback.Accepted"
+                v-if="
+                  guest.feedback === InvitationFeedback.Accepted && isCheckInDue
+                "
                 :aria-label="t('qrCodeShow')"
                 @click="qrCodeShow"
               >
@@ -228,6 +230,19 @@
                   </template>
                 </AppButton>
               </AppButtonGroup>
+              <AppButton
+                v-if="guest.feedback === InvitationFeedback.Accepted"
+                :aria-label="t('qrCodeShow')"
+                class="data-[variant=secondary]:bg-surface"
+                size="small"
+                variant="secondary"
+                @click="qrCodeShow"
+              >
+                {{ t('qrCodeShow') }}
+                <template #prefix>
+                  <AppIconQrCode class="shrink-0" />
+                </template>
+              </AppButton>
               <div
                 v-if="isCompanionSectionShown"
                 class="flex flex-col gap-3 border-t border-line pt-4"
@@ -377,14 +392,24 @@
                       {{ guest.feedbackReason }}
                     </p>
                   </div>
-                  <AppButton
-                    :aria-label="t('feedbackReasonEdit')"
-                    size="none"
-                    variant="tertiary"
-                    @click="feedbackReasonEdit"
-                  >
-                    <AppIconPencil />
-                  </AppButton>
+                  <div class="flex shrink-0 items-center gap-4">
+                    <AppButton
+                      :aria-label="t('feedbackReasonEdit')"
+                      size="none"
+                      variant="tertiary"
+                      @click="feedbackReasonEdit"
+                    >
+                      <AppIconPencil />
+                    </AppButton>
+                    <AppButton
+                      :aria-label="t('feedbackReasonDelete')"
+                      size="none"
+                      variant="tertiary-critical"
+                      @click="feedbackReasonDelete"
+                    >
+                      <AppIconTrash />
+                    </AppButton>
+                  </div>
                 </div>
                 <AppButton
                   v-else
@@ -635,6 +660,22 @@ const address = computed(() => event.value?.addressByAddressId)
 const account = computed(() => event.value?.accountByCreatedBy)
 const api = await useApiData([eventQuery])
 const now = Date.now()
+// around the event the code also sits at the top, as guests need it at the
+// door; an event without an end keeps it there until the next day
+const CHECK_IN_LEAD_MILLISECONDS = 3 * 60 * 60 * 1000
+const CHECK_IN_TRAIL_MILLISECONDS_WITHOUT_END = 24 * 60 * 60 * 1000
+const nowState = useNow()
+const isCheckInDue = computed(() => {
+  if (!event.value) return false
+
+  const start = new Date(event.value.start).getTime()
+  const end = event.value.end
+    ? new Date(event.value.end).getTime()
+    : start + CHECK_IN_TRAIL_MILLISECONDS_WITHOUT_END
+  const now = nowState.value.getTime()
+
+  return now >= start - CHECK_IN_LEAD_MILLISECONDS && now < end
+})
 const isFeedbackClosed = computed(
   () =>
     !!event.value?.feedbackDeadline &&
@@ -721,6 +762,23 @@ const feedbackReasonSave = async () => {
   } finally {
     isUpdatingFeedbackReason.value = false
   }
+}
+// one tap clears the note, and the toast's undo restores it in case the tap
+// was a mistake
+const feedbackReasonDelete = async () => {
+  if (!guest.value?.feedbackReason) return
+
+  const { feedbackReason, rowId } = guest.value
+
+  if (!(await update(rowId, { feedbackReason: null }, { isToastShown: false })))
+    return
+
+  toast.success(t('feedbackReasonDeleted'), {
+    action: {
+      label: t('feedbackReasonRestore'),
+      onClick: () => update(rowId, { feedbackReason }),
+    },
+  })
 }
 const { $csrfFetch } = useNuxtApp()
 const downloadIcal = async () => {
@@ -830,7 +888,11 @@ const qrCodeShow = () => {
   isDrawerGuestQrCodeOpen.value = true
 }
 const alertErrorDetails = useAlertErrorDetails()
-const update = async (id: string, guestPatch: GuestPatch) => {
+const update = async (
+  id: string,
+  guestPatch: GuestPatch,
+  { isToastShown = true } = {},
+) => {
   const result = await updateGuestByRowIdMutation.executeMutation({
     input: { rowId: id, guestPatch },
   })
@@ -848,7 +910,7 @@ const update = async (id: string, guestPatch: GuestPatch) => {
 
   if (!getResultData(result)) return false
 
-  toast.success(t('success'))
+  if (isToastShown) toast.success(t('success'))
   return true
 }
 
@@ -961,8 +1023,11 @@ de:
   feedbackDeadline: Rückmeldung bis {date}
   feedbackReasonAdd: Notiz für {name} hinzufügen
   feedbackReasonCancel: Abbrechen
+  feedbackReasonDelete: Notiz löschen
+  feedbackReasonDeleted: Deine Notiz wurde gelöscht.
   feedbackReasonEdit: Notiz bearbeiten
   feedbackReasonLabel: Notiz für {name}
+  feedbackReasonRestore: Rückgängig
   feedbackReasonSave: Notiz speichern
   feedbackReasonTitle: Deine Notiz für {name}
   googleCalendarAdd: Zu Google Kalender hinzufügen
@@ -1010,8 +1075,11 @@ en:
   feedbackDeadline: Respond by {date}
   feedbackReasonAdd: Add a note for {name}
   feedbackReasonCancel: Cancel
+  feedbackReasonDelete: Delete note
+  feedbackReasonDeleted: Your note was deleted.
   feedbackReasonEdit: Edit note
   feedbackReasonLabel: Note for {name}
+  feedbackReasonRestore: Undo
   feedbackReasonSave: Save note
   feedbackReasonTitle: Your note for {name}
   googleCalendarAdd: Add to Google Calendar
