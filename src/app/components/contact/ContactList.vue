@@ -163,6 +163,7 @@ import { getContactsByGroupFilter } from '~~/shared/utils/contactGroup'
 const localePath = useLocalePath()
 const { isApp } = usePlatform()
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const store = useStore()
 
@@ -180,8 +181,12 @@ const contactToDelete =
       | 'rowId'
     >
   >()
-const groupIdsExcluded = ref<string[]>([])
-const groupIdsIncluded = ref<string[]>([])
+// the group filter lives in the URL as `?groupsIncluded` and `?groupsExcluded`,
+// so returning from a contact edit, a reload, or a shared link keeps it
+const getQueryIds = (value: unknown) =>
+  typeof value === 'string' ? value.split(',').filter(Boolean) : []
+const groupIdsExcluded = ref(getQueryIds(route.query.groupsExcluded))
+const groupIdsIncluded = ref(getQueryIds(route.query.groupsIncluded))
 const isDeleteDrawerOpen = ref(false)
 const isGroupsDrawerOpen = ref(false)
 const isMergeDrawerOpen = ref(false)
@@ -352,6 +357,23 @@ const searchClear = () => {
 }
 
 // lifecycle
+// one watcher writes both lists, as two replaces in the same tick would each
+// start from the old query and the second would undo the first
+watch([groupIdsExcluded, groupIdsIncluded], ([excluded, included]) => {
+  const {
+    groupsExcluded: _groupsExcluded,
+    groupsIncluded: _groupsIncluded,
+    ...queryRest
+  } = route.query
+
+  router.replace({
+    query: {
+      ...queryRest,
+      ...(excluded.length ? { groupsExcluded: excluded.join(',') } : {}),
+      ...(included.length ? { groupsIncluded: included.join(',') } : {}),
+    },
+  })
+})
 // Sorting and searching happen in the client, which needs every page to be complete.
 const isComplete = usePagesAll(
   after,
