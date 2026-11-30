@@ -270,20 +270,17 @@
           <div v-if="event?.accountByCreatedBy" class="flex flex-col gap-6">
             <section class="flex flex-col gap-2">
               <h2 class="text-headline">{{ t('details') }}</h2>
-              <div class="flex flex-col gap-2 text-fg-2">
+              <div class="flex flex-col gap-2">
                 <EventDashletStart :event />
                 <EventDashletDuration :event />
+                <EventDashletLocation :address :event />
                 <EventDashletVisibility :event with-text />
-                <EventDashletAttendanceType :event />
+                <EventDashletAttendanceType :address :event />
                 <EventDashletLink :event />
               </div>
-            </section>
-            <section v-if="isLocationVisible" class="flex flex-col gap-2">
-              <h2 class="text-headline">{{ t('location') }}</h2>
-              <EventDashletLocation :address class="text-fg-2" :event />
               <AppMap
                 v-if="positionInitial"
-                class="isolate h-48 rounded-medium"
+                class="isolate h-42 rounded-large"
                 :events
                 :position-initial
               />
@@ -632,11 +629,6 @@ const positionInitial = computed(() =>
       }
     : undefined,
 )
-const isLocationVisible = computed(
-  () =>
-    (event.value?.isInPerson && !!address.value?.name) ||
-    !!positionInitial.value,
-)
 </script>
 
 <i18n lang="yaml">
@@ -652,7 +644,6 @@ de:
   errorTemplate: Wert nur in der Einladung verfügbar
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   guests: Gäste
-  location: Ort
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   participants: Teilnehmende
   participate: Teilnehmen
@@ -677,7 +668,6 @@ en:
   errorTemplate: value available in invitation only
   feedbackClosed: The RSVP deadline has passed.
   guests: Guests
-  location: Location
   ogImageAlt: The event's preview image.
   participants: Participants
   participate: Participate
