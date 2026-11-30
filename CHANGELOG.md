@@ -1,3 +1,9 @@
+## [18.3.0](https://github.com/maevsi/vibetype/compare/18.2.0...18.3.0) (2026-11-30)
+
+### Features
+
+* **contact:** keep the group filter in the url ([#2947](https://github.com/maevsi/vibetype/issues/2947)) ([5271459](https://github.com/maevsi/vibetype/commit/5271459dd91a8c5b5898c8a85cee7cfa9a96f36c))
+
 ## [18.2.0](https://github.com/maevsi/vibetype/compare/18.1.0...18.2.0) (2026-11-30)
 
 ### Features
