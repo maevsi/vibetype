@@ -1,3 +1,9 @@
+## [18.2.0](https://github.com/maevsi/vibetype/compare/18.1.0...18.2.0) (2026-11-30)
+
+### Features
+
+* **guest:** show nickname and restyle note and companion request ([#2946](https://github.com/maevsi/vibetype/issues/2946)) ([ad379d1](https://github.com/maevsi/vibetype/commit/ad379d1485aa657fb30c3cdd5891c681a6132249))
+
 ## [18.1.0](https://github.com/maevsi/vibetype/compare/18.0.0...18.1.0) (2026-11-30)
 
 ### Features
