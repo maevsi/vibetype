@@ -29,3 +29,16 @@ export const getGuestItem = (
 export const getGuestFeedback = (
   guest: Pick<GuestItemFragment, 'feedback' | 'feedbackOverride'>,
 ) => guest.feedbackOverride ?? guest.feedback
+
+// the guest can only lower the approved companions, so a higher total becomes
+// a request, and anything else replaces the approval and drops the request
+export const getGuestCompanionPatch = ({
+  companionCount,
+  total,
+}: {
+  companionCount: number
+  total: number
+}) =>
+  total > companionCount
+    ? { companionCountRequested: total }
+    : { companionCount: total, companionCountRequested: null }
