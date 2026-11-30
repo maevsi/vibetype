@@ -18,13 +18,20 @@
         :feedback="getGuestFeedback(guest)"
         :is-feedback-override="guest.feedbackOverride !== null"
       />
-      <p
+      <button
         v-if="guest.feedbackReason"
-        class="truncate text-body-small text-fg-2"
-        :title="guest.feedbackReason"
+        :aria-expanded="isFeedbackReasonExpanded"
+        class="text-left text-body-small text-fg-2"
+        :class="
+          isFeedbackReasonExpanded
+            ? 'break-words whitespace-pre-line'
+            : 'truncate'
+        "
+        type="button"
+        @click="isFeedbackReasonExpanded = !isFeedbackReasonExpanded"
       >
         {{ guest.feedbackReason }}
-      </p>
+      </button>
       <div
         v-if="guest.companionCount || guest.companionCountRequested !== null"
         class="flex flex-wrap items-center gap-2 text-body-small"
@@ -249,6 +256,7 @@ const isSelected = defineModel<boolean>('selected')
 
 // data
 const isCompanionDrawerOpen = ref(false)
+const isFeedbackReasonExpanded = ref(false)
 const isDeleteDrawerOpen = ref(false)
 const pending = reactive({
   companions: ref<string[]>([]),

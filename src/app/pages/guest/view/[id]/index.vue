@@ -142,48 +142,44 @@
               </AppCard>
             </div>
             <div
-              class="flex flex-col items-center gap-2"
-              :class="
-                guest.feedback === InvitationFeedback.Accepted
-                  ? 'col-span-3'
-                  : 'col-span-6'
-              "
+              v-if="isOrganizerPreview"
+              class="flex items-center justify-center gap-4"
             >
               <div
-                v-if="isOrganizerPreview"
-                class="flex items-center justify-center gap-4"
+                v-if="guest.feedback === InvitationFeedback.Accepted"
+                class="flex items-center font-semibold text-link"
               >
-                <div
-                  v-if="guest.feedback === InvitationFeedback.Accepted"
-                  class="flex items-center font-semibold text-link"
-                >
-                  <AppIconCheckCircleSolid class="mr-2 shrink-0" />
-                  <span>
-                    {{ t('invitationAcceptedAdmin', { name: contactName }) }}
-                  </span>
-                </div>
-                <div
-                  v-else-if="guest.feedback === InvitationFeedback.Canceled"
-                  class="flex items-center font-semibold text-error"
-                >
-                  <AppIconXCircleSolid class="mr-2 shrink-0" />
-                  <span>
-                    {{ t('invitationCanceledAdmin', { name: contactName }) }}
-                  </span>
-                </div>
-                <div v-else class="flex items-center font-semibold">
-                  <span>{{
-                    t('invitationPendingAdmin', { name: contactName })
-                  }}</span>
-                </div>
+                <AppIconCheckCircleSolid class="mr-2 shrink-0" />
+                <span>
+                  {{ t('invitationAcceptedAdmin', { name: contactName }) }}
+                </span>
               </div>
-              <div v-else class="flex flex-col items-center gap-2">
-                <p v-if="isFeedbackClosed" class="text-body-small">
+              <div
+                v-else-if="guest.feedback === InvitationFeedback.Canceled"
+                class="flex items-center font-semibold text-error"
+              >
+                <AppIconXCircleSolid class="mr-2 shrink-0" />
+                <span>
+                  {{ t('invitationCanceledAdmin', { name: contactName }) }}
+                </span>
+              </div>
+              <div v-else class="flex items-center font-semibold">
+                <span>{{
+                  t('invitationPendingAdmin', { name: contactName })
+                }}</span>
+              </div>
+            </div>
+            <AppCard v-else class="flex flex-col items-stretch gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="m-0 text-heading-medium">
+                  {{ t('responseTitle') }}
+                </h2>
+                <p v-if="isFeedbackClosed" class="text-body-small text-fg-2">
                   {{ t('feedbackClosed') }}
                 </p>
                 <i18n-t
                   v-else-if="event.feedbackDeadline"
-                  class="text-body-small"
+                  class="text-body-small text-fg-2"
                   keypath="feedbackDeadline"
                   tag="p"
                 >
@@ -191,156 +187,219 @@
                     <AppTime :datetime="event.feedbackDeadline" />
                   </template>
                 </i18n-t>
-                <div class="flex items-center justify-center gap-4">
-                  <AppButton
-                    v-if="
-                      guest.feedback === null ||
-                      guest.feedback === InvitationFeedback.Canceled
-                    "
-                    :aria-label="t('invitationAccept')"
-                    :disabled="isFeedbackClosed"
-                    :loading="isUpdatingAccept"
-                    @click="accept"
-                  >
-                    <span>{{ t('invitationAccept') }}</span>
-                    <template #prefix>
-                      <AppIconCheckCircleSolid class="shrink-0" />
-                    </template>
-                  </AppButton>
-                  <div
-                    v-if="guest.feedback === InvitationFeedback.Accepted"
-                    class="flex items-center font-semibold text-link"
-                  >
-                    <AppIconCheckCircleSolid
-                      class="mr-2 shrink-0"
-                      :title="t('invitationAccepted')"
-                    />
-                    <span>{{ t('invitationAccepted') }}</span>
+              </div>
+              <AppButtonGroup class="grid grid-cols-2 gap-2 lg:gap-2">
+                <AppButton
+                  :aria-label="t('invitationAccept')"
+                  :aria-pressed="guest.feedback === InvitationFeedback.Accepted"
+                  class="data-[variant=secondary]:bg-surface"
+                  :disabled="isFeedbackClosed"
+                  :loading="isUpdatingAccept"
+                  size="small"
+                  :variant="
+                    guest.feedback === InvitationFeedback.Accepted
+                      ? 'primary'
+                      : 'secondary'
+                  "
+                  @click="accept"
+                >
+                  {{ t('responseAccept') }}
+                  <template #prefix>
+                    <AppIconCheckCircleSolid class="shrink-0" />
+                  </template>
+                </AppButton>
+                <AppButton
+                  :aria-label="t('invitationCancel')"
+                  :aria-pressed="guest.feedback === InvitationFeedback.Canceled"
+                  class="data-[variant=secondary]:bg-surface"
+                  :disabled="isFeedbackClosed"
+                  :loading="isUpdatingCancel"
+                  size="small"
+                  :variant="
+                    guest.feedback === InvitationFeedback.Canceled
+                      ? 'primary-critical'
+                      : 'secondary'
+                  "
+                  @click="cancel"
+                >
+                  {{ t('responseDecline') }}
+                  <template #prefix>
+                    <AppIconXCircleSolid class="shrink-0" />
+                  </template>
+                </AppButton>
+              </AppButtonGroup>
+              <div
+                v-if="isCompanionSectionShown"
+                class="flex flex-col gap-3 border-t border-line pt-4"
+              >
+                <div class="flex items-center justify-between gap-4">
+                  <div class="flex min-w-0 flex-col">
+                    <span id="companion-title" class="font-semibold">
+                      {{ t('companionTitle') }}
+                    </span>
+                    <span class="text-body-small text-fg-2">
+                      {{ t('companionDescription', { name: organizerName }) }}
+                    </span>
                   </div>
-                  <AppButton
-                    v-if="
-                      guest.feedback === null ||
-                      guest.feedback === InvitationFeedback.Accepted
-                    "
-                    :aria-label="t('invitationCancel')"
-                    :disabled="isFeedbackClosed"
-                    :loading="isUpdatingCancel"
-                    @click="cancel"
-                  >
-                    <span>{{ t('invitationCancel') }}</span>
-                    <template #prefix>
-                      <AppIconXCircleSolid class="shrink-0" />
-                    </template>
-                  </AppButton>
                   <div
-                    v-if="guest.feedback === InvitationFeedback.Canceled"
-                    class="flex items-center font-semibold text-error"
+                    aria-labelledby="companion-title"
+                    class="flex shrink-0 items-center gap-2"
+                    role="group"
                   >
-                    <AppIconXCircleSolid
-                      class="mr-2 shrink-0"
-                      :title="t('invitationCanceled')"
-                    />
-                    <span>{{ t('invitationCanceled') }}</span>
+                    <AppButton
+                      :aria-label="t('companionDecrease')"
+                      class="data-[variant=secondary]:bg-surface"
+                      :disabled="isFeedbackClosed || companionCountTarget <= 0"
+                      size="icon"
+                      variant="secondary"
+                      @click="companionCountTarget--"
+                    >
+                      <AppIconMinus />
+                    </AppButton>
+                    <output
+                      aria-live="polite"
+                      class="w-10 text-center text-heading-medium"
+                    >
+                      {{ t('companionCount', { count: companionCountTarget }) }}
+                    </output>
+                    <AppButton
+                      :aria-label="t('companionIncrease')"
+                      class="data-[variant=secondary]:bg-surface"
+                      :disabled="isFeedbackClosed"
+                      size="icon"
+                      variant="secondary"
+                      @click="companionCountTarget++"
+                    >
+                      <AppIconPlus />
+                    </AppButton>
                   </div>
                 </div>
-              </div>
-              <form
-                v-if="!isOrganizerPreview && guest.feedback !== null"
-                class="flex w-full max-w-md flex-col gap-2"
-                @submit.prevent="feedbackReasonSave"
-              >
-                <Field>
-                  <FieldLabel for="feedback-reason">
-                    {{ t('feedbackReasonLabel', { name: organizerName }) }}
-                  </FieldLabel>
-                  <Textarea
-                    id="feedback-reason"
-                    v-model="feedbackReason"
-                    :maxlength="FEEDBACK_REASON_LENGTH_MAXIMUM"
-                    name="feedbackReason"
-                    rows="3"
-                  />
-                </Field>
-                <AppButton
-                  :aria-label="t('feedbackReasonSave')"
-                  :loading="isUpdatingFeedbackReason"
-                  type="submit"
-                >
-                  {{ t('feedbackReasonSave') }}
-                </AppButton>
-              </form>
-            </div>
-            <AppCard
-              v-if="isCompanionSectionShown"
-              class="flex flex-col items-stretch gap-4"
-            >
-              <h2 class="m-0 text-heading-medium">
-                {{ t('companionTitle') }}
-              </h2>
-              <p class="text-fg-2">{{ t('companionDescription') }}</p>
-              <p v-if="guest.companionCount" class="font-semibold">
-                {{ t('companionCount', { count: guest.companionCount }) }}
-              </p>
-              <p v-if="guest.companionCountRequested !== null">
-                {{
-                  t('companionCountRequested', {
-                    count: guest.companionCountRequested,
-                  })
-                }}
-              </p>
-              <div class="flex flex-wrap items-center gap-2">
-                <AppButton
-                  v-if="guest.companionCountRequested !== null"
-                  :aria-label="t('companionRequestWithdraw')"
-                  :disabled="isFeedbackClosed"
-                  :loading="isUpdatingCompanionRequestWithdraw"
-                  variant="secondary"
-                  @click="companionRequestWithdraw"
-                >
-                  {{ t('companionRequestWithdraw') }}
-                </AppButton>
-                <AppButton
-                  v-if="guest.companionCount"
-                  :aria-label="t('companionCountLower')"
-                  :disabled="isFeedbackClosed"
-                  :loading="isUpdatingCompanionCountLower"
-                  variant="secondary"
-                  @click="companionCountLower"
-                >
-                  {{ t('companionCountLower') }}
-                </AppButton>
-              </div>
-              <form
-                class="flex flex-col gap-2"
-                @submit.prevent="companionRequest"
-              >
-                <Field>
-                  <FieldLabel for="companion-count-requested">
-                    {{ t('companionRequestLabel') }}
-                  </FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="companion-count-requested"
-                      v-model="companionCountRequested"
-                      :disabled="isFeedbackClosed"
-                      min="1"
-                      name="companionCountRequested"
-                      required
-                      type="number"
-                    />
-                  </FieldContent>
-                </Field>
-                <AppButton
-                  :aria-label="t('companionRequestSubmit')"
-                  :disabled="
-                    isFeedbackClosed || !isCompanionCountRequestedValid
+                <div
+                  v-if="
+                    guest.companionCount ||
+                    guest.companionCountRequested !== null
                   "
-                  :loading="isUpdatingCompanionRequest"
-                  type="submit"
+                  class="flex flex-wrap items-center gap-x-2 text-body-small text-fg-2"
                 >
-                  {{ t('companionRequestSubmit') }}
+                  <span v-if="guest.companionCount">
+                    {{
+                      t('companionCountApproved', {
+                        count: guest.companionCount,
+                      })
+                    }}
+                  </span>
+                  <template v-if="guest.companionCountRequested !== null">
+                    <span
+                      class="not-first:before:mr-2 not-first:before:content-['·']"
+                    >
+                      {{
+                        t('companionCountRequested', {
+                          count: guest.companionCountRequested,
+                          name: organizerName,
+                        })
+                      }}
+                    </span>
+                    <!-- the save button below withdraws as well once the count changes -->
+                    <AppButton
+                      v-if="!isCompanionCountChanged"
+                      :aria-label="t('companionRequestWithdraw')"
+                      :disabled="isFeedbackClosed"
+                      :loading="isUpdatingCompanionCount"
+                      size="none"
+                      variant="tertiary"
+                      @click="companionCountSave(guest.companionCount)"
+                    >
+                      {{ t('companionRequestWithdraw') }}
+                    </AppButton>
+                  </template>
+                </div>
+                <AppButton
+                  v-if="isCompanionCountChanged"
+                  :aria-label="companionCountSaveLabel"
+                  :loading="isUpdatingCompanionCount"
+                  size="small"
+                  @click="companionCountSave(companionCountTarget)"
+                >
+                  {{ companionCountSaveLabel }}
                 </AppButton>
-              </form>
+              </div>
+              <div
+                v-if="guest.feedback !== null"
+                class="flex flex-col gap-2 border-t border-line pt-4"
+              >
+                <form
+                  v-if="isFeedbackReasonEditing"
+                  class="flex flex-col gap-2"
+                  @submit.prevent="feedbackReasonSave"
+                >
+                  <Field>
+                    <FieldLabel for="feedback-reason">
+                      {{ t('feedbackReasonLabel', { name: organizerName }) }}
+                    </FieldLabel>
+                    <Textarea
+                      id="feedback-reason"
+                      v-model="feedbackReason"
+                      :maxlength="FEEDBACK_REASON_LENGTH_MAXIMUM"
+                      name="feedbackReason"
+                      rows="3"
+                    />
+                  </Field>
+                  <div class="grid grid-cols-2 gap-2">
+                    <AppButton
+                      :aria-label="t('feedbackReasonCancel')"
+                      class="data-[variant=secondary]:bg-surface"
+                      size="small"
+                      type="button"
+                      variant="secondary"
+                      @click="isFeedbackReasonEditing = false"
+                    >
+                      {{ t('feedbackReasonCancel') }}
+                    </AppButton>
+                    <AppButton
+                      :aria-label="t('feedbackReasonSave')"
+                      :loading="isUpdatingFeedbackReason"
+                      size="small"
+                      type="submit"
+                    >
+                      {{ t('feedbackReasonSave') }}
+                    </AppButton>
+                  </div>
+                </form>
+                <div
+                  v-else-if="guest.feedbackReason"
+                  class="flex items-start justify-between gap-2"
+                >
+                  <div class="flex min-w-0 flex-col gap-1">
+                    <span class="text-body-small text-fg-2">
+                      {{ t('feedbackReasonTitle', { name: organizerName }) }}
+                    </span>
+                    <p class="m-0 break-words whitespace-pre-line">
+                      {{ guest.feedbackReason }}
+                    </p>
+                  </div>
+                  <AppButton
+                    :aria-label="t('feedbackReasonEdit')"
+                    size="none"
+                    variant="tertiary"
+                    @click="feedbackReasonEdit"
+                  >
+                    <AppIconPencil />
+                  </AppButton>
+                </div>
+                <AppButton
+                  v-else
+                  :aria-label="t('feedbackReasonAdd', { name: organizerName })"
+                  class="self-start"
+                  size="none"
+                  variant="tertiary"
+                  @click="feedbackReasonEdit"
+                >
+                  {{ t('feedbackReasonAdd', { name: organizerName }) }}
+                  <template #prefix>
+                    <AppIconChatBubbleBottomCenterText class="shrink-0" />
+                  </template>
+                </AppButton>
+              </div>
             </AppCard>
             <AppCard v-if="eventDescriptionHtml">
               <LayoutProse class="w-full">
@@ -406,7 +465,7 @@ import QrcodeVue from 'qrcode.vue'
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import type { GuestPatch } from '~~/gql/generated/graphql'
 import { graphql } from '~~/gql/generated'
-import { getGuestFeedback } from '~~/shared/utils/guest'
+import { getGuestCompanionPatch, getGuestFeedback } from '~~/shared/utils/guest'
 
 const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
 
@@ -585,7 +644,8 @@ const isFeedbackClosed = computed(
 // methods
 const isUpdatingAccept = ref<boolean>()
 const accept = async () => {
-  if (!guest.value) return
+  if (!guest.value || guest.value.feedback === InvitationFeedback.Accepted)
+    return
 
   isUpdatingAccept.value = true
 
@@ -599,7 +659,8 @@ const accept = async () => {
 }
 const isUpdatingCancel = ref<boolean>()
 const cancel = async () => {
-  if (!guest.value) return
+  if (!guest.value || guest.value.feedback === InvitationFeedback.Canceled)
+    return
 
   isUpdatingCancel.value = true
   try {
@@ -610,56 +671,39 @@ const cancel = async () => {
     isUpdatingCancel.value = false
   }
 }
-const companionCountRequested = ref('1')
-const isUpdatingCompanionRequest = ref<boolean>()
-const companionRequest = async () => {
-  if (!guest.value || !isCompanionCountRequestedValid.value) return
-
-  isUpdatingCompanionRequest.value = true
-
-  try {
-    await update(guest.value.rowId, {
-      companionCountRequested: Number(companionCountRequested.value),
-    })
-  } finally {
-    isUpdatingCompanionRequest.value = false
-  }
-}
-const isUpdatingCompanionRequestWithdraw = ref<boolean>()
-// the api stores a request that does not exceed the approved count as none
-const companionRequestWithdraw = async () => {
-  if (!guest.value) return
-
-  isUpdatingCompanionRequestWithdraw.value = true
-
-  try {
-    await update(guest.value.rowId, { companionCountRequested: 0 })
-  } finally {
-    isUpdatingCompanionRequestWithdraw.value = false
-  }
-}
-const isUpdatingCompanionCountLower = ref<boolean>()
-const companionCountLower = async () => {
-  if (!guest.value) return
-
-  isUpdatingCompanionCountLower.value = true
-
-  try {
-    await update(guest.value.rowId, {
-      companionCount: guest.value.companionCount - 1,
-    })
-  } finally {
-    isUpdatingCompanionCountLower.value = false
-  }
-}
-const feedbackReason = ref('')
+// the total of additional guests, as the api counts both the approval and the request
+const companionCountTarget = ref(0)
 watch(
-  () => guest.value?.feedbackReason,
+  () => guest.value?.companionCountRequested ?? guest.value?.companionCount,
   (value) => {
-    feedbackReason.value = value ?? ''
+    companionCountTarget.value = value ?? 0
   },
   { immediate: true },
 )
+const isUpdatingCompanionCount = ref<boolean>()
+const companionCountSave = async (total: number) => {
+  if (!guest.value) return
+
+  isUpdatingCompanionCount.value = true
+
+  try {
+    await update(
+      guest.value.rowId,
+      getGuestCompanionPatch({
+        companionCount: guest.value.companionCount,
+        total,
+      }),
+    )
+  } finally {
+    isUpdatingCompanionCount.value = false
+  }
+}
+const feedbackReason = ref('')
+const isFeedbackReasonEditing = ref(false)
+const feedbackReasonEdit = () => {
+  feedbackReason.value = guest.value?.feedbackReason ?? ''
+  isFeedbackReasonEditing.value = true
+}
 const isUpdatingFeedbackReason = ref<boolean>()
 const feedbackReasonSave = async () => {
   if (!guest.value) return
@@ -668,9 +712,12 @@ const feedbackReasonSave = async () => {
 
   try {
     // the api rejects an empty string, so clearing sends null
-    await update(guest.value.rowId, {
-      feedbackReason: feedbackReason.value.trim() || null,
-    })
+    if (
+      await update(guest.value.rowId, {
+        feedbackReason: feedbackReason.value.trim() || null,
+      })
+    )
+      isFeedbackReasonEditing.value = false
   } finally {
     isUpdatingFeedbackReason.value = false
   }
@@ -796,12 +843,13 @@ const update = async (id: string, guestPatch: GuestPatch) => {
         postgresVTGCM: t('companionErrorSeats'),
       },
     })
-    return
+    return false
   }
 
-  if (!getResultData(result)) return
+  if (!getResultData(result)) return false
 
   toast.success(t('success'))
+  return true
 }
 
 // computations
@@ -810,10 +858,22 @@ const eventDescriptionHtml = computed(() => {
 
   return sanitize(event.value.description, { ADD_ATTR: ['target'] })
 })
-const isCompanionCountRequestedValid = computed(() => {
-  const count = Number(companionCountRequested.value)
+const isCompanionCountChanged = computed(
+  () =>
+    !!guest.value &&
+    companionCountTarget.value !==
+      (guest.value.companionCountRequested ?? guest.value.companionCount),
+)
+const companionCountSaveLabel = computed(() => {
+  if (!guest.value) return ''
 
-  return Number.isInteger(count) && count >= 1
+  if (companionCountTarget.value > guest.value.companionCount)
+    return t('companionRequestSubmit', { count: companionCountTarget.value })
+
+  if (companionCountTarget.value === guest.value.companionCount)
+    return t('companionRequestWithdraw')
+
+  return t('companionCountLower', companionCountTarget.value)
 })
 const isCompanionSectionShown = computed(
   () =>
@@ -883,22 +943,28 @@ defineEventOgImage({ alt: t('ogImageAlt'), event: event.value })
 <i18n lang="yaml">
 de:
   calendarAdd: Zum Kalender hinzufügen
-  companionCount: '+{count} bestätigt'
-  companionCountLower: Einen Gast weniger mitbringen
-  companionCountRequested: '+{count} angefragt, wartet auf die Antwort der Veranstalter'
-  companionDescription: Frage an, ob Du weitere Gäste mitbringen darfst. Die Veranstalter müssen die Anfrage bestätigen.
+  companionCount: '+{count}'
+  companionCountApproved: '+{count} bestätigt'
+  companionCountLower: 'Ohne weitere Gäste kommen | Auf +1 reduzieren | Auf +{count} reduzieren'
+  companionCountRequested: '+{count} angefragt, wartet auf {name}'
+  companionDecrease: Ein weiterer Gast weniger
+  companionDescription: '{name} muss weitere Gäste erst bestätigen.'
   companionErrorSeats: Es sind nicht genug Plätze frei, um weitere Gäste zuzusagen.
-  companionRequestLabel: Anzahl weiterer Gäste
-  companionRequestSubmit: Anfragen
+  companionIncrease: Ein weiterer Gast mehr
+  companionRequestSubmit: '+{count} anfragen'
   companionRequestWithdraw: Anfrage zurückziehen
-  companionTitle: Weitere Gäste mitbringen
+  companionTitle: Weitere Gäste
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   feedbackDeadline: Rückmeldung bis {date}
-  feedbackReasonLabel: Notiz für {name} hinzufügen (optional)
+  feedbackReasonAdd: Notiz für {name} hinzufügen
+  feedbackReasonCancel: Abbrechen
+  feedbackReasonEdit: Notiz bearbeiten
+  feedbackReasonLabel: Notiz für {name}
   feedbackReasonSave: Notiz speichern
+  feedbackReasonTitle: Deine Notiz für {name}
   googleCalendarAdd: Zu Google Kalender hinzufügen
   greeting: Hey{usernameString}!
   greetingDescription: Du wurdest zu folgender Veranstaltung eingeladen.
@@ -907,10 +973,8 @@ de:
   # iCalHint: Die heruntergeladene Datei kann dann mit deiner Kalender-Anwendung geöffnet werden.
   iCalFetchError: iCal-Daten konnten nicht geladen werden!
   invitationAccept: Einladung annehmen
-  invitationAccepted: Einladung angenommen
   invitationAcceptedAdmin: Einladung im Namen von {name} angenommen
   invitationCancel: Einladung ablehnen
-  invitationCanceled: Einladung abgelehnt
   invitationCanceledAdmin: Einladung im Namen von {name} abgelehnt
   invitationPendingAdmin: '{name} hat noch nicht geantwortet.'
   invitationViewFor: 'Du siehst die Einladung für {name}. Damit es einfach bleibt, ist keine Anmeldung nötig: Alle mit dem Link oder der ID können sie öffnen und beantworten.'
@@ -918,6 +982,9 @@ de:
   qrCode: Check-in-Code
   qrCodeShow: Check-in-Code anzeigen
   report: Veranstaltung melden
+  responseAccept: Zusagen
+  responseDecline: Absagen
+  responseTitle: Deine Antwort
   success: Deine Eingabe wurde erfolgreich gespeichert.
   ticketDownload: Ticket herunterladen
   ticketError: Das Ticket konnte nicht erstellt werden.
@@ -925,22 +992,28 @@ de:
   ticketShareError: Das Ticket konnte nicht geteilt werden.
 en:
   calendarAdd: Add to calendar
-  companionCount: '+{count} approved'
-  companionCountLower: Bring one guest fewer
-  companionCountRequested: '+{count} requested, waiting for the organizer'
-  companionDescription: Ask whether you may bring additional guests. The organizer has to approve the request.
+  companionCount: '+{count}'
+  companionCountApproved: '+{count} approved'
+  companionCountLower: 'Come without additional guests | Lower to +1 | Lower to +{count}'
+  companionCountRequested: '+{count} requested, waiting for {name}'
+  companionDecrease: One additional guest fewer
+  companionDescription: '{name} approves additional guests before they can come.'
   companionErrorSeats: Not enough seats are left to approve additional guests.
-  companionRequestLabel: Number of additional guests
-  companionRequestSubmit: Request
+  companionIncrease: One additional guest more
+  companionRequestSubmit: 'Request +{count}'
   companionRequestWithdraw: Withdraw request
-  companionTitle: Bring additional guests
+  companionTitle: Additional guests
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
   feedbackClosed: The RSVP deadline has passed.
   feedbackDeadline: Respond by {date}
-  feedbackReasonLabel: Add a note for {name} (optional)
+  feedbackReasonAdd: Add a note for {name}
+  feedbackReasonCancel: Cancel
+  feedbackReasonEdit: Edit note
+  feedbackReasonLabel: Note for {name}
   feedbackReasonSave: Save note
+  feedbackReasonTitle: Your note for {name}
   googleCalendarAdd: Add to Google Calendar
   greeting: Hey{usernameString}!
   greetingDescription: "You've been invited to the following event."
@@ -949,10 +1022,8 @@ en:
   # iCalHint: You can open the downloaded file in your calendar app.
   iCalFetchError: Could not get iCal data!
   invitationAccept: Accept invitation
-  invitationAccepted: Invitation accepted
   invitationAcceptedAdmin: Invitation accepted on behalf of {name}
   invitationCancel: Decline invitation
-  invitationCanceled: Invitation declined
   invitationCanceledAdmin: Invitation declined on behalf of {name}
   invitationPendingAdmin: '{name} has not responded yet.'
   invitationViewFor: "You're viewing the invitation for {name}. To keep it simple, no sign-in is needed: anyone with the link or ID can open and answer it."
@@ -960,6 +1031,9 @@ en:
   qrCode: Check in code
   qrCodeShow: Show check in code
   report: Report event
+  responseAccept: Accept
+  responseDecline: Decline
+  responseTitle: Your response
   success: Your input was saved succesfully.
   ticketDownload: Download ticket
   ticketError: The ticket could not be created.
