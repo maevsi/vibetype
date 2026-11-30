@@ -62,7 +62,7 @@ import type {
   ContactItemFragment,
   GuestItemFragment,
 } from '~~/gql/generated/graphql'
-import { getContactName } from '~~/shared/utils/model'
+import { getContactSortKey } from '~~/shared/utils/contact'
 
 const {
   contact,
@@ -97,9 +97,9 @@ const localePath = useLocalePath()
 
 // the first line shows the name the lists sort by, so a nickname moves the
 // full name down instead of hiding the reason for the contact's position
-const name = computed(() =>
-  getContactName({ account: contact.accountByAccountId, contact }),
-)
+// the lists sort by this key, which falls back to the primary email address
+// for a contact without any name
+const name = computed(() => getContactSortKey(contact))
 const fullName = computed(() =>
   contact.nickname
     ? [contact.firstName, contact.lastName].filter(Boolean).join(' ')

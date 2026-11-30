@@ -275,9 +275,8 @@ import { useMagicKeys, useResizeObserver } from '@vueuse/core'
 
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import { graphql } from '~~/gql/generated'
-import { getContactItem } from '~~/shared/utils/contact'
+import { getContactItem, getContactSortKey } from '~~/shared/utils/contact'
 import { getGuestFeedback } from '~~/shared/utils/guest'
-import { getContactName } from '~~/shared/utils/model'
 import type {
   EventItemFragment,
   GuestItemFragment,
@@ -524,12 +523,7 @@ const shareLabel = computed(() =>
   isDraft.value ? t('disabledReasonDraft') : t('guestShare'),
 )
 const contactName = computed(() =>
-  contact.value
-    ? getContactName({
-        account: contact.value.accountByAccountId,
-        contact: contact.value,
-      })
-    : undefined,
+  contact.value ? getContactSortKey(contact.value) : undefined,
 )
 </script>
 
