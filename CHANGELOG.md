@@ -216,6 +216,219 @@
 * **event:** add feedback deadline ([#2860](https://github.com/maevsi/vibetype/issues/2860)) ([ccc97e3](https://github.com/maevsi/vibetype/commit/ccc97e3f36dfe260deda784ea324f0fbe9811790))
 * **guest:** let organizers override feedback ([#2857](https://github.com/maevsi/vibetype/issues/2857)) ([26b893f](https://github.com/maevsi/vibetype/commit/26b893f467e052782d2571dd435253a40cb99303))
 
+## [17.68.1](https://github.com/maevsi/vibetype/compare/17.68.0...17.68.1) (2026-11-30)
+
+### Bug Fixes
+
+* **deps:** update dependency @dargmuesli/nuxt-vio to v23.1.10 ([bd48ee4](https://github.com/maevsi/vibetype/commit/bd48ee4f60f5a059ef218a752c6f5a62877e9550))
+
+## [17.68.0](https://github.com/maevsi/vibetype/compare/17.67.0...17.68.0) (2026-11-28)
+
+### Features
+
+* **event:** flag location for camera submissions ([#2936](https://github.com/maevsi/vibetype/issues/2936)) ([0f9eeb2](https://github.com/maevsi/vibetype/commit/0f9eeb299c334d75917aa4ce3195de76bf0a0ea4))
+
+## [17.67.0](https://github.com/maevsi/vibetype/compare/17.66.0...17.67.0) (2026-11-28)
+
+### Features
+
+* **event:** attach location to camera submissions ([#2935](https://github.com/maevsi/vibetype/issues/2935)) ([977cd89](https://github.com/maevsi/vibetype/commit/977cd896a5b9118478b30aa1ed0f223c8682e3f6))
+* **event:** let users submit events they find for points ([#2924](https://github.com/maevsi/vibetype/issues/2924)) ([75a34de](https://github.com/maevsi/vibetype/commit/75a34de997c01c817a4548ead5350bac49f18ba8))
+* **event:** show recommendation match percentage ([#2933](https://github.com/maevsi/vibetype/issues/2933)) ([686a584](https://github.com/maevsi/vibetype/commit/686a584545b628855a4d079d9d9749c5757723a7))
+* **preference:** point to settings after setup ([#2931](https://github.com/maevsi/vibetype/issues/2931)) ([a026aa8](https://github.com/maevsi/vibetype/commit/a026aa8dcc2d0fc15073159dbc32a068f0929580))
+
+### Bug Fixes
+
+* **contact:** hide vcard import in apps ([#2929](https://github.com/maevsi/vibetype/issues/2929)) ([1ecc074](https://github.com/maevsi/vibetype/commit/1ecc0745b312d32036f0cbcfb16930895e723eb6))
+* **discover:** color tab icons ([#2930](https://github.com/maevsi/vibetype/issues/2930)) ([0513330](https://github.com/maevsi/vibetype/commit/0513330f9edff60f549135a5353fe54f13b28457))
+* **event:** clarify organizer contact in submissions ([#2932](https://github.com/maevsi/vibetype/issues/2932)) ([bd9ec88](https://github.com/maevsi/vibetype/commit/bd9ec88a3c945b161462b82f230167738bf91628))
+* **event:** moderate submitted event text ([#2934](https://github.com/maevsi/vibetype/issues/2934)) ([0906735](https://github.com/maevsi/vibetype/commit/09067356fcb5f15eb48d77c50921759b5a303a51))
+* **event:** move maximum guest count to advanced ([#2928](https://github.com/maevsi/vibetype/issues/2928)) ([826ab47](https://github.com/maevsi/vibetype/commit/826ab47affa85d8875920f371287292e0e995d3f))
+* **map:** round corners ([#2927](https://github.com/maevsi/vibetype/issues/2927)) ([9e45fc4](https://github.com/maevsi/vibetype/commit/9e45fc46dcf8477e98bcbf6bd1771dddcc64f746))
+
+## [17.66.0](https://github.com/maevsi/vibetype/compare/17.65.3...17.66.0) (2026-11-28)
+
+### Features
+
+* **contact:** set preferred language ([#2923](https://github.com/maevsi/vibetype/issues/2923)) ([64a809b](https://github.com/maevsi/vibetype/commit/64a809b723c0c8300c587ff3e78c2817d22d1e90))
+
+### Bug Fixes
+
+* **guest:** let the organizer send invitations themselves ([#2922](https://github.com/maevsi/vibetype/issues/2922)) ([a401a74](https://github.com/maevsi/vibetype/commit/a401a749c44c9dec59763c568a3bc0a83b1feeaf))
+
+## [17.65.3](https://github.com/maevsi/vibetype/compare/17.65.2...17.65.3) (2026-11-28)
+
+### Bug Fixes
+
+* **dashboard:** use speech bubble for feedback button ([#2921](https://github.com/maevsi/vibetype/issues/2921)) ([f2b3d1c](https://github.com/maevsi/vibetype/commit/f2b3d1c77966cec7d01b1f7cf58cafddd918d70e))
+
+## [17.65.2](https://github.com/maevsi/vibetype/compare/17.65.1...17.65.2) (2026-11-28)
+
+### Bug Fixes
+
+* **email:** list legal links before unsubscribe in footer ([#2917](https://github.com/maevsi/vibetype/issues/2917)) ([e5fd9be](https://github.com/maevsi/vibetype/commit/e5fd9be085aedad40cffff665ef2aa3fb48dee52))
+
+## [17.65.1](https://github.com/maevsi/vibetype/compare/17.65.0...17.65.1) (2026-11-28)
+
+### Bug Fixes
+
+* **event:** query only upcoming events on discover ([#2919](https://github.com/maevsi/vibetype/issues/2919)) ([0ec1554](https://github.com/maevsi/vibetype/commit/0ec1554cadfeb335978acaf5bb048c0e3153171b))
+* **form:** ignore captcha token for leave confirmation ([#2918](https://github.com/maevsi/vibetype/issues/2918)) ([96096c6](https://github.com/maevsi/vibetype/commit/96096c674182e7c8e4c5ff74e863860f12b87313))
+* **style:** show focus ring on checkboxes and radio buttons ([#2916](https://github.com/maevsi/vibetype/issues/2916)) ([e8e80e8](https://github.com/maevsi/vibetype/commit/e8e80e8ec0c1181242f0422464b75c891d642696))
+
+## [17.65.0](https://github.com/maevsi/vibetype/compare/17.64.0...17.65.0) (2026-11-27)
+
+### Features
+
+* **email:** add company details to footer ([#2914](https://github.com/maevsi/vibetype/issues/2914)) ([45d3850](https://github.com/maevsi/vibetype/commit/45d3850725044e751363a3c4dd7276ec52e19dfe))
+
+## [17.64.0](https://github.com/maevsi/vibetype/compare/17.63.0...17.64.0) (2026-11-27)
+
+### Features
+
+* **discover:** combine event and people search ([#2913](https://github.com/maevsi/vibetype/issues/2913)) ([450881c](https://github.com/maevsi/vibetype/commit/450881c4663c3387a62e3021900111d28ac5d9f4))
+* **list:** search all contact names quickly ([#2911](https://github.com/maevsi/vibetype/issues/2911)) ([cda20ac](https://github.com/maevsi/vibetype/commit/cda20acb5e72a6c1dc4636b77df89310cc9c9c9b))
+
+### Bug Fixes
+
+* **email:** put footer links in a row and fix author spacing ([#2912](https://github.com/maevsi/vibetype/issues/2912)) ([35ff6ad](https://github.com/maevsi/vibetype/commit/35ff6ada298458892207d039db01527046fedb69))
+
+## [17.63.0](https://github.com/maevsi/vibetype/compare/17.62.0...17.63.0) (2026-11-27)
+
+### Features
+
+* **dashboard:** add a feedback button to the top bar ([#2910](https://github.com/maevsi/vibetype/issues/2910)) ([b70ff20](https://github.com/maevsi/vibetype/commit/b70ff20bd657d3db3bf530acfce5dfe3bafbfa14))
+* **guest:** tidy up the guest list ([#2908](https://github.com/maevsi/vibetype/issues/2908)) ([72d65f4](https://github.com/maevsi/vibetype/commit/72d65f456d2c614e51bc57c8ec7bf9b8a5149ca6))
+* **list:** show sorted lists once complete and return to the edited contact ([#2907](https://github.com/maevsi/vibetype/issues/2907)) ([e02ff01](https://github.com/maevsi/vibetype/commit/e02ff0199cb52acab14da8cbacdd07e0e7fcc861))
+
+### Bug Fixes
+
+* **icon:** show the map icon for maps and locations ([#2909](https://github.com/maevsi/vibetype/issues/2909)) ([d8a83da](https://github.com/maevsi/vibetype/commit/d8a83da6db08d6fbf6d62e14a116bf284face4d1))
+
+## [17.62.0](https://github.com/maevsi/vibetype/compare/17.61.6...17.62.0) (2026-11-27)
+
+### Features
+
+* **form:** ask before discarding unsaved changes everywhere ([#2902](https://github.com/maevsi/vibetype/issues/2902)) ([a98c8fe](https://github.com/maevsi/vibetype/commit/a98c8fe56a62637652cd19dc5ee738b28fc22dde))
+* **guest:** add contact editing to the guest menu ([#2900](https://github.com/maevsi/vibetype/issues/2900)) ([712c9fd](https://github.com/maevsi/vibetype/commit/712c9fddf077c3be3b9b8c89dc3bfe16d6c22358))
+* **location:** offer to allow location in the android app ([#2901](https://github.com/maevsi/vibetype/issues/2901)) ([f6b6c97](https://github.com/maevsi/vibetype/commit/f6b6c97fe2ec96997926547a4b728a8c78d29693))
+
+### Bug Fixes
+
+* **email:** load images from hosted urls ([#2904](https://github.com/maevsi/vibetype/issues/2904)) ([10e3e22](https://github.com/maevsi/vibetype/commit/10e3e22495634e4ec78f59509696deb0d12b72e0))
+
+## [17.61.6](https://github.com/maevsi/vibetype/compare/17.61.5...17.61.6) (2026-11-27)
+
+### Bug Fixes
+
+* **email:** use the primary action color for buttons ([#2899](https://github.com/maevsi/vibetype/issues/2899)) ([9cf7ce9](https://github.com/maevsi/vibetype/commit/9cf7ce9c1cf86084b5cb377ae58c641c99f8ad3b))
+
+## [17.61.5](https://github.com/maevsi/vibetype/compare/17.61.4...17.61.5) (2026-11-26)
+
+### Bug Fixes
+
+* **location:** point to the app settings after a denial on android ([#2898](https://github.com/maevsi/vibetype/issues/2898)) ([645d3f2](https://github.com/maevsi/vibetype/commit/645d3f27d87a7984cb0195cc594ae8ea43ec2fc7))
+
+## [17.61.4](https://github.com/maevsi/vibetype/compare/17.61.3...17.61.4) (2026-11-26)
+
+### Bug Fixes
+
+* **privacy:** describe analytics without advertising use ([#2749](https://github.com/maevsi/vibetype/issues/2749)) ([7ac9d0b](https://github.com/maevsi/vibetype/commit/7ac9d0b7ee76f24e726cfc5b8573598770506c78))
+
+## [17.61.3](https://github.com/maevsi/vibetype/compare/17.61.2...17.61.3) (2026-11-25)
+
+### Bug Fixes
+
+* **consent:** group the ai toggle under its own heading above the buttons ([#2897](https://github.com/maevsi/vibetype/issues/2897)) ([64b3c1a](https://github.com/maevsi/vibetype/commit/64b3c1a1f46551b062d949289396d00e0234c32d))
+
+## [17.61.2](https://github.com/maevsi/vibetype/compare/17.61.1...17.61.2) (2026-11-25)
+
+### Bug Fixes
+
+* **button:** show loading state while a click handler's promise runs ([#2895](https://github.com/maevsi/vibetype/issues/2895)) ([50135bf](https://github.com/maevsi/vibetype/commit/50135bfd5f810e04d1c2ae62af98a9395e28ad4f))
+
+## [17.61.1](https://github.com/maevsi/vibetype/compare/17.61.0...17.61.1) (2026-11-25)
+
+### Bug Fixes
+
+* **button:** show loading state on pending actions ([#2892](https://github.com/maevsi/vibetype/issues/2892)) ([0d4e743](https://github.com/maevsi/vibetype/commit/0d4e7439a4a7bc07ad90d5b43e5063bdd441a5e7))
+* **support:** return to the form from the result steps ([#2893](https://github.com/maevsi/vibetype/issues/2893)) ([279d2f8](https://github.com/maevsi/vibetype/commit/279d2f89524ec288a56f5db9e6e246b6188bcd6d))
+
+## [17.61.0](https://github.com/maevsi/vibetype/compare/17.60.0...17.61.0) (2026-11-25)
+
+### Features
+
+* **guest:** add guests from an icon button beside the search ([#2891](https://github.com/maevsi/vibetype/issues/2891)) ([fad77c2](https://github.com/maevsi/vibetype/commit/fad77c20d82c35763d3d2a7dc10b25b3b4d8f20c))
+* **guest:** remove the link back to the invitation overview ([#2886](https://github.com/maevsi/vibetype/issues/2886)) ([bee9707](https://github.com/maevsi/vibetype/commit/bee970773e2a309e13da2ce2afb1890a6c9cf2e8))
+* **map:** show event in marker popup ([#2887](https://github.com/maevsi/vibetype/issues/2887)) ([61f33f0](https://github.com/maevsi/vibetype/commit/61f33f09b9db55638b624bb82a026cea55b2d045))
+
+### Bug Fixes
+
+* **guest:** ask anonymous guests to sign in before saving the event ([#2890](https://github.com/maevsi/vibetype/issues/2890)) ([f13ae0e](https://github.com/maevsi/vibetype/commit/f13ae0e36145295ca31f849868785a7596c770eb))
+* **guest:** load all pages before filtering ([#2888](https://github.com/maevsi/vibetype/issues/2888)) ([9c0cd43](https://github.com/maevsi/vibetype/commit/9c0cd43ac4123839f131a380b1f7600eed655b95))
+
+## [17.60.0](https://github.com/maevsi/vibetype/compare/17.59.0...17.60.0) (2026-11-25)
+
+### Features
+
+* **account:** list blocked accounts as rows ([#2883](https://github.com/maevsi/vibetype/issues/2883)) ([742be07](https://github.com/maevsi/vibetype/commit/742be0745a9cc750f95ceff764a4994b993306e6))
+
+## [17.59.0](https://github.com/maevsi/vibetype/compare/17.58.0...17.59.0) (2026-11-25)
+
+### Features
+
+* **contact:** list contacts and guests as rows ([#2881](https://github.com/maevsi/vibetype/issues/2881)) ([32a7b75](https://github.com/maevsi/vibetype/commit/32a7b753722c3fac28bdd0af0de48d07400c927b))
+
+## [17.58.0](https://github.com/maevsi/vibetype/compare/17.57.0...17.58.0) (2026-11-24)
+
+### Features
+
+* **contact:** show events a contact is invited to ([#2878](https://github.com/maevsi/vibetype/issues/2878)) ([604ee62](https://github.com/maevsi/vibetype/commit/604ee6237367b595ca1ddf4d23effcff9a608386))
+
+## [17.57.0](https://github.com/maevsi/vibetype/compare/17.56.0...17.57.0) (2026-11-24)
+
+### Features
+
+* **contact:** require a username, email address, or phone number ([#2877](https://github.com/maevsi/vibetype/issues/2877)) ([cc40521](https://github.com/maevsi/vibetype/commit/cc40521b7ffd8a12070166a9b099486437badb11))
+
+## [17.56.0](https://github.com/maevsi/vibetype/compare/17.55.1...17.56.0) (2026-11-24)
+
+### Features
+
+* **guest:** share invitations to phone-only contacts ([#2876](https://github.com/maevsi/vibetype/issues/2876)) ([8fffef6](https://github.com/maevsi/vibetype/commit/8fffef675ecbb94075c48ce9f6f881353105d66d))
+
+## [17.55.1](https://github.com/maevsi/vibetype/compare/17.55.0...17.55.1) (2026-11-24)
+
+### Bug Fixes
+
+* **event:** leave the page of a deleted event ([#2874](https://github.com/maevsi/vibetype/issues/2874)) ([7547fad](https://github.com/maevsi/vibetype/commit/7547fad173babe61b40716323e7cf600e485aa3a))
+
+## [17.55.0](https://github.com/maevsi/vibetype/compare/17.54.0...17.55.0) (2026-11-24)
+
+### Features
+
+* **event:** copy the address ([#2875](https://github.com/maevsi/vibetype/issues/2875)) ([1874d3e](https://github.com/maevsi/vibetype/commit/1874d3eb172c5aa956c8847f04ca80e8e7683339))
+
+## [17.54.0](https://github.com/maevsi/vibetype/compare/17.53.1...17.54.0) (2026-11-24)
+
+### Features
+
+* **ui:** refine dashboard order, event actions and text fields ([#2872](https://github.com/maevsi/vibetype/issues/2872)) ([8391585](https://github.com/maevsi/vibetype/commit/839158506cf3eaf7350f80141799158ba75d3e54))
+
+## [17.53.1](https://github.com/maevsi/vibetype/compare/17.53.0...17.53.1) (2026-11-24)
+
+### Bug Fixes
+
+* **cache:** drop stale pages when a list's first page arrives ([#2870](https://github.com/maevsi/vibetype/issues/2870)) ([85c1060](https://github.com/maevsi/vibetype/commit/85c10605d5abebc490a9d5d25584054c12f06be0))
+
+## [17.53.0](https://github.com/maevsi/vibetype/compare/17.52.0...17.53.0) (2026-11-24)
+
+### Features
+
+* **contact:** pick linked account from search ([#2859](https://github.com/maevsi/vibetype/issues/2859)) ([b183959](https://github.com/maevsi/vibetype/commit/b18395924d858e99a4da96c1e4e39c0c7e3bb366))
+* **map:** fall back to an OpenStreetMap search when no coordinates exist ([#2867](https://github.com/maevsi/vibetype/issues/2867)) ([7f6642f](https://github.com/maevsi/vibetype/commit/7f6642ffe6e1048a2e7945a0607d11d658cdb3ee))
+* **map:** make the previews interactive ([#2865](https://github.com/maevsi/vibetype/issues/2865)) ([4b8f436](https://github.com/maevsi/vibetype/commit/4b8f4367f0cd12fa80efb3ef6e66af89c0610f5d))
+
 ## [17.52.0](https://github.com/maevsi/vibetype/compare/17.51.0...17.52.0) (2026-11-24)
 
 ### Features
