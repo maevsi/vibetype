@@ -1,3 +1,14 @@
+## [18.4.0](https://github.com/maevsi/vibetype/compare/18.3.0...18.4.0) (2026-11-30)
+
+### Features
+
+* **guest:** offer an account after accepting ([#2950](https://github.com/maevsi/vibetype/issues/2950)) ([2f7a6a8](https://github.com/maevsi/vibetype/commit/2f7a6a8a16344b2d1ad587a4f7cb6349e5a6cc12))
+
+### Bug Fixes
+
+* **event:** match the location display of the guest page ([#2948](https://github.com/maevsi/vibetype/issues/2948)) ([3890401](https://github.com/maevsi/vibetype/commit/3890401e01c6488940c83cb862c7f5c17a7e78a0))
+* **prose:** follow design system typography ([#2949](https://github.com/maevsi/vibetype/issues/2949)) ([d710120](https://github.com/maevsi/vibetype/commit/d7101208a124b10c0ab3b4a6f8ec9a884d10cb1f))
+
 ## [18.3.0](https://github.com/maevsi/vibetype/compare/18.2.0...18.3.0) (2026-11-30)
 
 ### Features
