@@ -426,6 +426,11 @@
                 </AppButton>
               </div>
             </AppCard>
+            <GuestClaimCard
+              v-if="isClaimCardShown"
+              :guest-id="guest.rowId"
+              :has-account="!!contactAccount"
+            />
             <AppCard v-if="eventDescriptionHtml">
               <LayoutProse class="w-full">
                 <AppHtml :html="eventDescriptionHtml" />
@@ -945,6 +950,13 @@ const isCompanionSectionShown = computed(
 )
 const contact = computed(() => guest.value?.contactByContactId)
 const contactAccount = computed(() => contact.value?.accountByAccountId)
+// only once the guest said yes, so nothing competes with the answer itself
+const isClaimCardShown = computed(
+  () =>
+    !store.signedInAccountId &&
+    !!guest.value &&
+    getGuestFeedback(guest.value) === InvitationFeedback.Accepted,
+)
 const contactName = computed(() =>
   contact.value
     ? getContactName({ account: contactAccount.value, contact: contact.value })
