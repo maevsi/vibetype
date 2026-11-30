@@ -1,3 +1,57 @@
+## [18.0.0](https://github.com/maevsi/vibetype/compare/17.68.1...18.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** show attending guests on event cards (#2920)
+* **guest:** request additional guests (#2889)
+* **contact:** allow merge (#2882)
+* **contact:** store several email addresses (#2880)
+* **guest:** add reason to feedback (#2868)
+* **event:** add feedback deadline (#2860)
+* **guest:** let organizers override feedback (#2857)
+* **contact:** add groups (#2856)
+* **event:** add scheduled publication and drop the unlisted visibility (#2832)
+* **nfc:** bind attendance tags to their serial number (#2802)
+* **event:** let accounts join public events (#2783)
+* **account:** show the display name (#2748)
+* **event:** list attended events (#2758)
+* **event:** list invitations (#2747)
+* **event:** add cover images (#2707)
+* **event:** filter ended events via the backend condition instead of client-side (#2648)
+* **i18n:** read the account language from the session token (#2635)
+* **notification:** acknowledge over the database connection (#2603)
+
+### Features
+
+* **account:** show the display name ([#2748](https://github.com/maevsi/vibetype/issues/2748)) ([b0f3d74](https://github.com/maevsi/vibetype/commit/b0f3d741d0e919cf9d5ad18a62c7385087658893))
+* **attendance:** open the own attendance from a scanned tag ([#2801](https://github.com/maevsi/vibetype/issues/2801)) ([12caf9b](https://github.com/maevsi/vibetype/commit/12caf9b810c43e05d9ad628f025c080925b0b1d5))
+* **contact:** add groups ([#2856](https://github.com/maevsi/vibetype/issues/2856)) ([9e2567f](https://github.com/maevsi/vibetype/commit/9e2567fd32d9c5e99241aec57fa26269a5d39421))
+* **contact:** allow merge ([#2882](https://github.com/maevsi/vibetype/issues/2882)) ([2766bd3](https://github.com/maevsi/vibetype/commit/2766bd3e3f8bb844234edae730bfff5093280cfd))
+* **contact:** ease selecting many contacts ([#2884](https://github.com/maevsi/vibetype/issues/2884)) ([276c8e5](https://github.com/maevsi/vibetype/commit/276c8e5d3c857347863ddec883804ae44bde1285))
+* **contact:** import through the device picker where available ([#2885](https://github.com/maevsi/vibetype/issues/2885)) ([ac58fd3](https://github.com/maevsi/vibetype/commit/ac58fd34320005c6a6392a46dff48944d8c98eba))
+* **contact:** store several email addresses ([#2880](https://github.com/maevsi/vibetype/issues/2880)) ([0f3df2a](https://github.com/maevsi/vibetype/commit/0f3df2a798629209cdf42f964095c654e72bd688))
+* **event:** add cover images ([#2707](https://github.com/maevsi/vibetype/issues/2707)) ([0e4f138](https://github.com/maevsi/vibetype/commit/0e4f138cebaf4ecb1f1f3bb6d5c8f51a5225df1b))
+* **event:** add feedback deadline ([#2860](https://github.com/maevsi/vibetype/issues/2860)) ([ccc97e3](https://github.com/maevsi/vibetype/commit/ccc97e3f36dfe260deda784ea324f0fbe9811790))
+* **event:** add scheduled publication and drop the unlisted visibility ([#2832](https://github.com/maevsi/vibetype/issues/2832)) ([e9b624c](https://github.com/maevsi/vibetype/commit/e9b624c83c13443ee2c173bf8ae110f2794bc31c))
+* **event:** filter ended events via the backend condition instead of client-side ([#2648](https://github.com/maevsi/vibetype/issues/2648)) ([8bebe71](https://github.com/maevsi/vibetype/commit/8bebe7124dbe7c24d3a65f9578988417400c63fe))
+* **event:** let accounts join public events ([#2783](https://github.com/maevsi/vibetype/issues/2783)) ([a9d5d36](https://github.com/maevsi/vibetype/commit/a9d5d36dfe100fd5c4fd6ed5a40b9254ed6dc3f6))
+* **event:** list attended events ([#2758](https://github.com/maevsi/vibetype/issues/2758)) ([7f1cb11](https://github.com/maevsi/vibetype/commit/7f1cb11608cef895fa8623c4733197bda2b93851))
+* **event:** list invitations ([#2747](https://github.com/maevsi/vibetype/issues/2747)) ([c335cb2](https://github.com/maevsi/vibetype/commit/c335cb20870d553fecf1933e995a4637a9caaeda))
+* **event:** show attending guests on event cards ([#2920](https://github.com/maevsi/vibetype/issues/2920)) ([a47d57c](https://github.com/maevsi/vibetype/commit/a47d57c95d81f6e30a0d2ba96f55dd2ae5337289))
+* **guest:** add reason to feedback ([#2868](https://github.com/maevsi/vibetype/issues/2868)) ([7bba892](https://github.com/maevsi/vibetype/commit/7bba8927f4e4d7a822a03e930419f03c502b41dd))
+* **guest:** let organizers override feedback ([#2857](https://github.com/maevsi/vibetype/issues/2857)) ([26b893f](https://github.com/maevsi/vibetype/commit/26b893f467e052782d2571dd435253a40cb99303))
+* **guest:** request additional guests ([#2889](https://github.com/maevsi/vibetype/issues/2889)) ([b6c7936](https://github.com/maevsi/vibetype/commit/b6c793626e6d5e04254dc864eccbd795da38cf6e))
+* **nfc:** bind attendance tags to their serial number ([#2802](https://github.com/maevsi/vibetype/issues/2802)) ([955e118](https://github.com/maevsi/vibetype/commit/955e1187a21d9a512872644e4643d461c17cc2bf))
+
+### Bug Fixes
+
+* **i18n:** open the root in the account language on the first load ([#2637](https://github.com/maevsi/vibetype/issues/2637)) ([a39ff77](https://github.com/maevsi/vibetype/commit/a39ff77f7fdaffba44c04f67111c4c84a96193f0))
+* **notification:** acknowledge over the database connection ([#2603](https://github.com/maevsi/vibetype/issues/2603)) ([5928ea5](https://github.com/maevsi/vibetype/commit/5928ea5ccf7c9c60d29a919f4bb942a2de9ab77f))
+
+### Performance Improvements
+
+* **i18n:** read the account language from the session token ([#2635](https://github.com/maevsi/vibetype/issues/2635)) ([a5efeb9](https://github.com/maevsi/vibetype/commit/a5efeb963ee923c86487b005ae69a73bcaef2f21))
+
 ## [18.0.0-beta.30](https://github.com/maevsi/vibetype/compare/18.0.0-beta.29...18.0.0-beta.30) (2026-11-30)
 
 ### Features
