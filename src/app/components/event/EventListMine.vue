@@ -145,6 +145,18 @@ const queryEvents = graphql(`
             id
           }
         }
+        eventUploadsByEventId {
+          nodes {
+            id
+            isHeaderImage
+            rowId
+            uploadByUploadId {
+              id
+              rowId
+              storageKey
+            }
+          }
+        }
         guestCountAccepted
         guestsByEventId(first: 1) {
           nodes {
@@ -220,6 +232,18 @@ const querySaved = graphql(`
                 name
               }
               id
+            }
+          }
+          eventUploadsByEventId {
+            nodes {
+              id
+              isHeaderImage
+              rowId
+              uploadByUploadId {
+                id
+                rowId
+                storageKey
+              }
             }
           }
           guestCountAccepted

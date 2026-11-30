@@ -1411,6 +1411,18 @@ export type EventListMineEventsQuery = {
           } | null
         }>
       }
+      readonly eventUploadsByEventId: {
+        readonly nodes: ReadonlyArray<{
+          readonly id: string
+          readonly isHeaderImage: boolean | null
+          readonly rowId: string
+          readonly uploadByUploadId: {
+            readonly id: string
+            readonly rowId: string
+            readonly storageKey: string | null
+          } | null
+        }>
+      }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
           readonly id: string
@@ -1484,6 +1496,18 @@ export type EventListMineSavedQuery = {
             readonly eventFormatByFormatId: {
               readonly id: string
               readonly name: string
+            } | null
+          }>
+        }
+        readonly eventUploadsByEventId: {
+          readonly nodes: ReadonlyArray<{
+            readonly id: string
+            readonly isHeaderImage: boolean | null
+            readonly rowId: string
+            readonly uploadByUploadId: {
+              readonly id: string
+              readonly rowId: string
+              readonly storageKey: string | null
             } | null
           }>
         }
@@ -5922,6 +5946,69 @@ export const EventListMineEventsDocument = {
                       },
                       {
                         kind: 'Field',
+                        name: { kind: 'Name', value: 'eventUploadsByEventId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'isHeaderImage',
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'uploadByUploadId',
+                                    },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'rowId',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'storageKey',
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
                         name: { kind: 'Name', value: 'guestCountAccepted' },
                       },
                       {
@@ -6352,6 +6439,78 @@ export const EventListMineSavedDocument = {
                                         {
                                           kind: 'Field',
                                           name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: {
+                                kind: 'Name',
+                                value: 'eventUploadsByEventId',
+                              },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'nodes' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'isHeaderImage',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'rowId',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'uploadByUploadId',
+                                          },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'id',
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'rowId',
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'storageKey',
+                                                },
+                                              },
+                                            ],
+                                          },
                                         },
                                       ],
                                     },
