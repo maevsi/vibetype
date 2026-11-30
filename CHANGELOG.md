@@ -1,3 +1,17 @@
+## [18.1.0](https://github.com/maevsi/vibetype/compare/18.0.0...18.1.0) (2026-11-30)
+
+### Features
+
+* **guest:** merge response, additional guests, and note into one card ([#2944](https://github.com/maevsi/vibetype/issues/2944)) ([9f75168](https://github.com/maevsi/vibetype/commit/9f75168581b60ee73bf1e174cca16b1466003042))
+* **upload:** allow free cropping of header images ([#2943](https://github.com/maevsi/vibetype/issues/2943)) ([7364cc9](https://github.com/maevsi/vibetype/commit/7364cc98b4e3da8e503003e8930c043d594c7b08))
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#2938](https://github.com/maevsi/vibetype/issues/2938)) ([33e8cc2](https://github.com/maevsi/vibetype/commit/33e8cc2d4f5d65a8229b6e576725e44c6e543e7a))
+* **deps:** update all non-major dependencies ([#2940](https://github.com/maevsi/vibetype/issues/2940)) ([c2d7cf0](https://github.com/maevsi/vibetype/commit/c2d7cf0fbc37ce6733c230c6dd455952b29810b6))
+* **event:** show header images in your own and saved events ([#2945](https://github.com/maevsi/vibetype/issues/2945)) ([8aa730c](https://github.com/maevsi/vibetype/commit/8aa730cddd174ac879582230d6035386cc69b719))
+* **og-image:** use event header image ([#2942](https://github.com/maevsi/vibetype/issues/2942)) ([f59f7e4](https://github.com/maevsi/vibetype/commit/f59f7e410869773cea6e282c4a669b182c59280a))
+
 ## [18.0.0](https://github.com/maevsi/vibetype/compare/17.68.1...18.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES
