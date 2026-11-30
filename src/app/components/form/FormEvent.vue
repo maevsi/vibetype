@@ -683,7 +683,6 @@
     </form>
     <ModalUploadSelection
       v-model="isModalUploadSelectionOpen"
-      :aspect-ratio="3 / 2"
       @select="onHeaderImageSelect"
     >
       <template #header>{{ t('headerImageSelect') }}</template>

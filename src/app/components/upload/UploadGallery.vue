@@ -99,7 +99,6 @@
         :default-size="({ imageSize }: { imageSize: Size }) => imageSize"
         :init-stretcher
         :src="fileSelectedUrl"
-        :stencil-props="{ aspectRatio }"
       />
       <AppAlert v-if="uploadSubmitErrors" class="mb-4" variant="error">
         <AppSpanList :span="uploadSubmitErrors" />
@@ -136,12 +135,7 @@ import { useMutation } from '@urql/vue'
 import { graphql } from '~~/gql/generated'
 import type { AllUploadsQueryVariables } from '~~/gql/generated/graphql'
 
-const {
-  aspectRatio = undefined,
-  isReadonly,
-  isSelectable,
-} = defineProps<{
-  aspectRatio?: number
+const { isReadonly, isSelectable } = defineProps<{
   isReadonly?: boolean
   isSelectable?: boolean
 }>()

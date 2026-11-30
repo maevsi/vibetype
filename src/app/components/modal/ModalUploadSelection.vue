@@ -5,12 +5,7 @@
     direction="right"
     @close="selectedUploadId = undefined"
   >
-    <LazyUploadGallery
-      :aspect-ratio
-      is-readonly
-      is-selectable
-      @selection="onSelection"
-    />
+    <LazyUploadGallery is-readonly is-selectable @selection="onSelection" />
     <template #title>
       <slot name="header">{{ t('header') }}</slot>
     </template>
@@ -30,10 +25,6 @@
 </template>
 
 <script setup lang="ts">
-const { aspectRatio = undefined } = defineProps<{
-  aspectRatio?: number
-}>()
-
 const emit = defineEmits<{
   select: [uploadId?: string | null, storageKey?: string | null]
 }>()
