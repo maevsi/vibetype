@@ -98,10 +98,11 @@ collect() {
 
   # The stage is what users can reach now, so it is checked against today's state, not against `until`.
   # Production runs the image tag pinned in the stack repository's compose file named after each repository.
+  # The tag stops at an `@sha256:` digest, which is no ref the compare API resolves.
   local -A live latest
   for repo in $repos; do
     live[$repo]=$(gh api "repos/$ORG/stack/contents/src/production/$repo/compose.yaml" -H 'accept: application/vnd.github.raw' 2>/dev/null \
-      | sed -nE "s|^[[:space:]]*image:[[:space:]]*ghcr\.io/$ORG/$repo:([^[:space:]]+).*|\1|p" | head -n 1) || true
+      | sed -nE "s|^[[:space:]]*image:[[:space:]]*ghcr\.io/$ORG/$repo:([^[:space:]@]+).*|\1|p" | head -n 1) || true
     latest[$repo]=$(gh api "repos/$ORG/$repo/releases/latest" --jq .tag_name 2>/dev/null) || true
   done
   jq -r '.prs[] | [.repo, .base, .default_branch, .sha] | @tsv' "$tmp/prs.json" \
