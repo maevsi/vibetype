@@ -319,8 +319,7 @@ const editor = useEditor({
   editorProps: {
     attributes: {
       'aria-label': ariaLabel,
-      class:
-        'min-h-28 flex-1 px-6 py-4 text-body placeholder-fg-3 outline-none',
+      class: 'prose min-h-28 flex-1 px-6 py-4 placeholder-fg-3 outline-none',
     },
   },
   extensions: [
