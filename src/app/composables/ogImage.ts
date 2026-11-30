@@ -7,12 +7,19 @@ export const defineEventOgImage = ({
     accountByCreatedBy?: { username: string } | null
     addressByAddressId?: { name: string } | null
     description?: string | null
+    eventUploadsByEventId?: Parameters<
+      typeof getEventHeaderImageStorageKey
+    >[0]['eventUploadsByEventId']
     name: string
     start?: string | null
   } | null
 }) => {
   const { locale } = useI18n()
   const timeZone = useTimeZone()
+  const TUSD_FILES_URL = useTusdFilesUrl()
+  const headerImageStorageKey = event
+    ? getEventHeaderImageStorageKey(event)
+    : undefined
 
   defineOgImage(
     'Event.takumi',
@@ -25,7 +32,9 @@ export const defineEventOgImage = ({
                 isLastWordIncluded: true,
               })
             : undefined,
-          image: `/assets/static/images/event/${getHeroImageName(event.name)}.jpg`,
+          image: headerImageStorageKey
+            ? TUSD_FILES_URL + headerImageStorageKey
+            : `/assets/static/images/event/${getHeroImageName(event.name)}.jpg`,
           locale: locale.value,
           location: event.addressByAddressId?.name,
           start: event.start || undefined,
