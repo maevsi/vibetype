@@ -377,14 +377,24 @@
                       {{ guest.feedbackReason }}
                     </p>
                   </div>
-                  <AppButton
-                    :aria-label="t('feedbackReasonEdit')"
-                    size="none"
-                    variant="tertiary"
-                    @click="feedbackReasonEdit"
-                  >
-                    <AppIconPencil />
-                  </AppButton>
+                  <div class="flex shrink-0 items-center gap-4">
+                    <AppButton
+                      :aria-label="t('feedbackReasonEdit')"
+                      size="none"
+                      variant="tertiary"
+                      @click="feedbackReasonEdit"
+                    >
+                      <AppIconPencil />
+                    </AppButton>
+                    <AppButton
+                      :aria-label="t('feedbackReasonDelete')"
+                      size="none"
+                      variant="tertiary-critical"
+                      @click="feedbackReasonDelete"
+                    >
+                      <AppIconTrash />
+                    </AppButton>
+                  </div>
                 </div>
                 <AppButton
                   v-else
@@ -722,6 +732,23 @@ const feedbackReasonSave = async () => {
     isUpdatingFeedbackReason.value = false
   }
 }
+// one tap clears the note, and the toast's undo restores it in case the tap
+// was a mistake
+const feedbackReasonDelete = async () => {
+  if (!guest.value?.feedbackReason) return
+
+  const { feedbackReason, rowId } = guest.value
+
+  if (!(await update(rowId, { feedbackReason: null }, { isToastShown: false })))
+    return
+
+  toast.success(t('feedbackReasonDeleted'), {
+    action: {
+      label: t('feedbackReasonRestore'),
+      onClick: () => update(rowId, { feedbackReason }),
+    },
+  })
+}
 const { $csrfFetch } = useNuxtApp()
 const downloadIcal = async () => {
   if (!event.value) return
@@ -830,7 +857,11 @@ const qrCodeShow = () => {
   isDrawerGuestQrCodeOpen.value = true
 }
 const alertErrorDetails = useAlertErrorDetails()
-const update = async (id: string, guestPatch: GuestPatch) => {
+const update = async (
+  id: string,
+  guestPatch: GuestPatch,
+  { isToastShown = true } = {},
+) => {
   const result = await updateGuestByRowIdMutation.executeMutation({
     input: { rowId: id, guestPatch },
   })
@@ -848,7 +879,7 @@ const update = async (id: string, guestPatch: GuestPatch) => {
 
   if (!getResultData(result)) return false
 
-  toast.success(t('success'))
+  if (isToastShown) toast.success(t('success'))
   return true
 }
 
@@ -961,8 +992,11 @@ de:
   feedbackDeadline: Rückmeldung bis {date}
   feedbackReasonAdd: Notiz für {name} hinzufügen
   feedbackReasonCancel: Abbrechen
+  feedbackReasonDelete: Notiz löschen
+  feedbackReasonDeleted: Deine Notiz wurde gelöscht.
   feedbackReasonEdit: Notiz bearbeiten
   feedbackReasonLabel: Notiz für {name}
+  feedbackReasonRestore: Rückgängig
   feedbackReasonSave: Notiz speichern
   feedbackReasonTitle: Deine Notiz für {name}
   googleCalendarAdd: Zu Google Kalender hinzufügen
@@ -1010,8 +1044,11 @@ en:
   feedbackDeadline: Respond by {date}
   feedbackReasonAdd: Add a note for {name}
   feedbackReasonCancel: Cancel
+  feedbackReasonDelete: Delete note
+  feedbackReasonDeleted: Your note was deleted.
   feedbackReasonEdit: Edit note
   feedbackReasonLabel: Note for {name}
+  feedbackReasonRestore: Undo
   feedbackReasonSave: Save note
   feedbackReasonTitle: Your note for {name}
   googleCalendarAdd: Add to Google Calendar
