@@ -425,6 +425,7 @@ defineOgImage(
   'Person.takumi',
   {
     description: accountDescription,
+    displayName: accountDisplayName,
     image: accountProfilePictureUrl,
     username: route.params.username,
   },
