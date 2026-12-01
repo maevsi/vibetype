@@ -194,31 +194,56 @@ const onClick = async () => {
   const attendanceId = result?.data?.createAttendance?.attendance?.rowId
   if (!attendanceId) return
 
+  const writeUrl = `https://${siteUrl.host}${localePath({
+    name: 'attendance-view-id',
+    params: { id: attendanceId },
+  })}`
+
+  if (isNfcApp()) {
+    // the app loads this page again with the answer, which needs the attendance to store the serial number for
+    const returnUrl = new URL(window.location.href)
+    returnUrl.searchParams.set('attendance', attendanceId)
+    window.location.href = nfcAppUrl({
+      returnUrl: returnUrl.toString(),
+      writeUrl,
+    })
+    return
+  }
+
   const tag = await writeTag({
-    records: [
-      {
-        recordType: 'url',
-        data: `https://${siteUrl.host}${localePath({
-          name: 'attendance-view-id',
-          params: { id: attendanceId },
-        })}`,
-      },
-    ],
+    records: [{ recordType: 'url', data: writeUrl }],
   })
   if (!tag?.serialNumber) return
 
-  await executeUrqlRequest({
-    errorMessageI18n: t('errorTagSerialNumberSave'),
-    request: tagSerialNumberUpdateMutation.executeMutation({
-      id: attendanceId,
-      attendancePatch: { tagSerialNumber: tag.serialNumber },
-    }),
+  await tagSerialNumberSave({
+    attendanceId,
+    serialNumber: tag.serialNumber,
   })
 }
 
+const tagSerialNumberSave = ({
+  attendanceId,
+  serialNumber,
+}: {
+  attendanceId: string
+  serialNumber: string
+}) =>
+  executeUrqlRequest({
+    errorMessageI18n: t('errorTagSerialNumberSave'),
+    request: tagSerialNumberUpdateMutation.executeMutation({
+      id: attendanceId,
+      attendancePatch: { tagSerialNumber: serialNumber },
+    }),
+  })
+
 // nfc
+const { isAndroid } = usePlatform()
+// browsers other than Chrome lack Web NFC, which the Android app makes up for with a screen of its own
+const isNfcApp = () => !('NDEFReader' in window) && !!isAndroid
 const isNfcWritableErrorMessage = ref<string>()
 const checkWriteTag = async () => {
+  if (isNfcApp()) return
+
   if (!('NDEFReader' in window)) {
     return Promise.reject(
       Error(
@@ -269,26 +294,10 @@ const writeTag = async (data: NDEFMessageSource) => {
     return { serialNumber }
   } catch (error) {
     if (error instanceof DOMException) {
-      let errorMessage: string = error.message
-
-      if (error.name === 'AbortError') {
-        errorMessage = t('errorNfcAbort', {
-          hintTryAgain: t('hintTryAgain'),
-        }) as string
-      } else if (error.name === 'NotAllowedError') {
-        errorMessage = t('errorNfcNotAllowed', {
-          hintBrowserSettings: t('hintBrowserSettings'),
-        }) as string
-      } else if (error.name === 'NotSupportedError') {
-        errorMessage = t('errorNfcNotSupported') as string
-      } else if (error.name === 'NotReadableError') {
-        errorMessage = t('errorNfcNotReadable') as string
-      } else if (error.name === 'NetworkError') {
-        errorMessage = t('errorNfcNetwork', {
-          hintTryAgain: t('hintTryAgain'),
-        }) as string
-      }
-
+      const errorMessage = nfcErrorMessage({
+        message: error.message,
+        name: error.name,
+      })
       toast.warning(t('globalError'), {
         description: errorMessage,
       })
@@ -300,6 +309,51 @@ const writeTag = async (data: NDEFMessageSource) => {
     controller.abort()
   }
 }
+const nfcErrorMessage = ({
+  message,
+  name,
+}: {
+  message: string
+  name: string
+}): string => {
+  switch (name) {
+    case 'AbortError':
+      return t('errorNfcAbort', { hintTryAgain: t('hintTryAgain') })
+    case 'NetworkError':
+      return t('errorNfcNetwork', { hintTryAgain: t('hintTryAgain') })
+    case 'NotAllowedError':
+      return t('errorNfcNotAllowed', {
+        hintBrowserSettings: t('hintBrowserSettings'),
+      })
+    case 'NotReadableError':
+      return t('errorNfcNotReadable')
+    case 'NotSupportedError':
+      return t('errorNfcNotSupported')
+    default:
+      return message
+  }
+}
+// the answer of the app's NFC screen, see `isNfcApp`
+onMounted(async () => {
+  const { attendance, nfcError, nfcSerialNumber, ...query } = route.query
+  if (typeof attendance !== 'string') return
+
+  await navigateTo({ query }, { replace: true })
+
+  if (typeof nfcError === 'string') {
+    toast.warning(t('globalError'), {
+      description: nfcErrorMessage({ message: nfcError, name: nfcError }),
+    })
+    return
+  }
+  if (typeof nfcSerialNumber !== 'string') return
+
+  toast.success(t('successWrite'))
+  await tagSerialNumberSave({
+    attendanceId: attendance,
+    serialNumber: nfcSerialNumber,
+  })
+})
 const isNfcError = computed(() => {
   return !!(
     isNfcWritableErrorMessage.value &&
