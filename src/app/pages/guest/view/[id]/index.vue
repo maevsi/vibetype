@@ -480,15 +480,19 @@
               >
                 {{ feedbackHintText }}
               </p>
-              <!-- changing an answer offers only the other one, so the buttons never have to show which is current -->
+              <!-- changing an answer offers only the other one, so the buttons never have to show which is current; back takes the current answer's place, so decline stays left and accept right -->
               <div v-if="isFeedbackChoiceShown" class="grid grid-cols-2 gap-2">
                 <AppButton
                   v-if="isFeedbackChanging"
-                  :aria-label="t('cancel')"
+                  :aria-label="t('back')"
+                  :class="{
+                    'order-last':
+                      feedbackEffective === InvitationFeedback.Accepted,
+                  }"
                   variant="ghost"
                   @click="isFeedbackChanging = false"
                 >
-                  {{ t('cancel') }}
+                  {{ t('back') }}
                 </AppButton>
                 <AppButton
                   v-if="feedbackEffective !== InvitationFeedback.Canceled"
@@ -1190,9 +1194,9 @@ defineEventOgImage({ alt: t('ogImageAlt'), event: event.value })
 <i18n lang="yaml">
 de:
   aboutTitle: Über die Veranstaltung
+  back: Zurück
   calendarAdd: Zum Kalender hinzufügen
   calendarAddShort: Hinzufügen
-  cancel: Abbrechen
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} bestätigt'
   companionCountLower: 'Ohne weitere Gäste kommen | Auf +1 reduzieren | Auf +{count} reduzieren'
@@ -1262,9 +1266,9 @@ de:
   timeStart: '{start} · {relative}'
 en:
   aboutTitle: About
+  back: Back
   calendarAdd: Add to calendar
   calendarAddShort: Add
-  cancel: Cancel
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} approved'
   companionCountLower: 'Come without additional guests | Lower to +1 | Lower to +{count}'
