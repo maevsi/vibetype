@@ -56,7 +56,8 @@ if (isApp) {
       )
     }
 
-    if (os.is('iOS')) {
+    // only the client can tell an iPad, which reports itself as a Mac
+    if (os.is('iOS') || (import.meta.client && getIsIos(navigator))) {
       await navigateTo('https://apps.apple.com/us/app/vibetype/id6473071992', {
         external: true,
         replace: true,
