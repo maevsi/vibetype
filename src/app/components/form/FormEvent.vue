@@ -1839,7 +1839,7 @@ de:
   eventUpdate: Änderungen speichern
   eventUpdateSuccess: Aktualisiert
   feedbackDeadline: Rückmeldefrist
-  feedbackDeadlineHint: Danach können Gäste ihre Rückmeldung nicht mehr ändern.
+  feedbackDeadlineHint: Ab diesem Zeitpunkt können Gäste ihre Rückmeldung nicht mehr ändern.
   formats: Formate
   headerImage: Titelbild
   headerImageNone: Kein Titelbild ausgewählt
@@ -1909,7 +1909,7 @@ en:
   eventUpdate: Save changes
   eventUpdateSuccess: Updated
   feedbackDeadline: RSVP deadline
-  feedbackDeadlineHint: Guests can no longer change their response after this point.
+  feedbackDeadlineHint: From this point in time on, guests can no longer change their response.
   formats: Formats
   headerImage: Cover image
   headerImageNone: No cover image selected
