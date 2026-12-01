@@ -92,7 +92,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emit)
 const calendarDateToday = today(getLocalTimeZone())
 const placeholder = useVModel(props, 'modelValue', emit, {
   passive: false,
-  defaultValue: calendarDateToday,
+  defaultValue: props.placeholder ?? calendarDateToday,
 }) as Ref<DateValue>
 
 const { locale, t } = useI18n()
