@@ -1,3 +1,14 @@
+## [19.3.0](https://github.com/maevsi/vibetype/compare/19.2.2...19.3.0) (2026-12-01)
+
+### Features
+
+* **event:** add the end and rsvp deadline on demand ([#2978](https://github.com/maevsi/vibetype/issues/2978)) ([32dfc06](https://github.com/maevsi/vibetype/commit/32dfc066f9928580fb40a14a6a0e2bf7dffb4919))
+
+### Bug Fixes
+
+* **event:** align the form's editors and date inputs with the other inputs ([#2979](https://github.com/maevsi/vibetype/issues/2979)) ([b7a237f](https://github.com/maevsi/vibetype/commit/b7a237f7bfa04ec8b33a47f68ea80818de1409fa))
+* **event:** clarify empty date fields and make the end clearable ([#2977](https://github.com/maevsi/vibetype/issues/2977)) ([95811f4](https://github.com/maevsi/vibetype/commit/95811f44755713874657752e47d34485fcfd8e45))
+
 ## [19.2.2](https://github.com/maevsi/vibetype/compare/19.2.1...19.2.2) (2026-12-01)
 
 ### Bug Fixes
