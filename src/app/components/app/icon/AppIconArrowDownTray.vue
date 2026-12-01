@@ -1,5 +1,8 @@
 <template>
-  <AppIcon v-slot="attributes">
+  <AppIcon
+    v-slot="attributes"
+    class="motion-safe:group-hover/button:translate-y-0.5"
+  >
     <IHeroiconsArrowDownTray v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>

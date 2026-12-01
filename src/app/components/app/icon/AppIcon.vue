@@ -1,7 +1,12 @@
 <template>
   <slot
     v-bind="$attrs"
-    :class="cn('size-6', classProps)"
+    :class="
+      cn(
+        'size-6 transition duration-200 ease-out motion-safe:group-active/button:scale-90',
+        classProps,
+      )
+    "
     role="graphics-symbol img"
     :title
   />
