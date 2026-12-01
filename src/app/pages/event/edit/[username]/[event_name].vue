@@ -109,16 +109,19 @@ const event = computed(() => account.value?.eventsByCreatedBy.nodes[0])
 
 // page
 const { t } = useI18n()
-const title = computed(() => {
-  if (api.value.isFetching && !event.value) return t('globalLoading')
+useAppErrorWatch(() => {
+  if (api.value.isFetching && !event.value) return
   if (!event.value) {
-    showAppError({
+    return {
       data: { vibetype: t('errorEventMissing') },
       message: 'Event unavailable',
       status: 404,
-    })
-    return
+    }
   }
+})
+const title = computed(() => {
+  if (api.value.isFetching && !event.value) return t('globalLoading')
+  if (!event.value) return
 
   return `${t('title')} · ${event.value.name}`
 })

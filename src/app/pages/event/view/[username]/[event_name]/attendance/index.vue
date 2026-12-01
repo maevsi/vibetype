@@ -96,27 +96,29 @@ const account = computed(() => api.value.data.accountByUsername)
 const event = computed(() => account.value?.eventsByCreatedBy.nodes[0])
 
 // page
-const title = computed(() => {
-  if (api.value.isFetching && !event.value) return t('globalLoading')
+useAppErrorWatch(() => {
+  if (api.value.isFetching && !event.value) return
   if (
     store.signedInUsername &&
     route.params.username !== store.signedInUsername
   ) {
-    showAppError({
+    return {
       data: { vibetype: t('errorPermissionDenied') },
       message: 'Permission denied',
       status: 403,
-    })
-    return
+    }
   }
   if (!event.value) {
-    showAppError({
+    return {
       data: { vibetype: t('errorEventMissing') },
       message: 'Event unavailable',
       status: 404,
-    })
-    return
+    }
   }
+})
+const title = computed(() => {
+  if (api.value.isFetching && !event.value) return t('globalLoading')
+  if (!event.value) return
 
   return `${t('title')} · ${event.value.name}`
 })
