@@ -1,3 +1,13 @@
+## [18.5.0](https://github.com/maevsi/vibetype/compare/18.4.0...18.5.0) (2026-12-01)
+
+### Features
+
+* **guest:** use share and colored icons in the guest list ([#2951](https://github.com/maevsi/vibetype/issues/2951)) ([803de60](https://github.com/maevsi/vibetype/commit/803de60c35995d828813290eec47d031b5687573))
+
+### Bug Fixes
+
+* **event:** place the address directly above the map ([#2952](https://github.com/maevsi/vibetype/issues/2952)) ([2d5d829](https://github.com/maevsi/vibetype/commit/2d5d82928ed0749b1d5ca3e64c7d9f8f82fc109c))
+
 ## [18.4.0](https://github.com/maevsi/vibetype/compare/18.3.0...18.4.0) (2026-11-30)
 
 ### Features
