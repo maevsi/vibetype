@@ -4127,6 +4127,8 @@ export enum EventCategoryOrderBy {
 export type EventCondition = {
   /** Checks for equality with the object’s `addressId` field. */
   readonly addressId?: InputMaybe<Scalars['UUID']['input']>
+  /** Events in at least one of these categories. An empty list matches every event. */
+  readonly categoryIds?: InputMaybe<ReadonlyArray<Scalars['UUID']['input']>>
   /** Checks for equality with the object’s `createdBy` field. */
   readonly createdBy?: InputMaybe<Scalars['UUID']['input']>
   /** Events ending before this instant, exclusive, where an event without an end ends at its start. */
