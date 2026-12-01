@@ -171,22 +171,17 @@
           </Field>
         </form.Field>
         <form.Field v-slot="{ field }" name="end">
-          <Field class="flex flex-col">
+          <Field v-if="field.state.value" class="flex flex-col">
             <FieldLabel for="button-end">{{ t('end') }}</FieldLabel>
             <FieldContent class="flex-row gap-2">
               <Popover>
                 <PopoverTrigger as-child>
                   <Button
                     id="button-end"
-                    :class="
-                      cn(
-                        'min-w-0 flex-1 justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
-                      )
-                    "
+                    class="min-w-0 flex-1 justify-start text-start font-normal"
                     variant="outline"
                   >
-                    {{ dateTimeFormatter(field.state.value) ?? t('endNone') }}
+                    {{ dateTimeFormatter(field.state.value) }}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent class="w-auto p-0">
@@ -225,12 +220,11 @@
                 </PopoverContent>
               </Popover>
               <Button
-                v-if="field.state.value"
                 :aria-label="t('endClear')"
                 size="icon"
                 type="button"
                 variant="ghost"
-                @click="field.handleChange('')"
+                @click="removeDateTime(field, 'button-end-add')"
               >
                 <AppIconClose />
               </Button>
@@ -240,9 +234,20 @@
               :errors="field.state.meta.errors"
             />
           </Field>
+          <Button
+            v-else
+            id="button-end-add"
+            class="self-start"
+            type="button"
+            variant="ghost"
+            @click="addDateTime(field, 'button-end')"
+          >
+            <AppIconAdd />
+            {{ t('endAdd') }}
+          </Button>
         </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
-          <Field class="flex flex-col">
+          <Field v-if="field.state.value" class="flex flex-col">
             <FieldLabel for="button-feedbackDeadline">{{
               t('feedbackDeadline')
             }}</FieldLabel>
@@ -251,18 +256,10 @@
                 <PopoverTrigger as-child>
                   <Button
                     id="button-feedbackDeadline"
-                    :class="
-                      cn(
-                        'min-w-0 flex-1 justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
-                      )
-                    "
+                    class="min-w-0 flex-1 justify-start text-start font-normal"
                     variant="outline"
                   >
-                    {{
-                      dateTimeFormatter(field.state.value) ??
-                      t('feedbackDeadlineNone')
-                    }}
+                    {{ dateTimeFormatter(field.state.value) }}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent class="w-auto p-0">
@@ -301,12 +298,11 @@
                 </PopoverContent>
               </Popover>
               <Button
-                v-if="field.state.value"
                 :aria-label="t('feedbackDeadlineClear')"
                 size="icon"
                 type="button"
                 variant="ghost"
-                @click="field.handleChange('')"
+                @click="removeDateTime(field, 'button-feedbackDeadline-add')"
               >
                 <AppIconClose />
               </Button>
@@ -317,6 +313,17 @@
             />
             <FieldDescription>{{ t('feedbackDeadlineHint') }}</FieldDescription>
           </Field>
+          <Button
+            v-else
+            id="button-feedbackDeadline-add"
+            class="self-start"
+            type="button"
+            variant="ghost"
+            @click="addDateTime(field, 'button-feedbackDeadline')"
+          >
+            <AppIconAdd />
+            {{ t('feedbackDeadlineAdd') }}
+          </Button>
         </form.Field>
         <form.Field v-slot="{ field: isInPersonField }" name="isInPerson">
           <form.Field v-slot="{ field: isRemoteField }" name="isRemote">
@@ -1841,6 +1848,20 @@ const getDateTimeDefault = (name: string) => {
     .add({ hours: 1 })
     .set({ minute: 0, second: 0, millisecond: 0 })
 }
+// the add and remove buttons swap places with the picker, so focus moves to
+// whichever replaced the button that was clicked instead of being lost
+const addDateTime = async (field: AnyFieldApi, focusId: string) => {
+  field.handleChange(
+    toDate(getDateTimeDefault(field.name), getLocalTimeZone()).toISOString(),
+  )
+  await nextTick()
+  document.getElementById(focusId)?.focus()
+}
+const removeDateTime = async (field: AnyFieldApi, focusId: string) => {
+  field.handleChange('')
+  await nextTick()
+  document.getElementById(focusId)?.focus()
+}
 const isWarningStartPastShown = computed(() => {
   const start = form.getFieldValue('start')
   return !!start && new Date(start) < now.value
@@ -1871,16 +1892,16 @@ de:
   dateTimePlaceholder: Datum und Uhrzeit wählen
   description: Beschreibung
   end: Ende
+  endAdd: Ende hinzufügen
   endClear: Ende entfernen
-  endNone: Kein Ende
   eventCreate: Veranstaltung erstellen
   eventCreateSuccess: Veranstaltung erfolgreich erstellt.
   eventUpdate: Änderungen speichern
   eventUpdateSuccess: Aktualisiert
   feedbackDeadline: Rückmeldefrist
+  feedbackDeadlineAdd: Rückmeldefrist hinzufügen
   feedbackDeadlineClear: Rückmeldefrist entfernen
   feedbackDeadlineHint: Ab diesem Zeitpunkt können Gäste ihre Rückmeldung nicht mehr ändern.
-  feedbackDeadlineNone: Keine Frist
   formats: Formate
   headerImage: Titelbild
   headerImageNone: Kein Titelbild ausgewählt
@@ -1946,16 +1967,16 @@ en:
   dateTimePlaceholder: Pick date and time
   description: Description
   end: End
+  endAdd: Add end
   endClear: Remove end
-  endNone: No end
   eventCreate: Create event
   eventCreateSuccess: Event created successfully.
   eventUpdate: Save changes
   eventUpdateSuccess: Updated
   feedbackDeadline: RSVP deadline
+  feedbackDeadlineAdd: Add RSVP deadline
   feedbackDeadlineClear: Remove RSVP deadline
   feedbackDeadlineHint: From this point in time on, guests can no longer change their response.
-  feedbackDeadlineNone: No deadline
   formats: Formats
   headerImage: Cover image
   headerImageNone: No cover image selected
