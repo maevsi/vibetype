@@ -19,33 +19,6 @@
               <AppIconEdit />
             </AppMenuItem>
             <AppMenuItem
-              :title="t('recommendationPreferences')"
-              :to="localePath({ name: 'preference-create' })"
-              tone="success"
-            >
-              <AppIconNetworkIntelligence />
-            </AppMenuItem>
-            <AppMenuItem
-              v-if="isNotificationSupported || isIosBrowserNotInstalled"
-              :title="t('notifications')"
-              tone="warning"
-              @click="onNotificationClick"
-            >
-              <AppIconBellAlert />
-              <template #suffix>
-                <span class="text-body-small text-fg-2">
-                  {{ notificationStateLabel }}
-                </span>
-              </template>
-            </AppMenuItem>
-            <AppMenuItem
-              :title="t('earlyBirdStart')"
-              :to="localePath({ name: 'early-bird-create' })"
-              tone="info"
-            >
-              <AppIconEarlyBird />
-            </AppMenuItem>
-            <AppMenuItem
               :title="t('language')"
               :to="
                 localePath({
@@ -55,6 +28,29 @@
               tone="warning"
             >
               <AppIconLanguage />
+            </AppMenuItem>
+            <AppFeature feature="notifications">
+              <AppMenuItem
+                v-if="isNotificationSupported || isIosBrowserNotInstalled"
+                :aria-label="`${t('notifications')} ${notificationStateLabel}`"
+                :title="t('notifications')"
+                tone="info"
+                @click="onNotificationClick"
+              >
+                <AppIconBellAlert />
+                <template #suffix>
+                  <span class="text-body-small text-fg-2">
+                    {{ notificationStateLabel }}
+                  </span>
+                </template>
+              </AppMenuItem>
+            </AppFeature>
+            <AppMenuItem
+              :title="t('recommendationPreferences')"
+              :to="localePath({ name: 'preference-create' })"
+              tone="success"
+            >
+              <AppIconNetworkIntelligence />
             </AppMenuItem>
             <AppMenuItem
               :title="t('accountBlock')"
@@ -67,6 +63,13 @@
               tone="danger"
             >
               <AppIconNoSymbol />
+            </AppMenuItem>
+            <AppMenuItem
+              :title="t('earlyBirdStart')"
+              :to="localePath({ name: 'early-bird-create' })"
+              tone="success"
+            >
+              <AppIconEarlyBird />
             </AppMenuItem>
           </div>
         </section>
