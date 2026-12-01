@@ -42,7 +42,11 @@ const store = useStore()
 const switchLocalePath = useSwitchLocalePath()
 const onI18nChange = async (value: AcceptableValue) => {
   const language = value as Language
-  await router.push({
+  // the stored language lets the navigation change the locale (see
+  // `middleware/locale.global.ts`), and replacing the entry spares going back
+  // a visit to this page in the previous language
+  nuxtApp.$i18n.setLocaleCookie(language)
+  await router.replace({
     path: switchLocalePath(language),
   })
 
