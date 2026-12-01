@@ -1,7 +1,7 @@
 import { graphql, useFragment } from '~~/gql/generated'
 import type { FragmentType } from '~~/gql/generated'
 import type { ContactItemFragment } from '~~/gql/generated/graphql'
-import type { MakeOptional } from '#shared/types/utility'
+import type { MakeOptional } from '~~/shared/types/utility'
 import { getContactName } from '~~/shared/utils/model'
 
 // Shared field-shape contract for `Contact` data drilled through many
