@@ -123,7 +123,7 @@
                   >
                     {{
                       dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
+                      t('dateTimePlaceholder')
                     }}
                   </Button>
                 </PopoverTrigger>
@@ -147,7 +147,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -173,23 +173,20 @@
         <form.Field v-slot="{ field }" name="end">
           <Field class="flex flex-col">
             <FieldLabel for="button-end">{{ t('end') }}</FieldLabel>
-            <FieldContent>
+            <FieldContent class="flex-row gap-2">
               <Popover>
                 <PopoverTrigger as-child>
                   <Button
                     id="button-end"
                     :class="
                       cn(
-                        'justify-start text-start font-normal',
+                        'min-w-0 flex-1 justify-start text-start font-normal',
                         !field.state.value && 'text-muted-foreground',
                       )
                     "
                     variant="outline"
                   >
-                    {{
-                      dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
-                    }}
+                    {{ dateTimeFormatter(field.state.value) ?? t('endNone') }}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent class="w-auto p-0">
@@ -201,6 +198,9 @@
                         isoToCalendarDate(form.getFieldValue('start'))
                       "
                       :model-value="isoToCalendarDate(field.state.value)"
+                      :placeholder="
+                        isoToCalendarDate(form.getFieldValue('start'))
+                      "
                       :week-starts-on="1"
                       @update:model-value="
                         (date) => applyDateSelection(field, date)
@@ -214,7 +214,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -224,6 +224,16 @@
                   </div>
                 </PopoverContent>
               </Popover>
+              <Button
+                v-if="field.state.value"
+                :aria-label="t('endClear')"
+                size="icon"
+                type="button"
+                variant="ghost"
+                @click="field.handleChange('')"
+              >
+                <AppIconClose />
+              </Button>
             </FieldContent>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -236,14 +246,14 @@
             <FieldLabel for="button-feedbackDeadline">{{
               t('feedbackDeadline')
             }}</FieldLabel>
-            <FieldContent>
+            <FieldContent class="flex-row gap-2">
               <Popover>
                 <PopoverTrigger as-child>
                   <Button
                     id="button-feedbackDeadline"
                     :class="
                       cn(
-                        'justify-start text-start font-normal',
+                        'min-w-0 flex-1 justify-start text-start font-normal',
                         !field.state.value && 'text-muted-foreground',
                       )
                     "
@@ -251,7 +261,7 @@
                   >
                     {{
                       dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
+                      t('feedbackDeadlineNone')
                     }}
                   </Button>
                 </PopoverTrigger>
@@ -264,6 +274,9 @@
                         isoToCalendarDate(form.getFieldValue('start'))
                       "
                       :model-value="isoToCalendarDate(field.state.value)"
+                      :placeholder="
+                        isoToCalendarDate(form.getFieldValue('start'))
+                      "
                       :week-starts-on="1"
                       @update:model-value="
                         (date) => applyDateSelection(field, date)
@@ -277,7 +290,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -287,6 +300,16 @@
                   </div>
                 </PopoverContent>
               </Popover>
+              <Button
+                v-if="field.state.value"
+                :aria-label="t('feedbackDeadlineClear')"
+                size="icon"
+                type="button"
+                variant="ghost"
+                @click="field.handleChange('')"
+              >
+                <AppIconClose />
+              </Button>
             </FieldContent>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -584,7 +607,7 @@
                   >
                     {{
                       dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
+                      t('dateTimePlaceholder')
                     }}
                   </Button>
                 </PopoverTrigger>
@@ -606,7 +629,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -1730,7 +1753,7 @@ const applyDateSelection = (field: AnyFieldApi, date?: DateValue) => {
   }
 
   const time =
-    isoToCalendarDateTime(field.state.value) ?? nowCalendarDateTime.value
+    isoToCalendarDateTime(field.state.value) ?? getDateTimeDefault(field.name)
   field.handleChange(
     toDate(toCalendarDateTime(date, time), getLocalTimeZone()).toISOString(),
   )
@@ -1742,7 +1765,7 @@ const applyTimeSelection = (field: AnyFieldApi, time?: TimeValue) => {
   }
 
   const date =
-    isoToCalendarDateTime(field.state.value) ?? nowCalendarDateTime.value
+    isoToCalendarDateTime(field.state.value) ?? getDateTimeDefault(field.name)
   field.handleChange(
     toDate(toCalendarDateTime(date, time), getLocalTimeZone()).toISOString(),
   )
@@ -1805,6 +1828,19 @@ const invitationTextsPrevious = computed(() => {
 const nowCalendarDateTime = computed(() =>
   toCalendarDateTime(fromDate(now.value, getLocalTimeZone())),
 )
+// what an empty field's picker starts from: the end two hours and the
+// deadline right at the start, as most events last a couple of hours and
+// responses rarely matter once they began; others the next full hour
+const getDateTimeDefault = (name: string) => {
+  const start = isoToCalendarDateTime(form.getFieldValue('start'))
+
+  if (start && name === 'end') return start.add({ hours: 2 })
+  if (start && name === 'feedbackDeadline') return start
+
+  return nowCalendarDateTime.value
+    .add({ hours: 1 })
+    .set({ minute: 0, second: 0, millisecond: 0 })
+}
 const isWarningStartPastShown = computed(() => {
   const start = form.getFieldValue('start')
   return !!start && new Date(start) < now.value
@@ -1832,14 +1868,19 @@ de:
   categories: Kategorien
   changesDiscard: Verwerfen
   changesUnsaved: Ungespeicherte Änderungen
+  dateTimePlaceholder: Datum und Uhrzeit wählen
   description: Beschreibung
   end: Ende
+  endClear: Ende entfernen
+  endNone: Kein Ende
   eventCreate: Veranstaltung erstellen
   eventCreateSuccess: Veranstaltung erfolgreich erstellt.
   eventUpdate: Änderungen speichern
   eventUpdateSuccess: Aktualisiert
   feedbackDeadline: Rückmeldefrist
+  feedbackDeadlineClear: Rückmeldefrist entfernen
   feedbackDeadlineHint: Ab diesem Zeitpunkt können Gäste ihre Rückmeldung nicht mehr ändern.
+  feedbackDeadlineNone: Keine Frist
   formats: Formate
   headerImage: Titelbild
   headerImageNone: Kein Titelbild ausgewählt
@@ -1902,14 +1943,19 @@ en:
   categories: Categories
   changesDiscard: Discard
   changesUnsaved: Unsaved changes
+  dateTimePlaceholder: Pick date and time
   description: Description
   end: End
+  endClear: Remove end
+  endNone: No end
   eventCreate: Create event
   eventCreateSuccess: Event created successfully.
   eventUpdate: Save changes
   eventUpdateSuccess: Updated
   feedbackDeadline: RSVP deadline
+  feedbackDeadlineClear: Remove RSVP deadline
   feedbackDeadlineHint: From this point in time on, guests can no longer change their response.
+  feedbackDeadlineNone: No deadline
   formats: Formats
   headerImage: Cover image
   headerImageNone: No cover image selected
