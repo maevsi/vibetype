@@ -111,7 +111,7 @@ const createEvent = async () => {
 }
 const onSent = async () => {
   toast.success(t('sent'))
-  await navigateTo(localePath('dashboard'))
+  await navigateTo(localePath('dashboard'), { replace: true })
 }
 // shrinks the poster to the size the server reads, as a phone photo can exceed the request size limit
 const readPosterAsBase64 = async (file: File) => {

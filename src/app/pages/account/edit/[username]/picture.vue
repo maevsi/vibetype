@@ -164,7 +164,8 @@ const submit = async () => {
 
     if (result) {
       selectedUploadId.value = null
-      await navigateTo(redirectPath)
+      toast.success(t('saveSuccess'))
+      await store.navigateBack(redirectPath)
     }
   } finally {
     isSubmitting.value = false
@@ -177,12 +178,14 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorProfilePictureCreate: Beim Speichern des Profilbildes ist ein Problem aufgetreten
   errorProfilePictureDelete: Beim Entfernen des Profilbildes ist ein Problem aufgetreten
+  saveSuccess: Profilbild gespeichert
   submit: Profilbild übernehmen
   title: Wähle ein Profilbild
 en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorProfilePictureCreate: There was a problem saving the profile picture
   errorProfilePictureDelete: There was a problem removing the profile picture
+  saveSuccess: Profile picture saved
   submit: Use profile picture
   title: Select a profile picture
 </i18n>

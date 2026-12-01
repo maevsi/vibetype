@@ -1467,6 +1467,7 @@ const form = useForm({
             event_name: value.slug,
           },
         }),
+        { replace: true },
       )
     }
   },
