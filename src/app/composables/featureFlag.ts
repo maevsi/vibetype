@@ -6,7 +6,6 @@ export const FEATURE_FLAGS = [
   'event-drafts',
   'friends',
   'guest-selection',
-  'invitations',
   'location-live',
   'notifications',
   'participation',

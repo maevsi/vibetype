@@ -175,7 +175,6 @@ authenticatedTest(
 appTest.describe('unfinished pages', () => {
   for (const [path, feature] of [
     ['/attendance', 'participation'],
-    ['/guest', 'invitations'],
     ['/notification', 'notifications'],
   ] as const) {
     getFeatureTest([feature])(
