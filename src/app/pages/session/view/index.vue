@@ -386,12 +386,11 @@ const { $urqlCache, $urqlReset } = useNuxtApp()
 const { t } = useI18n()
 const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
   'account-management': t('featureFlagAccountManagement'),
+  'calendar-google': t('featureFlagCalendarGoogle'),
   'category-browse': t('featureFlagCategoryBrowse'),
   'developer-tools': t('featureFlagDeveloperTools'),
-  'event-attending': t('featureFlagEventAttending'),
   friends: t('featureFlagFriends'),
   'guest-selection': t('featureFlagGuestSelection'),
-  invitations: t('featureFlagInvitations'),
   'location-live': t('featureFlagLocationLive'),
   notifications: t('featureFlagNotifications'),
   participation: t('featureFlagParticipation'),
@@ -543,12 +542,11 @@ de:
   fcmToken: FCM-Token
   fcmTokenUndefined: Das FCM-Token ist nicht verfügbar
   featureFlagAccountManagement: Kontaktbuch und Uploads im eigenen Profil, Kontakte hinzufügen beim Einladen
+  featureFlagCalendarGoogle: Option „Zu Google Kalender hinzufügen“ auf Einladungen
   featureFlagCategoryBrowse: Kategorien in der Veranstaltungssuche
   featureFlagDeveloperTools: Eintrag zu dieser Seite in den Einstellungen
-  featureFlagEventAttending: Kachel „Dabei“ in den eigenen Veranstaltungen
   featureFlagFriends: Freundschaften und Statistikkarten im Profil, Freundschaft hinzufügen in Profil und Teilnahme
   featureFlagGuestSelection: Mehrfachauswahl und Sammelaktionen in der Gästeliste
-  featureFlagInvitations: Seite mit den eigenen Einladungen
   featureFlagLocationLive: Knopf zum Orten auf Karten
   featureFlagNotifications: Benachrichtigungsseite und ihr Knopf im Dashboard
   featureFlagParticipation: Teilnahmekacheln auf Veranstaltungen und Seite mit den eigenen Teilnahmen
@@ -597,12 +595,11 @@ en:
   fcmToken: FCM token
   fcmTokenUndefined: The FCM token is not available
   featureFlagAccountManagement: Contact book and uploads on your profile, adding contacts when inviting
+  featureFlagCalendarGoogle: Add to Google Calendar option on invitations
   featureFlagCategoryBrowse: Categories in the event search
   featureFlagDeveloperTools: Entry to this page in the settings
-  featureFlagEventAttending: Going tile in your events
   featureFlagFriends: Friends and stat cards on profiles, adding friends on profiles and attendances
   featureFlagGuestSelection: Multi-select and bulk actions in the guest list
-  featureFlagInvitations: Page listing your invitations
   featureFlagLocationLive: Locate button on maps
   featureFlagNotifications: Notifications page and its button on the dashboard
   featureFlagParticipation: Participation tiles on events and the page listing your attendances

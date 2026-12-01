@@ -55,8 +55,6 @@
 import { cn } from '@/utils/shadcn'
 import { graphql } from '~~/gql/generated'
 
-useFeatureRequired('invitations')
-
 defineRouteRules({
   robots: false,
 })

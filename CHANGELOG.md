@@ -1,3 +1,32 @@
+## [19.1.0](https://github.com/maevsi/vibetype/compare/19.0.0...19.1.0) (2026-12-01)
+
+### Features
+
+* **event:** put google calendar behind a feature flag ([#2967](https://github.com/maevsi/vibetype/issues/2967)) ([787f556](https://github.com/maevsi/vibetype/commit/787f556182a2b2489cab4c8b3e8d08c07a2bbe2d))
+* **event:** show attended events without a feature flag ([#2970](https://github.com/maevsi/vibetype/issues/2970)) ([2eec1bd](https://github.com/maevsi/vibetype/commit/2eec1bdc7f7db3df9de22e2886392d142cf037ff))
+
+### Bug Fixes
+
+* **dashboard:** label hunt button poster hunt ([#2968](https://github.com/maevsi/vibetype/issues/2968)) ([c16ec20](https://github.com/maevsi/vibetype/commit/c16ec20ad1d368ee8d12c5f6f7fec446d519d1b6))
+
+## [19.0.0](https://github.com/maevsi/vibetype/compare/18.6.0...19.0.0) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **release:** v19 (#2965)
+
+### Features
+
+* **event:** show a save bar for unsaved edits ([#2964](https://github.com/maevsi/vibetype/issues/2964)) ([ea4a6cc](https://github.com/maevsi/vibetype/commit/ea4a6cce77bc988e156cba2659db36266dd2c320))
+
+### Bug Fixes
+
+* **event:** keep typed minutes in time fields ([#2966](https://github.com/maevsi/vibetype/issues/2966)) ([2f772c1](https://github.com/maevsi/vibetype/commit/2f772c13cb92a4435b4818d7dc4b98e102e29ddc))
+
+### Continuous Integration
+
+* **release:** v19 ([#2965](https://github.com/maevsi/vibetype/issues/2965)) ([8b7c4f8](https://github.com/maevsi/vibetype/commit/8b7c4f87769823a30982d4311120fa602b248feb))
+
 ## [19.0.0-beta.1](https://github.com/maevsi/vibetype/compare/18.6.0...19.0.0-beta.1) (2026-12-01)
 
 ### ⚠ BREAKING CHANGES

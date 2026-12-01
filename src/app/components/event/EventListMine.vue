@@ -16,7 +16,6 @@
             filter === option.value
               ? 'border-action-primary text-fg-1'
               : 'border-transparent text-fg-2',
-            'isFlagged' in option && 'feature-preview',
           )
         "
         role="tab"
@@ -272,23 +271,13 @@ const querySaved = graphql(`
 `)
 
 // data
-const { isFeatureEnabled } = useFeatureFlags()
-const isAttendingEnabled = isFeatureEnabled('event-attending')
-// `AppFeature` would show an unflagged tile with a striped overlay in
-// development, which a tile in a grid cannot carry, so the flags decide here
-// and a flagged tile carries the stripes itself
 const filterOptions = computed(() => [
-  ...(isAttendingEnabled.value
-    ? [
-        {
-          color: 'text-green-600',
-          icon: resolveComponent('AppIconCheckCircle'),
-          isFlagged: true,
-          label: t('attending'),
-          value: 'attending',
-        } as const,
-      ]
-    : []),
+  {
+    color: 'text-green-600',
+    icon: resolveComponent('AppIconCheckCircle'),
+    label: t('attending'),
+    value: 'attending',
+  } as const,
   {
     color: 'text-accent-pink',
     icon: resolveComponent('AppIconBookmark'),
