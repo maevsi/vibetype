@@ -1,3 +1,16 @@
+## [20.0.0](https://github.com/maevsi/vibetype/compare/19.5.0...20.0.0) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** browse events by category (#2973)
+* **event:** list drafts (#2971)
+
+### Features
+
+* **attendance:** redesign the check-in ([#2989](https://github.com/maevsi/vibetype/issues/2989)) ([f5e91e2](https://github.com/maevsi/vibetype/commit/f5e91e2c2a81257f544b57e4edb9bbdf4ab68e74))
+* **event:** browse events by category ([#2973](https://github.com/maevsi/vibetype/issues/2973)) ([5406cb7](https://github.com/maevsi/vibetype/commit/5406cb73300442cdf9f037dc46c194088dea6aab))
+* **event:** list drafts ([#2971](https://github.com/maevsi/vibetype/issues/2971)) ([15413f8](https://github.com/maevsi/vibetype/commit/15413f8655994422a2a0a5aeecf3a41177806696))
+
 ## [20.0.0-beta.2](https://github.com/maevsi/vibetype/compare/20.0.0-beta.1...20.0.0-beta.2) (2026-12-01)
 
 ### ⚠ BREAKING CHANGES
