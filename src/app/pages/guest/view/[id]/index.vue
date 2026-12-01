@@ -55,7 +55,7 @@
                 >
                   <div />
                   <div class="flex items-center gap-2">
-                    <AppDropdown>
+                    <AppDropdown v-if="isGoogleCalendarEnabled">
                       <AppDropdownItem @select="downloadIcal">
                         <AppIconArrowDownTray />
                         <span>{{ t('iCalDownload') }}</span>
@@ -66,7 +66,7 @@
                       </AppDropdownItem>
                       <template #trigger>
                         <span
-                          class="flex size-12 items-center justify-center rounded-full bg-surface-raised"
+                          class="feature-preview flex size-12 items-center justify-center rounded-full bg-surface-raised"
                         >
                           <AppIconCalendar :title="t('calendarAdd')" />
                         </span>
@@ -128,7 +128,18 @@
                   />
                 </div>
                 <div class="flex flex-col gap-2">
-                  <EventDashletStart :contact :event :guest />
+                  <EventDashletStart :contact :event :guest>
+                    <AppButton
+                      v-if="!isGoogleCalendarEnabled"
+                      :aria-label="t('iCalDownload')"
+                      class="ml-auto shrink-0"
+                      size="icon"
+                      variant="secondary"
+                      @click="downloadIcal"
+                    >
+                      <AppIconArrowDownTray />
+                    </AppButton>
+                  </EventDashletStart>
                   <EventDashletDuration :event />
                   <EventDashletVisibility :event with-text />
                   <EventDashletAttendanceType :address :event />
@@ -817,6 +828,8 @@ const downloadIcal = async () => {
     alertError(t('iCalFetchError'))
   }
 }
+const { isFeatureEnabled } = useFeatureFlags()
+const isGoogleCalendarEnabled = isFeatureEnabled('calendar-google')
 const requestUrl = useRequestURL()
 const googleCalendarOpen = () => {
   if (!event.value) return

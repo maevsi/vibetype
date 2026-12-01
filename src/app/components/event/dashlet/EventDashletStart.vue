@@ -8,6 +8,7 @@
         <AppTime :datetime="event.start" relative />
       </template>
     </i18n-t>
+    <slot />
     <template #icon>
       <AppIconCalendar :title="t('start')" />
     </template>
