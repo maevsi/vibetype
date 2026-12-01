@@ -20,8 +20,8 @@
           :aria-label="t('close')"
           class="size-11 justify-center rounded-full bg-black/45 backdrop-blur-md"
           size="none"
-          :to="attendancePath"
           variant="ghost"
+          @click="store.navigateBack(attendancePath)"
         >
           <AppIconClose />
         </AppButton>
@@ -81,8 +81,8 @@
           :aria-label="t('findByName')"
           class="h-11 rounded-full bg-black/45 px-4 backdrop-blur-md"
           size="none"
-          :to="attendancePath"
           variant="ghost"
+          @click="store.navigateBack(attendancePath)"
         >
           {{ t('findByName') }}
           <template #prefix>
@@ -237,6 +237,7 @@ useAppErrorWatch(() => {
   }
 })
 useHeadDefault({ title: t('title') })
+// leaving goes back to the list instead of opening it anew, as going back from a new one would reopen the camera
 const attendancePath = computed(() =>
   localePath({
     name: 'event-view-username-event_name-attendance',
