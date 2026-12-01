@@ -18,7 +18,11 @@
         </h2>
         <p class="m-0 text-body-small text-fg-2">
           {{
-            isApp ? (hasAccount ? t('textSignIn') : t('text')) : t('textApp')
+            isAppOffered
+              ? t('textApp')
+              : hasAccount
+                ? t('textSignIn')
+                : t('text')
           }}
         </p>
       </div>
@@ -34,7 +38,7 @@
         {{ t('dismiss') }}
       </AppButton>
       <AppButton
-        v-if="!isApp"
+        v-if="isAppOffered"
         :aria-label="t('app')"
         size="small"
         :to="localePath('docs-app')"
@@ -60,6 +64,7 @@
 
 <script setup lang="ts">
 import { useLocalStorage, useMounted } from '@vueuse/core'
+import { UAParser } from 'ua-parser-js'
 
 // the session already holds the guest's claim, so signing up or in from here
 // links the invitation's contact to the account (`guest_claim_contact_link`)
@@ -68,8 +73,6 @@ const { guestId, hasAccount = false } = defineProps<{
   hasAccount?: boolean
 }>()
 
-// outside the Android and iOS apps the card offers the app instead, whose
-// store `docs-app` picks by operating system
 const { isApp } = usePlatform()
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -86,6 +89,16 @@ const isDismissed = useLocalStorage(
 // mount instead of flashing for guests who dismissed it
 const isMounted = useMounted()
 const isVisible = computed(() => isMounted.value && !isDismissed.value)
+// mobile browsers get the app instead, detected like `docs-app` detects them,
+// so it redirects to the matching store; desktop browsers keep the account.
+// reads `navigator` only once mounted, which the card waits for anyway
+const isAppOffered = computed(() => {
+  if (isApp || !isMounted.value) return false
+
+  const { os } = UAParser(navigator.userAgent)
+
+  return os.is('Android') || os.is('iOS')
+})
 </script>
 
 <i18n lang="yaml">
