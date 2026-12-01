@@ -4,7 +4,10 @@ export const defineEventOgImage = ({
 }: {
   alt: string
   event?: {
-    accountByCreatedBy?: { username: string } | null
+    accountByCreatedBy?: {
+      displayName?: string | null
+      username: string
+    } | null
     addressByAddressId?: { name: string } | null
     description?: string | null
     eventUploadsByEventId?: Parameters<
@@ -24,6 +27,7 @@ export const defineEventOgImage = ({
     'Event.takumi',
     event
       ? {
+          displayName: event.accountByCreatedBy?.displayName || undefined,
           description: event.description
             ? getStringTruncated({
                 string: getTextFromHtml(event.description),
