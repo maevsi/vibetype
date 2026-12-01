@@ -29,7 +29,7 @@ Detail and rationale live in [CONTRIBUTING.md](CONTRIBUTING.md): read the named 
 
 ## verification
 - before calling work done: `pnpm run lint` and `pnpm --dir tests run test`, then push and watch CI, whose Docker build runs lint, tests, build, and e2e
-- run `pnpm run test:e2e:docker:server:node:update` locally only when a change alters visual snapshots, as CI compares them but cannot regenerate them
+- regenerate visual snapshots locally only when a change alters them, as CI compares them but cannot regenerate them; steps in CONTRIBUTING.md, "Playwright"
   - fetch the Git LFS snapshots first in a fresh worktree, as pointer files fail to decode as images
 - `pnpm --dir tests run test` checks every template tag against the component registry, as an unresolved tag renders nothing without failing lint or build
 - e2e pages get their GraphQL data from fixed responses per operation name: CONTRIBUTING.md, "Playwright"
