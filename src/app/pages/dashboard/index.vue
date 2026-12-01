@@ -530,7 +530,7 @@ de:
   feedbackAction: Feedback geben
   feedbackDescription: Was gefällt Dir, was fehlt Dir? Wir lesen jede Nachricht.
   feedbackTitle: Hilf uns, @.upper:{'globalSiteName'} besser zu machen
-  hunt: Jagd
+  hunt: Plakatjagd
   notifications: Benachrichtigungen
   posterHuntDescription: Du hast eine Veranstaltung außerhalb von @.upper:{'globalSiteName'} entdeckt? Schick sie uns und sammle Punkte.
   posterHuntImage: Bild hochladen
@@ -556,7 +556,7 @@ en:
   feedbackAction: Give feedback
   feedbackDescription: What do you like, what's missing? We read every message.
   feedbackTitle: Help us improve @.upper:{'globalSiteName'}
-  hunt: Hunt
+  hunt: Poster hunt
   notifications: Notifications
   posterHuntDescription: Spotted an event outside of @.upper:{'globalSiteName'}? Send it to us and earn points.
   posterHuntImage: Upload image
