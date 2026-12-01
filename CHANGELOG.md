@@ -1,3 +1,13 @@
+## [19.0.0-beta.1](https://github.com/maevsi/vibetype/compare/18.6.0...19.0.0-beta.1) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** add invitation text (#2963)
+
+### Features
+
+* **event:** add invitation text ([#2963](https://github.com/maevsi/vibetype/issues/2963)) ([5b9aa89](https://github.com/maevsi/vibetype/commit/5b9aa89ba6aa12663a396cfb5ff5355522b07f49))
+
 ## [18.6.0](https://github.com/maevsi/vibetype/compare/18.5.0...18.6.0) (2026-12-01)
 
 ### Features

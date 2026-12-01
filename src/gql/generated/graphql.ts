@@ -795,6 +795,12 @@ export type EventInput = {
   readonly feedbackDeadline?: string | null | undefined
   /** The event's maximum guest count. Must be greater than 0. */
   readonly guestCountMaximum?: number | null | undefined
+  /**
+   * The text an organizer shares along with a guest's invitation link, in place of the default text when not `NULL`. Must be non-empty and not exceed 1,000 characters.
+   *
+   * Curly braces may only open one of the placeholders `{event}`, `{link}`, `{name}`, `{organizer}` and `{start}`, which the client replaces with the event's name, the invitation link, the guest's name, the organizer's name and the event's start.
+   */
+  readonly invitationText?: string | null | undefined
   /** Indicates whether the event is archived. */
   readonly isArchived?: boolean | null | undefined
   /** Indicates whether the event takes place in person. */
@@ -848,6 +854,12 @@ export type EventPatch = {
   readonly feedbackDeadline?: string | null | undefined
   /** The event's maximum guest count. Must be greater than 0. */
   readonly guestCountMaximum?: number | null | undefined
+  /**
+   * The text an organizer shares along with a guest's invitation link, in place of the default text when not `NULL`. Must be non-empty and not exceed 1,000 characters.
+   *
+   * Curly braces may only open one of the placeholders `{event}`, `{link}`, `{name}`, `{organizer}` and `{start}`, which the client replaces with the event's name, the invitation link, the guest's name, the organizer's name and the event's start.
+   */
+  readonly invitationText?: string | null | undefined
   /** Indicates whether the event is archived. */
   readonly isArchived?: boolean | null | undefined
   /** Indicates whether the event takes place in person. */
@@ -1788,6 +1800,7 @@ export type UpdateEventByRowIdMutation = {
       readonly feedbackDeadline: string | null
       readonly guestCountMaximum: number | null
       readonly id: string
+      readonly invitationText: string | null
       readonly isInPerson: boolean | null
       readonly isRemote: boolean | null
       readonly name: string
@@ -1916,6 +1929,22 @@ export type DeleteEventUploadByRowIdMutation = {
       readonly id: string
       readonly eventByEventId: { readonly id: string } | null
     } | null
+  } | null
+}
+
+export type EventInvitationTextsQueryVariables = Exact<{
+  createdBy: string
+  first: number
+}>
+
+export type EventInvitationTextsQuery = {
+  readonly allEvents: {
+    readonly nodes: ReadonlyArray<{
+      readonly id: string
+      readonly invitationText: string | null
+      readonly name: string
+      readonly rowId: string
+    }>
   } | null
 }
 
@@ -2914,6 +2943,7 @@ export type EventEditQuery = {
         readonly feedbackDeadline: string | null
         readonly id: string
         readonly guestCountMaximum: number | null
+        readonly invitationText: string | null
         readonly isArchived: boolean
         readonly isInPerson: boolean | null
         readonly isRemote: boolean | null
@@ -3040,10 +3070,12 @@ export type EventGuestsQuery = {
         readonly guestCount: number
         readonly guestCountMaximum: number | null
         readonly id: string
+        readonly invitationText: string | null
         readonly name: string
         readonly publishedAt: string | null
         readonly rowId: string
         readonly slug: string
+        readonly start: string
         readonly accountByCreatedBy: {
           readonly id: string
           readonly rowId: string
@@ -8207,6 +8239,10 @@ export const UpdateEventByRowIdDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
                       {
                         kind: 'Field',
+                        name: { kind: 'Name', value: 'invitationText' },
+                      },
+                      {
+                        kind: 'Field',
                         name: { kind: 'Name', value: 'isInPerson' },
                       },
                       {
@@ -8857,6 +8893,108 @@ export const DeleteEventUploadByRowIdDocument = {
 } as unknown as DocumentNode<
   DeleteEventUploadByRowIdMutation,
   DeleteEventUploadByRowIdMutationVariables
+>
+export const EventInvitationTextsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'EventInvitationTexts' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'createdBy' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'first' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allEvents' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'condition' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'createdBy' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'createdBy' },
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'first' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderBy' },
+                value: {
+                  kind: 'ListValue',
+                  values: [{ kind: 'EnumValue', value: 'START_DESC' }],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'invitationText' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EventInvitationTextsQuery,
+  EventInvitationTextsQueryVariables
 >
 export const AllEventCategoriesFormEventDocument = {
   kind: 'Document',
@@ -14444,6 +14582,10 @@ export const EventEditDocument = {
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'invitationText' },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'isArchived' },
                             },
                             {
@@ -15037,6 +15179,10 @@ export const EventGuestsDocument = {
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'invitationText' },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'name' },
                             },
                             {
@@ -15050,6 +15196,10 @@ export const EventGuestsDocument = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'slug' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'start' },
                             },
                           ],
                         },
