@@ -480,37 +480,32 @@
               >
                 {{ feedbackHintText }}
               </p>
+              <!-- changing an answer offers only the other one, so the buttons never have to show which is current -->
               <div v-if="isFeedbackChoiceShown" class="grid grid-cols-2 gap-2">
                 <AppButton
+                  v-if="isFeedbackChanging"
+                  :aria-label="t('cancel')"
+                  variant="ghost"
+                  @click="isFeedbackChanging = false"
+                >
+                  {{ t('cancel') }}
+                </AppButton>
+                <AppButton
+                  v-if="feedbackEffective !== InvitationFeedback.Canceled"
                   :aria-label="t('invitationCancel')"
-                  :aria-pressed="
-                    feedbackEffective === InvitationFeedback.Canceled
-                  "
                   class="data-[variant=secondary]:bg-surface"
                   :disabled="isFeedbackLocked"
                   :loading="feedbackUpdating === InvitationFeedback.Canceled"
-                  :variant="
-                    feedbackEffective === InvitationFeedback.Canceled
-                      ? 'primary'
-                      : 'secondary'
-                  "
+                  variant="secondary"
                   @click="feedbackSet(InvitationFeedback.Canceled)"
                 >
                   {{ t('responseDecline') }}
                 </AppButton>
                 <AppButton
+                  v-if="feedbackEffective !== InvitationFeedback.Accepted"
                   :aria-label="t('invitationAccept')"
-                  :aria-pressed="
-                    feedbackEffective === InvitationFeedback.Accepted
-                  "
-                  class="data-[variant=secondary]:bg-surface"
                   :disabled="isFeedbackLocked"
                   :loading="feedbackUpdating === InvitationFeedback.Accepted"
-                  :variant="
-                    feedbackEffective === InvitationFeedback.Canceled
-                      ? 'secondary'
-                      : 'primary'
-                  "
                   @click="feedbackSet(InvitationFeedback.Accepted)"
                 >
                   {{ t('responseAccept') }}
@@ -1197,6 +1192,7 @@ de:
   aboutTitle: Über die Veranstaltung
   calendarAdd: Zum Kalender hinzufügen
   calendarAddShort: Hinzufügen
+  cancel: Abbrechen
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} bestätigt'
   companionCountLower: 'Ohne weitere Gäste kommen | Auf +1 reduzieren | Auf +{count} reduzieren'
@@ -1268,6 +1264,7 @@ en:
   aboutTitle: About
   calendarAdd: Add to calendar
   calendarAddShort: Add
+  cancel: Cancel
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} approved'
   companionCountLower: 'Come without additional guests | Lower to +1 | Lower to +{count}'
