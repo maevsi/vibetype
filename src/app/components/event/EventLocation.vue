@@ -1,31 +1,19 @@
 <template>
   <div
     v-if="event.isInPerson && address?.name"
-    class="relative overflow-hidden rounded-large border border-line"
+    class="overflow-hidden rounded-large border border-line"
   >
-    <!-- the whole card is the link below, so the preview stays out of the accessibility tree -->
     <AppMap
       v-if="positionInitial"
-      aria-hidden="true"
       class="h-36 rounded-none"
       :events="[{ addressByAddressId: address, name: address.name }]"
-      is-static
+      is-preview
       :position-initial
     />
     <div class="flex items-center gap-3 p-4">
       <AppIconMapPinSolid aria-hidden="true" class="shrink-0 text-fg-2" />
       <div class="flex min-w-0 flex-1 flex-col">
-        <!-- the link's overlay spans the card, the copy button sits above it -->
-        <AppLink
-          v-if="mapsUrl"
-          class="font-semibold after:absolute after:inset-0 after:content-['']"
-          :is-colored="false"
-          is-external
-          :to="mapsUrl"
-        >
-          {{ address.name }}
-        </AppLink>
-        <span v-else class="font-semibold">{{ address.name }}</span>
+        <span class="font-semibold">{{ address.name }}</span>
         <span
           v-for="line in lines"
           :key="line"
@@ -36,18 +24,24 @@
       </div>
       <AppButton
         :aria-label="t('copy')"
-        class="relative z-10 size-10 shrink-0 justify-center text-fg-2 hover:text-fg-1"
+        class="size-10 shrink-0 justify-center text-fg-2"
         size="none"
         variant="ghost"
         @click="copyAddress"
       >
         <AppIconClipboard aria-hidden="true" />
       </AppButton>
-      <AppIconChevronRight
+      <AppButton
         v-if="mapsUrl"
-        aria-hidden="true"
-        class="shrink-0 text-fg-2"
-      />
+        :aria-label="t('mapsOpen')"
+        class="size-10 shrink-0 justify-center text-fg-2"
+        is-external
+        size="none"
+        :to="mapsUrl"
+        variant="ghost"
+      >
+        <AppIconChevronRight aria-hidden="true" />
+      </AppButton>
     </div>
   </div>
 </template>
@@ -89,7 +83,8 @@ const positionInitial = computed(() =>
     ? {
         latitude: address.location.latitude,
         longitude: address.location.longitude,
-        zoomLevel: 16,
+        // the marker fit caps the zoom at 15, so leaving fullscreen matches it
+        zoomLevel: 15,
       }
     : undefined,
 )
@@ -104,7 +99,9 @@ const copyAddress = async () => {
 de:
   copy: Adresse kopieren
   copySuccess: Die Adresse wurde in die Zwischenablage kopiert.
+  mapsOpen: In Karten öffnen
 en:
   copy: Copy address
   copySuccess: The address has been copied to the clipboard.
+  mapsOpen: Open in Maps
 </i18n>
