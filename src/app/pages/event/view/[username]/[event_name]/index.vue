@@ -276,14 +276,8 @@
                 <EventDashletVisibility :event with-text />
                 <EventDashletAttendanceType :address :event />
                 <EventDashletLink :event />
-                <EventDashletLocation :address :event />
               </div>
-              <AppMap
-                v-if="positionInitial"
-                class="isolate h-42 rounded-large"
-                :events
-                :position-initial
-              />
+              <EventLocation :address :event />
             </section>
           </div>
           <section v-if="eventDescriptionTemplate" class="flex flex-col gap-2">
@@ -617,18 +611,6 @@ defineEvent({
     : undefined,
   startDate: event.value?.start,
 })
-
-// map
-const positionInitial = computed(() =>
-  event.value?.addressByAddressId?.location?.latitude &&
-  event.value?.addressByAddressId?.location?.longitude
-    ? {
-        latitude: event.value.addressByAddressId.location.latitude,
-        longitude: event.value.addressByAddressId.location.longitude,
-        zoomLevel: 18,
-      }
-    : undefined,
-)
 </script>
 
 <i18n lang="yaml">

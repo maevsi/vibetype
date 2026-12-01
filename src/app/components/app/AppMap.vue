@@ -62,6 +62,8 @@ export type AppMapEvent = {
 export type AppMapProps = {
   events?: readonly DeepReadonly<AppMapEvent>[]
   geocoder?: boolean
+  // a preview inside a link: no controls, gestures or focusable markers
+  isStatic?: boolean
   isZoomControlHidden?: boolean
   positionInitial?: {
     latitude: number
@@ -73,6 +75,7 @@ const {
   class: classProps = undefined,
   events = undefined,
   geocoder = undefined,
+  isStatic = false,
   isZoomControlHidden = false,
   positionInitial = {
     latitude: 51.12421275782688,
@@ -123,7 +126,7 @@ const showHint = (message: string) => {
 }
 const applyGestureHandling = () => {
   const mapLocal = map.value
-  if (!mapLocal) return
+  if (!mapLocal || isStatic) return
   if (isTouchDevice.value && !isFullscreen.value) mapLocal.dragging.disable()
   else mapLocal.dragging.enable()
 }
@@ -250,6 +253,16 @@ const initialize = async () => {
     TileLayer,
   } = await import('leaflet')
   map.value = new LeafletMap(templateIdMap, {
+    ...(isStatic
+      ? {
+          boxZoom: false,
+          doubleClickZoom: false,
+          dragging: false,
+          keyboard: false,
+          scrollWheelZoom: false,
+          pinchZoom: false,
+        }
+      : {}),
     maxBounds: [
       [-90, -180],
       [90, 180],
@@ -264,7 +277,7 @@ const initialize = async () => {
           'Zoom out': t('zoomOut'),
         }) as Record<string, string>
       )[text] ?? text,
-    zoomControl: !isZoomControlHidden,
+    zoomControl: !isZoomControlHidden && !isStatic,
   }).setView(
     [positionInitial.latitude, positionInitial.longitude],
     positionInitial.zoomLevel,
@@ -279,7 +292,8 @@ const initialize = async () => {
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map.value)
   // the native fullscreen API cannot keep the map while it moves to the body, so leaflet only fills the window
-  fullscreenControl = new FullscreenControl({ pseudo: true }).addTo(map.value)
+  if (!isStatic)
+    fullscreenControl = new FullscreenControl({ pseudo: true }).addTo(map.value)
 
   if (geocoder) {
     const { GeoSearchControl, OpenStreetMapProvider } =
@@ -375,7 +389,13 @@ const initialize = async () => {
   container.addEventListener(
     'wheel',
     (wheelEvent) => {
-      if (isFullscreen.value || wheelEvent.ctrlKey || wheelEvent.metaKey) return
+      if (
+        isStatic ||
+        isFullscreen.value ||
+        wheelEvent.ctrlKey ||
+        wheelEvent.metaKey
+      )
+        return
       // stopping only leaflet's zoom, not the default action, keeps the page scrolling
       wheelEvent.stopImmediatePropagation()
       showHint(
@@ -390,6 +410,7 @@ const initialize = async () => {
     'touchmove',
     (touchEvent) => {
       if (
+        !isStatic &&
         !isFullscreen.value &&
         touchEvent.touches.length === 1 &&
         isTouchDevice.value
@@ -438,12 +459,13 @@ const initialize = async () => {
         if (!location) continue
         positions.push([location.latitude, location.longitude])
         // leaflet makes the marker a keyboard button, so it needs the name of the event it marks
-        new Marker([location.latitude, location.longitude], {
+        const marker = new Marker([location.latitude, location.longitude], {
           icon,
+          interactive: !isStatic,
+          keyboard: !isStatic,
           title: event.name,
-        })
-          .bindPopup(() => getMarkerPopup(event))
-          .addTo(markerLayer)
+        }).addTo(markerLayer)
+        if (!isStatic) marker.bindPopup(() => getMarkerPopup(event))
       }
       if (!positions.length) return
       isFitting = true

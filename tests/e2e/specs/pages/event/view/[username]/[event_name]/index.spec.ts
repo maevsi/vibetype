@@ -24,7 +24,10 @@ appTest.describe('address', () => {
 
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await defaultPage.goto(PAGE_PATH)
-    await page.getByRole('button', { name: 'Copy address' }).click()
+    await page
+      .getByRole('button', { name: 'More actions for the location' })
+      .click()
+    await page.getByRole('menuitem', { name: 'Copy address' }).click()
 
     await expect(page.getByText('The address has been copied')).toBeVisible()
     // a string expression, as the tests are type checked without the DOM library
