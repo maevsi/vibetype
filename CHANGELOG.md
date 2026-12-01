@@ -1,3 +1,17 @@
+## [20.1.0](https://github.com/maevsi/vibetype/compare/20.0.4...20.1.0) (2026-12-01)
+
+### Features
+
+* **guest:** offer the app outside it to keep an invitation ([#2998](https://github.com/maevsi/vibetype/issues/2998)) ([f2fbd84](https://github.com/maevsi/vibetype/commit/f2fbd84afcecafca11a9489f2ad89b822b9764b0))
+
+### Bug Fixes
+
+* **app:** link to the app store instead of testflight ([#2996](https://github.com/maevsi/vibetype/issues/2996)) ([7f83e96](https://github.com/maevsi/vibetype/commit/7f83e961e9e92896c8e168c4ff3182490908694c))
+* **deps:** override ws for engine.io-client ([#3001](https://github.com/maevsi/vibetype/issues/3001)) ([6f577f9](https://github.com/maevsi/vibetype/commit/6f577f970ee037ea5b4ab62849d8a25fcf38f3f6))
+* **guest:** offer the app only in mobile browsers ([#2999](https://github.com/maevsi/vibetype/issues/2999)) ([f10e5f3](https://github.com/maevsi/vibetype/commit/f10e5f35383d24657388bfcc918e902cf0c08106))
+* **og-image:** name the organizer by display name ([#2997](https://github.com/maevsi/vibetype/issues/2997)) ([ac21cfc](https://github.com/maevsi/vibetype/commit/ac21cfc59df119ffb887b9d06b246007eb4f3a63))
+* **og-image:** title the account by display name ([#3000](https://github.com/maevsi/vibetype/issues/3000)) ([8d9ef0f](https://github.com/maevsi/vibetype/commit/8d9ef0fcdbf010a3fa2002b225e11923dddd696b))
+
 ## [20.0.4](https://github.com/maevsi/vibetype/compare/20.0.3...20.0.4) (2026-12-01)
 
 ### Bug Fixes
