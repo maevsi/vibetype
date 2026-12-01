@@ -1,8 +1,6 @@
 <template>
   <div class="flex flex-1 flex-col gap-4">
-    <AppFeature v-if="!searchQueryVariable" feature="category-browse">
-      <EventCategoryBrowse />
-    </AppFeature>
+    <EventCategoryBrowse v-if="!searchQueryVariable" v-model="categoryIds" />
     <LoaderError
       v-if="errorMessages.length"
       :messages="errorMessages"
@@ -28,6 +26,16 @@
             @click="searchQuery = undefined"
           >
             {{ t('searchClear') }}
+          </AppButton>
+        </AppEmptyState>
+        <AppEmptyState
+          v-else-if="categoryIds.length"
+          :description="t('categoryEmptyDescription')"
+          :title="t('categoryEmptyTitle')"
+        >
+          <template #icon><AppIconCalendar /></template>
+          <AppButton :aria-label="t('categoryClear')" @click="categoryIds = []">
+            {{ t('categoryClear') }}
           </AppButton>
         </AppEmptyState>
         <AppEmptyState
@@ -61,10 +69,10 @@ import { refDebounced } from '@vueuse/core'
 import { graphql } from '~~/gql/generated'
 
 const queryEventList = graphql(`
-  query EventList($after: Cursor, $first: Int!) {
+  query EventList($after: Cursor, $categoryIds: [UUID!], $first: Int!) {
     allEvents(
       after: $after
-      condition: { hasEnded: false }
+      condition: { categoryIds: $categoryIds, hasEnded: false }
       first: $first
       orderBy: START_ASC
     ) {
@@ -236,11 +244,21 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const isMapVisible = useEventMapVisible()
 
+const categoryIds = ref<string[]>([])
 const allEventsQueryAfter = ref<string | null>()
+// `flush: 'sync'` for the same reason as the search cursor below
+watch(
+  categoryIds,
+  () => {
+    allEventsQueryAfter.value = undefined
+  },
+  { flush: 'sync' },
+)
 const allEventsQuery = useApiQuery({
   query: queryEventList,
   variables: computed(() => ({
     after: allEventsQueryAfter.value,
+    categoryIds: categoryIds.value,
     first: ITEMS_PER_PAGE,
   })),
 })
@@ -321,6 +339,9 @@ const loadMore = () => {
 
 <i18n lang="yaml">
 de:
+  categoryClear: Kategorien zurücksetzen
+  categoryEmptyDescription: Wähle weitere Kategorien aus oder setze die Auswahl zurück, um alle bevorstehenden Veranstaltungen zu sehen.
+  categoryEmptyTitle: Keine bevorstehenden Veranstaltungen in diesen Kategorien
   emptyCreate: Veranstaltung planen
   emptyDescription: 'Sei die erste Person: Plane Deine eigene Veranstaltung oder schick uns eine, die Du auf einem Plakat entdeckt hast.'
   emptyHunt: Plakat jagen
@@ -329,6 +350,9 @@ de:
   searchEmptyDescription: Prüfe die Schreibweise oder versuche ein allgemeineres Wort, zum Beispiel eine Stadt oder eine Kategorie.
   searchEmptyTitle: Nichts passt zu „{query}“
 en:
+  categoryClear: Clear categories
+  categoryEmptyDescription: Select more categories or clear the selection to see all upcoming events.
+  categoryEmptyTitle: No upcoming events in these categories
   emptyCreate: Plan an event
   emptyDescription: 'Be the first: plan your own event, or send us one you spotted on a poster.'
   emptyHunt: Hunt a poster

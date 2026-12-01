@@ -726,6 +726,8 @@ export type EventCategoryMappingInput = {
 export type EventCondition = {
   /** Checks for equality with the object’s `addressId` field. */
   readonly addressId?: string | null | undefined
+  /** Events in at least one of these categories. An empty list matches every event. */
+  readonly categoryIds?: ReadonlyArray<string> | null | undefined
   /** Checks for equality with the object’s `createdBy` field. */
   readonly createdBy?: string | null | undefined
   /** Events ending before this instant, exclusive, where an event without an end ends at its start. */
@@ -736,6 +738,8 @@ export type EventCondition = {
   readonly hasEnded?: boolean | null | undefined
   /** Whether the invoker attends the event, that is whether one of their contacts accepted a guest invitation to it. Combine with `hasEnded` to split upcoming from past events. */
   readonly isAttending?: boolean | null | undefined
+  /** Whether the event is a draft, that is whether it has no publication time. A scheduled event has one and is no draft. */
+  readonly isDraft?: boolean | null | undefined
   /** Whether the invoker is invited to the event, that is whether they claimed one of its guest invitations or one of their contacts was invited to it, whatever the feedback. Combine with `hasEnded` to split upcoming from past invitations. */
   readonly isInvited?: boolean | null | undefined
   /** Checks for equality with the object’s `name` field. */
@@ -1541,6 +1545,7 @@ export type EventListMineSavedQuery = {
 
 export type EventListQueryVariables = Exact<{
   after?: string | null | undefined
+  categoryIds?: ReadonlyArray<string> | string | null | undefined
   first: number
 }>
 
@@ -6705,6 +6710,23 @@ export const EventListDocument = {
           kind: 'VariableDefinition',
           variable: {
             kind: 'Variable',
+            name: { kind: 'Name', value: 'categoryIds' },
+          },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: {
+                kind: 'NamedType',
+                name: { kind: 'Name', value: 'UUID' },
+              },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
             name: { kind: 'Name', value: 'first' },
           },
           type: {
@@ -6734,6 +6756,14 @@ export const EventListDocument = {
                 value: {
                   kind: 'ObjectValue',
                   fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'categoryIds' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'categoryIds' },
+                      },
+                    },
                     {
                       kind: 'ObjectField',
                       name: { kind: 'Name', value: 'hasEnded' },
