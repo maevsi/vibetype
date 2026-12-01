@@ -4137,6 +4137,8 @@ export type EventCondition = {
   readonly hasEnded?: InputMaybe<Scalars['Boolean']['input']>
   /** Whether the invoker attends the event, that is whether one of their contacts accepted a guest invitation to it. Combine with `hasEnded` to split upcoming from past events. */
   readonly isAttending?: InputMaybe<Scalars['Boolean']['input']>
+  /** Whether the event is a draft, that is whether it has no publication time. A scheduled event has one and is no draft. */
+  readonly isDraft?: InputMaybe<Scalars['Boolean']['input']>
   /** Whether the invoker is invited to the event, that is whether they claimed one of its guest invitations or one of their contacts was invited to it, whatever the feedback. Combine with `hasEnded` to split upcoming from past invitations. */
   readonly isInvited?: InputMaybe<Scalars['Boolean']['input']>
   /** Checks for equality with the object’s `name` field. */

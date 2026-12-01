@@ -3,7 +3,6 @@ export const FEATURE_FLAGS = [
   'category-browse',
   'developer-tools',
   'event-attending',
-  'event-drafts',
   'friends',
   'guest-selection',
   'invitations',
