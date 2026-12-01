@@ -355,6 +355,7 @@ const form = useForm({
       }
     }
 
+    toast.success(t('guestCreateSuccess', value.contactIds.length))
     emit('submitSuccess')
   },
 })
@@ -472,6 +473,7 @@ de:
   contactExisting: Ein Kontakt für dieses Konto existiert bereits!
   contactsAdd: Zu meinem Kontaktbuch
   contactsSelect: Kontakte auswählen
+  guestCreateSuccess: Gast hinzugefügt | {n} Gäste hinzugefügt
   placeholderContact: Max Mustermann
   select: Zur Gästeliste hinzufügen | Eine Person zur Gästeliste hinzufügen | {count} Personen zur Gästeliste hinzufügen
 en:
@@ -481,6 +483,7 @@ en:
   contactExisting: A contact for this account already exists!
   contactsAdd: To my contact book
   contactsSelect: Select contacts
+  guestCreateSuccess: Guest added | {n} guests added
   placeholderContact: John Doe
   select: Add to guest list | Add one person to the guest list | Add {count} people to the guest list
 </i18n>

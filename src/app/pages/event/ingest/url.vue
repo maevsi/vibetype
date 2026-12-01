@@ -91,7 +91,7 @@ const createEvent = async () => {
 }
 const onSent = async () => {
   toast.success(t('sent'))
-  await navigateTo(localePath('dashboard'))
+  await navigateTo(localePath('dashboard'), { replace: true })
 }
 const onConsentAllowed = () => {
   giveConsent()

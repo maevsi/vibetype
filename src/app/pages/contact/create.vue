@@ -9,7 +9,7 @@
     <LayoutPage>
       <FormContact
         v-if="authentication.isSignedIn"
-        @submit-success="navigateTo(redirectPath)"
+        @submit-success="navigateTo(redirectPath, { replace: true })"
       />
     </LayoutPage>
   </div>

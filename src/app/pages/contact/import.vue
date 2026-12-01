@@ -431,7 +431,7 @@ const importSelected = async () => {
 
   if (indexesGroupsFailed.length) return
 
-  await navigateTo(localePath('contact'))
+  await navigateTo(localePath('contact'), { replace: true })
 }
 const onFileChange = async ([file]: File[]) => {
   if (!file) return

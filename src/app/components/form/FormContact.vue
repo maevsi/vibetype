@@ -575,6 +575,7 @@ const form = useForm({
         return
 
       form.reset(value)
+      toast.success(t('saveSuccess'))
 
       emit('submitSuccess')
     } else {
@@ -605,6 +606,7 @@ const form = useForm({
       if (!(await groupsSave({ contactId, groupIds: value.groupIds }))) return
 
       form.reset(value)
+      toast.success(t('createSuccess'))
 
       emit('submitSuccess')
     }
@@ -690,6 +692,7 @@ const errorMessages = computed(() =>
 de:
   accountOverride: Angaben, die Du hier einträgst, haben Vorrang vor denen aus dem Konto oben.
   contactWayRequired: Gib einen Nutzernamen, eine E-Mail-Adresse oder eine Telefonnummer an.
+  createSuccess: Kontakt angelegt
   emailAddress: E-Mail-Adresse {position}
   emailAddressAdd: E-Mail-Adresse hinzufügen
   emailAddressRemove: E-Mail-Adresse {position} entfernen
@@ -709,6 +712,7 @@ de:
   phoneNumber: Telefonnummer
   postgres23505: Ein Kontakt mit diesem Nutzernamen existiert bereits!
   save: Speichern
+  saveSuccess: Kontakt gespeichert
   stateInfoUsernameDisabled: Du kannst Deinen Nutzernamen in den {accountSettings} ändern.
   stateInfoUsernameDisabledLink: Einstellungen Deines Kontos
   url: Weblink
@@ -717,6 +721,7 @@ de:
 en:
   accountOverride: Details you enter here take priority over the ones from the account above.
   contactWayRequired: Enter a username, an email address, or a phone number.
+  createSuccess: Contact created
   emailAddress: Email address {position}
   emailAddressAdd: Add email address
   emailAddressRemove: Remove email address {position}
@@ -736,6 +741,7 @@ en:
   phoneNumber: Phone number
   postgres23505: A contact with this username already exists!
   save: Save
+  saveSuccess: Contact saved
   stateInfoUsernameDisabled: You can edit your username in {accountSettings}.
   stateInfoUsernameDisabledLink: your account's settings
   url: Weblink
