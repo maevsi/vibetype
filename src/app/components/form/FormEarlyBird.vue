@@ -156,7 +156,7 @@ const localePath = useLocalePath()
 
 <i18n lang="yaml">
 de:
-  userConsent: Ich bin einverstanden, dass @.upper:{'globalSiteName'} meine Angaben aus diesem Formular nutzt, damit ich am Früher-Vogel-Programm teilnehmen und dazu kontaktiert werden kann, wie in der {privacyPolicy} beschrieben. Diese Einwilligung kann ich jederzeit über das {contactForm} widerrufen.
+  userConsent: Ich bin einverstanden, dass @.upper:{'globalSiteName'} meine Angaben aus diesem Formular nutzt, damit ich am Early-Bird-Programm teilnehmen und dazu kontaktiert werden kann, wie in der {privacyPolicy} beschrieben. Diese Einwilligung kann ich jederzeit über das {contactForm} widerrufen.
   userConsentContactForm: Kontaktformular
   userConsentPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse

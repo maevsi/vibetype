@@ -37,9 +37,9 @@ const { t } = useI18n()
 <i18n lang="yaml">
 de:
   button: OK
-  description1: Vielen Dank für Ihre Teilnahme am Early Bird Programm!
+  description1: Danke, dass Du beim Early-Bird-Programm mitmachst!
   description2: Wenn Du für eine unserer Initiativen ausgewählt wirst, melden wir uns per E-Mail bei Dir. Wir freuen uns auf die Zusammenarbeit!
-  title: Ihre Anmeldung wurde erfolgreich eingereicht!
+  title: Deine Anmeldung ist eingegangen!
 en:
   button: OK
   description1: Thank you for joining the Early Bird program!

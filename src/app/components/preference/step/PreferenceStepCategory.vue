@@ -1,7 +1,11 @@
 <template>
   <LayoutPage>
     <div class="flex flex-col gap-4">
-      <AppStepProgress class="justify-start" :count="4" :index="3" />
+      <AppStepProgress
+        class="justify-start"
+        :count="stepCount"
+        :index="stepIndex"
+      />
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
@@ -85,6 +89,11 @@ import {
   getPreferenceEventCategoryItem,
   useAllPreferenceEventCategoriesQuery,
 } from '~~/shared/utils/preference/eventCategory'
+
+const { stepCount, stepIndex } = defineProps<{
+  stepCount: number
+  stepIndex: number
+}>()
 
 const emit = defineEmits<{
   next: []

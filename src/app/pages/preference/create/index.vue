@@ -4,10 +4,8 @@
       <span :id="templateIdTitle">
         {{ title }}
       </span>
-      <template #back>
-        <!-- a slot holding only a false `v-if` falls back to the default back button, which would duplicate the close button -->
+      <template v-if="previous" #back>
         <AppButton
-          v-if="previous"
           :aria-label="t('back')"
           size="none"
           variant="ghost"
@@ -15,50 +13,16 @@
         >
           <AppIconBack />
         </AppButton>
-        <div v-else />
-      </template>
-      <template v-if="step === 'notification'" #actions>
-        <AppButton
-          :aria-label="t('skip')"
-          size="small"
-          variant="secondary"
-          @click="step = stepFirst"
-        >
-          {{ t('skip') }}
-        </AppButton>
-      </template>
-      <template
-        v-else-if="
-          ['default', 'size', 'format', 'category', 'location'].includes(step)
-        "
-        #actions
-      >
-        <AppButton
-          :aria-label="t('later')"
-          size="small"
-          variant="secondary"
-          @click="isSkipOpen = true"
-        >
-          {{ t('later') }}
-        </AppButton>
       </template>
     </LayoutTopBar>
     <AppStepPanel v-slot="attributes" :is-active="step === 'default'">
-      <PreferenceStepWelcome
-        v-bind="attributes"
-        @next="step = isNotificationStepRequired ? 'notification' : stepFirst"
-      />
-    </AppStepPanel>
-    <AppStepPanel v-slot="attributes" :is-active="step === 'notification'">
-      <PreferenceStepNotification
-        v-bind="attributes"
-        @next="step = stepFirst"
-      />
+      <PreferenceStepWelcome v-bind="attributes" @next="step = stepFirst" />
     </AppStepPanel>
     <AppStepPanel v-slot="attributes" :is-active="step === 'size'">
       <PreferenceStepSize
         v-bind="attributes"
         v-model:error="error"
+        :step-count
         @next="step = 'format'"
       />
     </AppStepPanel>
@@ -66,6 +30,8 @@
       <PreferenceStepFormat
         v-bind="attributes"
         v-model:error="error"
+        :step-count
+        :step-index="stepIndexOffset + 1"
         @next="step = 'category'"
       />
     </AppStepPanel>
@@ -73,6 +39,8 @@
       <PreferenceStepCategory
         v-bind="attributes"
         v-model:error="error"
+        :step-count
+        :step-index="stepIndexOffset + 2"
         @next="step = 'location'"
       />
     </AppStepPanel>
@@ -80,14 +48,13 @@
       <PreferenceStepLocation
         v-bind="attributes"
         v-model:error="error"
+        :step-count
+        :step-index="stepIndexOffset + 3"
         @next="step = 'done'"
       />
     </AppStepPanel>
     <AppStepPanel v-slot="attributes" :is-active="step === 'done'">
-      <PreferenceStepDone
-        v-bind="attributes"
-        @next="navigateTo(localePath({ name: 'dashboard' }))"
-      />
+      <PreferenceStepDone v-bind="attributes" @next="store.navigateBack()" />
     </AppStepPanel>
     <AppStepPanel v-slot="attributes" :is-active="step === 'error'">
       <LayoutPage v-bind="attributes">
@@ -108,30 +75,6 @@
         </template>
       </LayoutPage>
     </AppStepPanel>
-    <AppDrawer v-model="isSkipOpen">
-      <template #title>{{ t('skipTitle') }}</template>
-      <template #description>{{ t('skipDescription1') }}</template>
-      <div class="flex flex-col gap-2 text-fg-2">
-        <p class="text-body">{{ t('skipDescription1') }}</p>
-        <p class="text-body">{{ t('skipDescription2') }}</p>
-      </div>
-      <template #footer>
-        <AppButton
-          :aria-label="t('skipConfirm')"
-          variant="primary-critical"
-          @click="navigateTo(localePath({ name: 'dashboard' }))"
-        >
-          {{ t('skipConfirm') }}
-        </AppButton>
-        <AppButton
-          :aria-label="t('skipCancel')"
-          variant="tertiary"
-          @click="isSkipOpen = false"
-        >
-          {{ t('skipCancel') }}
-        </AppButton>
-      </template>
-    </AppDrawer>
   </section>
 </template>
 
@@ -141,31 +84,25 @@ defineRouteRules({
 })
 
 const { t } = useI18n()
+const store = useStore()
 const templateIdTitle = useId()
-const isSkipOpen = ref(false)
 
 // validation
-const localePath = useLocalePath()
 await useSignInRequired()
-
-// notifications
-const { isStepRequired: isNotificationStepRequired } =
-  useNotificationOnboarding()
 
 // The size step is hidden until enough users attend events for it to matter, set to `true` to restore it.
 const isSizeStepEnabled = false
 const stepFirst = isSizeStepEnabled ? 'size' : 'format'
+const stepIndexOffset = isSizeStepEnabled ? 1 : 0
+const stepCount = stepIndexOffset + 3
 
 // stepper
 const { error, step, previous, title } = useStepperPage<
-  'notification' | 'size' | 'format' | 'category' | 'location' | 'done'
+  'size' | 'format' | 'category' | 'location' | 'done'
 >({
   steps: {
     default: {
       title: t('title'),
-    },
-    notification: {
-      previous: 'default',
     },
     size: {
       previous: 'default',
@@ -193,23 +130,9 @@ useHeadDefault({ title })
 de:
   back: Zurück
   errorBack: Zurück zum KI-Setup
-  later: Später einrichten
-  skip: Überspringen
-  skipCancel: Abbrechen
-  skipConfirm: Später einrichten
-  skipDescription1: Ohne Deine Angaben zeigen wir Dir eine breite Auswahl an Veranstaltungen. Vielleicht findest Du trotzdem Deinen perfekten Vibe!
-  skipDescription2: Du kannst Deine Präferenzen jederzeit später anpassen.
-  skipTitle: KI-Einrichtung auf später verschieben?
   title: KI einrichten
 en:
   back: Back
   errorBack: Back to AI setup
-  later: Set up later
-  skip: Skip
-  skipCancel: Cancel
-  skipConfirm: Set up later
-  skipDescription1: Without your details, we'll show you a wide selection of events. Maybe you'll still find your perfect vibe!
-  skipDescription2: You can adjust your preferences anytime later.
-  skipTitle: Set up AI later?
   title: Set up AI
 </i18n>

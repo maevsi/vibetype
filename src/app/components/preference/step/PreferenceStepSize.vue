@@ -1,7 +1,7 @@
 <template>
   <LayoutPage>
     <div class="flex flex-col gap-4">
-      <AppStepProgress class="justify-start" :count="4" :index="1" />
+      <AppStepProgress class="justify-start" :count="stepCount" :index="1" />
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
@@ -69,6 +69,10 @@ import { graphql } from '~~/gql/generated'
 import { EventSize } from '~~/gql/generated/graphcache'
 
 // compiler
+const { stepCount } = defineProps<{
+  stepCount: number
+}>()
+
 const emit = defineEmits<{
   next: []
 }>()
