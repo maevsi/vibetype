@@ -131,8 +131,8 @@
                   <EventDashletStart :contact :event :guest />
                   <EventDashletDuration :event />
                   <EventDashletVisibility :event with-text />
-                  <!-- <EventDashletAttendanceType :event />
-              <EventDashletLink :event /> -->
+                  <EventDashletAttendanceType :address :event />
+                  <EventDashletLink :event />
                   <EventDashletLocation :address :event />
                 </div>
                 <AppMap
