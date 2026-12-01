@@ -252,7 +252,7 @@
                     class="flex max-h-(--reka-popover-content-available-height) flex-col items-center gap-3 overflow-y-auto p-3"
                   >
                     <AppCalendar
-                      :min-value="
+                      :max-value="
                         isoToCalendarDate(form.getFieldValue('start'))
                       "
                       :model-value="isoToCalendarDate(field.state.value)"
