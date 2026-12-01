@@ -79,6 +79,7 @@ const eventQuery = useApiQuery({
             feedbackDeadline
             id
             guestCountMaximum
+            invitationText
             isArchived
             isInPerson
             isRemote
