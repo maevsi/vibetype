@@ -234,17 +234,20 @@
               :errors="field.state.meta.errors"
             />
           </Field>
-          <Button
+          <AppButton
             v-else
             id="button-end-add"
+            :aria-label="t('endAdd')"
             class="self-start"
-            type="button"
-            variant="ghost"
+            size="none"
+            variant="tertiary"
             @click="addDateTime(field, 'button-end')"
           >
-            <AppIconAdd />
             {{ t('endAdd') }}
-          </Button>
+            <template #prefix>
+              <AppIconAdd />
+            </template>
+          </AppButton>
         </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
           <Field v-if="field.state.value" class="flex flex-col">
@@ -313,17 +316,20 @@
             />
             <FieldDescription>{{ t('feedbackDeadlineHint') }}</FieldDescription>
           </Field>
-          <Button
+          <AppButton
             v-else
             id="button-feedbackDeadline-add"
+            :aria-label="t('feedbackDeadlineAdd')"
             class="self-start"
-            type="button"
-            variant="ghost"
+            size="none"
+            variant="tertiary"
             @click="addDateTime(field, 'button-feedbackDeadline')"
           >
-            <AppIconAdd />
             {{ t('feedbackDeadlineAdd') }}
-          </Button>
+            <template #prefix>
+              <AppIconAdd />
+            </template>
+          </AppButton>
         </form.Field>
         <form.Field v-slot="{ field: isInPersonField }" name="isInPerson">
           <form.Field v-slot="{ field: isRemoteField }" name="isRemote">
@@ -464,10 +470,7 @@
                   )
                 "
               >
-                <SelectTrigger
-                  :aria-label="t('invitationTextReuse')"
-                  :class="cn(INPUT_LIKE_CLASS, 'data-[placeholder]:text-fg-3')"
-                >
+                <SelectTrigger :aria-label="t('invitationTextReuse')">
                   <SelectValue :placeholder="t('invitationTextReuse')" />
                 </SelectTrigger>
                 <SelectContent>
