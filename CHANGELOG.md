@@ -1,3 +1,9 @@
+## [20.0.4](https://github.com/maevsi/vibetype/compare/20.0.3...20.0.4) (2026-12-01)
+
+### Bug Fixes
+
+* **list:** render complete lists on the server ([#2995](https://github.com/maevsi/vibetype/issues/2995)) ([4baddac](https://github.com/maevsi/vibetype/commit/4baddaca2cb5a2de2e60d16dec245394ad09ebff))
+
 ## [20.0.3](https://github.com/maevsi/vibetype/compare/20.0.2...20.0.3) (2026-12-01)
 
 ### Bug Fixes
