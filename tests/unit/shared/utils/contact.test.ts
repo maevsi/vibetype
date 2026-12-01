@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   getContactCreationCandidate,
   getContactSearchText,
+  getContactSortKey,
   getContactsSorted,
   isSearchTextMatch,
   normalizeSearchText,
@@ -100,6 +101,18 @@ describe('getContactsSorted', () => {
       contactsSorted.indexOf(contactWithEmailAddress),
     )
     expect(contactsSorted).toContain(contactWithUsername)
+  })
+
+  test('names a contact without a name or email address by its phone number', () => {
+    expect(
+      getContactSortKey({
+        accountByAccountId: null,
+        emailAddresses: null,
+        firstName: null,
+        lastName: null,
+        phoneNumber: '+4915112345678',
+      }),
+    ).toBe('+49 1511 2345678')
   })
 
   test('leaves the given array untouched', () => {

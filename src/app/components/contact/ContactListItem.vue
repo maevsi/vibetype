@@ -55,7 +55,6 @@
 <script setup lang="ts">
 import type { ContactItemFragment } from '~~/gql/generated/graphql'
 import { getContactSortKey } from '~~/shared/utils/contact'
-import { getContactName } from '~~/shared/utils/model'
 
 const { contact, guestCount, isDeleting } = defineProps<{
   contact: Pick<
@@ -88,16 +87,16 @@ const store = useStore()
 const { t } = useI18n()
 
 // computations
-const contactName = computed(() =>
-  getContactName({ account: contact.accountByAccountId, contact }),
-)
 // the username already shows below the name, so the other ways to reach someone only fill in for contacts without one
-// an unnamed contact already shows its email address as the name
+// an unnamed contact already shows its email address or phone number as the
+// name, so that one is skipped here
 const contactWay = computed(() =>
   contact.accountByAccountId?.username
     ? undefined
-    : (contactName.value ? contact.emailAddresses?.[0] : undefined) ||
-      getPhoneNumberFormatted(contact.phoneNumber),
+    : [
+        contact.emailAddresses?.[0],
+        getPhoneNumberFormatted(contact.phoneNumber),
+      ].find((way) => way && way !== getContactSortKey(contact)),
 )
 const editPath = computed(() =>
   localePath({
