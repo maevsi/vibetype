@@ -678,7 +678,25 @@
             </CollapsibleContent>
           </Collapsible>
         </form.Field>
-        <div class="flex flex-col items-center justify-between gap-2">
+        <p class="text-center text-caption text-fg-2">
+          {{ t('globalModerationNotice') }}
+        </p>
+        <!-- an edit usually changes a single field, which would otherwise mean scrolling to the end of the form to save it -->
+        <div
+          :class="
+            cn(
+              'flex flex-col items-center gap-2',
+              form.getFieldValue('rowId') &&
+                'sticky bottom-0 z-10 -mx-4 bg-glass-raised px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl',
+            )
+          "
+        >
+          <p
+            v-if="form.getFieldValue('rowId') && isChanged"
+            class="text-caption text-fg-2"
+          >
+            {{ t('changesUnsaved') }}
+          </p>
           <AppButton
             :aria-label="
               form.getFieldValue('rowId') ? t('eventUpdate') : t('eventCreate')
@@ -691,9 +709,6 @@
               form.getFieldValue('rowId') ? t('eventUpdate') : t('eventCreate')
             }}
           </AppButton>
-          <p class="text-center text-caption text-fg-2">
-            {{ t('globalModerationNotice') }}
-          </p>
         </div>
         <AppAlert v-if="errorMessages?.length" variant="error">
           <AppSpanList :span="errorMessages" />
@@ -1473,7 +1488,7 @@ const form = useForm({
   },
 })
 
-useFormLeaveConfirmation(form)
+const isChanged = useFormLeaveConfirmation(form)
 
 // methods
 const dateTimeFormatter = (x?: string) =>
@@ -1569,6 +1584,7 @@ de:
   advanced: Erweitert
   attendanceType: Anwesenheitstyp
   categories: Kategorien
+  changesUnsaved: Ungespeicherte Änderungen
   description: Beschreibung
   end: Ende
   eventCreate: Veranstaltung erstellen
@@ -1623,6 +1639,7 @@ en:
   advanced: Advanced
   attendanceType: Attendance type
   categories: Categories
+  changesUnsaved: Unsaved changes
   description: Description
   end: End
   eventCreate: Create event
