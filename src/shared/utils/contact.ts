@@ -1,6 +1,7 @@
 import { graphql, useFragment } from '~~/gql/generated'
 import type { FragmentType } from '~~/gql/generated'
 import type { ContactItemFragment } from '~~/gql/generated/graphql'
+import type { MakeOptional } from '~~/shared/types/utility'
 import { getContactName } from '~~/shared/utils/model'
 
 // Shared field-shape contract for `Contact` data drilled through many
@@ -38,16 +39,19 @@ export const getContactItem = (
   fragment?: FragmentType<typeof ContactItem> | null,
 ) => useFragment(ContactItem, fragment)
 
-type ContactNamed = Pick<
-  ContactItemFragment,
-  | 'accountByAccountId'
-  | 'emailAddresses'
-  | 'firstName'
-  | 'lastName'
-  | 'nickname'
+type ContactNamed = MakeOptional<
+  Pick<
+    ContactItemFragment,
+    | 'accountByAccountId'
+    | 'emailAddresses'
+    | 'firstName'
+    | 'lastName'
+    | 'nickname'
+  >,
+  'emailAddresses' | 'nickname'
 >
 
-// The primary email address never reaches the screen, it only keeps contacts that have nothing but an email address in a stable place instead of bunching them all at the front.
+// The name a contact shows and sorts by; one with nothing but an email address shows that address, which also keeps it in a stable place instead of bunching such contacts at the front.
 export const getContactSortKey = (contact: ContactNamed) =>
   getContactName({ account: contact.accountByAccountId, contact }) ||
   contact.emailAddresses?.[0] ||
