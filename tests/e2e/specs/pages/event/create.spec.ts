@@ -48,6 +48,29 @@ authenticatedTest.describe('file handling', () => {
   )
 })
 
+authenticatedTest.describe('location map', () => {
+  authenticatedTest(
+    'closes fullscreen on back navigation',
+    async ({ defaultPage }) => {
+      await defaultPage.goto(PAGE_PATH)
+
+      const { page } = defaultPage
+      await page.getByLabel('in person').check()
+      await page.getByRole('button', { name: 'Enter fullscreen' }).click()
+      await expect(
+        page.getByRole('button', { name: 'Exit fullscreen' }),
+      ).toBeVisible()
+
+      await page.goBack()
+
+      await expect(page).toHaveURL(/\/event\/create$/)
+      await expect(
+        page.getByRole('button', { name: 'Enter fullscreen' }),
+      ).toBeVisible()
+    },
+  )
+})
+
 authenticatedTest.describe('date and time picker', () => {
   authenticatedTest(
     'selects a start date and time',

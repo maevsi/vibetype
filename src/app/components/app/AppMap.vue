@@ -165,8 +165,22 @@ const applyGestureHandling = () => {
 watch([isFullscreen, isTouchDevice], applyGestureHandling)
 let fullscreenControl: FullscreenControl | undefined
 const isScrollLocked = useScrollLock(import.meta.client ? document.body : null)
+// a fullscreen map owns one history entry, so a back navigation, like the swipe gesture on phones, closes it instead of leaving the page behind it
+const onPopState = () => {
+  if (history.state?.map === templateIdMap) return
+
+  fullscreenControl?.setFullscreen(false)
+}
 watch(isFullscreen, async (isFullscreenValue) => {
   isScrollLocked.value = isFullscreenValue
+  if (isFullscreenValue) {
+    history.pushState({ ...history.state, map: templateIdMap }, '')
+    window.addEventListener('popstate', onPopState)
+  } else {
+    window.removeEventListener('popstate', onPopState)
+    // only while the entry is still current, as a navigation away from the page must not be undone
+    if (history.state?.map === templateIdMap) history.back()
+  }
   // moving the map in the document drops its focus and leaves leaflet with the size of the old place
   await nextTick()
   map.value?.invalidateSize()
@@ -520,6 +534,7 @@ watch(
 )
 // the marker watch starts after an await, so vue does not stop it with the component
 onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPopState)
   stopMarkerWatch?.()
   overlayElement.value = undefined
   map.value?.remove()
