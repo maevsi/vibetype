@@ -14,7 +14,7 @@
           <AppCardButton
             is-external
             :title="t('appStore')"
-            to="https://testflight.apple.com/join/kkStPDoc"
+            to="https://apps.apple.com/us/app/vibetype/id6473071992"
           >
             <AppIconAppStore />
           </AppCardButton>
@@ -57,7 +57,7 @@ if (isApp) {
     }
 
     if (os.is('iOS')) {
-      await navigateTo('https://testflight.apple.com/join/kkStPDoc', {
+      await navigateTo('https://apps.apple.com/us/app/vibetype/id6473071992', {
         external: true,
         replace: true,
       })
