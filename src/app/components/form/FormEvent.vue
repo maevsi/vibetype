@@ -150,7 +150,6 @@
                         nowCalendarDateTime
                       "
                       :step="{ minute: 5 }"
-                      step-snapping
                       @update:model-value="
                         (time) => applyTimeSelection(field, time)
                       "
@@ -218,7 +217,6 @@
                         nowCalendarDateTime
                       "
                       :step="{ minute: 5 }"
-                      step-snapping
                       @update:model-value="
                         (time) => applyTimeSelection(field, time)
                       "
@@ -282,7 +280,6 @@
                         nowCalendarDateTime
                       "
                       :step="{ minute: 5 }"
-                      step-snapping
                       @update:model-value="
                         (time) => applyTimeSelection(field, time)
                       "
@@ -612,7 +609,6 @@
                         nowCalendarDateTime
                       "
                       :step="{ minute: 5 }"
-                      step-snapping
                       @update:model-value="
                         (time) => applyTimeSelection(field, time)
                       "
