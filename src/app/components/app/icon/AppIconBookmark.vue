@@ -2,6 +2,7 @@
   <AppIcon
     v-slot="attributes"
     class="[&_path]:transition-[fill] [&_path]:duration-200 group-hover/button:[&_path]:fill-current"
+    data-motion
   >
     <IHeroiconsBookmark v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>

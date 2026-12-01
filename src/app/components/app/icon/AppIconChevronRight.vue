@@ -2,6 +2,7 @@
   <AppIcon
     v-slot="attributes"
     class="motion-safe:group-hover/button:translate-x-0.5"
+    data-motion
   >
     <IHeroiconsChevronRight v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
