@@ -1,3 +1,14 @@
+## [20.0.0-beta.1](https://github.com/maevsi/vibetype/compare/19.1.0...20.0.0-beta.1) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** list drafts (#2971)
+
+### Features
+
+* **event:** list drafts ([#2971](https://github.com/maevsi/vibetype/issues/2971)) ([15413f8](https://github.com/maevsi/vibetype/commit/15413f8655994422a2a0a5aeecf3a41177806696))
+* **guest:** show invitations without a feature flag ([#2972](https://github.com/maevsi/vibetype/issues/2972)) ([55f369d](https://github.com/maevsi/vibetype/commit/55f369db82f83df73cac4d7c868e1dfb500270a5))
+
 ## [19.1.0](https://github.com/maevsi/vibetype/compare/19.0.0...19.1.0) (2026-12-01)
 
 ### Features
