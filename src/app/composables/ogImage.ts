@@ -16,7 +16,6 @@ export const defineEventOgImage = ({
 }) => {
   const { locale } = useI18n({ useScope: 'global' })
   const timeZone = useTimeZone()
-  const TUSD_FILES_URL = useTusdFilesUrl()
   const headerImageStorageKey = event
     ? getEventHeaderImageStorageKey(event)
     : undefined
@@ -33,7 +32,8 @@ export const defineEventOgImage = ({
               })
             : undefined,
           image: headerImageStorageKey
-            ? TUSD_FILES_URL + headerImageStorageKey
+            ? // same-origin, as the renderer's request to the public tusd url can be refused on its way out of the server
+              `/api/service/tusd/files/${headerImageStorageKey}`
             : `/assets/static/images/event/${getHeroImageName(event.name)}.jpg`,
           locale: locale.value,
           location: event.addressByAddressId?.name,
