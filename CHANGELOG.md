@@ -1,3 +1,13 @@
+## [20.0.0-beta.2](https://github.com/maevsi/vibetype/compare/20.0.0-beta.1...20.0.0-beta.2) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** browse events by category (#2973)
+
+### Features
+
+* **event:** browse events by category ([#2973](https://github.com/maevsi/vibetype/issues/2973)) ([5406cb7](https://github.com/maevsi/vibetype/commit/5406cb73300442cdf9f037dc46c194088dea6aab))
+
 ## [20.0.0-beta.1](https://github.com/maevsi/vibetype/compare/19.1.0...20.0.0-beta.1) (2026-12-01)
 
 ### ⚠ BREAKING CHANGES
