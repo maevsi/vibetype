@@ -480,22 +480,13 @@
               >
                 {{ feedbackHintText }}
               </p>
-              <!-- changing an answer offers only the other one, so the buttons never have to show which is current; back takes the current answer's place, so decline stays left and accept right -->
-              <div v-if="isFeedbackChoiceShown" class="grid grid-cols-2 gap-2">
+              <!-- only the other answer shows, so no button has to say which one is current; decline stays left and accept right -->
+              <div class="grid auto-cols-fr grid-flow-col gap-2">
                 <AppButton
-                  v-if="isFeedbackChanging"
-                  :aria-label="t('back')"
-                  :class="{
-                    'order-last':
-                      feedbackEffective === InvitationFeedback.Accepted,
-                  }"
-                  variant="ghost"
-                  @click="isFeedbackChanging = false"
-                >
-                  {{ t('back') }}
-                </AppButton>
-                <AppButton
-                  v-if="feedbackEffective !== InvitationFeedback.Canceled"
+                  v-if="
+                    feedbackEffective !== InvitationFeedback.Canceled &&
+                    (feedbackEffective === null || isFeedbackChangeable)
+                  "
                   :aria-label="t('invitationCancel')"
                   class="data-[variant=secondary]:bg-surface"
                   :disabled="isFeedbackLocked"
@@ -506,33 +497,16 @@
                   {{ t('responseDecline') }}
                 </AppButton>
                 <AppButton
-                  v-if="feedbackEffective !== InvitationFeedback.Accepted"
+                  v-if="
+                    feedbackEffective !== InvitationFeedback.Accepted &&
+                    (feedbackEffective === null || isFeedbackChangeable)
+                  "
                   :aria-label="t('invitationAccept')"
                   :disabled="isFeedbackLocked"
                   :loading="feedbackUpdating === InvitationFeedback.Accepted"
                   @click="feedbackSet(InvitationFeedback.Accepted)"
                 >
                   {{ t('responseAccept') }}
-                </AppButton>
-              </div>
-              <div
-                v-else
-                class="grid gap-2"
-                :class="{ 'grid-cols-2': isAttending && isFeedbackChangeable }"
-              >
-                <AppButton
-                  v-if="isFeedbackChangeable"
-                  :aria-label="
-                    isAttending ? t('feedbackGoingChange') : t('feedbackChange')
-                  "
-                  class="data-[variant=secondary]:bg-surface"
-                  variant="secondary"
-                  @click="isFeedbackChanging = true"
-                >
-                  {{ isAttending ? t('feedbackGoing') : t('feedbackChange') }}
-                  <template v-if="isAttending" #suffix>
-                    <AppIconChevronDown aria-hidden="true" class="size-4" />
-                  </template>
                 </AppButton>
                 <AppButton
                   v-if="isAttending"
@@ -747,30 +721,29 @@ const isFeedbackClosed = computed(
 
 // methods
 const feedbackUpdating = ref<InvitationFeedback>()
-// an answer shows as a status with a change button, which brings the choice back
-const isFeedbackChanging = ref(false)
 const feedbackSet = async (feedback: InvitationFeedback) => {
-  if (!guest.value) return
+  if (!guest.value || guest.value.feedback === feedback) return
 
-  if (guest.value.feedback === feedback) {
-    isFeedbackChanging.value = false
-    return
-  }
+  const { feedback: feedbackPrevious, rowId } = guest.value
+  const toastMessage =
+    feedback === InvitationFeedback.Accepted
+      ? t('feedbackStatusAccepted')
+      : t('feedbackCanceled')
 
   feedbackUpdating.value = feedback
 
   try {
-    await update(
-      guest.value.rowId,
-      { feedback },
-      {
-        toastMessage:
-          feedback === InvitationFeedback.Accepted
-            ? t('feedbackStatusAccepted')
-            : t('feedbackCanceled'),
-      },
-    )
-    isFeedbackChanging.value = false
+    // a changed answer is one tap away from the other, so its toast can undo a mistaken tap
+    if (feedbackPrevious === null) {
+      await update(rowId, { feedback }, { toastMessage })
+    } else if (await update(rowId, { feedback }, { toastMessage: false })) {
+      toast.success(toastMessage, {
+        action: {
+          label: t('undo'),
+          onClick: () => update(rowId, { feedback: feedbackPrevious }),
+        },
+      })
+    }
   } finally {
     feedbackUpdating.value = undefined
   }
@@ -853,7 +826,7 @@ const feedbackReasonDelete = async () => {
 
   toast.success(t('feedbackReasonDeleted'), {
     action: {
-      label: t('feedbackReasonRestore'),
+      label: t('undo'),
       onClick: () => update(rowId, { feedbackReason }),
     },
   })
@@ -1031,9 +1004,6 @@ const isFeedbackLocked = computed(
 const isFeedbackChangeable = computed(
   () => !isFeedbackClosed.value && !isFeedbackOverride.value,
 )
-const isFeedbackChoiceShown = computed(
-  () => feedbackEffective.value === null || isFeedbackChanging.value,
-)
 const feedbackChipText = computed(() => {
   if (isOrganizerPreview.value) return
 
@@ -1070,9 +1040,6 @@ const feedbackHintText = computed(() => {
 
   if (feedbackEffective.value === null)
     return t('feedbackDeadline', { date: feedbackDeadlineText.value })
-
-  // a guest who is going sees the ticket instead, as the deadline matters less then
-  if (isAttending.value && !isFeedbackChanging.value) return
 
   return t('feedbackDeadlineChange', { date: feedbackDeadlineText.value })
 })
@@ -1194,7 +1161,6 @@ defineEventOgImage({ alt: t('ogImageAlt'), event: event.value })
 <i18n lang="yaml">
 de:
   aboutTitle: Über die Veranstaltung
-  back: Zurück
   calendarAdd: Zum Kalender hinzufügen
   calendarAddShort: Hinzufügen
   companionCount: '0 | +1 | +{count}'
@@ -1212,12 +1178,9 @@ de:
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   feedbackCanceled: Du hast abgesagt.
-  feedbackChange: Antwort ändern
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   feedbackDeadline: Bitte antworte bis {date}.
   feedbackDeadlineChange: Du kannst Deine Antwort bis {date} ändern.
-  feedbackGoing: Dabei
-  feedbackGoingChange: Dabei, Antwort ändern
   feedbackOverrideAccepted: '{name} hat Dich als dabei eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackOverrideCanceled: '{name} hat Dich als abgesagt eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackReasonAdd: Notiz für {name} hinzufügen
@@ -1228,7 +1191,6 @@ de:
   feedbackReasonHint: 'Optional, nur {name} sieht sie'
   feedbackReasonLabel: Notiz für {name}
   feedbackReasonLength: '{count}/{maximum}'
-  feedbackReasonRestore: Rückgängig
   feedbackReasonSave: Notiz speichern
   feedbackReasonTitle: Deine Notiz für {name}
   feedbackStatusAccepted: Du bist dabei.
@@ -1264,9 +1226,9 @@ de:
   ticketShow: Ticket anzeigen
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
+  undo: Rückgängig
 en:
   aboutTitle: About
-  back: Back
   calendarAdd: Add to calendar
   calendarAddShort: Add
   companionCount: '0 | +1 | +{count}'
@@ -1284,12 +1246,9 @@ en:
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
   feedbackCanceled: You declined.
-  feedbackChange: Change reply
   feedbackClosed: The RSVP deadline has passed.
   feedbackDeadline: Please reply by {date}.
   feedbackDeadlineChange: You can change your reply until {date}.
-  feedbackGoing: Going
-  feedbackGoingChange: Going, change reply
   feedbackOverrideAccepted: '{name} marked you as going. Ask {name} if that changes.'
   feedbackOverrideCanceled: '{name} marked you as not going. Ask {name} if that changes.'
   feedbackReasonAdd: Add a note for {name}
@@ -1300,7 +1259,6 @@ en:
   feedbackReasonHint: 'Optional, only {name} sees it'
   feedbackReasonLabel: Note for {name}
   feedbackReasonLength: '{count}/{maximum}'
-  feedbackReasonRestore: Undo
   feedbackReasonSave: Save note
   feedbackReasonTitle: Your note for {name}
   feedbackStatusAccepted: "You're going."
@@ -1336,4 +1294,5 @@ en:
   ticketShow: Show ticket
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
+  undo: Undo
 </i18n>
