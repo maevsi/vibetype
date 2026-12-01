@@ -1,3 +1,20 @@
+## [18.6.0](https://github.com/maevsi/vibetype/compare/18.5.0...18.6.0) (2026-12-01)
+
+### Features
+
+* **guest:** group the guest actions menu ([#2959](https://github.com/maevsi/vibetype/issues/2959)) ([a279ea3](https://github.com/maevsi/vibetype/commit/a279ea38094ed57540cc0cae74cdff3fc8bbc5d1))
+* **guest:** keep the search in the url ([#2956](https://github.com/maevsi/vibetype/issues/2956)) ([a45f684](https://github.com/maevsi/vibetype/commit/a45f6842749cb96d32c69df71a9b2443b52182d7))
+
+### Bug Fixes
+
+* **contact:** show the email address of contacts without a name ([#2954](https://github.com/maevsi/vibetype/issues/2954)) ([52dc324](https://github.com/maevsi/vibetype/commit/52dc3246f16d63cd012f37830c6d55152b6fe385))
+* **contact:** show the phone number of contacts without a name or email address ([#2960](https://github.com/maevsi/vibetype/issues/2960)) ([0238fb6](https://github.com/maevsi/vibetype/commit/0238fb6e458aa4f18fff2ced7a592dda71dbc6b9))
+* **event:** bound date and time inputs ([#2961](https://github.com/maevsi/vibetype/issues/2961)) ([d07f193](https://github.com/maevsi/vibetype/commit/d07f19313c2708436b4afd0ec5ee79b7877fc8fb))
+* **event:** bound feedback deadline by start ([#2958](https://github.com/maevsi/vibetype/issues/2958)) ([0e76072](https://github.com/maevsi/vibetype/commit/0e760727c7a4658987dc1cfdc9a0e3fcae64db5a))
+* **form:** unify behavior after saving ([#2962](https://github.com/maevsi/vibetype/issues/2962)) ([876a75a](https://github.com/maevsi/vibetype/commit/876a75a4bb80861a72d8349f070067139bd7da90))
+* **guest:** show the attendance type and link on the invitation ([#2955](https://github.com/maevsi/vibetype/issues/2955)) ([a4ccc1f](https://github.com/maevsi/vibetype/commit/a4ccc1f1c18543f6115e8ed7637a120414c5bab2))
+* **guest:** show the check-in code once its window opens ([#2957](https://github.com/maevsi/vibetype/issues/2957)) ([c417519](https://github.com/maevsi/vibetype/commit/c417519abd6391fc5dfac78d9bf44fd46df8ef1a))
+
 ## [18.5.0](https://github.com/maevsi/vibetype/compare/18.4.0...18.5.0) (2026-12-01)
 
 ### Features
