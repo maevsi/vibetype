@@ -57,8 +57,19 @@ const isDismissed = useLocalStorage(
   `${SITE_NAME}-notification-prompt-dismissed`,
   false,
 )
+// a browser asks only once, so the prompt waits behind the flag until notifications are actually sent; shown outside production like `AppFeature`
+const { isFeatureEnabled } = useFeatureFlags()
+const isFeatureNotificationsEnabled = isFeatureEnabled('notifications')
+const runtimeConfig = useRuntimeConfig()
+
 // `isPromptRequired` is false on the server, so the card renders only after mount
-const isVisible = computed(() => isPromptRequired.value && !isDismissed.value)
+const isVisible = computed(
+  () =>
+    (isFeatureNotificationsEnabled.value ||
+      runtimeConfig.public.vio.environment !== 'production') &&
+    isPromptRequired.value &&
+    !isDismissed.value,
+)
 </script>
 
 <i18n lang="yaml">
