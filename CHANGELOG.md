@@ -1,3 +1,11 @@
+## [20.0.1](https://github.com/maevsi/vibetype/compare/20.0.0...20.0.1) (2026-12-01)
+
+### Bug Fixes
+
+* **attendance:** leave the scanner without reopening it on back ([8a50953](https://github.com/maevsi/vibetype/commit/8a5095323bb0a40f74f2efc337f74fc145aa005b))
+* **prose:** enlarge long-form text for reading ([#2991](https://github.com/maevsi/vibetype/issues/2991)) ([950d87f](https://github.com/maevsi/vibetype/commit/950d87ff9d9d8bba7f99ed992b1e72814bd7f870))
+* **pwa:** keep the install card clear of bottom bars ([17f0d21](https://github.com/maevsi/vibetype/commit/17f0d21f3cf3fc34c7e3fa05728e4b4e036a0542))
+
 ## [20.0.0](https://github.com/maevsi/vibetype/compare/19.5.0...20.0.0) (2026-12-01)
 
 ### ⚠ BREAKING CHANGES
