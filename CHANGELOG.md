@@ -1,3 +1,9 @@
+## [19.5.0](https://github.com/maevsi/vibetype/compare/19.4.0...19.5.0) (2026-12-01)
+
+### Features
+
+* **guest:** redesign the invitation page ([#2986](https://github.com/maevsi/vibetype/issues/2986)) ([3b97334](https://github.com/maevsi/vibetype/commit/3b973348d0436740d97cd475615999c3e61fcec9))
+
 ## [19.4.0](https://github.com/maevsi/vibetype/compare/19.3.0...19.4.0) (2026-12-01)
 
 ### Features
