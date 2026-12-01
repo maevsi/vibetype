@@ -19,7 +19,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-slot="{ segments }"
     :class="
       cn(
-        'flex h-13 w-full items-center gap-1 rounded-medium bg-surface-raised px-6 text-body text-fg-1 ring-1 ring-line outline-none ring-inset',
+        'sticky bottom-0 z-1 flex h-13 w-full shrink-0 items-center gap-1 rounded-medium bg-surface-raised px-6 text-body text-fg-1 ring-1 ring-line outline-none ring-inset',
         'focus-within:ring-2 focus-within:ring-action-primary focus-within:ring-inset',
         'data-[invalid]:ring-2 data-[invalid]:ring-error data-[invalid]:ring-inset',
         props.class,
