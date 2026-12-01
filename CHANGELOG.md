@@ -1,3 +1,9 @@
+## [19.2.2](https://github.com/maevsi/vibetype/compare/19.2.1...19.2.2) (2026-12-01)
+
+### Bug Fixes
+
+* **guest:** close responses once the feedback deadline is reached ([#2976](https://github.com/maevsi/vibetype/issues/2976)) ([b34d04b](https://github.com/maevsi/vibetype/commit/b34d04bd0ab3fcdbcd46d0378c727cefd9489303))
+
 ## [19.2.1](https://github.com/maevsi/vibetype/compare/19.2.0...19.2.1) (2026-12-01)
 
 ### Bug Fixes
