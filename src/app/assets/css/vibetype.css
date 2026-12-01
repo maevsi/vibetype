@@ -149,6 +149,12 @@
   --text-body--font-weight: 600;
   --text-body--letter-spacing: -0.4px;
   --text-body--line-height: 20px;
+
+  /* paragraphs read for minutes, like an event's description, tire at the interface's semibold 15px with tight tracking and leading */
+  --text-body-long: 17px;
+  --text-body-long--font-weight: 500;
+  --text-body-long--letter-spacing: 0px;
+  --text-body-long--line-height: 26px;
   --text-body-small: 13px;
   --text-body-small--font-weight: 600;
   --text-body-small--letter-spacing: -0.4px;

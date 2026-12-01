@@ -103,7 +103,7 @@
 
 /* `@tailwindcss/typography` keeps the structure (list markers, block spacing in `em`) while the design system's tokens set type and color, and as unlayered CSS these rules win over the plugin's */
 .prose {
-  @apply text-body;
+  @apply text-body-long;
 
   --tw-prose-body: var(--fg-1);
   --tw-prose-headings: var(--fg-1);
@@ -139,12 +139,12 @@
     @apply text-headline;
   }
 
-  /* body text is already 600, so the plugin's 600 for bold would not stand out */
+  /* the plugin's 600 for bold would barely stand out from the 500 body text */
   :where(strong, b):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
     @apply font-bold;
   }
 
-  /* the plugin's 500 would render links lighter than the 600 body text */
+  /* the plugin's fixed 500 would render a link inside bold text lighter than its surroundings */
   :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
     @apply hover:text-link-hover;
 
