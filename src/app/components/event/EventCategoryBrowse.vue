@@ -3,13 +3,11 @@
     <h2 :id="templateIdTitle" class="text-title3">
       {{ t('title') }}
     </h2>
-    <!-- The tiles are inert, as events cannot be listed by category in the order of their start yet; once the event list accepts a category, bind the selection and remove `inert` -->
     <div
       ref="categories"
       :class="cn('overflow-hidden', !isExpanded && 'max-h-57')"
-      inert
     >
-      <FormEventCategorySelect />
+      <FormEventCategorySelect v-model="categoryIds" />
     </div>
     <AppButton
       v-if="isExpandable"
@@ -26,6 +24,8 @@
 
 <script setup lang="ts">
 import { cn } from '@/utils/shadcn'
+
+const categoryIds = defineModel<string[]>({ default: () => [] })
 
 const { t } = useI18n()
 

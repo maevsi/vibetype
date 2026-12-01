@@ -386,7 +386,6 @@ const { $urqlCache, $urqlReset } = useNuxtApp()
 const { t } = useI18n()
 const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
   'account-management': t('featureFlagAccountManagement'),
-  'category-browse': t('featureFlagCategoryBrowse'),
   'developer-tools': t('featureFlagDeveloperTools'),
   'event-attending': t('featureFlagEventAttending'),
   'event-drafts': t('featureFlagEventDrafts'),
@@ -544,7 +543,6 @@ de:
   fcmToken: FCM-Token
   fcmTokenUndefined: Das FCM-Token ist nicht verfügbar
   featureFlagAccountManagement: Kontaktbuch und Uploads im eigenen Profil, Kontakte hinzufügen beim Einladen
-  featureFlagCategoryBrowse: Kategorien in der Veranstaltungssuche
   featureFlagDeveloperTools: Eintrag zu dieser Seite in den Einstellungen
   featureFlagEventAttending: Kachel „Dabei“ in den eigenen Veranstaltungen
   featureFlagEventDrafts: Kachel „Entwürfe“ in den eigenen Veranstaltungen
@@ -599,7 +597,6 @@ en:
   fcmToken: FCM token
   fcmTokenUndefined: The FCM token is not available
   featureFlagAccountManagement: Contact book and uploads on your profile, adding contacts when inviting
-  featureFlagCategoryBrowse: Categories in the event search
   featureFlagDeveloperTools: Entry to this page in the settings
   featureFlagEventAttending: Going tile in your events
   featureFlagEventDrafts: Drafts tile in your events
