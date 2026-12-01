@@ -468,8 +468,11 @@ export const testVisualRegression = (
     test('looks as before', async ({ defaultPage, page }) => {
       await (plain ? page : defaultPage).goto(url)
 
-      await expect(plain ? page : defaultPage.page).toHaveScreenshot({
+      const pageScreenshot = plain ? page : defaultPage.page
+      await expect(pageScreenshot).toHaveScreenshot({
         fullPage,
+        // map tiles load over the network, so whether a screenshot catches them is down to timing
+        mask: [pageScreenshot.locator('.leaflet-container')],
         timeout: TIMEOUT,
       })
     })

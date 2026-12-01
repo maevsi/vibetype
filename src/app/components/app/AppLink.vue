@@ -4,6 +4,7 @@
     :class="cn(classComputed, classProps)"
     :disabled="isDisabled"
     :external="isExternal"
+    :is-external-icon-disabled="isLeavingSite || undefined"
     :target="targetComputed"
     :to
     @click="onClick"

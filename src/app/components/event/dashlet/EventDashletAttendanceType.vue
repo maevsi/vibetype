@@ -25,7 +25,7 @@ const { address = undefined, event } = defineProps<{
 
 const { t } = useI18n()
 
-// a named address already shows in `EventDashletLocation`, which says more
+// a named address already shows in `EventLocation`, which says more
 // than the bare in-person label
 const isInPersonShown = computed(() => event.isInPerson && !address?.name)
 </script>
