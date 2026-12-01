@@ -78,7 +78,7 @@
               class="text-[32px] text-white/80"
               :style="getOgImageLineClamp(1)"
             >
-              {{ `@${username}` }}
+              {{ displayName || `@${username}` }}
             </span>
           </div>
         </div>
@@ -127,6 +127,7 @@
 <script setup lang="ts">
 const {
   description = undefined,
+  displayName = undefined,
   image = undefined,
   locale = 'en',
   location = undefined,
@@ -136,6 +137,7 @@ const {
   username = undefined,
 } = defineProps<{
   description?: string
+  displayName?: string
   image?: string
   locale?: string
   location?: string
