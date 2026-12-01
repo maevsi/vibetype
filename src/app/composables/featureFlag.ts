@@ -3,7 +3,6 @@ export const FEATURE_FLAGS = [
   'calendar-google',
   'category-browse',
   'developer-tools',
-  'event-attending',
   'event-drafts',
   'friends',
   'guest-selection',

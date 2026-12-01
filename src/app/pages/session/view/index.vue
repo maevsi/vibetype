@@ -389,7 +389,6 @@ const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
   'calendar-google': t('featureFlagCalendarGoogle'),
   'category-browse': t('featureFlagCategoryBrowse'),
   'developer-tools': t('featureFlagDeveloperTools'),
-  'event-attending': t('featureFlagEventAttending'),
   'event-drafts': t('featureFlagEventDrafts'),
   friends: t('featureFlagFriends'),
   'guest-selection': t('featureFlagGuestSelection'),
@@ -548,7 +547,6 @@ de:
   featureFlagCalendarGoogle: Option „Zu Google Kalender hinzufügen“ auf Einladungen
   featureFlagCategoryBrowse: Kategorien in der Veranstaltungssuche
   featureFlagDeveloperTools: Eintrag zu dieser Seite in den Einstellungen
-  featureFlagEventAttending: Kachel „Dabei“ in den eigenen Veranstaltungen
   featureFlagEventDrafts: Kachel „Entwürfe“ in den eigenen Veranstaltungen
   featureFlagFriends: Freundschaften und Statistikkarten im Profil, Freundschaft hinzufügen in Profil und Teilnahme
   featureFlagGuestSelection: Mehrfachauswahl und Sammelaktionen in der Gästeliste
@@ -604,7 +602,6 @@ en:
   featureFlagCalendarGoogle: Add to Google Calendar option on invitations
   featureFlagCategoryBrowse: Categories in the event search
   featureFlagDeveloperTools: Entry to this page in the settings
-  featureFlagEventAttending: Going tile in your events
   featureFlagEventDrafts: Drafts tile in your events
   featureFlagFriends: Friends and stat cards on profiles, adding friends on profiles and attendances
   featureFlagGuestSelection: Multi-select and bulk actions in the guest list
