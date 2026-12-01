@@ -14,6 +14,8 @@ import type {
 } from '../../gql/generated/graphql'
 import { type AppLocale, getLocalePrefix } from './i18n'
 
+const EVENT_DURATION_DEFAULT = 60 * 60 * 1000
+
 const visibilityToClass = {
   [EventVisibility.Public]: ICalEventClass.PUBLIC,
   [EventVisibility.Private]: ICalEventClass.PRIVATE,
@@ -84,7 +86,12 @@ export const getIcalString = ({
         id: event.rowId,
         // sequence: ,
         start: event.start, // Appointment date of beginning, required.
-        ...(event.end && { end: event.end }),
+        // without an end, RFC 5545 ends a timed event at its start, which calendars show as zero-length
+        end:
+          event.end ??
+          new Date(
+            new Date(event.start).getTime() + EVENT_DURATION_DEFAULT,
+          ).toISOString(),
         // `timezone` shouldn't be needed as the database outputs UTC dates.
         // timestamp: new Date(), // Appointment date of creation (= now).
         // allDay: false,
