@@ -1,3 +1,9 @@
+## [19.2.0](https://github.com/maevsi/vibetype/compare/19.1.0...19.2.0) (2026-12-01)
+
+### Features
+
+* **guest:** show invitations without a feature flag ([#2972](https://github.com/maevsi/vibetype/issues/2972)) ([55f369d](https://github.com/maevsi/vibetype/commit/55f369db82f83df73cac4d7c868e1dfb500270a5))
+
 ## [19.1.0](https://github.com/maevsi/vibetype/compare/19.0.0...19.1.0) (2026-12-01)
 
 ### Features
