@@ -1,6 +1,6 @@
 <template>
   <AppButton
-    :aria-label="title"
+    :aria-label="ariaLabel || title"
     :class="
       cn(
         'flex min-h-12 w-full items-center gap-4 rounded-medium p-2 text-start hover:bg-surface-raised/50',
@@ -39,11 +39,14 @@ import type {
 import { cn } from '@/utils/shadcn'
 
 const {
+  ariaLabel = undefined,
   class: classProps = undefined,
   to = undefined,
   tone = undefined,
   variant = 'default',
 } = defineProps<{
+  // a suffix with text has to be part of the accessible name, which is the title otherwise
+  ariaLabel?: string
   class?: HTMLAttributes['class']
   title: string
   // an optional prop typed with all routes exceeds the union size Vue's prop types can represent (https://github.com/vuejs/core/issues/10514), so links take untyped route locations until that is fixed

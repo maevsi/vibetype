@@ -1,7 +1,11 @@
 <template>
   <LayoutPage :hidden>
     <div class="flex flex-col gap-4">
-      <AppStepProgress class="justify-start" :count="4" :index="4" />
+      <AppStepProgress
+        class="justify-start"
+        :count="stepCount"
+        :index="stepIndex"
+      />
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
@@ -46,8 +50,10 @@ import {
   useAllPreferenceEventLocationsQuery,
 } from '~~/shared/utils/preference/eventLocation'
 
-const { hidden } = defineProps<{
+const { hidden, stepCount, stepIndex } = defineProps<{
   hidden: boolean
+  stepCount: number
+  stepIndex: number
 }>()
 
 const emit = defineEmits<{

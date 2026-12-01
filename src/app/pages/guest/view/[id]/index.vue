@@ -476,6 +476,13 @@
               :guest-id="guest.rowId"
               :has-account="!!contactAccount"
             />
+            <NotificationPromptCard
+              v-else-if="
+                !isOrganizerPreview &&
+                store.signedInAccountId &&
+                guest.feedback === InvitationFeedback.Accepted
+              "
+            />
             <AppCard v-if="eventDescriptionHtml">
               <LayoutProse class="w-full">
                 <AppHtml :html="eventDescriptionHtml" />

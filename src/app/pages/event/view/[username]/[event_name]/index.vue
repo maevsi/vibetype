@@ -74,6 +74,12 @@
               </template>
             </i18n-t>
           </AppAlert>
+          <NotificationPromptCard
+            v-if="
+              store.signedInAccountId &&
+              event.createdBy === store.signedInAccountId
+            "
+          />
           <div class="relative">
             <EventHeroImage class="h-64 rounded-large" :event />
             <div

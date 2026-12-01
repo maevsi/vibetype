@@ -4,10 +4,8 @@
       <span :id="templateIdTitle">
         {{ title }}
       </span>
-      <template #back>
-        <!-- a slot holding only a false `v-if` falls back to the default back button, which would duplicate the close button -->
+      <template v-if="previous" #back>
         <AppButton
-          v-if="previous"
           :aria-label="t('back')"
           size="none"
           variant="ghost"
@@ -15,12 +13,6 @@
         >
           <AppIconBack />
         </AppButton>
-        <div v-else />
-      </template>
-      <template v-if="!error && ['default', 'form'].includes(step)" #actions>
-        <ButtonIconBackRoute :aria-label="t('iconAltClose')">
-          <AppIconClose />
-        </ButtonIconBackRoute>
       </template>
     </LayoutTopBar>
     <AppStepPanel v-slot="attributes" :is-active="step === 'default'">
@@ -88,11 +80,9 @@ useHeadDefault({ title })
 de:
   back: Zurück
   backToForm: Zurück zum Formular
-  iconAltClose: Schließen
-  title: Früher Vogel Programm
+  title: Early-Bird-Programm
 en:
   back: Back
   backToForm: Back to Form
-  iconAltClose: Close
   title: Early Bird Program
 </i18n>

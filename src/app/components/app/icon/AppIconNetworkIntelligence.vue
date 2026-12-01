@@ -10,7 +10,7 @@ const { t } = useI18n()
 
 <i18n lang="yaml">
 de:
-  ariaLabel: Gehirn
+  ariaLabel: Funkeln
 en:
-  ariaLabel: Brain
+  ariaLabel: Sparkles
 </i18n>

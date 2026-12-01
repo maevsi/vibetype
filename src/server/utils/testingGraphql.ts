@@ -1096,6 +1096,19 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
+    case 'EarlyBirdPrefill':
+      return {
+        data: {
+          accountByRowId: ACCOUNT,
+          contactByCreatedByAndAccountId: {
+            emailAddresses: null,
+            firstName: null,
+            id: OWN_CONTACT_ID,
+            lastName: null,
+            __typename: 'Contact',
+          },
+        },
+      }
     // without a language the session keeps the locale of the visited url
     case 'OwnContact':
       return {

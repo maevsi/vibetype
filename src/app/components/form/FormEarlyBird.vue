@@ -97,10 +97,45 @@
 import { useForm } from '@tanstack/vue-form'
 import { z } from 'zod'
 
+import { graphql } from '~~/gql/generated'
+
 // compiler
 const emit = defineEmits<{
   success: []
 }>()
+
+// prefill
+// the account's own email address stays private, so only one the user added to their own contact can be offered
+const store = useStore()
+const prefillQuery = await useApiQuery({
+  query: graphql(`
+    query EarlyBirdPrefill($accountId: UUID!) {
+      accountByRowId(rowId: $accountId) {
+        displayName
+        id
+      }
+      contactByCreatedByAndAccountId(
+        accountId: $accountId
+        createdBy: $accountId
+      ) {
+        emailAddresses
+        firstName
+        id
+        lastName
+      }
+    }
+  `),
+  variables: {
+    accountId: store.signedInAccountId ?? '',
+  },
+  pause: !store.signedInAccountId,
+})
+const contactOwn = prefillQuery.data.value?.contactByCreatedByAndAccountId
+const userNamePrefill =
+  [contactOwn?.firstName, contactOwn?.lastName].filter(Boolean).join(' ') ||
+  prefillQuery.data.value?.accountByRowId?.displayName ||
+  ''
+const userEmailAddressPrefill = contactOwn?.emailAddresses?.[0] ?? ''
 
 // form
 const modelError = defineModel<Error>('error')
@@ -119,8 +154,8 @@ const form = useForm({
   defaultValues: {
     captcha: '',
     userConsent: false,
-    userEmailAddress: '',
-    userName: '',
+    userEmailAddress: userEmailAddressPrefill,
+    userName: userNamePrefill,
   },
   validators: {
     onSubmit: formSchema,
@@ -156,7 +191,7 @@ const localePath = useLocalePath()
 
 <i18n lang="yaml">
 de:
-  userConsent: Ich bin einverstanden, dass @.upper:{'globalSiteName'} meine Angaben aus diesem Formular nutzt, damit ich am Früher-Vogel-Programm teilnehmen und dazu kontaktiert werden kann, wie in der {privacyPolicy} beschrieben. Diese Einwilligung kann ich jederzeit über das {contactForm} widerrufen.
+  userConsent: Ich bin einverstanden, dass @.upper:{'globalSiteName'} meine Angaben aus diesem Formular nutzt, damit ich am Early-Bird-Programm teilnehmen und dazu kontaktiert werden kann, wie in der {privacyPolicy} beschrieben. Diese Einwilligung kann ich jederzeit über das {contactForm} widerrufen.
   userConsentContactForm: Kontaktformular
   userConsentPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
