@@ -1,3 +1,16 @@
+## [19.4.0](https://github.com/maevsi/vibetype/compare/19.3.0...19.4.0) (2026-12-01)
+
+### Features
+
+* **guest:** rework the response card and location ([#2981](https://github.com/maevsi/vibetype/issues/2981)) ([d09c5e7](https://github.com/maevsi/vibetype/commit/d09c5e79d15a1d35eaf574ef66dac414d7e8f472))
+* **onboarding:** align the setup flows and ask for notifications in context ([#2982](https://github.com/maevsi/vibetype/issues/2982)) ([3b1e817](https://github.com/maevsi/vibetype/commit/3b1e8179966fdc901ff7f4431b3baf9070d09813))
+
+### Bug Fixes
+
+* **app:** move page errors out of title computeds ([#2985](https://github.com/maevsi/vibetype/issues/2985)) ([653dbf4](https://github.com/maevsi/vibetype/commit/653dbf48caa4ac49641a52dc9736744e13c58a08))
+* **form:** give selects the input look and keep date picker controls in reach ([#2984](https://github.com/maevsi/vibetype/issues/2984)) ([20cd92b](https://github.com/maevsi/vibetype/commit/20cd92bca1e93e67dbf72cedc9f27f6d2aa7664c))
+* **map:** answer tile and geocoding requests locally while testing ([#2983](https://github.com/maevsi/vibetype/issues/2983)) ([a9f5d05](https://github.com/maevsi/vibetype/commit/a9f5d05a7e472cae0df4ff4a3cca96fc23a9762c))
+
 ## [19.3.0](https://github.com/maevsi/vibetype/compare/19.2.2...19.3.0) (2026-12-01)
 
 ### Features
