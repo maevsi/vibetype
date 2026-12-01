@@ -19,7 +19,7 @@
           }
         "
       >
-        <SelectTrigger :aria-label="t('selectMonth')" class="w-4/5">
+        <SelectTrigger :aria-label="t('selectMonth')" class="w-4/5 text-body">
           <SelectValue :placeholder="t('selectMonth')" />
         </SelectTrigger>
         <SelectContent class="max-h-48">
@@ -45,7 +45,7 @@
           }
         "
       >
-        <SelectTrigger :aria-label="t('selectYear')" class="w-2/5">
+        <SelectTrigger :aria-label="t('selectYear')" class="w-2/5 text-body">
           <SelectValue :placeholder="t('selectYear')" />
         </SelectTrigger>
         <SelectContent class="max-h-48">

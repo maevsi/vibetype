@@ -115,8 +115,8 @@
                     :aria-invalid="isFieldInvalid(field)"
                     :class="
                       cn(
-                        'justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
+                        INPUT_LIKE_CLASS,
+                        !field.state.value && 'text-fg-3 hover:text-fg-3',
                       )
                     "
                     variant="outline"
@@ -178,7 +178,7 @@
                 <PopoverTrigger as-child>
                   <Button
                     id="button-end"
-                    class="min-w-0 flex-1 justify-start text-start font-normal"
+                    :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
                     variant="outline"
                   >
                     {{ dateTimeFormatter(field.state.value) }}
@@ -256,7 +256,7 @@
                 <PopoverTrigger as-child>
                   <Button
                     id="button-feedbackDeadline"
-                    class="min-w-0 flex-1 justify-start text-start font-normal"
+                    :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
                     variant="outline"
                   >
                     {{ dateTimeFormatter(field.state.value) }}
@@ -466,7 +466,7 @@
               >
                 <SelectTrigger
                   :aria-label="t('invitationTextReuse')"
-                  class="w-full"
+                  :class="cn(INPUT_LIKE_CLASS, 'data-[placeholder]:text-fg-3')"
                 >
                   <SelectValue :placeholder="t('invitationTextReuse')" />
                 </SelectTrigger>
@@ -480,31 +480,33 @@
                   </SelectItem>
                 </SelectContent>
               </Select>
-              <Textarea
-                id="input-invitation-text"
-                :aria-invalid="isFieldInvalid(field)"
-                :maxlength="VALIDATION_EVENT_INVITATION_TEXT_LENGTH_MAXIMUM"
-                :model-value="field.state.value"
-                :placeholder="t('invitationTextPlaceholder')"
-                @blur="field.handleBlur"
-                @update:model-value="field.handleChange(String($event))"
-              />
-              <div
-                :aria-label="t('invitationTextPlaceholderInsert')"
-                class="flex flex-wrap gap-2"
-                role="group"
+              <AppEditorFrame
+                :toolbar-label="t('invitationTextPlaceholderInsert')"
               >
-                <Button
-                  v-for="placeholder in INVITATION_TEXT_PLACEHOLDERS"
-                  :key="placeholder"
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                  @click="insertInvitationTextPlaceholder(field, placeholder)"
-                >
-                  {{ invitationTextPlaceholderLabels[placeholder] }}
-                </Button>
-              </div>
+                <template #toolbar>
+                  <AppButton
+                    v-for="placeholder in INVITATION_TEXT_PLACEHOLDERS"
+                    :key="placeholder"
+                    :aria-label="invitationTextPlaceholderLabels[placeholder]"
+                    class="rounded-small px-2 py-1 text-body-small"
+                    size="none"
+                    variant="ghost"
+                    @click="insertInvitationTextPlaceholder(field, placeholder)"
+                  >
+                    {{ invitationTextPlaceholderLabels[placeholder] }}
+                  </AppButton>
+                </template>
+                <Textarea
+                  id="input-invitation-text"
+                  :aria-invalid="isFieldInvalid(field)"
+                  class="rounded-none bg-transparent ring-0 focus-visible:ring-0 aria-invalid:ring-0"
+                  :maxlength="VALIDATION_EVENT_INVITATION_TEXT_LENGTH_MAXIMUM"
+                  :model-value="field.state.value"
+                  :placeholder="t('invitationTextPlaceholder')"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange(String($event))"
+                />
+              </AppEditorFrame>
             </FieldContent>
             <FieldDescription>{{ t('invitationTextHint') }}</FieldDescription>
             <FieldError
@@ -606,8 +608,8 @@
                     :aria-invalid="isFieldInvalid(field)"
                     :class="
                       cn(
-                        'justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
+                        INPUT_LIKE_CLASS,
+                        !field.state.value && 'text-fg-3 hover:text-fg-3',
                       )
                     "
                     variant="outline"
@@ -860,7 +862,7 @@ import { useMutation, useQuery } from '@urql/vue'
 import slugify from 'slugify'
 import { z } from 'zod'
 
-import { cn } from '@/utils/shadcn'
+import { cn, INPUT_LIKE_CLASS } from '@/utils/shadcn'
 
 import { graphql } from '~~/gql/generated'
 import { EventVisibility } from '~~/gql/generated/graphcache'

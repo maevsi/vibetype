@@ -1,13 +1,6 @@
 <template>
-  <div
-    v-if="editor"
-    class="flex flex-col overflow-hidden rounded-medium bg-surface-raised"
-  >
-    <div
-      :aria-label="t('formatting')"
-      class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line px-2 py-1"
-      role="group"
-    >
+  <AppEditorFrame v-if="editor" :toolbar-label="t('formatting')">
+    <template #toolbar>
       <div class="flex gap-1">
         <AppButton
           :aria-label="t('undo')"
@@ -292,9 +285,9 @@
       >
         code block
       </AppButton> -->
-    </div>
+    </template>
     <EditorContent :editor />
-  </div>
+  </AppEditorFrame>
 </template>
 
 <script setup lang="ts">
