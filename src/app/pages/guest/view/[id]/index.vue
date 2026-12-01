@@ -131,8 +131,8 @@
                   <EventDashletStart :contact :event :guest />
                   <EventDashletDuration :event />
                   <EventDashletVisibility :event with-text />
-                  <!-- <EventDashletAttendanceType :event />
-              <EventDashletLink :event /> -->
+                  <EventDashletAttendanceType :address :event />
+                  <EventDashletLink :event />
                   <EventDashletLocation :address :event />
                 </div>
                 <AppMap
@@ -488,6 +488,7 @@
 
 <script setup lang="ts">
 import { useMutation } from '@urql/vue'
+import { useIntervalFn } from '@vueuse/core'
 import downloadJs from 'downloadjs'
 import { sanitize } from 'isomorphic-dompurify'
 import QrcodeVue from 'qrcode.vue'
@@ -669,7 +670,12 @@ const now = Date.now()
 // door; an event without an end keeps it there until the next day
 const CHECK_IN_LEAD_MILLISECONDS = 3 * 60 * 60 * 1000
 const CHECK_IN_TRAIL_MILLISECONDS_WITHOUT_END = 24 * 60 * 60 * 1000
-const nowState = useNow()
+// starts from the server's time, so hydration matches, and ticks each minute
+// in the browser, so a page left open shows the code once the window opens;
+// tests keep their fixed time
+const checkInNow = ref(useNow().value)
+if (import.meta.client && !useIsTesting())
+  useIntervalFn(() => (checkInNow.value = new Date()), 60 * 1000)
 const isCheckInDue = computed(() => {
   if (!event.value) return false
 
@@ -677,7 +683,7 @@ const isCheckInDue = computed(() => {
   const end = event.value.end
     ? new Date(event.value.end).getTime()
     : start + CHECK_IN_TRAIL_MILLISECONDS_WITHOUT_END
-  const now = nowState.value.getTime()
+  const now = checkInNow.value.getTime()
 
   return now >= start - CHECK_IN_LEAD_MILLISECONDS && now < end
 })

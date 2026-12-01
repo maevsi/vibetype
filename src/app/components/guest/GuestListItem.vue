@@ -119,85 +119,6 @@
         <AppIconShare />
       </AppButton>
       <AppDropdown>
-        <AppDropdownItem
-          class="md:hidden"
-          :disabled="isDraft"
-          @select="share(guest)"
-        >
-          <AppIconShare />
-          <span>
-            {{ shareLabel }}
-          </span>
-        </AppDropdownItem>
-        <AppDropdownItem @select="copyLink(guest)">
-          <AppIconLink />
-          <span>
-            {{ t('guestLink') }}
-          </span>
-        </AppDropdownItem>
-        <AppDropdownItem
-          v-if="event.accountByCreatedBy?.username"
-          @select="
-            navigateTo(
-              localePath({
-                name: 'guest-view-id',
-                params: {
-                  id: guest.rowId,
-                },
-              }),
-            )
-          "
-        >
-          <AppIconEye />
-          <span>
-            {{ t('guestView') }}
-          </span>
-        </AppDropdownItem>
-        <AppDropdownItem
-          v-if="contact.createdBy === store.signedInAccountId"
-          @select="editContact"
-        >
-          <AppIconPencil />
-          <span>
-            {{ t('contactEdit') }}
-          </span>
-        </AppDropdownItem>
-        <AppDropdownItem
-          v-if="
-            getGuestFeedback(guest) === null ||
-            getGuestFeedback(guest) === InvitationFeedback.Canceled
-          "
-          :disabled="pending.feedbacks.includes(guest.rowId)"
-          @select="setFeedback(guest.rowId, InvitationFeedback.Accepted)"
-        >
-          <AppIconCheckCircleSolid class="text-link" />
-          <span>
-            {{ t('guestFeedbackAccept') }}
-          </span>
-        </AppDropdownItem>
-        <AppDropdownItem
-          v-if="
-            getGuestFeedback(guest) === null ||
-            getGuestFeedback(guest) === InvitationFeedback.Accepted
-          "
-          :disabled="pending.feedbacks.includes(guest.rowId)"
-          @select="setFeedback(guest.rowId, InvitationFeedback.Canceled)"
-        >
-          <AppIconXCircleSolid class="text-error" />
-          <span>
-            {{ t('guestFeedbackCancel') }}
-          </span>
-        </AppDropdownItem>
-        <AppDropdownItem
-          v-if="guest.feedbackOverride !== null"
-          :disabled="pending.feedbacks.includes(guest.rowId)"
-          @select="setFeedback(guest.rowId, null)"
-        >
-          <AppIconArrowRotateLeft />
-          <span>
-            {{ t('guestFeedbackReset') }}
-          </span>
-        </AppDropdownItem>
         <template v-if="guest.companionCountRequested !== null">
           <AppDropdownItem
             :disabled="pending.companions.includes(guest.rowId)"
@@ -235,7 +156,89 @@
               {{ t('companionReject') }}
             </span>
           </AppDropdownItem>
+          <AppDropdownSeparator />
         </template>
+        <AppDropdownItem
+          class="md:hidden"
+          :disabled="isDraft"
+          @select="share(guest)"
+        >
+          <AppIconShare />
+          <span>
+            {{ shareLabel }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem @select="copyLink(guest)">
+          <AppIconLink />
+          <span>
+            {{ t('guestLink') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          v-if="event.accountByCreatedBy?.username"
+          @select="
+            navigateTo(
+              localePath({
+                name: 'guest-view-id',
+                params: {
+                  id: guest.rowId,
+                },
+              }),
+            )
+          "
+        >
+          <AppIconEye />
+          <span>
+            {{ t('guestView') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownSeparator />
+        <AppDropdownItem
+          v-if="
+            getGuestFeedback(guest) === null ||
+            getGuestFeedback(guest) === InvitationFeedback.Canceled
+          "
+          :disabled="pending.feedbacks.includes(guest.rowId)"
+          @select="setFeedback(guest.rowId, InvitationFeedback.Accepted)"
+        >
+          <AppIconCheckCircleSolid class="text-link" />
+          <span>
+            {{ t('guestFeedbackAccept') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          v-if="
+            getGuestFeedback(guest) === null ||
+            getGuestFeedback(guest) === InvitationFeedback.Accepted
+          "
+          :disabled="pending.feedbacks.includes(guest.rowId)"
+          @select="setFeedback(guest.rowId, InvitationFeedback.Canceled)"
+        >
+          <AppIconXCircleSolid class="text-error" />
+          <span>
+            {{ t('guestFeedbackCancel') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          v-if="guest.feedbackOverride !== null"
+          :disabled="pending.feedbacks.includes(guest.rowId)"
+          @select="setFeedback(guest.rowId, null)"
+        >
+          <AppIconArrowRotateLeft />
+          <span>
+            {{ t('guestFeedbackReset') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownSeparator />
+        <AppDropdownItem
+          v-if="contact.createdBy === store.signedInAccountId"
+          @select="editContact"
+        >
+          <AppIconPencil />
+          <span>
+            {{ t('contactEdit') }}
+          </span>
+        </AppDropdownItem>
         <AppDropdownItem
           :disabled="pending.deletions.includes(guest.rowId)"
           variant="destructive"
@@ -275,9 +278,8 @@ import { useMagicKeys, useResizeObserver } from '@vueuse/core'
 
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import { graphql } from '~~/gql/generated'
-import { getContactItem } from '~~/shared/utils/contact'
+import { getContactItem, getContactSortKey } from '~~/shared/utils/contact'
 import { getGuestFeedback } from '~~/shared/utils/guest'
-import { getContactName } from '~~/shared/utils/model'
 import type { Event } from '~~/gql/generated/graphcache'
 import type {
   EventItemFragment,
@@ -561,12 +563,7 @@ const isLinkInShareText = computed(
   () => !!event.invitationText && hasInvitationTextLink(event.invitationText),
 )
 const contactName = computed(() =>
-  contact.value
-    ? getContactName({
-        account: contact.value.accountByAccountId,
-        contact: contact.value,
-      })
-    : undefined,
+  contact.value ? getContactSortKey(contact.value) : undefined,
 )
 </script>
 

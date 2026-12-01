@@ -236,7 +236,10 @@ const feedbackFilter = computed({
 })
 const guestRowIdsSelected = ref<string[]>([])
 const isDrawerGuestOpen = ref<boolean>()
-const searchString = ref<string>('')
+// the search lives in the URL as `?search` for the same reasons as the filter
+const searchString = ref(
+  typeof route.query.search === 'string' ? route.query.search : '',
+)
 const searchStringDebounced = refDebounced(searchString, 200)
 
 // api data
@@ -374,6 +377,15 @@ const guestsSelected = computed(() =>
 )
 
 // lifecycle
+// written from the debounced value, so typing replaces the URL once per pause
+// instead of once per keystroke
+watch(searchStringDebounced, (search) => {
+  const { search: _search, ...queryRest } = route.query
+
+  router.replace({
+    query: search.trim() ? { ...queryRest, search } : queryRest,
+  })
+})
 // Sorting, searching, filtering and counting happen in the client, which needs every page to be complete.
 const isComplete = usePagesAll(after, () => api.value.data.allGuests?.pageInfo)
 useRowHighlight('guest', isComplete, (rowId) => {

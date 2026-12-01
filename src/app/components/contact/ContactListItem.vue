@@ -44,7 +44,9 @@
       </AppDropdownItem>
       <template #trigger>
         <AppIconEllipsisVertical />
-        <span class="sr-only">{{ t('actions', { name: contactName }) }}</span>
+        <span class="sr-only">{{
+          t('actions', { name: getContactSortKey(contact) })
+        }}</span>
       </template>
     </AppDropdown>
   </AppListItem>
@@ -52,7 +54,7 @@
 
 <script setup lang="ts">
 import type { ContactItemFragment } from '~~/gql/generated/graphql'
-import { getContactName } from '~~/shared/utils/model'
+import { getContactSortKey } from '~~/shared/utils/contact'
 
 const { contact, guestCount, isDeleting } = defineProps<{
   contact: Pick<
@@ -85,15 +87,16 @@ const store = useStore()
 const { t } = useI18n()
 
 // computations
-const contactName = computed(() =>
-  getContactName({ account: contact.accountByAccountId, contact }),
-)
 // the username already shows below the name, so the other ways to reach someone only fill in for contacts without one
+// an unnamed contact already shows its email address or phone number as the
+// name, so that one is skipped here
 const contactWay = computed(() =>
   contact.accountByAccountId?.username
     ? undefined
-    : contact.emailAddresses?.[0] ||
-      getPhoneNumberFormatted(contact.phoneNumber),
+    : [
+        contact.emailAddresses?.[0],
+        getPhoneNumberFormatted(contact.phoneNumber),
+      ].find((way) => way && way !== getContactSortKey(contact)),
 )
 const editPath = computed(() =>
   localePath({
