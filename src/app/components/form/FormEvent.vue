@@ -141,6 +141,9 @@
                     />
                     <AppTimeField
                       :locale
+                      :max-value="
+                        isoToCalendarDateTime(form.getFieldValue('end'))
+                      "
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
@@ -206,6 +209,9 @@
                     />
                     <AppTimeField
                       :locale
+                      :min-value="
+                        isoToCalendarDateTime(form.getFieldValue('start'))
+                      "
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
@@ -221,6 +227,10 @@
                 </PopoverContent>
               </Popover>
             </FieldContent>
+            <FieldError
+              v-if="isFieldInvalid(field)"
+              :errors="field.state.meta.errors"
+            />
           </Field>
         </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
@@ -263,6 +273,9 @@
                     />
                     <AppTimeField
                       :locale
+                      :max-value="
+                        isoToCalendarDateTime(form.getFieldValue('start'))
+                      "
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
@@ -278,6 +291,10 @@
                 </PopoverContent>
               </Popover>
             </FieldContent>
+            <FieldError
+              v-if="isFieldInvalid(field)"
+              :errors="field.state.meta.errors"
+            />
             <FieldDescription>{{ t('feedbackDeadlineHint') }}</FieldDescription>
           </Field>
         </form.Field>
@@ -501,6 +518,7 @@
                     class="flex max-h-(--reka-popover-content-available-height) flex-col items-center gap-3 overflow-y-auto p-3"
                   >
                     <AppCalendar
+                      :min-value="nowCalendarDate"
                       :model-value="isoToCalendarDate(field.state.value)"
                       :week-starts-on="1"
                       @update:model-value="
@@ -509,6 +527,7 @@
                     />
                     <AppTimeField
                       :locale
+                      :min-value="nowCalendarDateTime"
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
@@ -1008,6 +1027,21 @@ const formSchema = z
     visibility: z.enum(EventVisibility),
   })
   .superRefine((value, ctx) => {
+    if (value.end && new Date(value.end) < new Date(value.start))
+      ctx.addIssue({
+        code: 'custom',
+        message: t('validationEndAfterStart'),
+        path: ['end'],
+      })
+    if (
+      value.feedbackDeadline &&
+      new Date(value.feedbackDeadline) > new Date(value.start)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        message: t('validationFeedbackDeadlineBeforeStart'),
+        path: ['feedbackDeadline'],
+      })
     if (
       value.publication === 'schedule' &&
       (!value.publishedAt || new Date(value.publishedAt) <= new Date())
@@ -1503,6 +1537,9 @@ const updateSlug = () => {
 
 // computations
 const slug = form.useStore((state) => state.values.slug)
+const nowCalendarDate = computed(() =>
+  toCalendarDate(nowCalendarDateTime.value),
+)
 const nowCalendarDateTime = computed(() =>
   toCalendarDateTime(fromDate(now.value, getLocalTimeZone())),
 )
@@ -1569,7 +1606,9 @@ de:
   slug: Kennung im Link
   slugHint: Erscheint in der Adresse der Veranstaltung und darf nur Buchstaben, Ziffern und Bindestriche enthalten.
   start: Beginn
+  validationEndAfterStart: Das Ende darf nicht vor dem Beginn liegen.
   validationExistenceNone: Du hast bereits eine Veranstaltung mit der ID "{slug}" angelegt
+  validationFeedbackDeadlineBeforeStart: Die Rückmeldefrist darf nicht nach dem Beginn liegen.
   validationPublishedAtFuture: Wähle einen Zeitpunkt in der Zukunft.
   validationWarningNameChangeSlug: Wenn Du den Namen änderst, funktionieren bestehende Links zur Veranstaltung möglicherweise nicht mehr
   validationWarningSlugChange: Wenn Du die Kennung änderst, funktionieren bestehende Links zur Veranstaltung nicht mehr
@@ -1621,7 +1660,9 @@ en:
   slug: Link identifier
   slugHint: Appears in the event's address and may only contain letters, digits, and hyphens.
   start: Start
+  validationEndAfterStart: The end must not be before the start.
   validationExistenceNone: You have already created an event with id "{slug}"
+  validationFeedbackDeadlineBeforeStart: The RSVP deadline must not be after the start.
   validationPublishedAtFuture: Choose a time in the future.
   validationWarningNameChangeSlug: If you change the name, existing links to the event may no longer work
   validationWarningSlugChange: If you change the identifier, existing links to the event will no longer work
