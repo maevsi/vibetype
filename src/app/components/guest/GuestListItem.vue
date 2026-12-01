@@ -278,6 +278,7 @@ import { graphql } from '~~/gql/generated'
 import { getContactItem } from '~~/shared/utils/contact'
 import { getGuestFeedback } from '~~/shared/utils/guest'
 import { getContactName } from '~~/shared/utils/model'
+import type { Event } from '~~/gql/generated/graphcache'
 import type {
   EventItemFragment,
   GuestItemFragment,
@@ -285,7 +286,11 @@ import type {
 } from '~~/gql/generated/graphql'
 
 const { event, guest } = defineProps<{
-  event: Pick<EventItemFragment, 'accountByCreatedBy' | 'publishedAt' | 'slug'>
+  event: Pick<
+    EventItemFragment,
+    'accountByCreatedBy' | 'name' | 'publishedAt' | 'slug' | 'start'
+  > &
+    Pick<Event, 'invitationText'>
   guest: Pick<
     GuestItemFragment,
     | 'companionCount'
@@ -299,8 +304,9 @@ const { event, guest } = defineProps<{
 }>()
 
 const alertErrorDetails = useAlertErrorDetails()
-const { defaultLocale, t } = useI18n()
+const { defaultLocale, locale, t } = useI18n()
 const localePath = useLocalePath()
+const timeZone = useTimeZone()
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
@@ -476,6 +482,27 @@ const setFeedback = async (
 
   toast.success(t('guestFeedbackSuccess'))
 }
+const getShareText = (guest: Pick<GuestItemFragment, 'rowId'>) =>
+  event.invitationText
+    ? getInvitationText({
+        template: event.invitationText,
+        values: {
+          event: event.name,
+          link: getLink(guest),
+          name:
+            contact.value?.nickname ||
+            contact.value?.firstName ||
+            contact.value?.accountByAccountId?.username ||
+            '',
+          organizer: event.accountByCreatedBy?.username ?? '',
+          start: new Date(event.start).toLocaleString(locale.value, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone,
+          }),
+        },
+      })
+    : t('shareText')
 // the organizer passes the link on from their own device, as German courts
 // treat invitations the platform sends itself as its advertising, which needs
 // each invitee's prior consent (§ 7 UWG, BGH I ZR 65/14)
@@ -489,8 +516,12 @@ const share = async (guest: Pick<GuestItemFragment, 'rowId'>) => {
     return
   }
 
+  const text = getShareText(guest)
+
   try {
-    await navigator.share({ text: t('shareText'), url: getLink(guest) })
+    await navigator.share(
+      isLinkInShareText.value ? { text } : { text, url: getLink(guest) },
+    )
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
 
@@ -509,8 +540,10 @@ const shareFallback = async (guest: Pick<GuestItemFragment, 'rowId'>) => {
 
   // mailto wants spaces as %20, which URLSearchParams writes as +
   const query = new URLSearchParams({
-    body: `${t('shareText')}\n\n${getLink(guest)}`,
-    subject: t('shareSubject'),
+    body: isLinkInShareText.value
+      ? getShareText(guest)
+      : `${getShareText(guest)}\n\n${getLink(guest)}`,
+    subject: t('shareSubject', { name: event.name }),
   })
     .toString()
     .replaceAll('+', '%20')
@@ -522,6 +555,10 @@ const contact = computed(() => getContactItem(guest.contactByContactId))
 const isDraft = computed(() => getEventPublicationState(event) !== 'published')
 const shareLabel = computed(() =>
   isDraft.value ? t('disabledReasonDraft') : t('guestShare'),
+)
+// a link placed by the invitation text is already part of it
+const isLinkInShareText = computed(
+  () => !!event.invitationText && hasInvitationTextLink(event.invitationText),
 )
 const contactName = computed(() =>
   contact.value
@@ -559,7 +596,7 @@ de:
   guestSelect: Gast {name} auswählen
   guestShare: Einladung teilen
   guestView: Einladung anzeigen
-  shareSubject: Du bist eingeladen!
+  shareSubject: 'Einladung: {name}'
   shareText: 'Du bist eingeladen! Hier ist Deine Einladung:'
 en:
   actions: Actions for {name}
@@ -586,6 +623,6 @@ en:
   guestSelect: Select guest {name}
   guestShare: Share invitation
   guestView: View invitation
-  shareSubject: You're invited!
+  shareSubject: 'Invitation: {name}'
   shareText: "You're invited! Here is your invitation:"
 </i18n>

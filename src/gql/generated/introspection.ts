@@ -8634,6 +8634,14 @@ export default {
             args: [],
           },
           {
+            name: 'invitationText',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
             name: 'isArchived',
             type: {
               kind: 'NON_NULL',

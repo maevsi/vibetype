@@ -404,6 +404,84 @@
             />
           </Field>
         </form.Field>
+        <form.Field v-slot="{ field }" name="invitationText">
+          <Field>
+            <FieldLabel for="input-invitation-text">{{
+              t('invitationText')
+            }}</FieldLabel>
+            <FieldContent>
+              <Select
+                v-if="invitationTextsPrevious.length"
+                @update:model-value="
+                  field.handleChange(
+                    invitationTextsPrevious.find(
+                      (previous) => previous.rowId === $event,
+                    )?.invitationText ?? field.state.value,
+                  )
+                "
+              >
+                <SelectTrigger
+                  :aria-label="t('invitationTextReuse')"
+                  class="w-full"
+                >
+                  <SelectValue :placeholder="t('invitationTextReuse')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="previous in invitationTextsPrevious"
+                    :key="previous.rowId"
+                    :value="previous.rowId"
+                  >
+                    {{ previous.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Textarea
+                id="input-invitation-text"
+                :aria-invalid="isFieldInvalid(field)"
+                :maxlength="VALIDATION_EVENT_INVITATION_TEXT_LENGTH_MAXIMUM"
+                :model-value="field.state.value"
+                :placeholder="t('invitationTextPlaceholder')"
+                @blur="field.handleBlur"
+                @update:model-value="field.handleChange(String($event))"
+              />
+              <div
+                :aria-label="t('invitationTextPlaceholderInsert')"
+                class="flex flex-wrap gap-2"
+                role="group"
+              >
+                <Button
+                  v-for="placeholder in INVITATION_TEXT_PLACEHOLDERS"
+                  :key="placeholder"
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  @click="insertInvitationTextPlaceholder(field, placeholder)"
+                >
+                  {{ invitationTextPlaceholderLabels[placeholder] }}
+                </Button>
+              </div>
+            </FieldContent>
+            <FieldDescription>{{ t('invitationTextHint') }}</FieldDescription>
+            <FieldError
+              v-if="isFieldInvalid(field)"
+              :errors="normalizeFieldErrors(field.state.meta.errors)"
+            />
+            <div
+              v-if="field.state.value"
+              class="flex flex-col gap-1 rounded-small bg-surface-raised px-3 py-2"
+            >
+              <span class="text-caption text-fg-2">{{
+                t('invitationTextPreview')
+              }}</span>
+              <p
+                class="text-body-small break-words whitespace-pre-line text-fg-1"
+              >
+                {{ getInvitationTextPreview(field.state.value) }}
+              </p>
+            </div>
+          </Field>
+        </form.Field>
         <form.Field v-slot="{ field }" name="visibility">
           <Field>
             <AppRadioGroup
@@ -692,6 +770,7 @@
 
 <script setup lang="ts">
 import type { AddressFields, GeocodeResult } from '#shared/utils/address'
+import type { InvitationTextPlaceholder } from '#shared/utils/invitation'
 import type { DateValue, TimeValue } from 'reka-ui'
 import {
   fromDate,
@@ -703,7 +782,7 @@ import {
 import { toDate } from 'reka-ui/date'
 import { useForm } from '@tanstack/vue-form'
 import type { AnyFieldApi } from '@tanstack/vue-form'
-import { useMutation } from '@urql/vue'
+import { useMutation, useQuery } from '@urql/vue'
 import slugify from 'slugify'
 import { z } from 'zod'
 
@@ -753,12 +832,14 @@ const { event = undefined } = defineProps<{
         } | null
       }[]
     } | null
+    invitationText?: string | null
   }
 }>()
 
 const localePath = useLocalePath()
 const { locale, t } = useI18n()
 const store = useStore()
+const requestUrl = useRequestURL()
 const timeZone = useTimeZone()
 const TUSD_FILES_URL = useTusdFilesUrl()
 
@@ -809,6 +890,7 @@ const updateEventMutation = useMutation(
           feedbackDeadline
           guestCountMaximum
           id
+          invitationText
           isInPerson
           isRemote
           name
@@ -938,6 +1020,31 @@ const deleteEventUploadByRowIdMutation = useMutation(
     }
   `),
 )
+// only the most recent events are offered, until a template library replaces
+// this choice (https://github.com/maevsi/vibetype/issues/2953)
+const invitationTextsQuery = useQuery({
+  query: graphql(`
+    query EventInvitationTexts($createdBy: UUID!, $first: Int!) {
+      allEvents(
+        condition: { createdBy: $createdBy }
+        first: $first
+        orderBy: [START_DESC]
+      ) {
+        nodes {
+          id
+          invitationText
+          name
+          rowId
+        }
+      }
+    }
+  `),
+  pause: computed(() => !store.signedInAccountId),
+  variables: computed(() => ({
+    createdBy: store.signedInAccountId || '',
+    first: ITEMS_PER_PAGE_LARGE,
+  })),
+})
 const api = await useApiData([
   createAddressMutation,
   createEventMutation,
@@ -995,6 +1102,7 @@ const formSchema = z
     feedbackDeadline: z.string(),
     formatIds: z.array(z.string()),
     guestCountMaximum: z.string(),
+    invitationText: SCHEMA_EVENT_INVITATION_TEXT_OPTIONAL,
     isInPerson: z.boolean(),
     isRemote: z.boolean(),
     locationName: SCHEMA_EVENT_LOCATION_NAME_OPTIONAL,
@@ -1008,6 +1116,12 @@ const formSchema = z
     visibility: z.enum(EventVisibility),
   })
   .superRefine((value, ctx) => {
+    if (REGEX_INVITATION_TEXT_BRACE_INVALID.test(value.invitationText))
+      ctx.addIssue({
+        code: 'custom',
+        message: t('validationInvitationTextBrace'),
+        path: ['invitationText'],
+      })
     if (
       value.publication === 'schedule' &&
       (!value.publishedAt || new Date(value.publishedAt) <= new Date())
@@ -1269,6 +1383,7 @@ const form = useForm({
     guestCountMaximum: event?.guestCountMaximum
       ? String(event.guestCountMaximum)
       : '',
+    invitationText: event?.invitationText ?? '',
     isInPerson: event?.isInPerson ?? false,
     isRemote: event?.isRemote ?? false,
     locationName: event?.addressByAddressId?.name ?? '',
@@ -1310,6 +1425,7 @@ const form = useForm({
             guestCountMaximum: value.guestCountMaximum
               ? +value.guestCountMaximum
               : null,
+            invitationText: value.invitationText || null,
             isInPerson: value.isInPerson,
             publishedAt: getPublishedAt(value),
             isRemote: value.isRemote,
@@ -1381,6 +1497,7 @@ const form = useForm({
             guestCountMaximum: value.guestCountMaximum
               ? +value.guestCountMaximum
               : null,
+            invitationText: value.invitationText || null,
             isInPerson: value.isInPerson,
             publishedAt: getPublishedAt(value),
             isRemote: value.isRemote,
@@ -1449,6 +1566,45 @@ const dateTimeFormatter = (x?: string) =>
         timeZone,
       })
     : undefined
+const getInvitationTextPreview = (template: string) =>
+  getInvitationText({
+    template,
+    values: {
+      event: form.getFieldValue('name') || t('invitationTextPreviewEvent'),
+      link: `${requestUrl.origin}/…`,
+      name: t('invitationTextPreviewName'),
+      organizer: store.signedInUsername ?? '',
+      start:
+        dateTimeFormatter(form.getFieldValue('start')) ??
+        dateTimeFormatter(now.value.toISOString()) ??
+        '',
+    },
+  })
+const insertInvitationTextPlaceholder = async (
+  field: AnyFieldApi,
+  placeholder: InvitationTextPlaceholder,
+) => {
+  const value = String(field.state.value ?? '')
+  const insertion = getInvitationTextPlaceholder(placeholder)
+  const textarea = document.getElementById('input-invitation-text')
+
+  if (!(textarea instanceof HTMLTextAreaElement)) {
+    field.handleChange(value + insertion)
+    return
+  }
+
+  const { selectionEnd, selectionStart } = textarea
+  field.handleChange(
+    value.slice(0, selectionStart) + insertion + value.slice(selectionEnd),
+  )
+
+  await nextTick()
+  textarea.focus()
+  textarea.setSelectionRange(
+    selectionStart + insertion.length,
+    selectionStart + insertion.length,
+  )
+}
 // the calendars compare whole days, as their bounds' time of day would otherwise disable the bounding day itself
 const isoToCalendarDate = (value?: string) =>
   value ? toCalendarDate(parseAbsoluteToLocal(value)) : undefined
@@ -1503,6 +1659,33 @@ const updateSlug = () => {
 
 // computations
 const slug = form.useStore((state) => state.values.slug)
+const invitationTextPlaceholderLabels = computed<
+  Record<InvitationTextPlaceholder, string>
+>(() => ({
+  event: t('invitationTextPlaceholderEvent'),
+  link: t('invitationTextPlaceholderLink'),
+  name: t('invitationTextPlaceholderName'),
+  organizer: t('invitationTextPlaceholderOrganizer'),
+  start: t('invitationTextPlaceholderStart'),
+}))
+// each text once, as reused texts repeat across events
+const invitationTextsPrevious = computed(() => {
+  const texts = new Set<string>()
+
+  return (invitationTextsQuery.data.value?.allEvents?.nodes ?? []).flatMap(
+    (node) => {
+      if (
+        !node.invitationText ||
+        node.rowId === event?.rowId ||
+        texts.has(node.invitationText)
+      )
+        return []
+
+      texts.add(node.invitationText)
+      return [{ ...node, invitationText: node.invitationText }]
+    },
+  )
+})
 const nowCalendarDateTime = computed(() =>
   toCalendarDateTime(fromDate(now.value, getLocalTimeZone())),
 )
@@ -1545,6 +1728,19 @@ de:
   headerImageRemove: Entfernen
   headerImageReplace: Ersetzen
   headerImageSelect: Titelbild auswählen
+  invitationText: Einladungstext
+  invitationTextHint: Ersetzt beim Teilen einer Einladung den Standardtext. Platzhalter werden für jeden Gast ausgefüllt, und der Einladungslink wird angehängt, sofern der Text ihn nicht enthält.
+  invitationTextPlaceholder: 'Du bist eingeladen! Hier ist Deine Einladung:'
+  invitationTextPlaceholderEvent: Name der Veranstaltung
+  invitationTextPlaceholderInsert: Platzhalter einfügen
+  invitationTextPlaceholderLink: Einladungslink
+  invitationTextPlaceholderName: Name des Gasts
+  invitationTextPlaceholderOrganizer: Dein Nutzername
+  invitationTextPlaceholderStart: Startzeit
+  invitationTextPreview: Vorschau
+  invitationTextPreviewEvent: Deine Veranstaltung
+  invitationTextPreviewName: Alex
+  invitationTextReuse: Text einer früheren Veranstaltung übernehmen
   isInPerson: vor Ort
   isRemote: digital
   location: Ort
@@ -1570,6 +1766,7 @@ de:
   slugHint: Erscheint in der Adresse der Veranstaltung und darf nur Buchstaben, Ziffern und Bindestriche enthalten.
   start: Beginn
   validationExistenceNone: Du hast bereits eine Veranstaltung mit der ID "{slug}" angelegt
+  validationInvitationTextBrace: Geschweifte Klammern dürfen nur die angebotenen Platzhalter umschließen.
   validationPublishedAtFuture: Wähle einen Zeitpunkt in der Zukunft.
   validationWarningNameChangeSlug: Wenn Du den Namen änderst, funktionieren bestehende Links zur Veranstaltung möglicherweise nicht mehr
   validationWarningSlugChange: Wenn Du die Kennung änderst, funktionieren bestehende Links zur Veranstaltung nicht mehr
@@ -1597,6 +1794,19 @@ en:
   headerImageRemove: Remove
   headerImageReplace: Replace
   headerImageSelect: Select a cover image
+  invitationText: Invitation text
+  invitationTextHint: Replaces the default text when you share an invitation. Placeholders are filled in for each guest, and the invitation link is appended unless the text contains it.
+  invitationTextPlaceholder: "You're invited! Here is your invitation:"
+  invitationTextPlaceholderEvent: Event name
+  invitationTextPlaceholderInsert: Insert placeholder
+  invitationTextPlaceholderLink: Invitation link
+  invitationTextPlaceholderName: Guest's name
+  invitationTextPlaceholderOrganizer: Your username
+  invitationTextPlaceholderStart: Start time
+  invitationTextPreview: Preview
+  invitationTextPreviewEvent: Your event
+  invitationTextPreviewName: Alex
+  invitationTextReuse: Use the text of an earlier event
   isInPerson: in person
   isRemote: remote
   location: Location
@@ -1622,6 +1832,7 @@ en:
   slugHint: Appears in the event's address and may only contain letters, digits, and hyphens.
   start: Start
   validationExistenceNone: You have already created an event with id "{slug}"
+  validationInvitationTextBrace: Curly braces may only enclose the offered placeholders.
   validationPublishedAtFuture: Choose a time in the future.
   validationWarningNameChangeSlug: If you change the name, existing links to the event may no longer work
   validationWarningSlugChange: If you change the identifier, existing links to the event will no longer work

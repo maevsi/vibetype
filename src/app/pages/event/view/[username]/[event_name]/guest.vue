@@ -62,10 +62,12 @@ const queryEventGuests = useApiQuery({
               totalCount
             }
             id
+            invitationText
             name
             publishedAt
             rowId
             slug
+            start
           }
         }
         id

@@ -188,11 +188,13 @@ const { event } = defineProps<{
     | 'accountByCreatedBy'
     | 'createdBy'
     | 'guestCountMaximum'
+    | 'name'
     | 'publishedAt'
     | 'rowId'
     | 'slug'
+    | 'start'
   > &
-    Pick<Event, 'guestCount'>
+    Pick<Event, 'guestCount' | 'invitationText'>
 }>()
 
 const localePath = useLocalePath()
