@@ -1,3 +1,9 @@
+## [20.0.3](https://github.com/maevsi/vibetype/compare/20.0.2...20.0.3) (2026-12-01)
+
+### Bug Fixes
+
+* **og-image:** load the event header image from the same origin ([#2994](https://github.com/maevsi/vibetype/issues/2994)) ([c0adfe7](https://github.com/maevsi/vibetype/commit/c0adfe762aad2dec18ae81604e6c44e27f410db1))
+
 ## [20.0.2](https://github.com/maevsi/vibetype/compare/20.0.1...20.0.2) (2026-12-01)
 
 ### Bug Fixes
