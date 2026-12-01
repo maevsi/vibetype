@@ -52,3 +52,20 @@ authenticatedTest(
     ).toBeVisible()
   },
 )
+
+authenticatedTest(
+  'leaves the scanner without returning to it',
+  async ({ defaultPage }) => {
+    const { page } = defaultPage
+
+    await defaultPage.goto(PAGE_PATH)
+    await PAGE_READY({ page })
+    await page.getByRole('link', { name: 'Scan ticket' }).click()
+    await page.waitForURL(`**${PAGE_PATH}/scan`)
+    await page.getByLabel('Close', { exact: true }).click()
+    await page.waitForURL(`**${PAGE_PATH}`)
+    await page.goBack()
+
+    await expect(page).not.toHaveURL(/\/scan$/)
+  },
+)
