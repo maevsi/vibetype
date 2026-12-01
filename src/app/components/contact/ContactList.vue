@@ -233,7 +233,7 @@ const contactsQuery = useApiQuery({
   variables: computed<AllContactsContactListQueryVariables>(() => ({
     after: after.value,
     createdBy: store.signedInAccountId,
-    first: ITEMS_PER_PAGE_LARGE,
+    first: ITEMS_PER_PAGE_COMPLETE,
   })),
 })
 const api = await useApiData([contactGroupsQuery, contactsQuery])

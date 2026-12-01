@@ -265,7 +265,7 @@ const guestsQuery = useApiQuery({
   variables: computed<AllGuestsQueryVariables>(() => ({
     after: after.value,
     eventId: event.rowId,
-    first: ITEMS_PER_PAGE_LARGE,
+    first: ITEMS_PER_PAGE_COMPLETE,
   })),
 })
 const api = await useApiData([guestsQuery])

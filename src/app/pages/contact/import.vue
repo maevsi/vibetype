@@ -158,7 +158,7 @@ const contactsQuery = useApiQuery({
   variables: computed<AllContactsEmailAddressesQueryVariables>(() => ({
     after: after.value,
     createdBy: store.signedInAccountId,
-    first: ITEMS_PER_PAGE_LARGE,
+    first: ITEMS_PER_PAGE_COMPLETE,
   })),
 })
 const updateContactByRowIdMutation = useMutation(
