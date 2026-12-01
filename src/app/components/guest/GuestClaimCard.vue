@@ -17,7 +17,9 @@
           {{ t('title') }}
         </h2>
         <p class="m-0 text-body-small text-fg-2">
-          {{ hasAccount ? t('textSignIn') : t('text') }}
+          {{
+            isApp ? (hasAccount ? t('textSignIn') : t('text')) : t('textApp')
+          }}
         </p>
       </div>
     </div>
@@ -32,6 +34,15 @@
         {{ t('dismiss') }}
       </AppButton>
       <AppButton
+        v-if="!isApp"
+        :aria-label="t('app')"
+        size="small"
+        :to="localePath('docs-app')"
+      >
+        {{ t('app') }}
+      </AppButton>
+      <AppButton
+        v-else
         :aria-label="hasAccount ? t('signIn') : t('signUp')"
         size="small"
         :to="
@@ -57,6 +68,9 @@ const { guestId, hasAccount = false } = defineProps<{
   hasAccount?: boolean
 }>()
 
+// outside the Android and iOS apps the card offers the app instead, whose
+// store `docs-app` picks by operating system
+const { isApp } = usePlatform()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
@@ -76,17 +90,21 @@ const isVisible = computed(() => isMounted.value && !isDismissed.value)
 
 <i18n lang="yaml">
 de:
+  app: App holen
   dismiss: Jetzt nicht
   signIn: Anmelden
   signUp: Kostenloses Konto
   text: Mit einem kostenlosen Konto findest Du alle Deine Einladungen an einem Ort, auf jedem Gerät.
+  textApp: In der @.upper:{'globalSiteName'}-App findest Du alle Deine Einladungen an einem Ort.
   textSignIn: Melde Dich an, um diese Einladung bei Deinen anderen zu speichern, auf jedem Gerät.
   title: Behalte diese Einladung
 en:
+  app: Get the app
   dismiss: Not now
   signIn: Sign in
   signUp: Free account
   text: With a free account, all your invitations are in one place, on every device.
+  textApp: In the @.upper:{'globalSiteName'} app, all your invitations are in one place.
   textSignIn: Sign in to keep this invitation with your others, on every device.
   title: Keep this invitation
 </i18n>
