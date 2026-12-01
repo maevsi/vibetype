@@ -58,6 +58,7 @@ const { t } = useI18n()
 const runtimeConfig = useRuntimeConfig()
 
 const isMenuRoute = useIsMenuRoute()
+const bottomBarCount = useBottomBarCount()
 
 // `useLocalStorage` only touches the storage on the client, and the card only shows there
 const isDismissed = useLocalStorage(`${SITE_NAME}-pwa-install-dismissed`, false)
@@ -78,6 +79,8 @@ const isVisible = computed(
     !runtimeConfig.public.vio.isTesting &&
     !isApp &&
     !isDismissed.value &&
+    // the card would cover a page's bottom bar, which holds its primary actions
+    !bottomBarCount.value &&
     ($pwa?.showInstallPrompt || isIosBrowser.value),
 )
 
