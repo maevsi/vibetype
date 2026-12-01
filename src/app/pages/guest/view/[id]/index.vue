@@ -1052,7 +1052,7 @@ de:
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
-  feedbackDeadline: Rückmeldung bis {date}
+  feedbackDeadline: Rückmeldung vor {date}
   feedbackReasonAdd: Notiz für {name} hinzufügen
   feedbackReasonCancel: Abbrechen
   feedbackReasonDelete: Notiz löschen
@@ -1104,7 +1104,7 @@ en:
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
   feedbackClosed: The RSVP deadline has passed.
-  feedbackDeadline: Respond by {date}
+  feedbackDeadline: Respond before {date}
   feedbackReasonAdd: Add a note for {name}
   feedbackReasonCancel: Cancel
   feedbackReasonDelete: Delete note
