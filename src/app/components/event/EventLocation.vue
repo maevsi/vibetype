@@ -15,7 +15,7 @@
     <div class="flex items-center gap-3 p-4">
       <AppIconMapPinSolid aria-hidden="true" class="shrink-0 text-fg-2" />
       <div class="flex min-w-0 flex-1 flex-col">
-        <!-- the link's overlay spans the card, the menu sits above it -->
+        <!-- the link's overlay spans the card, the copy button sits above it -->
         <AppLink
           v-if="mapsUrl"
           class="font-semibold after:absolute after:inset-0 after:content-['']"
@@ -34,23 +34,15 @@
           {{ line }}
         </span>
       </div>
-      <div class="relative z-10 shrink-0">
-        <AppDropdown :aria-label="t('more')">
-          <AppDropdownItem v-if="mapsUrl" @select="mapsOpen">
-            <AppIconMap />
-            <span>{{ t('mapsOpen') }}</span>
-          </AppDropdownItem>
-          <AppDropdownItem @select="copyAddress">
-            <AppIconClipboard />
-            <span>{{ t('copy') }}</span>
-          </AppDropdownItem>
-          <template #trigger>
-            <span class="flex size-10 items-center justify-center">
-              <AppIconEllipsisVertical aria-hidden="true" />
-            </span>
-          </template>
-        </AppDropdown>
-      </div>
+      <AppButton
+        :aria-label="t('copy')"
+        class="relative z-10 size-10 shrink-0 justify-center text-fg-2 hover:text-fg-1"
+        size="none"
+        variant="ghost"
+        @click="copyAddress"
+      >
+        <AppIconClipboard aria-hidden="true" />
+      </AppButton>
       <AppIconChevronRight
         v-if="mapsUrl"
         aria-hidden="true"
@@ -84,8 +76,13 @@ const lines = computed(() =>
 const text = computed(() =>
   [address?.name, getAddressText(address)].filter(Boolean).join(', '),
 )
+const { isAndroid, isIos } = usePlatform()
 const mapsUrl = computed(() =>
-  getMapsUrl({ location: address?.location, text: text.value }),
+  getMapsUrl({
+    location: address?.location,
+    platform: isAndroid ? 'android' : isIos ? 'ios' : undefined,
+    text: text.value,
+  }),
 )
 const positionInitial = computed(() =>
   address?.location
@@ -97,11 +94,6 @@ const positionInitial = computed(() =>
     : undefined,
 )
 
-const mapsOpen = () => {
-  if (!mapsUrl.value) return
-
-  navigateTo(mapsUrl.value, { external: true })
-}
 const { copy } = useCopy()
 const copyAddress = async () => {
   if (await copy(text.value)) toast.success(t('copySuccess'))
@@ -112,11 +104,7 @@ const copyAddress = async () => {
 de:
   copy: Adresse kopieren
   copySuccess: Die Adresse wurde in die Zwischenablage kopiert.
-  mapsOpen: In Karten öffnen
-  more: Weitere Aktionen für den Ort
 en:
   copy: Copy address
   copySuccess: The address has been copied to the clipboard.
-  mapsOpen: Open in Maps
-  more: More actions for the location
 </i18n>
