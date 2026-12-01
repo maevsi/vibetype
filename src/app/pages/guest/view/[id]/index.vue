@@ -1086,25 +1086,25 @@ const description = computed(() =>
       })
     : undefined,
 )
-const title = computed(() => {
-  if (api.value.isFetching && !event.value) return t('globalLoading')
+useAppErrorWatch(() => {
+  if (api.value.isFetching && !event.value) return
   if (!guest.value) {
-    showAppError({
+    return {
       data: { vibetype: t('errorGuestMissing') },
       message: 'Guest unavailable',
       status: 404,
-    })
-    return
+    }
   }
   if (!event.value) {
-    showAppError({
+    return {
       data: { vibetype: t('errorEventMissing') },
       message: 'Event unavailable',
       status: 404,
-    })
-    return
+    }
   }
-
+})
+const title = computed(() => {
+  if (api.value.isFetching && !event.value) return t('globalLoading')
   return event.value?.name
 })
 useHeadDefault({

@@ -14,7 +14,7 @@ export const defineEventOgImage = ({
     start?: string | null
   } | null
 }) => {
-  const { locale } = useI18n()
+  const { locale } = useI18n({ useScope: 'global' })
   const timeZone = useTimeZone()
   const TUSD_FILES_URL = useTusdFilesUrl()
   const headerImageStorageKey = event
