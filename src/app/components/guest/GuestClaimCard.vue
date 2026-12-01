@@ -97,7 +97,12 @@ const isAppOffered = computed(() => {
 
   const { os } = UAParser(navigator.userAgent)
 
-  return os.is('Android') || os.is('iOS')
+  return (
+    os.is('Android') ||
+    os.is('iOS') ||
+    // iPadOS reports itself as a Mac
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  )
 })
 </script>
 
