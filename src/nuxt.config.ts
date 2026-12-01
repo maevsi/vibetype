@@ -61,7 +61,7 @@ export default defineNuxtConfig({
     watcher: 'builder',
   },
   modules: [
-    '@comark/nuxt',
+    '@comark/vue',
     '@dargmuesli/nuxt-cookie-control',
     // '@nuxt/a11y',
     '@nuxt/eslint',
