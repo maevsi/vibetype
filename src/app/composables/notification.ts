@@ -21,8 +21,7 @@ export const useNotificationPermission = () => {
     // Web push on iOS and iPadOS works only for sites added to the home screen (iOS 16.4+), never in a Safari tab. The native app brings its own push bridge.
     isIosBrowserNotInstalled.value =
       !isApp &&
-      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+      getIsIos(navigator) &&
       !window.matchMedia('(display-mode: standalone)').matches &&
       !('standalone' in navigator && navigator.standalone)
   })

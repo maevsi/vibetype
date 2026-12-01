@@ -68,8 +68,7 @@ const isIosBrowser = ref(false)
 onMounted(() => {
   // Safari on iOS and iPadOS never fires `beforeinstallprompt`, so the card explains the manual way instead
   isIosBrowser.value =
-    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+    getIsIos(navigator) &&
     !window.matchMedia('(display-mode: standalone)').matches &&
     !('standalone' in navigator && navigator.standalone)
 })
