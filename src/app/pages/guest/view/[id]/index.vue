@@ -467,12 +467,11 @@
                 :aria-label="t('ticketShare')"
                 :disabled="!ticketFile"
                 :loading="isTicketFetching"
-                variant="secondary"
                 @click="ticketShare"
               >
                 {{ t('ticketShare') }}
                 <template #prefix>
-                  <AppIconShare />
+                  <AppIconPaperAirplane />
                 </template>
               </AppButton>
               <!-- the iOS app's share sheet covers saving and printing, whereas Android's usually lacks a print target -->
@@ -481,7 +480,7 @@
                 :aria-label="t('ticketDownload')"
                 :disabled="!ticketFile"
                 :loading="isTicketFetching"
-                variant="secondary"
+                :variant="isTicketShareable ? 'secondary' : 'primary'"
                 @click="ticketDownload"
               >
                 {{ t('ticketDownload') }}
@@ -1064,7 +1063,7 @@ de:
   googleCalendarAdd: Zu Google Kalender hinzufügen
   greeting: Hey{usernameString}!
   greetingDescription: Du wurdest zu folgender Veranstaltung eingeladen.
-  hintQrCode: Dieses Bild ist Deine Zugangsberechtigung für die Veranstaltung
+  hintQrCode: Zeig diesen Code am Einlass. Speichere das Ticket, falls Du dort offline bist.
   iCalDownload: Als Kalenderdatei herunterladen
   # iCalHint: Die heruntergeladene Datei kann dann mit deiner Kalender-Anwendung geöffnet werden.
   iCalFetchError: iCal-Daten konnten nicht geladen werden!
@@ -1082,10 +1081,10 @@ de:
   responseDecline: Absagen
   responseTitle: Deine Antwort
   success: Deine Eingabe wurde erfolgreich gespeichert.
-  ticketDownload: Ticket herunterladen
+  ticketDownload: Ticket herunterladen (PDF)
   ticketError: Das Ticket konnte nicht erstellt werden.
-  ticketShare: Ticket teilen
-  ticketShareError: Das Ticket konnte nicht geteilt werden.
+  ticketShare: Ticket speichern oder senden
+  ticketShareError: Das Ticket konnte nicht gespeichert oder gesendet werden.
 en:
   calendarAdd: Add to calendar
   companionCount: '+{count}'
@@ -1116,7 +1115,7 @@ en:
   googleCalendarAdd: Add to Google Calendar
   greeting: Hey{usernameString}!
   greetingDescription: "You've been invited to the following event."
-  hintQrCode: This picture is your access authorization for the event
+  hintQrCode: Show this code at the entrance. Save the ticket in case you're offline there.
   iCalDownload: Download calendar file
   # iCalHint: You can open the downloaded file in your calendar app.
   iCalFetchError: Could not get iCal data!
@@ -1134,8 +1133,8 @@ en:
   responseDecline: Decline
   responseTitle: Your response
   success: Your input was saved succesfully.
-  ticketDownload: Download ticket
+  ticketDownload: Download ticket (PDF)
   ticketError: The ticket could not be created.
-  ticketShare: Share ticket
-  ticketShareError: The ticket could not be shared.
+  ticketShare: Save or send ticket
+  ticketShareError: The ticket could not be saved or sent.
 </i18n>
