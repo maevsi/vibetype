@@ -3,7 +3,10 @@ import { join, relative, resolve } from 'node:path'
 
 import { describe, expect, test } from 'vitest'
 
-import { getTestingNominatimResponse } from '#src/server/utils/openStreetMapTesting'
+import {
+  getTestingNominatimResponse,
+  TESTING_NOMINATIM_RESULT,
+} from '#src/server/utils/openStreetMapTesting'
 import { getAddressFromNominatim } from '#src/shared/utils/address'
 
 const SRC = resolve(import.meta.dirname, '../../../../src')
@@ -64,12 +67,15 @@ describe('OpenStreetMap requests', () => {
 
 describe('getTestingNominatimResponse', () => {
   test('geocodes to the testing event address', () => {
-    const [search] = getTestingNominatimResponse('search') as [object]
-
-    expect(getAddressFromNominatim(search)).toEqual(
-      getAddressFromNominatim(getTestingNominatimResponse('reverse')),
+    expect(getTestingNominatimResponse('search')).toEqual([
+      TESTING_NOMINATIM_RESULT,
+    ])
+    expect(getTestingNominatimResponse('reverse')).toEqual(
+      TESTING_NOMINATIM_RESULT,
     )
-    expect(getAddressFromNominatim(search).address).toMatchObject({
+    expect(
+      getAddressFromNominatim(TESTING_NOMINATIM_RESULT).address,
+    ).toMatchObject({
       city: 'Kassel',
       country: 'Germany',
       line1: 'Virchowstraße 4',

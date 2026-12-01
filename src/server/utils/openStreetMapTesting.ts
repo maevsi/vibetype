@@ -9,7 +9,7 @@ export const TESTING_OPENSTREETMAP_TILE = Buffer.from(
 )
 
 // the address of the testing event, so that geocoding agrees with its data
-const TESTING_NOMINATIM_RESULT = {
+export const TESTING_NOMINATIM_RESULT = {
   address: {
     city: 'Kassel',
     country: 'Germany',
