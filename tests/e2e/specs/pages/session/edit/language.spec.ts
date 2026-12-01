@@ -21,6 +21,22 @@ authenticatedTest.describe('language', () => {
       await expect(defaultPage.page.getByRole('alert')).toHaveCount(0)
     },
   )
+
+  authenticatedTest(
+    'keeps the new locale when going back',
+    async ({ defaultPage }) => {
+      const { page } = defaultPage
+
+      await defaultPage.goto('/session/edit')
+      await page.getByRole('link', { name: 'Language' }).click()
+      await page.getByRole('radio', { name: 'Deutsch' }).click()
+      await page.waitForURL(/\/de\/session\/edit\/language$/)
+
+      await page.goBack()
+      await expect(page).toHaveURL(/\/de\/session\/edit$/)
+      await expect(page.getByRole('link', { name: 'Sprache' })).toBeVisible()
+    },
+  )
 })
 
 testVisualRegression('/session/edit/language')

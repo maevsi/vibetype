@@ -46,7 +46,8 @@ Detail and rationale live in [CONTRIBUTING.md](CONTRIBUTING.md): read the named 
 - the `Dockerfile` holds the whole build pipeline in stages
 
 ## i18n
-- a url that names a locale keeps it, for everyone, signed in or not
+- a url that names a locale keeps it on load, for everyone, signed in or not
+- an in-app navigation keeps the current locale unless it changes to the stored language (`src/app/middleware/locale.global.ts`), so set the i18n cookie before navigating to another locale
 - a url that names none (the root, or a link marked with the `language=auto` query) resolves to the account's language, then the stored i18n cookie, the browser language, the default locale
 - links sent to a specific person carry that person's locale prefix or `language=auto`, as an English url cannot be told apart from one that names no locale
 
