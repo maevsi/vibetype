@@ -1,3 +1,9 @@
+## [20.0.2](https://github.com/maevsi/vibetype/compare/20.0.1...20.0.2) (2026-12-01)
+
+### Bug Fixes
+
+* **i18n:** keep the chosen language when going back ([#2993](https://github.com/maevsi/vibetype/issues/2993)) ([fea2cd7](https://github.com/maevsi/vibetype/commit/fea2cd740db43836b1ce8c30b746110e6cc94241))
+
 ## [20.0.1](https://github.com/maevsi/vibetype/compare/20.0.0...20.0.1) (2026-12-01)
 
 ### Bug Fixes
