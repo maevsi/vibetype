@@ -1666,6 +1666,7 @@ const isChanged = useFormLeaveConfirmation(form)
 const isEditChanged = computed(
   () => !!form.getFieldValue('rowId') && isChanged.value,
 )
+useBottomBar(isEditChanged)
 const headerImageStorageKey = form.useStore(
   (state) => state.values.headerImageStorageKey,
 )
