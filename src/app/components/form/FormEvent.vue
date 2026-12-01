@@ -862,7 +862,7 @@ import { useMutation, useQuery } from '@urql/vue'
 import slugify from 'slugify'
 import { z } from 'zod'
 
-import { cn } from '@/utils/shadcn'
+import { cn, INPUT_LIKE_CLASS } from '@/utils/shadcn'
 
 import { graphql } from '~~/gql/generated'
 import { EventVisibility } from '~~/gql/generated/graphcache'
@@ -1168,11 +1168,6 @@ const getPublishedAt = (value: {
       : isLiveExisting
         ? event?.publishedAt
         : new Date().toISOString()
-
-// the date and select triggers are buttons, which the other inputs' look is
-// copied onto from `Input`
-const INPUT_LIKE_CLASS =
-  'h-13 w-full justify-start rounded-medium border-0 bg-surface-raised px-6 text-start text-body font-normal text-fg-1 shadow-none ring-1 ring-line ring-inset hover:bg-surface-raised hover:text-fg-1 focus-visible:ring-2 focus-visible:ring-action-primary aria-invalid:ring-2 aria-invalid:ring-error dark:bg-surface-raised dark:hover:bg-surface-raised dark:aria-invalid:ring-error'
 
 // form
 const formSchema = z

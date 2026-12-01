@@ -13,8 +13,8 @@
               <Button
                 :class="
                   cn(
-                    'ps-3 text-start',
-                    !field.state.value && 'text-muted-foreground',
+                    INPUT_LIKE_CLASS,
+                    !field.state.value && 'text-fg-3 hover:text-fg-3',
                   )
                 "
                 variant="outline"
@@ -71,7 +71,7 @@ import { toDate } from 'reka-ui/date'
 import { useForm } from '@tanstack/vue-form'
 import { z } from 'zod'
 
-import { cn } from '@/utils/shadcn'
+import { cn, INPUT_LIKE_CLASS } from '@/utils/shadcn'
 
 const emit = defineEmits<{
   success: [string]
