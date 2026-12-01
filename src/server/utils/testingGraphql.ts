@@ -914,6 +914,7 @@ export const getTestingGraphqlResult = async ({
                   feedbackDeadline: null,
                   guestCountMaximum: EVENT.guestCountMaximum,
                   id: EVENT.id,
+                  invitationText: null,
                   isArchived: EVENT.isArchived,
                   isInPerson: EVENT.isInPerson,
                   isRemote: EVENT.isRemote,
@@ -967,10 +968,12 @@ export const getTestingGraphqlResult = async ({
                     __typename: 'GuestConnection',
                   },
                   id: EVENT.id,
+                  invitationText: null,
                   name: EVENT.name,
                   publishedAt: EVENT.publishedAt,
                   rowId: EVENT.rowId,
                   slug: EVENT.slug,
+                  start: EVENT.start,
                   __typename: 'Event',
                 },
               ],
@@ -979,6 +982,15 @@ export const getTestingGraphqlResult = async ({
             id: ACCOUNT.id,
             rowId: ACCOUNT.rowId,
             __typename: 'Account',
+          },
+        },
+      }
+    case 'EventInvitationTexts':
+      return {
+        data: {
+          allEvents: {
+            nodes: [],
+            __typename: 'EventConnection',
           },
         },
       }

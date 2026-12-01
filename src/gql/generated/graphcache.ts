@@ -16,14 +16,35 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean }
   Int: { input: number; output: number }
   Float: { input: number; output: number }
+  /**
+   * A signed eight-byte integer. The upper big integer values are greater than the
+   * max value for a JavaScript number. Therefore all big integers will be output as
+   * strings and not numbers.
+   */
   BigInt: { input: number; output: number }
+  /** A location in a connection that can be used for resuming pagination. */
   Cursor: { input: string; output: string }
+  /** A calendar date in YYYY-MM-DD format. */
   Date: { input: string; output: string }
+  /**
+   * A point in time as described by the [ISO
+   * 8601](https://en.wikipedia.org/wiki/ISO_8601) and, if it has a timezone, [RFC
+   * 3339](https://datatracker.ietf.org/doc/html/rfc3339) standards. Input values
+   * that do not conform to both ISO 8601 and RFC 3339 may be coerced, which may lead
+   * to unexpected results.
+   */
   Datetime: { input: string; output: string }
   EmailAddress: { input: string; output: string }
+  /** The `GeoJSON` scalar type represents GeoJSON values as specified by[RFC 7946](https://tools.ietf.org/html/rfc7946). */
   GeoJSON: { input: GeoJSON; output: GeoJSON }
+  /**
+   * A JSON Web Token defined by [RFC 7519](https://tools.ietf.org/html/rfc7519)
+   * which securely represents claims between two parties.
+   */
   Jwt: { input: string; output: string }
+  /** A builtin object identifier type for a text search configuration */
   RegConfig: { input: unknown; output: unknown }
+  /** A universally unique identifier as defined by [RFC 4122](https://tools.ietf.org/html/rfc4122). */
   UUID: { input: string; output: string }
 }
 
@@ -3760,6 +3781,12 @@ export type Event = Node & {
   readonly guestsByEventId: GuestConnection
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
   readonly id: Scalars['ID']['output']
+  /**
+   * The text an organizer shares along with a guest's invitation link, in place of the default text when not `NULL`. Must be non-empty and not exceed 1,000 characters.
+   *
+   * Curly braces may only open one of the placeholders `{event}`, `{link}`, `{name}`, `{organizer}` and `{start}`, which the client replaces with the event's name, the invitation link, the guest's name, the organizer's name and the event's start.
+   */
+  readonly invitationText?: Maybe<Scalars['String']['output']>
   /** Indicates whether the event is archived. */
   readonly isArchived: Scalars['Boolean']['output']
   /** Indicates whether the event takes place in person. */
@@ -4418,6 +4445,12 @@ export type EventInput = {
   readonly feedbackDeadline?: InputMaybe<Scalars['Datetime']['input']>
   /** The event's maximum guest count. Must be greater than 0. */
   readonly guestCountMaximum?: InputMaybe<Scalars['Int']['input']>
+  /**
+   * The text an organizer shares along with a guest's invitation link, in place of the default text when not `NULL`. Must be non-empty and not exceed 1,000 characters.
+   *
+   * Curly braces may only open one of the placeholders `{event}`, `{link}`, `{name}`, `{organizer}` and `{start}`, which the client replaces with the event's name, the invitation link, the guest's name, the organizer's name and the event's start.
+   */
+  readonly invitationText?: InputMaybe<Scalars['String']['input']>
   /** Indicates whether the event is archived. */
   readonly isArchived?: InputMaybe<Scalars['Boolean']['input']>
   /** Indicates whether the event takes place in person. */
@@ -4562,6 +4595,12 @@ export type EventPatch = {
   readonly feedbackDeadline?: InputMaybe<Scalars['Datetime']['input']>
   /** The event's maximum guest count. Must be greater than 0. */
   readonly guestCountMaximum?: InputMaybe<Scalars['Int']['input']>
+  /**
+   * The text an organizer shares along with a guest's invitation link, in place of the default text when not `NULL`. Must be non-empty and not exceed 1,000 characters.
+   *
+   * Curly braces may only open one of the placeholders `{event}`, `{link}`, `{name}`, `{organizer}` and `{start}`, which the client replaces with the event's name, the invitation link, the guest's name, the organizer's name and the event's start.
+   */
+  readonly invitationText?: InputMaybe<Scalars['String']['input']>
   /** Indicates whether the event is archived. */
   readonly isArchived?: InputMaybe<Scalars['Boolean']['input']>
   /** Indicates whether the event takes place in person. */
@@ -12496,6 +12535,11 @@ export type GraphCacheResolvers = {
       Record<string, never>,
       Scalars['ID']['output'] | string
     >
+    invitationText?: GraphCacheResolver<
+      WithTypename<Event>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
     isArchived?: GraphCacheResolver<
       WithTypename<Event>,
       Record<string, never>,
@@ -18678,6 +18722,10 @@ export type GraphCacheUpdaters = {
       EventGuestsByEventIdArgs
     >
     id?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<Event>>,
+      Record<string, never>
+    >
+    invitationText?: GraphCacheUpdateResolver<
       Maybe<WithTypename<Event>>,
       Record<string, never>
     >
