@@ -17,9 +17,17 @@ testOgImage({
 // the testing api keeps no state, so a refetch after saving shows the original feedback again
 // and only the request and the confirmation can be checked
 appTest.describe('invitation response', () => {
-  for (const { button, feedback } of [
-    { button: 'Accept invitation', feedback: 'accepted' },
-    { button: 'Decline invitation', feedback: 'canceled' },
+  for (const { button, feedback, toast } of [
+    {
+      button: 'Accept invitation',
+      feedback: 'accepted',
+      toast: "You're going.",
+    },
+    {
+      button: 'Decline invitation',
+      feedback: 'canceled',
+      toast: 'You declined.',
+    },
   ]) {
     appTest(button, async ({ defaultPage }) => {
       const { page } = defaultPage
@@ -41,7 +49,7 @@ appTest.describe('invitation response', () => {
         rowId: TESTING_GUEST_ROW_ID,
       })
       await expect(
-        page.getByText('Your input was saved succesfully.', { exact: true }),
+        page.locator('[data-sonner-toast]').getByText(toast, { exact: true }),
       ).toBeVisible()
     })
   }

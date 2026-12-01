@@ -19,6 +19,54 @@
 * **event:** list drafts ([#2971](https://github.com/maevsi/vibetype/issues/2971)) ([15413f8](https://github.com/maevsi/vibetype/commit/15413f8655994422a2a0a5aeecf3a41177806696))
 * **guest:** show invitations without a feature flag ([#2972](https://github.com/maevsi/vibetype/issues/2972)) ([55f369d](https://github.com/maevsi/vibetype/commit/55f369db82f83df73cac4d7c868e1dfb500270a5))
 
+## [19.5.0](https://github.com/maevsi/vibetype/compare/19.4.0...19.5.0) (2026-12-01)
+
+### Features
+
+* **guest:** redesign the invitation page ([#2986](https://github.com/maevsi/vibetype/issues/2986)) ([3b97334](https://github.com/maevsi/vibetype/commit/3b973348d0436740d97cd475615999c3e61fcec9))
+
+## [19.4.0](https://github.com/maevsi/vibetype/compare/19.3.0...19.4.0) (2026-12-01)
+
+### Features
+
+* **guest:** rework the response card and location ([#2981](https://github.com/maevsi/vibetype/issues/2981)) ([d09c5e7](https://github.com/maevsi/vibetype/commit/d09c5e79d15a1d35eaf574ef66dac414d7e8f472))
+* **onboarding:** align the setup flows and ask for notifications in context ([#2982](https://github.com/maevsi/vibetype/issues/2982)) ([3b1e817](https://github.com/maevsi/vibetype/commit/3b1e8179966fdc901ff7f4431b3baf9070d09813))
+
+### Bug Fixes
+
+* **app:** move page errors out of title computeds ([#2985](https://github.com/maevsi/vibetype/issues/2985)) ([653dbf4](https://github.com/maevsi/vibetype/commit/653dbf48caa4ac49641a52dc9736744e13c58a08))
+* **form:** give selects the input look and keep date picker controls in reach ([#2984](https://github.com/maevsi/vibetype/issues/2984)) ([20cd92b](https://github.com/maevsi/vibetype/commit/20cd92bca1e93e67dbf72cedc9f27f6d2aa7664c))
+* **map:** answer tile and geocoding requests locally while testing ([#2983](https://github.com/maevsi/vibetype/issues/2983)) ([a9f5d05](https://github.com/maevsi/vibetype/commit/a9f5d05a7e472cae0df4ff4a3cca96fc23a9762c))
+
+## [19.3.0](https://github.com/maevsi/vibetype/compare/19.2.2...19.3.0) (2026-12-01)
+
+### Features
+
+* **event:** add the end and rsvp deadline on demand ([#2978](https://github.com/maevsi/vibetype/issues/2978)) ([32dfc06](https://github.com/maevsi/vibetype/commit/32dfc066f9928580fb40a14a6a0e2bf7dffb4919))
+
+### Bug Fixes
+
+* **event:** align the form's editors and date inputs with the other inputs ([#2979](https://github.com/maevsi/vibetype/issues/2979)) ([b7a237f](https://github.com/maevsi/vibetype/commit/b7a237f7bfa04ec8b33a47f68ea80818de1409fa))
+* **event:** clarify empty date fields and make the end clearable ([#2977](https://github.com/maevsi/vibetype/issues/2977)) ([95811f4](https://github.com/maevsi/vibetype/commit/95811f44755713874657752e47d34485fcfd8e45))
+
+## [19.2.2](https://github.com/maevsi/vibetype/compare/19.2.1...19.2.2) (2026-12-01)
+
+### Bug Fixes
+
+* **guest:** close responses once the feedback deadline is reached ([#2976](https://github.com/maevsi/vibetype/issues/2976)) ([b34d04b](https://github.com/maevsi/vibetype/commit/b34d04bd0ab3fcdbcd46d0378c727cefd9489303))
+
+## [19.2.1](https://github.com/maevsi/vibetype/compare/19.2.0...19.2.1) (2026-12-01)
+
+### Bug Fixes
+
+* **ticket:** make check-in drawer actions visible and clearer ([#2975](https://github.com/maevsi/vibetype/issues/2975)) ([4be518e](https://github.com/maevsi/vibetype/commit/4be518e12ae12fbbd9634a6330c0c577e54803d7))
+
+## [19.2.0](https://github.com/maevsi/vibetype/compare/19.1.0...19.2.0) (2026-12-01)
+
+### Features
+
+* **guest:** show invitations without a feature flag ([#2972](https://github.com/maevsi/vibetype/issues/2972)) ([55f369d](https://github.com/maevsi/vibetype/commit/55f369db82f83df73cac4d7c868e1dfb500270a5))
+
 ## [19.1.0](https://github.com/maevsi/vibetype/compare/19.0.0...19.1.0) (2026-12-01)
 
 ### Features

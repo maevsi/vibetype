@@ -13,6 +13,13 @@
         "
       >
         <div :id="templateIdMap" class="size-full" />
+        <button
+          v-if="isPreview && !isFullscreen"
+          :aria-label="t('fullscreenOpen')"
+          class="absolute inset-0 z-1000 cursor-zoom-in"
+          type="button"
+          @click="fullscreenControl?.setFullscreen(true)"
+        />
         <Teleport v-if="overlayElement" :to="overlayElement">
           <slot />
         </Teleport>
@@ -62,6 +69,8 @@ export type AppMapEvent = {
 export type AppMapProps = {
   events?: readonly DeepReadonly<AppMapEvent>[]
   geocoder?: boolean
+  // a preview without controls or gestures until it is opened fullscreen
+  isPreview?: boolean
   isZoomControlHidden?: boolean
   positionInitial?: {
     latitude: number
@@ -73,6 +82,7 @@ const {
   class: classProps = undefined,
   events = undefined,
   geocoder = undefined,
+  isPreview = false,
   isZoomControlHidden = false,
   positionInitial = {
     latitude: 51.12421275782688,
@@ -121,9 +131,34 @@ const showHint = (message: string) => {
   stopHintTimeout()
   startHintTimeout()
 }
+let previewZoomControl: Control | undefined
 const applyGestureHandling = () => {
   const mapLocal = map.value
   if (!mapLocal) return
+  if (isPreview) {
+    for (const handler of [
+      mapLocal.boxZoom,
+      mapLocal.doubleClickZoom,
+      mapLocal.dragging,
+      mapLocal.keyboard,
+      mapLocal.pinchZoom,
+      mapLocal.scrollWheelZoom,
+    ])
+      if (isFullscreen.value) handler.enable()
+      else handler.disable()
+    if (isFullscreen.value) previewZoomControl?.addTo(mapLocal)
+    else {
+      previewZoomControl?.remove()
+      mapLocal.setView(
+        [positionInitial.latitude, positionInitial.longitude],
+        positionInitial.zoomLevel,
+      )
+    }
+    fullscreenControl
+      ?.getContainer()
+      ?.classList.toggle('hidden', !isFullscreen.value)
+    return
+  }
   if (isTouchDevice.value && !isFullscreen.value) mapLocal.dragging.disable()
   else mapLocal.dragging.enable()
 }
@@ -248,8 +283,19 @@ const initialize = async () => {
     Map: LeafletMap,
     Marker,
     TileLayer,
+    ZoomControl,
   } = await import('leaflet')
   map.value = new LeafletMap(templateIdMap, {
+    ...(isPreview
+      ? {
+          boxZoom: false,
+          doubleClickZoom: false,
+          dragging: false,
+          keyboard: false,
+          scrollWheelZoom: false,
+          pinchZoom: false,
+        }
+      : {}),
     maxBounds: [
       [-90, -180],
       [90, 180],
@@ -264,7 +310,7 @@ const initialize = async () => {
           'Zoom out': t('zoomOut'),
         }) as Record<string, string>
       )[text] ?? text,
-    zoomControl: !isZoomControlHidden,
+    zoomControl: !isZoomControlHidden && !isPreview,
   }).setView(
     [positionInitial.latitude, positionInitial.longitude],
     positionInitial.zoomLevel,
@@ -280,6 +326,7 @@ const initialize = async () => {
   }).addTo(map.value)
   // the native fullscreen API cannot keep the map while it moves to the body, so leaflet only fills the window
   fullscreenControl = new FullscreenControl({ pseudo: true }).addTo(map.value)
+  if (isPreview) previewZoomControl = new ZoomControl()
 
   if (geocoder) {
     const { GeoSearchControl, OpenStreetMapProvider } =
@@ -375,7 +422,13 @@ const initialize = async () => {
   container.addEventListener(
     'wheel',
     (wheelEvent) => {
-      if (isFullscreen.value || wheelEvent.ctrlKey || wheelEvent.metaKey) return
+      if (
+        isPreview ||
+        isFullscreen.value ||
+        wheelEvent.ctrlKey ||
+        wheelEvent.metaKey
+      )
+        return
       // stopping only leaflet's zoom, not the default action, keeps the page scrolling
       wheelEvent.stopImmediatePropagation()
       showHint(
@@ -390,6 +443,7 @@ const initialize = async () => {
     'touchmove',
     (touchEvent) => {
       if (
+        !isPreview &&
         !isFullscreen.value &&
         touchEvent.touches.length === 1 &&
         isTouchDevice.value
@@ -438,12 +492,13 @@ const initialize = async () => {
         if (!location) continue
         positions.push([location.latitude, location.longitude])
         // leaflet makes the marker a keyboard button, so it needs the name of the event it marks
-        new Marker([location.latitude, location.longitude], {
+        const marker = new Marker([location.latitude, location.longitude], {
           icon,
+          interactive: !isPreview,
+          keyboard: !isPreview,
           title: event.name,
-        })
-          .bindPopup(() => getMarkerPopup(event))
-          .addTo(markerLayer)
+        }).addTo(markerLayer)
+        if (!isPreview) marker.bindPopup(() => getMarkerPopup(event))
       }
       if (!positions.length) return
       isFitting = true
@@ -511,6 +566,7 @@ defineExpose({ isPositionSet, map, mapCenter, mapZoom })
 de:
   clearSearch: Suche leeren
   enterFullscreen: Vollbild öffnen
+  fullscreenOpen: Karte im Vollbild öffnen
   exitFullscreen: Vollbild beenden
   geocodeError: Die Adresssuche ist fehlgeschlagen. Bitte versuche es später erneut.
   hintTouch: Verschiebe die Karte mit zwei Fingern.
@@ -529,6 +585,7 @@ de:
 en:
   clearSearch: Clear search
   enterFullscreen: Enter fullscreen
+  fullscreenOpen: Open the map in fullscreen
   exitFullscreen: Exit fullscreen
   geocodeError: The address search failed. Please try again later.
   hintTouch: Use two fingers to move the map.

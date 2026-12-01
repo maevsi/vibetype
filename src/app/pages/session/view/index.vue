@@ -434,12 +434,6 @@ const sendNotification = async () => {
     tag: 'test',
   })
 }
-const trustedWebActivityPackageName = 'si.maev.twa'
-const openNotificationSettings = () => {
-  // Chrome only launches browsable activities from `intent:` URIs, so the app's `NotificationSettingsActivity` forwards to the system settings; app versions without it land on the store page to update.
-  const fallbackUrl = `https://play.google.com/store/apps/details?id=${trustedWebActivityPackageName}`
-  window.location.href = `intent://notification-settings#Intent;scheme=vibetype;package=${trustedWebActivityPackageName};S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`
-}
 const { copy } = useCopy()
 const isFcmTokenLoading = ref(false)
 const showFcmToken = async () => {

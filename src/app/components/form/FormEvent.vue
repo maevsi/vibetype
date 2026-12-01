@@ -115,15 +115,15 @@
                     :aria-invalid="isFieldInvalid(field)"
                     :class="
                       cn(
-                        'justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
+                        INPUT_LIKE_CLASS,
+                        !field.state.value && 'text-fg-3 hover:text-fg-3',
                       )
                     "
                     variant="outline"
                   >
                     {{
                       dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
+                      t('dateTimePlaceholder')
                     }}
                   </Button>
                 </PopoverTrigger>
@@ -147,7 +147,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -171,25 +171,17 @@
           </Field>
         </form.Field>
         <form.Field v-slot="{ field }" name="end">
-          <Field class="flex flex-col">
+          <Field v-if="field.state.value" class="flex flex-col">
             <FieldLabel for="button-end">{{ t('end') }}</FieldLabel>
-            <FieldContent>
+            <FieldContent class="flex-row gap-2">
               <Popover>
                 <PopoverTrigger as-child>
                   <Button
                     id="button-end"
-                    :class="
-                      cn(
-                        'justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
-                      )
-                    "
+                    :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
                     variant="outline"
                   >
-                    {{
-                      dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
-                    }}
+                    {{ dateTimeFormatter(field.state.value) }}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent class="w-auto p-0">
@@ -201,6 +193,9 @@
                         isoToCalendarDate(form.getFieldValue('start'))
                       "
                       :model-value="isoToCalendarDate(field.state.value)"
+                      :placeholder="
+                        isoToCalendarDate(form.getFieldValue('start'))
+                      "
                       :week-starts-on="1"
                       @update:model-value="
                         (date) => applyDateSelection(field, date)
@@ -214,7 +209,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -224,35 +219,50 @@
                   </div>
                 </PopoverContent>
               </Popover>
+              <Button
+                :aria-label="t('endClear')"
+                size="icon"
+                type="button"
+                variant="ghost"
+                @click="removeDateTime(field, 'button-end-add')"
+              >
+                <AppIconClose />
+              </Button>
             </FieldContent>
             <FieldError
               v-if="isFieldInvalid(field)"
               :errors="field.state.meta.errors"
             />
           </Field>
+          <AppButton
+            v-else
+            id="button-end-add"
+            :aria-label="t('endAdd')"
+            class="self-start"
+            size="none"
+            variant="tertiary"
+            @click="addDateTime(field, 'button-end')"
+          >
+            {{ t('endAdd') }}
+            <template #prefix>
+              <AppIconAdd />
+            </template>
+          </AppButton>
         </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
-          <Field class="flex flex-col">
+          <Field v-if="field.state.value" class="flex flex-col">
             <FieldLabel for="button-feedbackDeadline">{{
               t('feedbackDeadline')
             }}</FieldLabel>
-            <FieldContent>
+            <FieldContent class="flex-row gap-2">
               <Popover>
                 <PopoverTrigger as-child>
                   <Button
                     id="button-feedbackDeadline"
-                    :class="
-                      cn(
-                        'justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
-                      )
-                    "
+                    :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
                     variant="outline"
                   >
-                    {{
-                      dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
-                    }}
+                    {{ dateTimeFormatter(field.state.value) }}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent class="w-auto p-0">
@@ -264,6 +274,9 @@
                         isoToCalendarDate(form.getFieldValue('start'))
                       "
                       :model-value="isoToCalendarDate(field.state.value)"
+                      :placeholder="
+                        isoToCalendarDate(form.getFieldValue('start'))
+                      "
                       :week-starts-on="1"
                       @update:model-value="
                         (date) => applyDateSelection(field, date)
@@ -277,7 +290,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -287,6 +300,15 @@
                   </div>
                 </PopoverContent>
               </Popover>
+              <Button
+                :aria-label="t('feedbackDeadlineClear')"
+                size="icon"
+                type="button"
+                variant="ghost"
+                @click="removeDateTime(field, 'button-feedbackDeadline-add')"
+              >
+                <AppIconClose />
+              </Button>
             </FieldContent>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -294,6 +316,20 @@
             />
             <FieldDescription>{{ t('feedbackDeadlineHint') }}</FieldDescription>
           </Field>
+          <AppButton
+            v-else
+            id="button-feedbackDeadline-add"
+            :aria-label="t('feedbackDeadlineAdd')"
+            class="self-start"
+            size="none"
+            variant="tertiary"
+            @click="addDateTime(field, 'button-feedbackDeadline')"
+          >
+            {{ t('feedbackDeadlineAdd') }}
+            <template #prefix>
+              <AppIconAdd />
+            </template>
+          </AppButton>
         </form.Field>
         <form.Field v-slot="{ field: isInPersonField }" name="isInPerson">
           <form.Field v-slot="{ field: isRemoteField }" name="isRemote">
@@ -434,10 +470,7 @@
                   )
                 "
               >
-                <SelectTrigger
-                  :aria-label="t('invitationTextReuse')"
-                  class="w-full"
-                >
+                <SelectTrigger :aria-label="t('invitationTextReuse')">
                   <SelectValue :placeholder="t('invitationTextReuse')" />
                 </SelectTrigger>
                 <SelectContent>
@@ -450,31 +483,33 @@
                   </SelectItem>
                 </SelectContent>
               </Select>
-              <Textarea
-                id="input-invitation-text"
-                :aria-invalid="isFieldInvalid(field)"
-                :maxlength="VALIDATION_EVENT_INVITATION_TEXT_LENGTH_MAXIMUM"
-                :model-value="field.state.value"
-                :placeholder="t('invitationTextPlaceholder')"
-                @blur="field.handleBlur"
-                @update:model-value="field.handleChange(String($event))"
-              />
-              <div
-                :aria-label="t('invitationTextPlaceholderInsert')"
-                class="flex flex-wrap gap-2"
-                role="group"
+              <AppEditorFrame
+                :toolbar-label="t('invitationTextPlaceholderInsert')"
               >
-                <Button
-                  v-for="placeholder in INVITATION_TEXT_PLACEHOLDERS"
-                  :key="placeholder"
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                  @click="insertInvitationTextPlaceholder(field, placeholder)"
-                >
-                  {{ invitationTextPlaceholderLabels[placeholder] }}
-                </Button>
-              </div>
+                <template #toolbar>
+                  <AppButton
+                    v-for="placeholder in INVITATION_TEXT_PLACEHOLDERS"
+                    :key="placeholder"
+                    :aria-label="invitationTextPlaceholderLabels[placeholder]"
+                    class="rounded-small px-2 py-1 text-body-small"
+                    size="none"
+                    variant="ghost"
+                    @click="insertInvitationTextPlaceholder(field, placeholder)"
+                  >
+                    {{ invitationTextPlaceholderLabels[placeholder] }}
+                  </AppButton>
+                </template>
+                <Textarea
+                  id="input-invitation-text"
+                  :aria-invalid="isFieldInvalid(field)"
+                  class="rounded-none bg-transparent ring-0 focus-visible:ring-0 aria-invalid:ring-0"
+                  :maxlength="VALIDATION_EVENT_INVITATION_TEXT_LENGTH_MAXIMUM"
+                  :model-value="field.state.value"
+                  :placeholder="t('invitationTextPlaceholder')"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange(String($event))"
+                />
+              </AppEditorFrame>
             </FieldContent>
             <FieldDescription>{{ t('invitationTextHint') }}</FieldDescription>
             <FieldError
@@ -576,15 +611,15 @@
                     :aria-invalid="isFieldInvalid(field)"
                     :class="
                       cn(
-                        'justify-start text-start font-normal',
-                        !field.state.value && 'text-muted-foreground',
+                        INPUT_LIKE_CLASS,
+                        !field.state.value && 'text-fg-3 hover:text-fg-3',
                       )
                     "
                     variant="outline"
                   >
                     {{
                       dateTimeFormatter(field.state.value) ??
-                      dateTimeFormatter(now.toISOString())
+                      t('dateTimePlaceholder')
                     }}
                   </Button>
                 </PopoverTrigger>
@@ -606,7 +641,7 @@
                       :model-value="isoToCalendarDateTime(field.state.value)"
                       :placeholder="
                         isoToCalendarDateTime(field.state.value) ??
-                        nowCalendarDateTime
+                        getDateTimeDefault(field.name)
                       "
                       :step="{ minute: 5 }"
                       @update:model-value="
@@ -830,7 +865,7 @@ import { useMutation, useQuery } from '@urql/vue'
 import slugify from 'slugify'
 import { z } from 'zod'
 
-import { cn } from '@/utils/shadcn'
+import { cn, INPUT_LIKE_CLASS } from '@/utils/shadcn'
 
 import { graphql } from '~~/gql/generated'
 import { EventVisibility } from '~~/gql/generated/graphcache'
@@ -1730,7 +1765,7 @@ const applyDateSelection = (field: AnyFieldApi, date?: DateValue) => {
   }
 
   const time =
-    isoToCalendarDateTime(field.state.value) ?? nowCalendarDateTime.value
+    isoToCalendarDateTime(field.state.value) ?? getDateTimeDefault(field.name)
   field.handleChange(
     toDate(toCalendarDateTime(date, time), getLocalTimeZone()).toISOString(),
   )
@@ -1742,7 +1777,7 @@ const applyTimeSelection = (field: AnyFieldApi, time?: TimeValue) => {
   }
 
   const date =
-    isoToCalendarDateTime(field.state.value) ?? nowCalendarDateTime.value
+    isoToCalendarDateTime(field.state.value) ?? getDateTimeDefault(field.name)
   field.handleChange(
     toDate(toCalendarDateTime(date, time), getLocalTimeZone()).toISOString(),
   )
@@ -1805,6 +1840,33 @@ const invitationTextsPrevious = computed(() => {
 const nowCalendarDateTime = computed(() =>
   toCalendarDateTime(fromDate(now.value, getLocalTimeZone())),
 )
+// what an empty field's picker starts from: the end two hours and the
+// deadline right at the start, as most events last a couple of hours and
+// responses rarely matter once they began; others the next full hour
+const getDateTimeDefault = (name: string) => {
+  const start = isoToCalendarDateTime(form.getFieldValue('start'))
+
+  if (start && name === 'end') return start.add({ hours: 2 })
+  if (start && name === 'feedbackDeadline') return start
+
+  return nowCalendarDateTime.value
+    .add({ hours: 1 })
+    .set({ minute: 0, second: 0, millisecond: 0 })
+}
+// the add and remove buttons swap places with the picker, so focus moves to
+// whichever replaced the button that was clicked instead of being lost
+const addDateTime = async (field: AnyFieldApi, focusId: string) => {
+  field.handleChange(
+    toDate(getDateTimeDefault(field.name), getLocalTimeZone()).toISOString(),
+  )
+  await nextTick()
+  document.getElementById(focusId)?.focus()
+}
+const removeDateTime = async (field: AnyFieldApi, focusId: string) => {
+  field.handleChange('')
+  await nextTick()
+  document.getElementById(focusId)?.focus()
+}
 const isWarningStartPastShown = computed(() => {
   const start = form.getFieldValue('start')
   return !!start && new Date(start) < now.value
@@ -1832,14 +1894,19 @@ de:
   categories: Kategorien
   changesDiscard: Verwerfen
   changesUnsaved: Ungespeicherte Änderungen
+  dateTimePlaceholder: Datum und Uhrzeit wählen
   description: Beschreibung
   end: Ende
+  endAdd: Ende hinzufügen
+  endClear: Ende entfernen
   eventCreate: Veranstaltung erstellen
   eventCreateSuccess: Veranstaltung erfolgreich erstellt.
   eventUpdate: Änderungen speichern
   eventUpdateSuccess: Aktualisiert
   feedbackDeadline: Rückmeldefrist
-  feedbackDeadlineHint: Danach können Gäste ihre Rückmeldung nicht mehr ändern.
+  feedbackDeadlineAdd: Rückmeldefrist hinzufügen
+  feedbackDeadlineClear: Rückmeldefrist entfernen
+  feedbackDeadlineHint: Ab diesem Zeitpunkt können Gäste ihre Rückmeldung nicht mehr ändern.
   formats: Formate
   headerImage: Titelbild
   headerImageNone: Kein Titelbild ausgewählt
@@ -1902,14 +1969,19 @@ en:
   categories: Categories
   changesDiscard: Discard
   changesUnsaved: Unsaved changes
+  dateTimePlaceholder: Pick date and time
   description: Description
   end: End
+  endAdd: Add end
+  endClear: Remove end
   eventCreate: Create event
   eventCreateSuccess: Event created successfully.
   eventUpdate: Save changes
   eventUpdateSuccess: Updated
   feedbackDeadline: RSVP deadline
-  feedbackDeadlineHint: Guests can no longer change their response after this point.
+  feedbackDeadlineAdd: Add RSVP deadline
+  feedbackDeadlineClear: Remove RSVP deadline
+  feedbackDeadlineHint: From this point in time on, guests can no longer change their response.
   formats: Formats
   headerImage: Cover image
   headerImageNone: No cover image selected

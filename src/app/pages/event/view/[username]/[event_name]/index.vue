@@ -74,6 +74,12 @@
               </template>
             </i18n-t>
           </AppAlert>
+          <NotificationPromptCard
+            v-if="
+              store.signedInAccountId &&
+              event.createdBy === store.signedInAccountId
+            "
+          />
           <div class="relative">
             <EventHeroImage class="h-64 rounded-large" :event />
             <div
@@ -276,14 +282,8 @@
                 <EventDashletVisibility :event with-text />
                 <EventDashletAttendanceType :address :event />
                 <EventDashletLink :event />
-                <EventDashletLocation :address :event />
               </div>
-              <AppMap
-                v-if="positionInitial"
-                class="isolate h-42 rounded-large"
-                :events
-                :position-initial
-              />
+              <EventLocation :address :event />
             </section>
           </div>
           <section v-if="eventDescriptionTemplate" class="flex flex-col gap-2">
@@ -545,16 +545,19 @@ const description = computed(() =>
       })
     : undefined,
 )
-const title = computed(() => {
-  if (api.value.isFetching && !event.value) return t('globalLoading')
+useAppErrorWatch(() => {
+  if (api.value.isFetching && !event.value) return
   if (!event.value) {
-    showAppError({
+    return {
       data: { vibetype: t('errorEventMissing') },
       message: 'Event unavailable',
       status: 404,
-    })
-    return
+    }
   }
+})
+const title = computed(() => {
+  if (api.value.isFetching && !event.value) return t('globalLoading')
+  if (!event.value) return
 
   return t('title', { name: event.value.name })
 })
@@ -617,18 +620,6 @@ defineEvent({
     : undefined,
   startDate: event.value?.start,
 })
-
-// map
-const positionInitial = computed(() =>
-  event.value?.addressByAddressId?.location?.latitude &&
-  event.value?.addressByAddressId?.location?.longitude
-    ? {
-        latitude: event.value.addressByAddressId.location.latitude,
-        longitude: event.value.addressByAddressId.location.longitude,
-        zoomLevel: 18,
-      }
-    : undefined,
-)
 </script>
 
 <i18n lang="yaml">

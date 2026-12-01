@@ -41,6 +41,7 @@ type Documents = {
   '\n    mutation CreateContact($input: CreateContactInput!) {\n      createContact(input: $input) {\n        contact {\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateContactDocument
   '\n    mutation DeleteContactGroupMemberByContactGroupIdAndContactId(\n      $input: DeleteContactGroupMemberByContactGroupIdAndContactIdInput!\n    ) {\n      deleteContactGroupMemberByContactGroupIdAndContactId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteContactGroupMemberByContactGroupIdAndContactIdDocument
   '\n    mutation UpdateContactByRowId($input: UpdateContactByRowIdInput!) {\n      updateContactByRowId(input: $input) {\n        contact {\n          ...ContactItem\n        }\n      }\n    }\n  ': typeof types.UpdateContactByRowIdDocument
+  '\n    query EarlyBirdPrefill($accountId: UUID!) {\n      accountByRowId(rowId: $accountId) {\n        displayName\n        id\n      }\n      contactByCreatedByAndAccountId(\n        accountId: $accountId\n        createdBy: $accountId\n      ) {\n        emailAddresses\n        firstName\n        id\n        lastName\n      }\n    }\n  ': typeof types.EarlyBirdPrefillDocument
   '\n    mutation CreateEvent($input: CreateEventInput!) {\n      createEvent(input: $input) {\n        event {\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateEventDocument
   '\n    mutation updateEventByRowId($input: UpdateEventByRowIdInput!) {\n      updateEventByRowId(input: $input) {\n        event {\n          addressByAddressId {\n            city\n            country\n            id\n            line1\n            line2\n            location {\n              latitude\n              longitude\n            }\n            name\n            postalCode\n            region\n            rowId\n          }\n          description\n          end\n          feedbackDeadline\n          guestCountMaximum\n          id\n          invitationText\n          isInPerson\n          isRemote\n          name\n          slug\n          start\n          url\n          visibility\n        }\n      }\n    }\n  ': typeof types.UpdateEventByRowIdDocument
   '\n    mutation CreateAddress($input: CreateAddressInput!) {\n      createAddress(input: $input) {\n        address {\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateAddressDocument
@@ -193,6 +194,8 @@ const documents: Documents = {
     types.DeleteContactGroupMemberByContactGroupIdAndContactIdDocument,
   '\n    mutation UpdateContactByRowId($input: UpdateContactByRowIdInput!) {\n      updateContactByRowId(input: $input) {\n        contact {\n          ...ContactItem\n        }\n      }\n    }\n  ':
     types.UpdateContactByRowIdDocument,
+  '\n    query EarlyBirdPrefill($accountId: UUID!) {\n      accountByRowId(rowId: $accountId) {\n        displayName\n        id\n      }\n      contactByCreatedByAndAccountId(\n        accountId: $accountId\n        createdBy: $accountId\n      ) {\n        emailAddresses\n        firstName\n        id\n        lastName\n      }\n    }\n  ':
+    types.EarlyBirdPrefillDocument,
   '\n    mutation CreateEvent($input: CreateEventInput!) {\n      createEvent(input: $input) {\n        event {\n          id\n          rowId\n        }\n      }\n    }\n  ':
     types.CreateEventDocument,
   '\n    mutation updateEventByRowId($input: UpdateEventByRowIdInput!) {\n      updateEventByRowId(input: $input) {\n        event {\n          addressByAddressId {\n            city\n            country\n            id\n            line1\n            line2\n            location {\n              latitude\n              longitude\n            }\n            name\n            postalCode\n            region\n            rowId\n          }\n          description\n          end\n          feedbackDeadline\n          guestCountMaximum\n          id\n          invitationText\n          isInPerson\n          isRemote\n          name\n          slug\n          start\n          url\n          visibility\n        }\n      }\n    }\n  ':
@@ -563,6 +566,12 @@ export function graphql(
 export function graphql(
   source: '\n    mutation UpdateContactByRowId($input: UpdateContactByRowIdInput!) {\n      updateContactByRowId(input: $input) {\n        contact {\n          ...ContactItem\n        }\n      }\n    }\n  ',
 ): (typeof documents)['\n    mutation UpdateContactByRowId($input: UpdateContactByRowIdInput!) {\n      updateContactByRowId(input: $input) {\n        contact {\n          ...ContactItem\n        }\n      }\n    }\n  ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n    query EarlyBirdPrefill($accountId: UUID!) {\n      accountByRowId(rowId: $accountId) {\n        displayName\n        id\n      }\n      contactByCreatedByAndAccountId(\n        accountId: $accountId\n        createdBy: $accountId\n      ) {\n        emailAddresses\n        firstName\n        id\n        lastName\n      }\n    }\n  ',
+): (typeof documents)['\n    query EarlyBirdPrefill($accountId: UUID!) {\n      accountByRowId(rowId: $accountId) {\n        displayName\n        id\n      }\n      contactByCreatedByAndAccountId(\n        accountId: $accountId\n        createdBy: $accountId\n      ) {\n        emailAddresses\n        firstName\n        id\n        lastName\n      }\n    }\n  ']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

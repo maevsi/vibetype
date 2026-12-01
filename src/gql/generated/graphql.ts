@@ -1775,6 +1775,23 @@ export type UpdateContactByRowIdMutationVariables = Exact<{
   input: UpdateContactByRowIdInput
 }>
 
+export type EarlyBirdPrefillQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type EarlyBirdPrefillQuery = {
+  readonly accountByRowId: {
+    readonly displayName: string | null
+    readonly id: string
+  } | null
+  readonly contactByCreatedByAndAccountId: {
+    readonly emailAddresses: ReadonlyArray<string> | null
+    readonly firstName: string | null
+    readonly id: string
+    readonly lastName: string | null
+  } | null
+}
+
 export type UpdateContactByRowIdMutation = {
   readonly updateContactByRowId: {
     readonly contact: {
@@ -8081,6 +8098,92 @@ export const UpdateContactByRowIdDocument = {
 } as unknown as DocumentNode<
   UpdateContactByRowIdMutation,
   UpdateContactByRowIdMutationVariables
+>
+export const EarlyBirdPrefillDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'EarlyBirdPrefill' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'createdBy' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'emailAddresses' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EarlyBirdPrefillQuery,
+  EarlyBirdPrefillQueryVariables
 >
 export const CreateEventDocument = {
   kind: 'Document',

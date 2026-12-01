@@ -55,11 +55,11 @@ const FORMS: {
       await page.locator('input[type="text"]').fill('name')
       await page.locator('input[type="email"]').fill('test@example.com')
       await page.getByRole('checkbox').check()
-      await page.getByRole('button', { name: 'Next' }).click()
+      await page.getByRole('button', { name: 'Join now!' }).click()
     },
     isAuthenticated: true,
     path: '/early-bird/create',
-    prepare: (page) => page.getByRole('button', { name: 'Join now!' }).click(),
+    prepare: (page) => page.getByRole('button', { name: 'Next' }).click(),
     successButton: 'OK',
   },
   {

@@ -19,20 +19,6 @@
               <AppIconEdit />
             </AppMenuItem>
             <AppMenuItem
-              :title="t('recommendationPreferences')"
-              :to="localePath({ name: 'preference-create' })"
-              tone="success"
-            >
-              <AppIconNetworkIntelligence />
-            </AppMenuItem>
-            <AppMenuItem
-              :title="t('earlyBirdStart')"
-              :to="localePath({ name: 'early-bird-create' })"
-              tone="warning"
-            >
-              <AppIconEarlyBird />
-            </AppMenuItem>
-            <AppMenuItem
               :title="t('language')"
               :to="
                 localePath({
@@ -42,6 +28,29 @@
               tone="warning"
             >
               <AppIconLanguage />
+            </AppMenuItem>
+            <AppFeature feature="notifications">
+              <AppMenuItem
+                v-if="isNotificationSupported || isIosBrowserNotInstalled"
+                :aria-label="`${t('notifications')} ${notificationStateLabel}`"
+                :title="t('notifications')"
+                tone="info"
+                @click="onNotificationClick"
+              >
+                <AppIconBellAlert />
+                <template #suffix>
+                  <span class="text-body-small text-fg-2">
+                    {{ notificationStateLabel }}
+                  </span>
+                </template>
+              </AppMenuItem>
+            </AppFeature>
+            <AppMenuItem
+              :title="t('recommendationPreferences')"
+              :to="localePath({ name: 'preference-create' })"
+              tone="success"
+            >
+              <AppIconNetworkIntelligence />
             </AppMenuItem>
             <AppMenuItem
               :title="t('accountBlock')"
@@ -54,6 +63,13 @@
               tone="danger"
             >
               <AppIconNoSymbol />
+            </AppMenuItem>
+            <AppMenuItem
+              :title="t('earlyBirdStart')"
+              :to="localePath({ name: 'early-bird-create' })"
+              tone="success"
+            >
+              <AppIconEarlyBird />
             </AppMenuItem>
           </div>
         </section>
@@ -202,6 +218,42 @@ const store = useStore()
 const { isDevelopmentModeActive, onDevelopmentModeTrigger } =
   useDevelopmentModeTrigger()
 
+// notifications
+const { isAndroid, isApp } = usePlatform()
+const {
+  isIosBrowserNotInstalled,
+  isSupported: isNotificationSupported,
+  notificationStore,
+  turnOn: turnOnNotifications,
+} = useNotificationPermission()
+const notificationStateLabel = computed(() => {
+  if (isIosBrowserNotInstalled.value) return t('notificationsOff')
+
+  switch (notificationStore.permissionState) {
+    case 'denied':
+      return t('notificationsBlocked')
+    case 'granted':
+      return t('notificationsOn')
+    default:
+      return t('notificationsOff')
+  }
+})
+// a site can neither revoke its own permission nor ask again once it is denied, so only the system or browser settings change it then
+const onNotificationClick = () => {
+  if (isIosBrowserNotInstalled.value) {
+    toast.info(t('notificationsIos'))
+  } else if (
+    notificationStore.permissionState !== 'denied' &&
+    notificationStore.permissionState !== 'granted'
+  ) {
+    turnOnNotifications()
+  } else if (isAndroid && isApp) {
+    openNotificationSettings()
+  } else {
+    toast.info(t('notificationsBrowserSettings'))
+  }
+}
+
 // page
 const title = t('preferences')
 useHeadDefault({ title })
@@ -216,12 +268,18 @@ de:
   contact: Kontakt
   developerInformation: Entwicklerinformationen
   display: Anzeige
-  earlyBirdStart: Early Bird beitreten
+  earlyBirdStart: Early-Bird-Programm beitreten
   editProfile: Profil bearbeiten
   featureSuggestion: Idee
   language: Sprache
   legal: Rechtliches
   legalNotice: Impressum
+  notifications: Benachrichtigungen
+  notificationsBlocked: Blockiert
+  notificationsBrowserSettings: Benachrichtigungen änderst Du in den Einstellungen Deines Browsers oder Geräts.
+  notificationsIos: Auf dem iPhone und iPad funktionieren Benachrichtigungen erst, wenn Du die Seite zum Home-Bildschirm hinzufügst. Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.
+  notificationsOff: Aus
+  notificationsOn: An
   preferences: Einstellungen
   privacy: Datenschutzerklärung
   privacySettings: Datenschutz-Einstellungen
@@ -237,12 +295,18 @@ en:
   contact: Contact
   developerInformation: Developer information
   display: Display
-  earlyBirdStart: Join Early Bird
+  earlyBirdStart: Join the Early Bird program
   editProfile: Edit profile
   featureSuggestion: Idea
   language: Language
   legal: Legal
   legalNotice: Legal Notice
+  notifications: Notifications
+  notificationsBlocked: Blocked
+  notificationsBrowserSettings: You change notifications in your browser or device settings.
+  notificationsIos: On iPhone and iPad, notifications only work once you add this site to your Home Screen. Tap "Share", then "Add to Home Screen".
+  notificationsOff: 'Off'
+  notificationsOn: 'On'
   preferences: Settings
   privacy: Privacy Policy
   privacySettings: Privacy settings

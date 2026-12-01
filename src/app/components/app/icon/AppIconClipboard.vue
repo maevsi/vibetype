@@ -1,5 +1,9 @@
 <template>
-  <AppIcon v-slot="attributes">
+  <AppIcon
+    v-slot="attributes"
+    class="motion-safe:group-hover/button:-rotate-6"
+    data-motion
+  >
     <IHeroiconsClipboard v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
