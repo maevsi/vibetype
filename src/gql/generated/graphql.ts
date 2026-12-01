@@ -738,6 +738,8 @@ export type EventCondition = {
   readonly hasEnded?: boolean | null | undefined
   /** Whether the invoker attends the event, that is whether one of their contacts accepted a guest invitation to it. Combine with `hasEnded` to split upcoming from past events. */
   readonly isAttending?: boolean | null | undefined
+  /** Whether the event is a draft, that is whether it has no publication time. A scheduled event has one and is no draft. */
+  readonly isDraft?: boolean | null | undefined
   /** Whether the invoker is invited to the event, that is whether they claimed one of its guest invitations or one of their contacts was invited to it, whatever the feedback. Combine with `hasEnded` to split upcoming from past invitations. */
   readonly isInvited?: boolean | null | undefined
   /** Checks for equality with the object’s `name` field. */

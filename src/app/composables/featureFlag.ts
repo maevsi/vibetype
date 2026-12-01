@@ -1,11 +1,9 @@
 export const FEATURE_FLAGS = [
   'account-management',
+  'calendar-google',
   'developer-tools',
-  'event-attending',
-  'event-drafts',
   'friends',
   'guest-selection',
-  'invitations',
   'location-live',
   'notifications',
   'participation',
