@@ -229,7 +229,7 @@ const allContactsQuery = useApiQuery({
   variables: computed<AllContactsQueryVariables>(() => ({
     after: after.value,
     createdBy: store.signedInAccountId,
-    first: ITEMS_PER_PAGE_LARGE,
+    first: ITEMS_PER_PAGE_COMPLETE,
   })),
 })
 const accountByUsernameSearchQuery = useQuery({
