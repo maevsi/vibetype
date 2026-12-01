@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
   if (!params.success)
     throw createAppError({ status: 400, statusText: 'Validation Error' })
 
-  const getServiceHref = useGetServiceHref({ event })
+  const getServiceHref = useGetServiceHref()
 
   // no client headers or cookies are forwarded
   const response = await $fetch.raw(
