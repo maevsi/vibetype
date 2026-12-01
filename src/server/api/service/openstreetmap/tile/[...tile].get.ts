@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { SITE_URL } from '~~/node/static'
 
 import packageJson from '../../../../../package.json'
+import { TESTING_OPENSTREETMAP_TILE } from '../../../../utils/openStreetMapTesting'
 
 // the tile usage policy asks for at least 7 days of caching
 const TILE_CACHE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
@@ -77,7 +78,9 @@ export default defineEventHandler(async (event) => {
 
   const [zoom, x, y] = params.data.tile
 
-  const tile = await fetchTile(zoom!, x!, y!)
+  const tile = useIsTesting({ isCookieEnabled: false })
+    ? TESTING_OPENSTREETMAP_TILE
+    : Buffer.from(await fetchTile(zoom!, x!, y!), 'base64')
 
   setHeader(
     event,
@@ -86,5 +89,5 @@ export default defineEventHandler(async (event) => {
   )
   setHeader(event, 'Content-Type', 'image/png')
 
-  return Buffer.from(tile, 'base64')
+  return tile
 })
