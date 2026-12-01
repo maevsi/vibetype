@@ -22,6 +22,7 @@ minimumReleaseAgeExclude:
   - nuxt@4.7.0
 overrides:
   leaflet: 2.0.0-beta.4
+  engine.io-client>ws: ^8.23.1
 packages:
   - src
   - tests
