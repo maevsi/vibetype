@@ -3,6 +3,7 @@ import type { FragmentType } from '~~/gql/generated'
 import type { ContactItemFragment } from '~~/gql/generated/graphql'
 import type { MakeOptional } from '~~/shared/types/utility'
 import { getContactName } from '~~/shared/utils/model'
+import { getPhoneNumberFormatted } from '~~/shared/utils/phoneNumber'
 
 // Shared field-shape contract for `Contact` data drilled through many
 // components (see `Pick<ContactItemFragment, ...>` usages) and used
@@ -47,14 +48,16 @@ type ContactNamed = MakeOptional<
     | 'firstName'
     | 'lastName'
     | 'nickname'
+    | 'phoneNumber'
   >,
-  'emailAddresses' | 'nickname'
+  'emailAddresses' | 'nickname' | 'phoneNumber'
 >
 
-// The name a contact shows and sorts by; one with nothing but an email address shows that address, which also keeps it in a stable place instead of bunching such contacts at the front.
+// The name a contact shows and sorts by; one without a name shows its primary email address, else its phone number, which also keeps it in a stable place instead of bunching such contacts at the front.
 export const getContactSortKey = (contact: ContactNamed) =>
   getContactName({ account: contact.accountByAccountId, contact }) ||
   contact.emailAddresses?.[0] ||
+  getPhoneNumberFormatted(contact.phoneNumber) ||
   ''
 
 // The server orders contacts by their primary key, the only ordering whose cursors survive contacts without a name, so the order people see is established here.
