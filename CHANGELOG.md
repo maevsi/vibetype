@@ -1,3 +1,9 @@
+## [19.2.1](https://github.com/maevsi/vibetype/compare/19.2.0...19.2.1) (2026-12-01)
+
+### Bug Fixes
+
+* **ticket:** make check-in drawer actions visible and clearer ([#2975](https://github.com/maevsi/vibetype/issues/2975)) ([4be518e](https://github.com/maevsi/vibetype/commit/4be518e12ae12fbbd9634a6330c0c577e54803d7))
+
 ## [19.2.0](https://github.com/maevsi/vibetype/compare/19.1.0...19.2.0) (2026-12-01)
 
 ### Features
