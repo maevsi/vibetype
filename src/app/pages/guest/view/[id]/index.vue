@@ -165,7 +165,7 @@
               </AppDropdown>
               <AppButton
                 v-else
-                :aria-label="t('iCalDownload')"
+                :aria-label="t('calendarAdd')"
                 class="shrink-0 px-4 text-link data-[variant=secondary]:bg-surface"
                 size="small"
                 variant="secondary"
@@ -523,7 +523,9 @@
               >
                 <AppButton
                   v-if="isFeedbackChangeable"
-                  :aria-label="t('feedbackChange')"
+                  :aria-label="
+                    isAttending ? t('feedbackGoingChange') : t('feedbackChange')
+                  "
                   class="data-[variant=secondary]:bg-surface"
                   variant="secondary"
                   @click="isFeedbackChanging = true"
@@ -535,7 +537,7 @@
                 </AppButton>
                 <AppButton
                   v-if="isAttending"
-                  :aria-label="t('qrCodeShow')"
+                  :aria-label="t('ticketShow')"
                   @click="qrCodeShow"
                 >
                   {{ t('ticket') }}
@@ -1193,6 +1195,7 @@ defineEventOgImage({ alt: t('ogImageAlt'), event: event.value })
 <i18n lang="yaml">
 de:
   aboutTitle: Über die Veranstaltung
+  calendarAdd: Zum Kalender hinzufügen
   calendarAddShort: Hinzufügen
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} bestätigt'
@@ -1214,6 +1217,7 @@ de:
   feedbackDeadline: Bitte antworte bis {date}.
   feedbackDeadlineChange: Du kannst Deine Antwort bis {date} ändern.
   feedbackGoing: Dabei
+  feedbackGoingChange: Dabei, Antwort ändern
   feedbackOverrideAccepted: '{name} hat Dich als dabei eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackOverrideCanceled: '{name} hat Dich als abgesagt eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackReasonAdd: Notiz für {name} hinzufügen
@@ -1247,7 +1251,6 @@ de:
   invitedName: '{name}, Du bist eingeladen'
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   qrCode: Check-in-Code
-  qrCodeShow: Check-in-Code anzeigen
   replyTitle: Deine Antwort
   report: Veranstaltung melden
   responseAccept: Zusagen
@@ -1258,10 +1261,12 @@ de:
   ticketError: Das Ticket konnte nicht erstellt werden.
   ticketShare: Ticket speichern oder senden
   ticketShareError: Das Ticket konnte nicht gespeichert oder gesendet werden.
+  ticketShow: Ticket anzeigen
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
 en:
   aboutTitle: About
+  calendarAdd: Add to calendar
   calendarAddShort: Add
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} approved'
@@ -1283,6 +1288,7 @@ en:
   feedbackDeadline: Please reply by {date}.
   feedbackDeadlineChange: You can change your reply until {date}.
   feedbackGoing: Going
+  feedbackGoingChange: Going, change reply
   feedbackOverrideAccepted: '{name} marked you as going. Ask {name} if that changes.'
   feedbackOverrideCanceled: '{name} marked you as not going. Ask {name} if that changes.'
   feedbackReasonAdd: Add a note for {name}
@@ -1316,7 +1322,6 @@ en:
   invitedName: "{name}, you're invited"
   ogImageAlt: The event's preview image.
   qrCode: Check-in code
-  qrCodeShow: Show check-in code
   replyTitle: Your reply
   report: Report event
   responseAccept: Accept
@@ -1327,6 +1332,7 @@ en:
   ticketError: The ticket could not be created.
   ticketShare: Save or send ticket
   ticketShareError: The ticket could not be saved or sent.
+  ticketShow: Show ticket
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
 </i18n>
