@@ -9,12 +9,12 @@
               class="flex items-center justify-between gap-4 rounded-medium bg-surface-raised p-3"
             >
               <AppImage
-                v-if="headerImage?.storageKey"
+                v-if="headerImageStorageKey"
                 :alt="t('headerImage')"
                 aspect=""
                 class="h-15 w-auto max-w-40 rounded-small object-cover"
                 height="2"
-                :src="TUSD_FILES_URL + headerImage.storageKey"
+                :src="TUSD_FILES_URL + headerImageStorageKey"
                 width="3"
               />
               <span v-else class="text-body-small text-fg-2">
@@ -23,7 +23,7 @@
               <div class="flex gap-3">
                 <AppButton
                   :aria-label="
-                    headerImage
+                    headerImageUploadId
                       ? t('headerImageReplace')
                       : t('headerImageSelect')
                   "
@@ -31,17 +31,17 @@
                 >
                   <span class="text-caption">
                     {{
-                      headerImage
+                      headerImageUploadId
                         ? t('headerImageReplace')
                         : t('headerImageSelect')
                     }}
                   </span>
                 </AppButton>
                 <AppButton
-                  v-if="headerImage"
+                  v-if="headerImageUploadId"
                   :aria-label="t('headerImageRemove')"
                   variant="secondary"
-                  @click="headerImage = undefined"
+                  @click="removeHeaderImage"
                 >
                   <span class="text-caption">
                     {{ t('headerImageRemove') }}
@@ -686,29 +686,43 @@
           :class="
             cn(
               'flex flex-col items-center gap-2',
-              form.getFieldValue('rowId') &&
+              isEditChanged &&
                 'sticky bottom-0 z-10 -mx-4 bg-glass-raised px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl',
             )
           "
         >
-          <p
-            v-if="form.getFieldValue('rowId') && isChanged"
-            class="text-caption text-fg-2"
-          >
+          <p v-if="isEditChanged" class="text-caption text-fg-2">
             {{ t('changesUnsaved') }}
           </p>
-          <AppButton
-            :aria-label="
-              form.getFieldValue('rowId') ? t('eventUpdate') : t('eventCreate')
-            "
-            class="w-full"
-            :loading="api.isFetching"
-            type="submit"
-          >
-            {{
-              form.getFieldValue('rowId') ? t('eventUpdate') : t('eventCreate')
-            }}
-          </AppButton>
+          <div class="flex w-full gap-2">
+            <AppButton
+              v-if="isEditChanged"
+              :aria-label="t('changesDiscard')"
+              class="flex-1"
+              :disabled="api.isFetching"
+              variant="secondary"
+              @click="discard"
+            >
+              {{ t('changesDiscard') }}
+            </AppButton>
+            <AppButton
+              :aria-label="
+                form.getFieldValue('rowId')
+                  ? t('eventUpdate')
+                  : t('eventCreate')
+              "
+              class="flex-1"
+              :disabled="!!form.getFieldValue('rowId') && !isChanged"
+              :loading="api.isFetching"
+              type="submit"
+            >
+              {{
+                form.getFieldValue('rowId')
+                  ? t('eventUpdate')
+                  : t('eventCreate')
+              }}
+            </AppButton>
+          </div>
         </div>
         <AppAlert v-if="errorMessages?.length" variant="error">
           <AppSpanList :span="errorMessages" />
@@ -1023,14 +1037,18 @@ const getPublishedAt = (value: {
 // form
 const formSchema = z
   .object({
+    address: z.custom<AddressFields>(),
     categoryIds: z.array(z.string()),
     description: SCHEMA_EVENT_DESCRIPTION_OPTIONAL,
     end: z.string(),
     feedbackDeadline: z.string(),
     formatIds: z.array(z.string()),
     guestCountMaximum: z.string(),
+    headerImageStorageKey: z.string(),
+    headerImageUploadId: z.string(),
     isInPerson: z.boolean(),
     isRemote: z.boolean(),
+    location: z.custom<{ latitude: number; longitude: number } | null>(),
     locationName: SCHEMA_EVENT_LOCATION_NAME_OPTIONAL,
     name: SCHEMA_EVENT_NAME_REQUIRED,
     publication: z.enum(['draft', 'now', 'schedule']),
@@ -1129,13 +1147,6 @@ const syncEventFormatMappings = async ({
 const headerImageOriginal = computed(() =>
   event?.eventUploadsByEventId?.nodes.find((node) => node.isHeaderImage),
 )
-const headerImage = ref<{ storageKey?: string | null; uploadId: string }>()
-if (headerImageOriginal.value?.uploadByUploadId) {
-  headerImage.value = {
-    storageKey: headerImageOriginal.value.uploadByUploadId.storageKey,
-    uploadId: headerImageOriginal.value.uploadByUploadId.rowId,
-  }
-}
 const isModalUploadSelectionOpen = ref<boolean>()
 const onHeaderImageSelect = (
   uploadId?: string | null,
@@ -1143,12 +1154,17 @@ const onHeaderImageSelect = (
 ) => {
   if (!uploadId) return
 
-  headerImage.value = { storageKey, uploadId }
+  form.setFieldValue('headerImageUploadId', uploadId)
+  form.setFieldValue('headerImageStorageKey', storageKey ?? '')
+}
+const removeHeaderImage = () => {
+  form.setFieldValue('headerImageUploadId', '')
+  form.setFieldValue('headerImageStorageKey', '')
 }
 // the original is deleted first, as an event can have one header image only
 const syncHeaderImage = async (eventId: string) => {
   const original = headerImageOriginal.value
-  const uploadId = headerImage.value?.uploadId
+  const uploadId = form.getFieldValue('headerImageUploadId')
 
   if (uploadId === original?.uploadByUploadId?.rowId) return true
 
@@ -1177,15 +1193,6 @@ const locationPositionInitial = event?.addressByAddressId?.location
     }
   : undefined
 const templateMap = useTemplateRef('map')
-// a geocode replaces the stored fields, so they only change with a new search
-const addressFields = ref<AddressFields>({
-  city: event?.addressByAddressId?.city,
-  country: event?.addressByAddressId?.country,
-  line1: event?.addressByAddressId?.line1,
-  line2: event?.addressByAddressId?.line2,
-  postalCode: event?.addressByAddressId?.postalCode,
-  region: event?.addressByAddressId?.region,
-})
 type LocationResult = {
   display_name: string
   lat: string
@@ -1223,14 +1230,14 @@ const selectLocation = (result: LocationResult) => {
 const onGeocode = (result: GeocodeResult) => {
   form.setFieldValue('locationName', result.name ?? result.label)
   // missing fields are null so that they clear what an earlier place left behind
-  addressFields.value = {
+  form.setFieldValue('address', {
     city: result.address.city ?? null,
     country: result.address.country ?? null,
     line1: result.address.line1 ?? null,
     line2: null,
     postalCode: result.address.postalCode ?? null,
     region: result.address.region ?? null,
-  }
+  })
 }
 // an import names the place without its position, so the pin would stay on the default centre
 const locationNameImported = event?.rowId
@@ -1248,7 +1255,7 @@ if (locationNameImported) {
         if (!result) return
 
         map.setView([Number(result.lat), Number(result.lon)], 15)
-        addressFields.value = getAddressFromNominatim(result).address
+        form.setFieldValue('address', getAddressFromNominatim(result).address)
       } catch {
         // the location field still lets the place be found by hand
       }
@@ -1266,20 +1273,19 @@ const syncAddress = async (
   const mapCenter = templateMap.value?.mapCenter
   if (!mapCenter) return addressRowIdOriginal ?? null
 
-  // an untouched map would store its default centre as the location
-  const location =
-    locationPositionInitial || templateMap.value?.isPositionSet
-      ? {
-          type: 'Point' as const,
-          coordinates: [mapCenter.lng, mapCenter.lat],
-        }
-      : null
+  const position = form.getFieldValue('location')
+  const location = position
+    ? {
+        type: 'Point' as const,
+        coordinates: [position.longitude, position.latitude],
+      }
+    : null
 
   if (addressRowIdOriginal) {
     const result = await updateAddressByRowIdMutation.executeMutation({
       input: {
         addressPatch: {
-          ...addressFields.value,
+          ...form.getFieldValue('address'),
           location,
           name: trimmedLocationName,
         },
@@ -1292,7 +1298,7 @@ const syncAddress = async (
   const result = await createAddressMutation.executeMutation({
     input: {
       address: {
-        ...addressFields.value,
+        ...form.getFieldValue('address'),
         createdBy: store.signedInAccountId || '',
         location,
         name: trimmedLocationName,
@@ -1304,6 +1310,15 @@ const syncAddress = async (
 
 const form = useForm({
   defaultValues: {
+    // a geocode replaces the stored fields, so they only change with a new search
+    address: {
+      city: event?.addressByAddressId?.city,
+      country: event?.addressByAddressId?.country,
+      line1: event?.addressByAddressId?.line1,
+      line2: event?.addressByAddressId?.line2,
+      postalCode: event?.addressByAddressId?.postalCode,
+      region: event?.addressByAddressId?.region,
+    } as AddressFields,
     categoryIds:
       event?.eventCategoryMappingsByEventId?.nodes
         .filter(isNeitherNullNorUndefined)
@@ -1318,8 +1333,19 @@ const form = useForm({
     guestCountMaximum: event?.guestCountMaximum
       ? String(event.guestCountMaximum)
       : '',
+    headerImageStorageKey:
+      headerImageOriginal.value?.uploadByUploadId?.storageKey ?? '',
+    headerImageUploadId:
+      headerImageOriginal.value?.uploadByUploadId?.rowId ?? '',
     isInPerson: event?.isInPerson ?? false,
     isRemote: event?.isRemote ?? false,
+    // an untouched map would store its default centre as the location
+    location: (locationPositionInitial
+      ? {
+          latitude: locationPositionInitial.latitude,
+          longitude: locationPositionInitial.longitude,
+        }
+      : null) as { latitude: number; longitude: number } | null,
     locationName: event?.addressByAddressId?.name ?? '',
     name: (event?.name as string) ?? '',
     publication: (publicationStateInitial === 'draft'
@@ -1489,6 +1515,47 @@ const form = useForm({
 })
 
 const isChanged = useFormLeaveConfirmation(form)
+const isEditChanged = computed(
+  () => !!form.getFieldValue('rowId') && isChanged.value,
+)
+const headerImageStorageKey = form.useStore(
+  (state) => state.values.headerImageStorageKey,
+)
+const headerImageUploadId = form.useStore(
+  (state) => state.values.headerImageUploadId,
+)
+const locationValue = form.useStore((state) => state.values.location)
+// float noise from the map must not count as a change
+const isSamePosition = (
+  a: { lat: number; lng: number },
+  b: { latitude: number; longitude: number },
+) => Math.abs(a.lat - b.latitude) < 1e-9 && Math.abs(a.lng - b.longitude) < 1e-9
+watch(
+  () => templateMap.value?.mapCenter,
+  (center) => {
+    const location = form.getFieldValue('location')
+    if (
+      !center ||
+      !templateMap.value?.isPositionSet ||
+      (location && isSamePosition(center, location))
+    )
+      return
+
+    form.setFieldValue('location', {
+      latitude: center.lat,
+      longitude: center.lng,
+    })
+  },
+)
+// a discard restores the stored position, which the map has to show again
+watch(locationValue, (location) => {
+  const map = templateMap.value?.map
+  const center = templateMap.value?.mapCenter
+  if (!location || !map || (center && isSamePosition(center, location))) return
+
+  map.setView([location.latitude, location.longitude], map.getZoom())
+})
+const discard = () => form.reset()
 
 // methods
 const dateTimeFormatter = (x?: string) =>
@@ -1584,6 +1651,7 @@ de:
   advanced: Erweitert
   attendanceType: Anwesenheitstyp
   categories: Kategorien
+  changesDiscard: Verwerfen
   changesUnsaved: Ungespeicherte Änderungen
   description: Beschreibung
   end: Ende
@@ -1639,6 +1707,7 @@ en:
   advanced: Advanced
   attendanceType: Attendance type
   categories: Categories
+  changesDiscard: Discard
   changesUnsaved: Unsaved changes
   description: Description
   end: End
