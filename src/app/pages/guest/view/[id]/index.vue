@@ -675,17 +675,17 @@ const events = computed(() => (event.value ? [event.value] : []))
 const address = computed(() => event.value?.addressByAddressId)
 const account = computed(() => event.value?.accountByCreatedBy)
 const api = await useApiData([eventQuery])
-const now = Date.now()
+// starts from the server's time, so hydration matches, and ticks each minute
+// in the browser, so a page left open shows the check-in code once its window
+// opens and closes the response once its deadline passes; tests keep their
+// fixed time
+const now = ref(useNow().value)
+if (import.meta.client && !useIsTesting())
+  useIntervalFn(() => (now.value = new Date()), 60 * 1000)
 // around the event the code also sits at the top, as guests need it at the
 // door; an event without an end keeps it there until the next day
 const CHECK_IN_LEAD_MILLISECONDS = 3 * 60 * 60 * 1000
 const CHECK_IN_TRAIL_MILLISECONDS_WITHOUT_END = 24 * 60 * 60 * 1000
-// starts from the server's time, so hydration matches, and ticks each minute
-// in the browser, so a page left open shows the code once the window opens;
-// tests keep their fixed time
-const checkInNow = ref(useNow().value)
-if (import.meta.client && !useIsTesting())
-  useIntervalFn(() => (checkInNow.value = new Date()), 60 * 1000)
 const isCheckInDue = computed(() => {
   if (!event.value) return false
 
@@ -693,14 +693,15 @@ const isCheckInDue = computed(() => {
   const end = event.value.end
     ? new Date(event.value.end).getTime()
     : start + CHECK_IN_TRAIL_MILLISECONDS_WITHOUT_END
-  const now = checkInNow.value.getTime()
+  const nowTime = now.value.getTime()
 
-  return now >= start - CHECK_IN_LEAD_MILLISECONDS && now < end
+  return nowTime >= start - CHECK_IN_LEAD_MILLISECONDS && nowTime < end
 })
+// the deadline itself is already closed, matching the database's check
 const isFeedbackClosed = computed(
   () =>
     !!event.value?.feedbackDeadline &&
-    new Date(event.value.feedbackDeadline).getTime() < now,
+    new Date(event.value.feedbackDeadline).getTime() <= now.value.getTime(),
 )
 
 // methods
@@ -1050,7 +1051,7 @@ de:
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
-  feedbackDeadline: Rückmeldung bis {date}
+  feedbackDeadline: Rückmeldung vor {date}
   feedbackReasonAdd: Notiz für {name} hinzufügen
   feedbackReasonCancel: Abbrechen
   feedbackReasonDelete: Notiz löschen
@@ -1102,7 +1103,7 @@ en:
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
   feedbackClosed: The RSVP deadline has passed.
-  feedbackDeadline: Respond by {date}
+  feedbackDeadline: Respond before {date}
   feedbackReasonAdd: Add a note for {name}
   feedbackReasonCancel: Cancel
   feedbackReasonDelete: Delete note
