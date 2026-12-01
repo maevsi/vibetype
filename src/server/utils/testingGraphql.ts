@@ -737,6 +737,55 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'AttendanceCreate':
+      return {
+        data: {
+          createAttendance: {
+            attendance: {
+              guestByGuestId: {
+                attendanceByGuestId: {
+                  checkedOut: false,
+                  createdAt: '2025-01-01T00:00:00.000Z',
+                  id: getNodeId('Attendance', TESTING_ATTENDANCE_ROW_ID),
+                  rowId: TESTING_ATTENDANCE_ROW_ID,
+                  updatedAt: null,
+                  __typename: 'Attendance',
+                },
+                id: GUEST_ID,
+                rowId: TESTING_GUEST_ROW_ID,
+                __typename: 'Guest',
+              },
+              id: getNodeId('Attendance', TESTING_ATTENDANCE_ROW_ID),
+              rowId: TESTING_ATTENDANCE_ROW_ID,
+              __typename: 'Attendance',
+            },
+            __typename: 'CreateAttendancePayload',
+          },
+        },
+      }
+    case 'AttendanceUpdate': {
+      const { attendancePatch } = z
+        .object({
+          attendancePatch: z.object({ checkedOut: z.boolean() }),
+        })
+        .parse(variables)
+
+      return {
+        data: {
+          updateAttendanceByRowId: {
+            attendance: {
+              checkedOut: attendancePatch.checkedOut,
+              createdAt: '2025-01-01T00:00:00.000Z',
+              id: getNodeId('Attendance', TESTING_ATTENDANCE_ROW_ID),
+              rowId: TESTING_ATTENDANCE_ROW_ID,
+              updatedAt: '2025-01-01T00:00:00.000Z',
+              __typename: 'Attendance',
+            },
+            __typename: 'UpdateAttendancePayload',
+          },
+        },
+      }
+    }
     case 'ContactByRowId':
       return {
         data: {
@@ -846,6 +895,31 @@ export const getTestingGraphqlResult = async ({
             eventsByCreatedBy: {
               nodes: [
                 {
+                  guestsByEventId: {
+                    nodes: [
+                      {
+                        attendanceByGuestId: null,
+                        companionCount: 1,
+                        contactByContactId: {
+                          accountByAccountId: null,
+                          emailAddresses: [],
+                          firstName: CONTACT.firstName,
+                          id: CONTACT.id,
+                          lastName: CONTACT.lastName,
+                          nickname: CONTACT.nickname,
+                          phoneNumber: null,
+                          __typename: 'Contact',
+                        },
+                        feedback: 'accepted',
+                        feedbackOverride: null,
+                        feedbackReason: null,
+                        id: GUEST_ID,
+                        rowId: TESTING_GUEST_ROW_ID,
+                        __typename: 'Guest',
+                      },
+                    ],
+                    __typename: 'GuestConnection',
+                  },
                   id: EVENT.id,
                   name: EVENT.name,
                   rowId: EVENT.rowId,
