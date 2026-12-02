@@ -1,6 +1,18 @@
 <template>
   <div v-if="events?.length" class="flex flex-col items-center gap-4">
-    <AppMap v-if="isMapShown" :events />
+    <AppMap v-if="isMapVisible" :events>
+      <!-- without it, the pressed map button would show an empty map with no hint why -->
+      <div
+        v-if="!isLocationAny"
+        class="absolute inset-0 flex items-center justify-center p-4"
+      >
+        <p
+          class="max-w-xs rounded-large bg-surface/90 px-4 py-3 text-center text-body-small text-fg-1 shadow-sm"
+        >
+          {{ t('mapEmpty') }}
+        </p>
+      </div>
+    </AppMap>
     <div v-if="isGroupedByDay" class="flex w-full flex-col gap-8">
       <section
         v-for="eventGroup in eventGroups"
@@ -86,9 +98,8 @@ const emit = defineEmits<{
 }>()
 
 // map
-const isMapShown = computed(
-  () =>
-    isMapVisible && events?.some((event) => event.addressByAddressId?.location),
+const isLocationAny = computed(() =>
+  events?.some((event) => event.addressByAddressId?.location),
 )
 
 // distance
@@ -160,10 +171,12 @@ const eventGroups = computed(() => {
 
 <i18n lang="yaml">
 de:
+  mapEmpty: Keine dieser Veranstaltungen hat eine Adresse auf der Karte. Online-Veranstaltungen erscheinen hier nicht.
   noEvents: Keine Veranstaltungen gefunden
   today: Heute
   tomorrow: Morgen
 en:
+  mapEmpty: None of these events has an address on the map. Online events don't appear here.
   noEvents: No events found
   today: Today
   tomorrow: Tomorrow
