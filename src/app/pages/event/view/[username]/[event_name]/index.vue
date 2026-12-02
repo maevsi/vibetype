@@ -89,12 +89,12 @@
               <AppTime
                 class="text-body-small text-link"
                 :datetime="event.start"
-                :options="{ month: 'short' }"
+                :options="{ month: 'short', timeZone: event.timeZone }"
               />
               <AppTime
                 class="text-headline text-fg-1"
                 :datetime="event.start"
-                :options="{ day: 'numeric' }"
+                :options="{ day: 'numeric', timeZone: event.timeZone }"
               />
             </div>
             <span
@@ -406,6 +406,7 @@ const eventQuery = useApiQuery({
             rowId
             slug
             start
+            timeZone
             url
             visibility
           }

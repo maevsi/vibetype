@@ -69,6 +69,7 @@ const contactQuery = useApiQuery({
               name
               slug
               start
+              timeZone
             }
             id
           }

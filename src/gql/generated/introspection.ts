@@ -8808,6 +8808,17 @@ export default {
             args: [],
           },
           {
+            name: 'timeZone',
+            type: {
+              kind: 'NON_NULL',
+              ofType: {
+                kind: 'SCALAR',
+                name: 'Any',
+              },
+            },
+            args: [],
+          },
+          {
             name: 'url',
             type: {
               kind: 'SCALAR',

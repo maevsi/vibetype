@@ -85,7 +85,7 @@
                 <AppTime
                   class="text-headline"
                   :datetime="event.start"
-                  :options="{ dateStyle: 'full' }"
+                  :options="{ dateStyle: 'full', timeZone: event.timeZone }"
                 />
                 <i18n-t
                   v-if="event.end"
@@ -94,19 +94,20 @@
                   tag="span"
                 >
                   <template #start>
-                    <AppTime
+                    <EventTime
                       :datetime="event.start"
                       :options="{ timeStyle: 'short' }"
+                      :time-zone="event.timeZone"
                     />
                   </template>
                   <template #end>
                     <AppTime
                       :datetime="event.end"
-                      :options="
-                        isEndOnStartDay
-                          ? { timeStyle: 'short' }
-                          : { dateStyle: 'medium', timeStyle: 'short' }
-                      "
+                      :options="{
+                        ...(isEndOnStartDay ? {} : { dateStyle: 'medium' }),
+                        timeStyle: 'short',
+                        timeZone: event.timeZone,
+                      }"
                     />
                   </template>
                   <template #relative>
@@ -120,9 +121,10 @@
                   tag="span"
                 >
                   <template #start>
-                    <AppTime
+                    <EventTime
                       :datetime="event.start"
                       :options="{ timeStyle: 'short' }"
+                      :time-zone="event.timeZone"
                     />
                   </template>
                   <template #relative>
@@ -601,7 +603,6 @@ const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
 
 const { isIos } = usePlatform()
 const { locale, t } = useI18n()
-const timeZone = useTimeZone()
 const route = useRoute()
 const updateGuestByRowIdMutation = useMutation(
   graphql(`
@@ -729,6 +730,7 @@ const eventQuery = useApiQuery({
           rowId
           slug
           start
+          timeZone
           url
           visibility
         }
@@ -1074,7 +1076,7 @@ const feedbackDeadlineText = computed(() =>
     ? new Intl.DateTimeFormat(locale.value, {
         dateStyle: 'medium',
         timeStyle: 'short',
-        timeZone,
+        timeZone: event.value.timeZone,
       }).format(new Date(event.value.feedbackDeadline))
     : undefined,
 )
@@ -1110,7 +1112,10 @@ const companionHint = computed(() => {
 const isEndOnStartDay = computed(() => {
   if (!event.value?.end) return false
 
-  const day = new Intl.DateTimeFormat('en-CA', { dateStyle: 'short', timeZone })
+  const day = new Intl.DateTimeFormat('en-CA', {
+    dateStyle: 'short',
+    timeZone: event.value.timeZone,
+  })
 
   return (
     day.format(new Date(event.value.start)) ===

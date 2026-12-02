@@ -193,6 +193,7 @@ const { event } = defineProps<{
     | 'rowId'
     | 'slug'
     | 'start'
+    | 'timeZone'
   > &
     Pick<Event, 'guestCount' | 'invitationText'>
 }>()

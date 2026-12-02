@@ -822,6 +822,8 @@ export type EventInput = {
   readonly slug: string
   /** The event's start date and time, with time zone. */
   readonly start: string
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone: string
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: string | null | undefined
   /** The event's visibility. */
@@ -881,6 +883,8 @@ export type EventPatch = {
   readonly slug?: string | null | undefined
   /** The event's start date and time, with time zone. */
   readonly start?: string | null | undefined
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone?: string | null | undefined
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: string | null | undefined
   /** The event's visibility. */
@@ -1358,6 +1362,7 @@ export type EventListMineEventsQuery = {
       readonly rowId: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly rowId: string
@@ -1446,6 +1451,7 @@ export type EventListMineSavedQuery = {
         readonly rowId: string
         readonly slug: string
         readonly start: string
+        readonly timeZone: string
         readonly accountByCreatedBy: {
           readonly id: string
           readonly rowId: string
@@ -1530,6 +1536,7 @@ export type EventListQuery = {
       readonly rowId: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly rowId: string
@@ -1617,6 +1624,7 @@ export type EventSearchQuery = {
       readonly rowId: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly rowId: string
@@ -1745,6 +1753,14 @@ export type UpdateContactByRowIdMutationVariables = Exact<{
   input: UpdateContactByRowIdInput
 }>
 
+export type UpdateContactByRowIdMutation = {
+  readonly updateContactByRowId: {
+    readonly contact: {
+      ' $fragmentRefs'?: { ContactItemFragment: ContactItemFragment }
+    } | null
+  } | null
+}
+
 export type EarlyBirdPrefillQueryVariables = Exact<{
   accountId: string
 }>
@@ -1759,14 +1775,6 @@ export type EarlyBirdPrefillQuery = {
     readonly firstName: string | null
     readonly id: string
     readonly lastName: string | null
-  } | null
-}
-
-export type UpdateContactByRowIdMutation = {
-  readonly updateContactByRowId: {
-    readonly contact: {
-      ' $fragmentRefs'?: { ContactItemFragment: ContactItemFragment }
-    } | null
   } | null
 }
 
@@ -1798,6 +1806,7 @@ export type UpdateEventByRowIdMutation = {
       readonly name: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly url: string | null
       readonly visibility: EventVisibility
       readonly addressByAddressId: {
@@ -2066,6 +2075,7 @@ export type GuestCodeQuery = {
       readonly name: string
       readonly rowId: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly rowId: string
@@ -2582,6 +2592,7 @@ export type AccountQuery = {
         readonly rowId: string
         readonly slug: string
         readonly start: string
+        readonly timeZone: string
         readonly eventCategoryMappingsByEventId: {
           readonly nodes: ReadonlyArray<{
             readonly id: string
@@ -2732,6 +2743,7 @@ export type ContactByRowIdQuery = {
               readonly name: string
               readonly slug: string
               readonly start: string
+              readonly timeZone: string
               readonly accountByCreatedBy: {
                 readonly id: string
                 readonly username: string
@@ -2834,6 +2846,7 @@ export type DashboardEventRecommendationsQuery = {
     readonly rowId: string
     readonly slug: string
     readonly start: string
+    readonly timeZone: string
     readonly accountByCreatedBy: {
       readonly id: string
       readonly rowId: string
@@ -2911,6 +2924,7 @@ export type DashboardEventUpcomingQuery = {
       readonly rowId: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly rowId: string
@@ -2988,6 +3002,7 @@ export type EventEditQuery = {
         readonly rowId: string
         readonly slug: string
         readonly start: string
+        readonly timeZone: string
         readonly url: string | null
         readonly visibility: EventVisibility
         readonly addressByAddressId: {
@@ -3070,6 +3085,7 @@ export type EventGuestsQuery = {
         readonly rowId: string
         readonly slug: string
         readonly start: string
+        readonly timeZone: string
         readonly accountByCreatedBy: {
           readonly id: string
           readonly rowId: string
@@ -3121,6 +3137,7 @@ export type EventQuery = {
         readonly rowId: string
         readonly slug: string
         readonly start: string
+        readonly timeZone: string
         readonly url: string | null
         readonly visibility: EventVisibility
         readonly accountByCreatedBy: {
@@ -3227,6 +3244,7 @@ export type EventListAccountQuery = {
         readonly rowId: string
         readonly slug: string
         readonly start: string
+        readonly timeZone: string
         readonly addressByAddressId: {
           readonly id: string
           readonly rowId: string
@@ -3310,6 +3328,7 @@ export type EventListInvitedQuery = {
       readonly rowId: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly rowId: string
@@ -3440,6 +3459,7 @@ export type GuestEventQuery = {
       readonly rowId: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly url: string | null
       readonly visibility: EventVisibility
       readonly accountByCreatedBy: {
@@ -3672,6 +3692,7 @@ export type TicketGuestQuery = {
       readonly name: string
       readonly slug: string
       readonly start: string
+      readonly timeZone: string
       readonly accountByCreatedBy: {
         readonly id: string
         readonly username: string
@@ -3785,6 +3806,7 @@ export type EventItemFragment = {
   readonly rowId: string
   readonly slug: string
   readonly start: string
+  readonly timeZone: string
   readonly url: string | null
   readonly visibility: EventVisibility
   readonly accountByCreatedBy: {
@@ -4087,6 +4109,7 @@ export const EventItemFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
           { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
           { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'timeZone' } },
           { kind: 'Field', name: { kind: 'Name', value: 'url' } },
           { kind: 'Field', name: { kind: 'Name', value: 'visibility' } },
         ],
@@ -6037,6 +6060,10 @@ export const EventListMineEventsDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },
@@ -6572,6 +6599,10 @@ export const EventListMineSavedDocument = {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'start' },
                             },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'timeZone' },
+                            },
                           ],
                         },
                       },
@@ -7053,6 +7084,10 @@ export const EventListDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },
@@ -7514,6 +7549,10 @@ export const EventSearchDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },
@@ -8285,6 +8324,10 @@ export const UpdateEventByRowIdDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                       { kind: 'Field', name: { kind: 'Name', value: 'url' } },
                       {
                         kind: 'Field',
@@ -9738,6 +9781,10 @@ export const GuestCodeDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },
@@ -12813,6 +12860,10 @@ export const AccountDocument = {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'start' },
                             },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'timeZone' },
+                            },
                           ],
                         },
                       },
@@ -13302,6 +13353,10 @@ export const ContactByRowIdDocument = {
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'start' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'timeZone' },
                                   },
                                 ],
                               },
@@ -14163,6 +14218,7 @@ export const DashboardEventRecommendationsDocument = {
                 { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'timeZone' } },
               ],
             },
           },
@@ -14452,6 +14508,10 @@ export const DashboardEventUpcomingDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },
@@ -14880,6 +14940,10 @@ export const EventEditDocument = {
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'timeZone' },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'url' },
                             },
                             {
@@ -15235,6 +15299,10 @@ export const EventGuestsDocument = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'start' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'timeZone' },
                             },
                           ],
                         },
@@ -15789,6 +15857,10 @@ export const EventDocument = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'start' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'timeZone' },
                             },
                             {
                               kind: 'Field',
@@ -16383,6 +16455,10 @@ export const EventListAccountDocument = {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'start' },
                             },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'timeZone' },
+                            },
                           ],
                         },
                       },
@@ -16900,6 +16976,10 @@ export const EventListInvitedDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },
@@ -17481,6 +17561,10 @@ export const GuestEventDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                       { kind: 'Field', name: { kind: 'Name', value: 'url' } },
                       {
                         kind: 'Field',
@@ -18551,6 +18635,10 @@ export const TicketGuestDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
                     ],
                   },
                 },

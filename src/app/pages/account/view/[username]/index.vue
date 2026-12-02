@@ -339,6 +339,7 @@ const queryAccount = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         totalCount
       }

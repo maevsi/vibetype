@@ -88,6 +88,7 @@ const eventQuery = useApiQuery({
             rowId
             slug
             start
+            timeZone
             url
             visibility
           }

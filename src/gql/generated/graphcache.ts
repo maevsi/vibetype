@@ -3802,6 +3802,8 @@ export type Event = Node & {
   readonly slug: Scalars['String']['output']
   /** The event's start date and time, with time zone. */
   readonly start: Scalars['Datetime']['output']
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone: Scalars['String']['output']
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: Maybe<Scalars['String']['output']>
   /** The event's visibility. */
@@ -4466,6 +4468,8 @@ export type EventInput = {
   readonly slug: Scalars['String']['input']
   /** The event's start date and time, with time zone. */
   readonly start: Scalars['Datetime']['input']
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone: Scalars['String']['input']
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: InputMaybe<Scalars['String']['input']>
   /** The event's visibility. */
@@ -4616,6 +4620,8 @@ export type EventPatch = {
   readonly slug?: InputMaybe<Scalars['String']['input']>
   /** The event's start date and time, with time zone. */
   readonly start?: InputMaybe<Scalars['Datetime']['input']>
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone?: InputMaybe<Scalars['String']['input']>
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: InputMaybe<Scalars['String']['input']>
   /** The event's visibility. */
@@ -12577,6 +12583,11 @@ export type GraphCacheResolvers = {
       Record<string, never>,
       Scalars['Datetime']['output'] | string
     >
+    timeZone?: GraphCacheResolver<
+      WithTypename<Event>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
     url?: GraphCacheResolver<
       WithTypename<Event>,
       Record<string, never>,
@@ -18753,6 +18764,10 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >
     start?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<Event>>,
+      Record<string, never>
+    >
+    timeZone?: GraphCacheUpdateResolver<
       Maybe<WithTypename<Event>>,
       Record<string, never>
     >
