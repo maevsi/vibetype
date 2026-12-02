@@ -5,7 +5,8 @@
       :error="{ message: t('recommendationError'), status: 500 }"
     /> -->
     <LayoutTopBar>
-      <span class="inline-flex items-center gap-2">
+      <!-- a block, as an inline box would sit on the heading's tall line instead of centered next to the actions -->
+      <span class="flex items-center gap-2">
         <AppIconLogo aria-hidden="true" class="size-8" />
         <AppIconLogoText aria-hidden="true" class="h-4.5 max-sm:hidden" />
         <span class="sr-only">{{ title }}</span>
