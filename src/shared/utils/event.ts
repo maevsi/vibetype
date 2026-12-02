@@ -78,6 +78,7 @@ export const EventItem = graphql(`
     rowId
     slug
     start
+    timeZone
     url
     visibility
   }

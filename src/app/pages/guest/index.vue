@@ -127,6 +127,7 @@ const queryInvited = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         endCursor

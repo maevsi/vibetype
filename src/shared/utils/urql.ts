@@ -113,7 +113,6 @@ type QueryData<T> = {
 }
 
 const QUERY_FIELDS_PAGINATED = [
-  'allAccounts',
   'allContactGroups',
   'allContacts',
   'allEvents',
@@ -153,7 +152,7 @@ const invalidateCache = (
 const invalidateAccountBlockDependents = (cache: Cache) =>
   [
     'accountBlockAccounts',
-    'allAccounts',
+    'accountSearch',
     'allContacts',
     'allEvents',
     'allGuests',

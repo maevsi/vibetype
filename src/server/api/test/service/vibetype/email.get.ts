@@ -42,10 +42,11 @@ const getDemoEmailProps = (locale: AppLocale) =>
       eventLink: 'https://example.com/events/tech-event',
       eventName: 'Future of Tech 2024',
       eventStart: '2024-10-15T14:00:00Z',
+      eventTimeZone: 'Europe/Berlin',
       eventVisibility: 'public',
       locale,
       stackDomain: 'example.com',
-      timeZone: 'Europe/Berlin',
+      timeZone: 'America/New_York',
     },
   }) as const
 

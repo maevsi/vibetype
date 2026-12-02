@@ -174,6 +174,7 @@ const queryEvents = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         endCursor
@@ -263,6 +264,7 @@ const querySaved = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         id
       }

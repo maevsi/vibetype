@@ -8,9 +8,10 @@
     >
       {{ guest.eventByEventId.name }}
     </AppLink>
-    <AppTime
+    <EventTime
       class="text-body-small text-fg-2"
       :datetime="guest.eventByEventId.start"
+      :time-zone="guest.eventByEventId.timeZone"
     />
     <span
       v-if="guest.eventByEventId.accountByCreatedBy?.username"
@@ -69,6 +70,7 @@ const query = useApiQuery({
           name
           rowId
           start
+          timeZone
         }
         id
         rowId
