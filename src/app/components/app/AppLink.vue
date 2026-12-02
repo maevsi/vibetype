@@ -4,14 +4,14 @@
     :class="cn(classComputed, classProps)"
     :disabled="isDisabled"
     :external="isExternal"
-    :is-external-icon-disabled="isLeavingSite || undefined"
+    :is-external-icon-disabled="isLeavingSiteUntrusted || undefined"
     :target="targetComputed"
     :to
     @click="onClick"
   >
     <slot />
     <AppExternalLinkDrawer
-      v-if="isLeavingSite"
+      v-if="isLeavingSiteUntrusted"
       v-model="isDrawerExternalLinkOpen"
       :url="to.toString()"
     />
@@ -63,6 +63,9 @@ const classComputed = computed(() =>
   ].join(' '),
 )
 const isLeavingSite = computed(() => /^(ftp|http(s)?):\/\//.test(to.toString()))
+const isLeavingSiteUntrusted = computed(
+  () => isLeavingSite.value && !getIsTrustedUrl(to.toString()),
+)
 const isMailto = computed(() => /^mailto:/.test(to.toString()))
 const targetComputed = computed(
   () =>
@@ -71,7 +74,7 @@ const targetComputed = computed(
 
 // methods
 const onClick = (event: MouseEvent) => {
-  if (isLeavingSite.value) {
+  if (isLeavingSiteUntrusted.value) {
     event.preventDefault()
     isDrawerExternalLinkOpen.value = true
   }
