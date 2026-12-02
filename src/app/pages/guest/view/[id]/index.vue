@@ -77,22 +77,6 @@
               link
               :username="event.accountByCreatedBy.username"
             />
-            <p
-              v-if="feedbackChipText"
-              class="m-0 mt-2 flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-body-small"
-              :class="
-                feedbackEffective === InvitationFeedback.Accepted
-                  ? 'bg-success-tint'
-                  : 'bg-surface-raised'
-              "
-            >
-              <AppIconCheckCircleSolid
-                v-if="feedbackEffective === InvitationFeedback.Accepted"
-                aria-hidden="true"
-                class="size-4 shrink-0 text-link"
-              />
-              {{ feedbackChipText }}
-            </p>
           </div>
           <AppCard class="flex flex-col items-stretch px-4 py-0">
             <div class="flex min-h-18 items-center gap-3 py-3">
@@ -187,204 +171,6 @@
             </template>
           </AppCard>
           <section
-            v-if="!isOrganizerPreview && feedbackEffective !== null"
-            aria-labelledby="reply-title"
-            class="flex flex-col gap-3"
-          >
-            <h2 id="reply-title" class="m-0 text-title3">
-              {{ t('replyTitle') }}
-            </h2>
-            <AppCard class="flex flex-col items-stretch px-4 py-0">
-              <template v-if="isAttending">
-                <div class="flex min-h-18 items-center gap-3 py-3">
-                  <AppIconUserPlus aria-hidden="true" class="shrink-0" />
-                  <div class="flex min-w-0 flex-1 flex-col">
-                    <span id="companion-title" class="text-headline">
-                      {{ t('companionTitle') }}
-                    </span>
-                    <span class="text-body-small text-fg-2">
-                      {{ companionHint }}
-                    </span>
-                  </div>
-                  <div
-                    aria-labelledby="companion-title"
-                    class="flex shrink-0 items-center rounded-medium bg-surface"
-                    role="group"
-                  >
-                    <AppButton
-                      :aria-label="t('companionDecrease')"
-                      class="size-11 justify-center"
-                      :disabled="companionCountTarget <= 0"
-                      size="none"
-                      variant="ghost"
-                      @click="companionCountTarget--"
-                    >
-                      <AppIconMinus class="size-5" />
-                    </AppButton>
-                    <output
-                      aria-live="polite"
-                      class="min-w-8 text-center text-headline"
-                    >
-                      {{ t('companionCount', companionCountTarget) }}
-                    </output>
-                    <AppButton
-                      :aria-label="t('companionIncrease')"
-                      class="size-11 justify-center"
-                      size="none"
-                      variant="ghost"
-                      @click="companionCountTarget++"
-                    >
-                      <AppIconPlus class="size-5" />
-                    </AppButton>
-                  </div>
-                </div>
-                <div
-                  v-if="
-                    isCompanionCountChanged ||
-                    (guest.companionCountRequested !== null &&
-                      !isCompanionCountChanged)
-                  "
-                  class="flex flex-wrap items-center gap-2 pb-4"
-                >
-                  <AppButton
-                    v-if="isCompanionCountChanged"
-                    :aria-label="companionCountSaveLabel"
-                    class="w-full"
-                    :loading="isUpdatingCompanionCount"
-                    size="small"
-                    @click="companionCountSave(companionCountTarget)"
-                  >
-                    {{ companionCountSaveLabel }}
-                  </AppButton>
-                  <!-- the save button above withdraws as well once the count changes -->
-                  <AppButton
-                    v-else
-                    :aria-label="t('companionRequestWithdraw')"
-                    class="min-h-6"
-                    :loading="isUpdatingCompanionCount"
-                    size="none"
-                    variant="tertiary"
-                    @click="companionCountSave(guest.companionCount)"
-                  >
-                    {{ t('companionRequestWithdraw') }}
-                  </AppButton>
-                </div>
-                <div class="ml-9 h-px bg-line" />
-              </template>
-              <form
-                v-if="isFeedbackReasonEditing"
-                class="flex flex-col gap-2 py-4"
-                @submit.prevent="feedbackReasonSave"
-              >
-                <Field>
-                  <FieldLabel for="feedback-reason">
-                    {{ t('feedbackReasonLabel', { name: organizerName }) }}
-                  </FieldLabel>
-                  <Textarea
-                    id="feedback-reason"
-                    v-model="feedbackReason"
-                    class="bg-surface"
-                    :maxlength="FEEDBACK_REASON_LENGTH_MAXIMUM"
-                    name="feedbackReason"
-                    rows="3"
-                  />
-                  <FieldDescription class="text-right">
-                    {{
-                      t('feedbackReasonLength', {
-                        count: feedbackReason.length,
-                        maximum: FEEDBACK_REASON_LENGTH_MAXIMUM,
-                      })
-                    }}
-                  </FieldDescription>
-                </Field>
-                <div class="grid grid-cols-2 gap-2">
-                  <AppButton
-                    :aria-label="t('feedbackReasonCancel')"
-                    class="data-[variant=secondary]:bg-surface"
-                    size="small"
-                    type="button"
-                    variant="secondary"
-                    @click="feedbackReasonEditClose"
-                  >
-                    {{ t('feedbackReasonCancel') }}
-                  </AppButton>
-                  <AppButton
-                    :aria-label="t('feedbackReasonSave')"
-                    :loading="isUpdatingFeedbackReason"
-                    size="small"
-                    type="submit"
-                  >
-                    {{ t('feedbackReasonSave') }}
-                  </AppButton>
-                </div>
-              </form>
-              <div
-                v-else-if="guest.feedbackReason"
-                class="flex min-h-18 items-center gap-3 py-3"
-              >
-                <AppIconChatBubbleBottomCenterText
-                  aria-hidden="true"
-                  class="shrink-0"
-                />
-                <div class="flex min-w-0 flex-1 flex-col">
-                  <span class="text-headline">
-                    {{ t('feedbackReasonTitle', { name: organizerName }) }}
-                  </span>
-                  <p
-                    class="m-0 text-body-small break-words whitespace-pre-line text-fg-2"
-                  >
-                    {{ guest.feedbackReason }}
-                  </p>
-                </div>
-                <div class="flex shrink-0 items-center">
-                  <AppButton
-                    id="feedback-reason-edit"
-                    :aria-label="t('feedbackReasonEdit')"
-                    class="size-11 justify-center"
-                    size="none"
-                    variant="ghost"
-                    @click="feedbackReasonEdit"
-                  >
-                    <AppIconPencil />
-                  </AppButton>
-                  <AppButton
-                    :aria-label="t('feedbackReasonDelete')"
-                    class="size-11 justify-center"
-                    size="none"
-                    variant="tertiary-critical"
-                    @click="feedbackReasonDelete"
-                  >
-                    <AppIconTrash />
-                  </AppButton>
-                </div>
-              </div>
-              <button
-                v-else
-                id="feedback-reason-add"
-                class="flex min-h-18 w-full items-center gap-3 py-3 text-left"
-                type="button"
-                @click="feedbackReasonEdit"
-              >
-                <AppIconChatBubbleBottomCenterText
-                  aria-hidden="true"
-                  class="shrink-0"
-                />
-                <span class="flex min-w-0 flex-1 flex-col">
-                  <span class="text-headline">
-                    {{ t('feedbackReasonAdd', { name: organizerName }) }}
-                  </span>
-                  <span class="text-body-small text-fg-2">
-                    {{ t('feedbackReasonHint', { name: organizerName }) }}
-                  </span>
-                </span>
-                <AppIconChevronRight
-                  aria-hidden="true"
-                  class="size-5 shrink-0 text-fg-2"
-                />
-              </button>
-            </AppCard>
-          </section>
-          <section
             v-if="eventDescriptionHtml"
             aria-labelledby="about-title"
             class="flex flex-col gap-3"
@@ -396,18 +182,266 @@
               <AppHtml :html="eventDescriptionHtml" />
             </LayoutProse>
           </section>
-          <GuestClaimCard
-            v-if="isClaimCardShown"
-            :guest-id="guest.rowId"
-            :has-account="!!contactAccount"
-          />
-          <NotificationPromptCard
-            v-else-if="
-              !isOrganizerPreview &&
-              store.signedInAccountId &&
-              guest.feedback === InvitationFeedback.Accepted
-            "
-          />
+          <!-- the reply rises from the bar it was given in, as the guest may be scrolled anywhere in a long description by then -->
+          <AppDrawer v-if="!isOrganizerPreview" v-model="isDrawerReplyOpen">
+            <div class="flex flex-col items-stretch gap-4 pb-4">
+              <div
+                :aria-label="t('replyTitle')"
+                class="grid grid-cols-2 gap-0.5 rounded-medium bg-surface-raised p-0.5"
+                role="group"
+              >
+                <button
+                  v-for="option in feedbackOptions"
+                  :key="option.value"
+                  :aria-pressed="feedbackEffective === option.value"
+                  class="h-9 rounded-[10px] text-body-small font-semibold disabled:opacity-50"
+                  :class="
+                    feedbackEffective === option.value
+                      ? 'bg-surface shadow-sm'
+                      : 'text-fg-2'
+                  "
+                  :disabled="
+                    feedbackEffective !== option.value &&
+                    (isFeedbackLocked || !isFeedbackChangeable)
+                  "
+                  type="button"
+                  @click="feedbackSet(option.value)"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+              <p
+                v-if="feedbackHintText"
+                class="m-0 text-center text-body-small text-fg-2"
+              >
+                {{ feedbackHintText }}
+              </p>
+              <AppCard class="flex flex-col items-stretch px-4 py-0">
+                <template v-if="isAttending">
+                  <div class="flex min-h-18 items-center gap-3 py-3">
+                    <AppIconUserPlus aria-hidden="true" class="shrink-0" />
+                    <div class="flex min-w-0 flex-1 flex-col">
+                      <span id="companion-title" class="text-headline">
+                        {{ t('companionTitle') }}
+                      </span>
+                      <span class="text-body-small text-fg-2">
+                        {{ companionHint }}
+                      </span>
+                    </div>
+                    <div
+                      aria-labelledby="companion-title"
+                      class="flex shrink-0 items-center rounded-medium bg-surface"
+                      role="group"
+                    >
+                      <AppButton
+                        :aria-label="t('companionDecrease')"
+                        class="size-11 justify-center"
+                        :disabled="companionCountTarget <= 0"
+                        size="none"
+                        variant="ghost"
+                        @click="companionCountTarget--"
+                      >
+                        <AppIconMinus class="size-5" />
+                      </AppButton>
+                      <output
+                        aria-live="polite"
+                        class="min-w-8 text-center text-headline"
+                      >
+                        {{ t('companionCount', companionCountTarget) }}
+                      </output>
+                      <AppButton
+                        :aria-label="t('companionIncrease')"
+                        class="size-11 justify-center"
+                        size="none"
+                        variant="ghost"
+                        @click="companionCountTarget++"
+                      >
+                        <AppIconPlus class="size-5" />
+                      </AppButton>
+                    </div>
+                  </div>
+                  <div
+                    v-if="
+                      isCompanionCountChanged ||
+                      (guest.companionCountRequested !== null &&
+                        !isCompanionCountChanged)
+                    "
+                    class="flex flex-wrap items-center gap-2 pb-4"
+                  >
+                    <AppButton
+                      v-if="isCompanionCountChanged"
+                      :aria-label="companionCountSaveLabel"
+                      class="w-full"
+                      :loading="isUpdatingCompanionCount"
+                      size="small"
+                      @click="companionCountSave(companionCountTarget)"
+                    >
+                      {{ companionCountSaveLabel }}
+                    </AppButton>
+                    <!-- the save button above withdraws as well once the count changes -->
+                    <AppButton
+                      v-else
+                      :aria-label="t('companionRequestWithdraw')"
+                      class="min-h-6"
+                      :loading="isUpdatingCompanionCount"
+                      size="none"
+                      variant="tertiary"
+                      @click="companionCountSave(guest.companionCount)"
+                    >
+                      {{ t('companionRequestWithdraw') }}
+                    </AppButton>
+                  </div>
+                  <div class="ml-9 h-px bg-line" />
+                </template>
+                <form
+                  v-if="isFeedbackReasonEditing"
+                  class="flex flex-col gap-2 py-4"
+                  @submit.prevent="feedbackReasonSave"
+                >
+                  <Field>
+                    <FieldLabel for="feedback-reason">
+                      {{ t('feedbackReasonLabel', { name: organizerName }) }}
+                    </FieldLabel>
+                    <Textarea
+                      id="feedback-reason"
+                      v-model="feedbackReason"
+                      class="bg-surface"
+                      :maxlength="FEEDBACK_REASON_LENGTH_MAXIMUM"
+                      name="feedbackReason"
+                      rows="3"
+                    />
+                    <FieldDescription class="text-right">
+                      {{
+                        t('feedbackReasonLength', {
+                          count: feedbackReason.length,
+                          maximum: FEEDBACK_REASON_LENGTH_MAXIMUM,
+                        })
+                      }}
+                    </FieldDescription>
+                  </Field>
+                  <div class="grid grid-cols-2 gap-2">
+                    <AppButton
+                      :aria-label="t('feedbackReasonCancel')"
+                      class="data-[variant=secondary]:bg-surface"
+                      size="small"
+                      type="button"
+                      variant="secondary"
+                      @click="feedbackReasonEditClose"
+                    >
+                      {{ t('feedbackReasonCancel') }}
+                    </AppButton>
+                    <AppButton
+                      :aria-label="t('feedbackReasonSave')"
+                      :loading="isUpdatingFeedbackReason"
+                      size="small"
+                      type="submit"
+                    >
+                      {{ t('feedbackReasonSave') }}
+                    </AppButton>
+                  </div>
+                </form>
+                <div
+                  v-else-if="guest.feedbackReason"
+                  class="flex min-h-18 items-center gap-3 py-3"
+                >
+                  <AppIconChatBubbleBottomCenterText
+                    aria-hidden="true"
+                    class="shrink-0"
+                  />
+                  <div class="flex min-w-0 flex-1 flex-col">
+                    <span class="text-headline">
+                      {{ t('feedbackReasonTitle', { name: organizerName }) }}
+                    </span>
+                    <p
+                      class="m-0 text-body-small break-words whitespace-pre-line text-fg-2"
+                    >
+                      {{ guest.feedbackReason }}
+                    </p>
+                  </div>
+                  <div class="flex shrink-0 items-center">
+                    <AppButton
+                      id="feedback-reason-edit"
+                      :aria-label="t('feedbackReasonEdit')"
+                      class="size-11 justify-center"
+                      size="none"
+                      variant="ghost"
+                      @click="feedbackReasonEdit"
+                    >
+                      <AppIconPencil />
+                    </AppButton>
+                    <AppButton
+                      :aria-label="t('feedbackReasonDelete')"
+                      class="size-11 justify-center"
+                      size="none"
+                      variant="tertiary-critical"
+                      @click="feedbackReasonDelete"
+                    >
+                      <AppIconTrash />
+                    </AppButton>
+                  </div>
+                </div>
+                <button
+                  v-else
+                  id="feedback-reason-add"
+                  class="flex min-h-18 w-full items-center gap-3 py-3 text-left"
+                  type="button"
+                  @click="feedbackReasonEdit"
+                >
+                  <AppIconChatBubbleBottomCenterText
+                    aria-hidden="true"
+                    class="shrink-0"
+                  />
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="text-headline">
+                      {{ t('feedbackReasonAdd', { name: organizerName }) }}
+                    </span>
+                    <span class="text-body-small text-fg-2">
+                      {{ t('feedbackReasonHint', { name: organizerName }) }}
+                    </span>
+                  </span>
+                  <AppIconChevronRight
+                    aria-hidden="true"
+                    class="size-5 shrink-0 text-fg-2"
+                  />
+                </button>
+              </AppCard>
+              <!-- offered while the yes is fresh, instead of somewhere down the page -->
+              <GuestClaimCard
+                v-if="isClaimCardShown"
+                :guest-id="guest.rowId"
+                :has-account="!!contactAccount"
+              />
+              <NotificationPromptCard
+                v-else-if="
+                  store.signedInAccountId &&
+                  guest.feedback === InvitationFeedback.Accepted
+                "
+              />
+            </div>
+            <template #title>
+              <span class="flex flex-col items-center gap-3">
+                <AppIconCheckCircleSolid
+                  v-if="isAttending"
+                  aria-hidden="true"
+                  class="size-16 text-link motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50 motion-safe:fade-in"
+                />
+                <AppIconXCircleSolid
+                  v-else
+                  aria-hidden="true"
+                  class="size-16 text-fg-2 motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50 motion-safe:fade-in"
+                />
+                {{ feedbackChipText }}
+              </span>
+            </template>
+            <template #footer>
+              <AppButton
+                :aria-label="t('done')"
+                @click="isDrawerReplyOpen = false"
+              >
+                {{ t('done') }}
+              </AppButton>
+            </template>
+          </AppDrawer>
           <AppDrawer v-model="isDrawerGuestQrCodeOpen">
             <div v-if="guest" class="flex flex-col items-center gap-2 pb-4">
               <QrcodeVue
@@ -473,6 +507,49 @@
               />
               {{ organizerStatusText }}
             </p>
+            <!-- once answered, the bar holds the answer itself, which opens everything that follows from it -->
+            <div
+              v-else-if="feedbackEffective !== null"
+              class="grid auto-cols-fr grid-flow-col gap-2"
+            >
+              <AppButton
+                aria-haspopup="dialog"
+                :aria-label="feedbackChipText ?? ''"
+                class="whitespace-nowrap data-[size=large]:gap-2 data-[size=large]:px-4 data-[variant=secondary]:bg-surface"
+                variant="secondary"
+                @click="isDrawerReplyOpen = true"
+              >
+                {{ feedbackChipText }}
+                <template #prefix>
+                  <AppIconCheckCircleSolid
+                    v-if="isAttending"
+                    aria-hidden="true"
+                    class="shrink-0 text-link"
+                  />
+                  <AppIconXCircleSolid
+                    v-else
+                    aria-hidden="true"
+                    class="shrink-0 text-fg-2"
+                  />
+                </template>
+                <template #suffix>
+                  <AppIconChevronUp
+                    aria-hidden="true"
+                    class="size-5 shrink-0 text-fg-2"
+                  />
+                </template>
+              </AppButton>
+              <AppButton
+                v-if="isAttending"
+                :aria-label="t('ticketShow')"
+                @click="qrCodeShow"
+              >
+                {{ t('ticket') }}
+                <template #prefix>
+                  <AppIconQrCode class="shrink-0" />
+                </template>
+              </AppButton>
+            </div>
             <template v-else>
               <p
                 v-if="feedbackHintText"
@@ -480,13 +557,9 @@
               >
                 {{ feedbackHintText }}
               </p>
-              <!-- only the other answer shows, so no button has to say which one is current; decline stays left and accept right -->
-              <div class="grid auto-cols-fr grid-flow-col gap-2">
+              <!-- decline stays left and accept right -->
+              <div class="grid grid-cols-2 gap-2">
                 <AppButton
-                  v-if="
-                    feedbackEffective !== InvitationFeedback.Canceled &&
-                    (feedbackEffective === null || isFeedbackChangeable)
-                  "
                   :aria-label="t('invitationCancel')"
                   class="data-[variant=secondary]:bg-surface"
                   :disabled="isFeedbackLocked"
@@ -497,26 +570,12 @@
                   {{ t('responseDecline') }}
                 </AppButton>
                 <AppButton
-                  v-if="
-                    feedbackEffective !== InvitationFeedback.Accepted &&
-                    (feedbackEffective === null || isFeedbackChangeable)
-                  "
                   :aria-label="t('invitationAccept')"
                   :disabled="isFeedbackLocked"
                   :loading="feedbackUpdating === InvitationFeedback.Accepted"
                   @click="feedbackSet(InvitationFeedback.Accepted)"
                 >
                   {{ t('responseAccept') }}
-                </AppButton>
-                <AppButton
-                  v-if="isAttending"
-                  :aria-label="t('ticketShow')"
-                  @click="qrCodeShow"
-                >
-                  {{ t('ticket') }}
-                  <template #prefix>
-                    <AppIconQrCode class="shrink-0" />
-                  </template>
                 </AppButton>
               </div>
             </template>
@@ -568,6 +627,7 @@ const updateGuestByRowIdMutation = useMutation(
 const store = useStore()
 
 const isDrawerGuestQrCodeOpen = ref<boolean>()
+const isDrawerReplyOpen = ref<boolean>()
 const isOpenReportDrawer = ref<boolean>()
 const alertError = useAlertError()
 
@@ -724,26 +784,13 @@ const feedbackUpdating = ref<InvitationFeedback>()
 const feedbackSet = async (feedback: InvitationFeedback) => {
   if (!guest.value || guest.value.feedback === feedback) return
 
-  const { feedback: feedbackPrevious, rowId } = guest.value
-  const toastMessage =
-    feedback === InvitationFeedback.Accepted
-      ? t('feedbackStatusAccepted')
-      : t('feedbackCanceled')
-
   feedbackUpdating.value = feedback
 
   try {
-    // a changed answer is one tap away from the other, so its toast can undo a mistaken tap
-    if (feedbackPrevious === null) {
-      await update(rowId, { feedback }, { toastMessage })
-    } else if (await update(rowId, { feedback }, { toastMessage: false })) {
-      toast.success(toastMessage, {
-        action: {
-          label: t('undo'),
-          onClick: () => update(rowId, { feedback: feedbackPrevious }),
-        },
-      })
-    }
+    // the sheet confirms the answer where the guest's thumb already is and
+    // keeps the other answer one tap away, so no toast has to undo it
+    if (await update(guest.value.rowId, { feedback }, { toastMessage: false }))
+      isDrawerReplyOpen.value = true
   } finally {
     feedbackUpdating.value = undefined
   }
@@ -1004,6 +1051,10 @@ const isFeedbackLocked = computed(
 const isFeedbackChangeable = computed(
   () => !isFeedbackClosed.value && !isFeedbackOverride.value,
 )
+const feedbackOptions = computed(() => [
+  { label: t('responseGoing'), value: InvitationFeedback.Accepted },
+  { label: t('responseNotGoing'), value: InvitationFeedback.Canceled },
+])
 const feedbackChipText = computed(() => {
   if (isOrganizerPreview.value) return
 
@@ -1174,10 +1225,10 @@ de:
   companionRequestSubmit: '+{count} anfragen'
   companionRequestWithdraw: Anfrage zurückziehen
   companionTitle: Weitere Gäste
+  done: Fertig
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
-  feedbackCanceled: Du hast abgesagt.
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   feedbackDeadline: Bitte antworte bis {date}.
   feedbackDeadlineChange: Du kannst Deine Antwort bis {date} ändern.
@@ -1193,9 +1244,9 @@ de:
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Notiz speichern
   feedbackReasonTitle: Deine Notiz für {name}
-  feedbackStatusAccepted: Du bist dabei.
+  feedbackStatusAccepted: Du bist dabei
   feedbackStatusAcceptedCompanions: 'Du bist dabei · +{count}'
-  feedbackStatusCanceled: Du bist nicht dabei.
+  feedbackStatusCanceled: Du bist nicht dabei
   googleCalendarAdd: Zu Google Kalender hinzufügen
   hintQrCode: Zeig diesen Code am Einlass. Speichere das Ticket, falls Du dort offline bist.
   iCalDownload: Als Kalenderdatei herunterladen
@@ -1217,6 +1268,8 @@ de:
   report: Veranstaltung melden
   responseAccept: Zusagen
   responseDecline: Absagen
+  responseGoing: Dabei
+  responseNotGoing: Nicht dabei
   success: Gespeichert.
   ticket: Ticket
   ticketDownload: Ticket herunterladen (PDF)
@@ -1242,10 +1295,10 @@ en:
   companionRequestSubmit: 'Request +{count}'
   companionRequestWithdraw: Withdraw request
   companionTitle: Additional guests
+  done: Done
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
-  feedbackCanceled: You declined.
   feedbackClosed: The RSVP deadline has passed.
   feedbackDeadline: Please reply by {date}.
   feedbackDeadlineChange: You can change your reply until {date}.
@@ -1261,9 +1314,9 @@ en:
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Save note
   feedbackReasonTitle: Your note for {name}
-  feedbackStatusAccepted: "You're going."
+  feedbackStatusAccepted: "You're going"
   feedbackStatusAcceptedCompanions: "You're going · +{count}"
-  feedbackStatusCanceled: "You're not going."
+  feedbackStatusCanceled: "You're not going"
   googleCalendarAdd: Add to Google Calendar
   hintQrCode: Show this code at the entrance. Save the ticket in case you're offline there.
   iCalDownload: Download calendar file
@@ -1285,6 +1338,8 @@ en:
   report: Report event
   responseAccept: Accept
   responseDecline: Decline
+  responseGoing: Going
+  responseNotGoing: Not going
   success: Saved.
   ticket: Ticket
   ticketDownload: Download ticket (PDF)
