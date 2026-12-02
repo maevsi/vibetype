@@ -1229,8 +1229,8 @@ de:
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
-  feedbackDeadline: Bitte antworte bis {date}.
-  feedbackDeadlineChange: Du kannst Deine Antwort bis {date} ändern.
+  feedbackDeadline: Bitte antworte vor {date}.
+  feedbackDeadlineChange: Du kannst Deine Antwort vor {date} ändern.
   feedbackOverrideAccepted: '{name} hat Dich als dabei eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackOverrideCanceled: '{name} hat Dich als abgesagt eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackReasonAdd: Notiz für {name} hinzufügen
@@ -1298,8 +1298,8 @@ en:
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
   feedbackClosed: The RSVP deadline has passed.
-  feedbackDeadline: Please reply by {date}.
-  feedbackDeadlineChange: You can change your reply until {date}.
+  feedbackDeadline: Please reply before {date}.
+  feedbackDeadlineChange: You can change your reply before {date}.
   feedbackOverrideAccepted: '{name} marked you as going. Ask {name} if that changes.'
   feedbackOverrideCanceled: '{name} marked you as not going. Ask {name} if that changes.'
   feedbackReasonAdd: Add a note for {name}
