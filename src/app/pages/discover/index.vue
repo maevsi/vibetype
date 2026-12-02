@@ -16,7 +16,7 @@
         />
         <div
           :aria-label="t('typeLabel')"
-          class="flex gap-1 overflow-x-auto border-b border-line"
+          class="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
           role="tablist"
         >
           <AppButton
@@ -26,7 +26,7 @@
             :aria-selected="type === option.value"
             :class="
               cn(
-                '-mb-px gap-2 rounded-none border-b-2 px-4 py-2 text-body whitespace-nowrap',
+                'shrink-0 gap-2 rounded-none border-b-2 px-4 py-2 text-body whitespace-nowrap',
                 type === option.value
                   ? 'border-action-primary text-fg-1'
                   : 'border-transparent text-fg-2',
