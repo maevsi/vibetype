@@ -1,3 +1,20 @@
+## [21.0.0](https://github.com/maevsi/vibetype/compare/20.8.0...21.0.0) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** show times in the event's time zone (#3020)
+* **account:** let accounts opt in to being discoverable (#3011)
+
+### Features
+
+* **account:** let accounts opt in to being discoverable ([#3011](https://github.com/maevsi/vibetype/issues/3011)) ([4efa8e7](https://github.com/maevsi/vibetype/commit/4efa8e7a968859612f09a0a118cc30956508fc9e))
+* **event:** show times in the event's time zone ([#3020](https://github.com/maevsi/vibetype/issues/3020)) ([a5fb5d4](https://github.com/maevsi/vibetype/commit/a5fb5d4c14030dffb14b4550d956d9514b148fd4))
+
+### Bug Fixes
+
+* **event:** keep tabs and the dashboard header intact on small screens ([#3028](https://github.com/maevsi/vibetype/issues/3028)) ([c9bd249](https://github.com/maevsi/vibetype/commit/c9bd249854734b1ad1e5c59bd321cd5b30908736))
+* **pwa:** refresh once for both a new release and its service worker ([#3027](https://github.com/maevsi/vibetype/issues/3027)) ([c95b5c9](https://github.com/maevsi/vibetype/commit/c95b5c9bad62b363b86803ffc55e542ee2e5d30d))
+
 ## [21.0.0-beta.3](https://github.com/maevsi/vibetype/compare/21.0.0-beta.2...21.0.0-beta.3) (2026-12-02)
 
 ### ⚠ BREAKING CHANGES
