@@ -2225,6 +2225,7 @@ export type HomeEventListInvitedQuery = {
         }>
       }
     }>
+    readonly pageInfo: { readonly hasNextPage: boolean }
   } | null
 }
 
@@ -2305,9 +2306,9 @@ export type HomeEventListWeekQuery = {
         }>
       }
     }>
+    readonly pageInfo: { readonly hasNextPage: boolean }
   } | null
 }
-
 
 export type AllEventCategoriesQueryVariables = Exact<{ [key: string]: never }>
 
@@ -10819,6 +10820,19 @@ export const HomeEventListInvitedDocument = {
                     ],
                   },
                 },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'hasNextPage' },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -11252,6 +11266,19 @@ export const HomeEventListWeekDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'hasNextPage' },
+                      },
                     ],
                   },
                 },

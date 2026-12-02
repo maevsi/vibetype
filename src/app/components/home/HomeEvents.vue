@@ -22,6 +22,7 @@
           {{ t('invitationsTitle') }}
         </h2>
         <AppLink
+          v-if="isInvitedMore"
           class="text-body-small text-link hover:text-link-hover"
           :to="localePath('guest')"
         >
@@ -65,6 +66,7 @@
           {{ t('weekTitle') }}
         </h2>
         <AppLink
+          v-if="isWeekMore"
           class="text-body-small text-link hover:text-link-hover"
           :to="localePath('discover')"
         >
@@ -167,6 +169,9 @@ const queryHomeEventListInvited = graphql(`
         slug
         start
       }
+      pageInfo {
+        hasNextPage
+      }
     }
   }
 `)
@@ -248,6 +253,9 @@ const queryHomeEventListWeek = graphql(`
         slug
         start
       }
+      pageInfo {
+        hasNextPage
+      }
     }
   }
 `)
@@ -280,13 +288,24 @@ const countAwaitingReply = computed(
       (event) => event.guestsByEventId.nodes[0]?.feedback === null,
     ).length,
 )
-const eventsWeek = computed(() => {
+const isInvitedMore = computed(
+  () => !!invitedQuery.data.value?.allEvents?.pageInfo.hasNextPage,
+)
+const eventsWeekUninvited = computed(() => {
   const rowIdsInvited = new Set(eventsInvited.value.map(({ rowId }) => rowId))
 
-  return (weekQuery.data.value?.allEvents?.nodes ?? [])
-    .filter(({ rowId }) => !rowIdsInvited.has(rowId))
-    .slice(0, COUNT_WEEK)
+  return (weekQuery.data.value?.allEvents?.nodes ?? []).filter(
+    ({ rowId }) => !rowIdsInvited.has(rowId),
+  )
 })
+const eventsWeek = computed(() =>
+  eventsWeekUninvited.value.slice(0, COUNT_WEEK),
+)
+const isWeekMore = computed(
+  () =>
+    eventsWeekUninvited.value.length > COUNT_WEEK ||
+    !!weekQuery.data.value?.allEvents?.pageInfo.hasNextPage,
+)
 </script>
 
 <i18n lang="yaml">
