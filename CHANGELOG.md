@@ -1,3 +1,9 @@
+## [20.3.1](https://github.com/maevsi/vibetype/compare/20.3.0...20.3.1) (2026-12-02)
+
+### Bug Fixes
+
+* **guest:** say before for feedback deadline ([#3015](https://github.com/maevsi/vibetype/issues/3015)) ([819e404](https://github.com/maevsi/vibetype/commit/819e4048bbfa44946819c42c7f6c5bf4db12e059))
+
 ## [20.3.0](https://github.com/maevsi/vibetype/compare/20.2.0...20.3.0) (2026-12-02)
 
 ### Features
