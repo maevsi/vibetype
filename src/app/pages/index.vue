@@ -55,16 +55,6 @@
           </p>
           <AppIconLogoText aria-hidden="true" class="mb-12 h-6.5" />
 
-          <AppButton
-            v-if="!isApp"
-            :aria-label="t('more')"
-            class="mb-8"
-            to="https://vibetype.de"
-            variant="tertiary"
-          >
-            {{ t('more') }}
-          </AppButton>
-
           <!-- Buttons -->
           <div class="flex w-full flex-col gap-2">
             <AppButton
@@ -114,6 +104,14 @@
 
         <!-- Footer -->
         <div class="mt-6 flex flex-col gap-4">
+          <AppButton
+            v-if="!isApp"
+            :aria-label="t('more')"
+            to="https://vibetype.de"
+            variant="tertiary"
+          >
+            {{ t('more') }}
+          </AppButton>
           <nav
             :aria-label="t('legal')"
             class="flex flex-wrap justify-center gap-x-4 text-caption"
