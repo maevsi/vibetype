@@ -185,31 +185,6 @@
           <!-- the reply rises from the bar it was given in, as the guest may be scrolled anywhere in a long description by then -->
           <AppDrawer v-if="!isOrganizerPreview" v-model="isDrawerReplyOpen">
             <div class="flex flex-col items-stretch gap-4 pb-4">
-              <div
-                :aria-label="t('replyTitle')"
-                class="grid grid-cols-2 gap-0.5 rounded-medium bg-surface-raised p-0.5"
-                role="group"
-              >
-                <button
-                  v-for="option in feedbackOptions"
-                  :key="option.value"
-                  :aria-pressed="feedbackEffective === option.value"
-                  class="h-9 rounded-[10px] text-body-small font-semibold disabled:opacity-50"
-                  :class="
-                    feedbackEffective === option.value
-                      ? 'bg-surface shadow-sm'
-                      : 'text-fg-2'
-                  "
-                  :disabled="
-                    feedbackEffective !== option.value &&
-                    (isFeedbackLocked || !isFeedbackChangeable)
-                  "
-                  type="button"
-                  @click="feedbackSet(option.value)"
-                >
-                  {{ option.label }}
-                </button>
-              </div>
               <p
                 v-if="feedbackHintText"
                 class="m-0 text-center text-body-small text-fg-2"
@@ -430,7 +405,31 @@
                   aria-hidden="true"
                   class="size-16 text-fg-2 motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50 motion-safe:fade-in"
                 />
-                {{ feedbackChipText }}
+                <!-- the answer itself pulls down the other one, so changing it needs no control of its own -->
+                <AppDropdown v-if="isFeedbackChangeable">
+                  <DropdownMenuRadioGroup :model-value="feedbackEffective">
+                    <DropdownMenuRadioItem
+                      v-for="option in feedbackOptions"
+                      :key="option.value"
+                      class="rounded-medium py-3 pr-4 font-semibold"
+                      :disabled="isFeedbackLocked"
+                      :value="option.value"
+                      @select="feedbackSet(option.value)"
+                    >
+                      {{ option.label }}
+                    </DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                  <template #trigger>
+                    <span class="flex items-center gap-1">
+                      {{ feedbackChipText }}
+                      <AppIconChevronDown
+                        aria-hidden="true"
+                        class="size-6 shrink-0 text-fg-2"
+                      />
+                    </span>
+                  </template>
+                </AppDropdown>
+                <template v-else>{{ feedbackChipText }}</template>
               </span>
             </template>
             <template #footer>
@@ -1230,8 +1229,8 @@ de:
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
-  feedbackDeadline: Bitte antworte bis {date}.
-  feedbackDeadlineChange: Du kannst Deine Antwort bis {date} ändern.
+  feedbackDeadline: Bitte antworte vor {date}.
+  feedbackDeadlineChange: Du kannst Deine Antwort vor {date} ändern.
   feedbackOverrideAccepted: '{name} hat Dich als dabei eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackOverrideCanceled: '{name} hat Dich als abgesagt eingetragen. Frag {name}, wenn sich daran etwas ändert.'
   feedbackReasonAdd: Notiz für {name} hinzufügen
@@ -1264,7 +1263,6 @@ de:
   invitedName: '{name}, Du bist eingeladen'
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   qrCode: Check-in-Code
-  replyTitle: Deine Antwort
   report: Veranstaltung melden
   responseAccept: Zusagen
   responseDecline: Absagen
@@ -1300,8 +1298,8 @@ en:
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
   feedbackClosed: The RSVP deadline has passed.
-  feedbackDeadline: Please reply by {date}.
-  feedbackDeadlineChange: You can change your reply until {date}.
+  feedbackDeadline: Please reply before {date}.
+  feedbackDeadlineChange: You can change your reply before {date}.
   feedbackOverrideAccepted: '{name} marked you as going. Ask {name} if that changes.'
   feedbackOverrideCanceled: '{name} marked you as not going. Ask {name} if that changes.'
   feedbackReasonAdd: Add a note for {name}
@@ -1334,7 +1332,6 @@ en:
   invitedName: "{name}, you're invited"
   ogImageAlt: The event's preview image.
   qrCode: Check-in code
-  replyTitle: Your reply
   report: Report event
   responseAccept: Accept
   responseDecline: Decline
