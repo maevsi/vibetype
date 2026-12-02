@@ -432,14 +432,6 @@
                 <template v-else>{{ feedbackChipText }}</template>
               </span>
             </template>
-            <template #footer>
-              <AppButton
-                :aria-label="t('done')"
-                @click="isDrawerReplyOpen = false"
-              >
-                {{ t('done') }}
-              </AppButton>
-            </template>
           </AppDrawer>
           <AppDrawer v-model="isDrawerGuestQrCodeOpen">
             <div v-if="guest" class="flex flex-col items-center gap-2 pb-4">
@@ -1224,7 +1216,6 @@ de:
   companionRequestSubmit: '+{count} anfragen'
   companionRequestWithdraw: Anfrage zurückziehen
   companionTitle: Weitere Gäste
-  done: Fertig
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
@@ -1238,7 +1229,7 @@ de:
   feedbackReasonDelete: Notiz löschen
   feedbackReasonDeleted: Deine Notiz wurde gelöscht.
   feedbackReasonEdit: Notiz bearbeiten
-  feedbackReasonHint: 'Optional, nur {name} sieht sie'
+  feedbackReasonHint: 'Optional, nur {name} sieht sie, und Du kannst sie jederzeit ändern'
   feedbackReasonLabel: Notiz für {name}
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Notiz speichern
@@ -1293,7 +1284,6 @@ en:
   companionRequestSubmit: 'Request +{count}'
   companionRequestWithdraw: Withdraw request
   companionTitle: Additional guests
-  done: Done
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
@@ -1307,7 +1297,7 @@ en:
   feedbackReasonDelete: Delete note
   feedbackReasonDeleted: Your note was deleted.
   feedbackReasonEdit: Edit note
-  feedbackReasonHint: 'Optional, only {name} sees it'
+  feedbackReasonHint: 'Optional, only {name} sees it, and you can change it at any time'
   feedbackReasonLabel: Note for {name}
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Save note
