@@ -1,3 +1,9 @@
+## [20.7.0](https://github.com/maevsi/vibetype/compare/20.6.0...20.7.0) (2026-12-02)
+
+### Features
+
+* **guest:** drop the ticket share button ([#3024](https://github.com/maevsi/vibetype/issues/3024)) ([b0b6778](https://github.com/maevsi/vibetype/commit/b0b6778f9866440662104b29dac68d1968c25d4e))
+
 ## [20.6.0](https://github.com/maevsi/vibetype/compare/20.5.0...20.6.0) (2026-12-02)
 
 ### Features
