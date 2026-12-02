@@ -1,3 +1,13 @@
+## [21.0.0-beta.3](https://github.com/maevsi/vibetype/compare/21.0.0-beta.2...21.0.0-beta.3) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** show times in the event's time zone (#3020)
+
+### Features
+
+* **event:** show times in the event's time zone ([#3020](https://github.com/maevsi/vibetype/issues/3020)) ([a5fb5d4](https://github.com/maevsi/vibetype/commit/a5fb5d4c14030dffb14b4550d956d9514b148fd4))
+
 ## [21.0.0-beta.2](https://github.com/maevsi/vibetype/compare/21.0.0-beta.1...21.0.0-beta.2) (2026-12-02)
 
 ### Features
