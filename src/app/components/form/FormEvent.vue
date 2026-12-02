@@ -249,6 +249,36 @@
             </template>
           </AppButton>
         </form.Field>
+        <form.Field v-slot="{ field }" name="timeZone">
+          <Field>
+            <FieldLabel for="input-time-zone">{{ t('timeZone') }}</FieldLabel>
+            <FieldContent>
+              <Select
+                :model-value="field.state.value"
+                @update:model-value="
+                  (value) => applyTimeZone(field, String(value))
+                "
+              >
+                <SelectTrigger
+                  id="input-time-zone"
+                  class="w-full"
+                  @blur="field.handleBlur"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="timeZoneOption in timeZoneOptions"
+                    :key="timeZoneOption"
+                    :value="timeZoneOption"
+                  >
+                    {{ timeZoneOption }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FieldContent>
+          </Field>
+        </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
           <Field v-if="field.state.value" class="flex flex-col">
             <FieldLabel for="button-feedbackDeadline">{{
@@ -854,7 +884,7 @@ import type { DateValue, TimeValue } from 'reka-ui'
 import {
   fromDate,
   getLocalTimeZone,
-  parseAbsoluteToLocal,
+  parseAbsolute,
   toCalendarDate,
   toCalendarDateTime,
 } from '@internationalized/date'
@@ -912,6 +942,7 @@ const { event = undefined } = defineProps<{
       }[]
     } | null
     invitationText?: string | null
+    timeZone?: string
   }
 }>()
 
@@ -919,7 +950,6 @@ const localePath = useLocalePath()
 const { locale, t } = useI18n()
 const store = useStore()
 const requestUrl = useRequestURL()
-const timeZone = useTimeZone()
 const TUSD_FILES_URL = useTusdFilesUrl()
 
 // data
@@ -975,6 +1005,7 @@ const updateEventMutation = useMutation(
           name
           slug
           start
+          timeZone
           url
           visibility
         }
@@ -1195,6 +1226,7 @@ const formSchema = z
     rowId: z.string(),
     slug: SCHEMA_EVENT_SLUG_REQUIRED,
     start: z.string().min(1),
+    timeZone: z.string().min(1),
     url: SCHEMA_URL_HTTPS_OPTIONAL,
     visibility: z.enum(EventVisibility),
   })
@@ -1504,6 +1536,7 @@ const form = useForm({
     rowId: (event?.rowId as string) ?? '',
     slug: (event?.slug as string) ?? '',
     start: (event?.start as string) ?? '',
+    timeZone: event?.timeZone ?? (useTimeZone() || getLocalTimeZone()),
     url: (event?.url as string) ?? '',
     visibility:
       (event?.visibility as EventVisibility) ?? EventVisibility.Public,
@@ -1538,6 +1571,7 @@ const form = useForm({
             name: value.name || null,
             slug: value.slug || null,
             start: value.start || null,
+            timeZone: value.timeZone || null,
             url: value.url || null,
             visibility: value.visibility || null,
           },
@@ -1610,6 +1644,7 @@ const form = useForm({
             name: value.name || '',
             slug: value.slug || '',
             start: value.start || '',
+            timeZone: value.timeZone,
             url: value.url || null,
             visibility: value.visibility || EventVisibility.Public,
           },
@@ -1706,13 +1741,36 @@ watch(locationValue, (location) => {
 })
 const discard = () => form.reset()
 
+// time zone
+const timeZoneOptions = Intl.supportedValuesOf('timeZone')
+// the entered wall-clock times stay and their instants shift, except for the publication, which is a moment independent of the event's place
+const applyTimeZone = (field: AnyFieldApi, value: string) => {
+  const timeZoneOld = timeZone.value
+
+  for (const name of ['end', 'feedbackDeadline', 'start'] as const) {
+    const instant = form.getFieldValue(name)
+
+    if (!instant) continue
+
+    form.setFieldValue(
+      name,
+      toDate(
+        toCalendarDateTime(parseAbsolute(instant, timeZoneOld)),
+        value,
+      ).toISOString(),
+    )
+  }
+
+  field.handleChange(value)
+}
+
 // methods
 const dateTimeFormatter = (x?: string) =>
   x
     ? new Date(x).toLocaleString(locale.value, {
         dateStyle: 'medium',
         timeStyle: 'short',
-        timeZone,
+        timeZone: timeZone.value,
       })
     : undefined
 const getInvitationTextPreview = (template: string) =>
@@ -1756,9 +1814,9 @@ const insertInvitationTextPlaceholder = async (
 }
 // the calendars compare whole days, as their bounds' time of day would otherwise disable the bounding day itself
 const isoToCalendarDate = (value?: string) =>
-  value ? toCalendarDate(parseAbsoluteToLocal(value)) : undefined
+  value ? toCalendarDate(parseAbsolute(value, timeZone.value)) : undefined
 const isoToCalendarDateTime = (value?: string) =>
-  value ? toCalendarDateTime(parseAbsoluteToLocal(value)) : undefined
+  value ? toCalendarDateTime(parseAbsolute(value, timeZone.value)) : undefined
 const applyDateSelection = (field: AnyFieldApi, date?: DateValue) => {
   if (!date) {
     field.handleChange('')
@@ -1768,7 +1826,7 @@ const applyDateSelection = (field: AnyFieldApi, date?: DateValue) => {
   const time =
     isoToCalendarDateTime(field.state.value) ?? getDateTimeDefault(field.name)
   field.handleChange(
-    toDate(toCalendarDateTime(date, time), getLocalTimeZone()).toISOString(),
+    toDate(toCalendarDateTime(date, time), timeZone.value).toISOString(),
   )
 }
 const applyTimeSelection = (field: AnyFieldApi, time?: TimeValue) => {
@@ -1780,7 +1838,7 @@ const applyTimeSelection = (field: AnyFieldApi, time?: TimeValue) => {
   const date =
     isoToCalendarDateTime(field.state.value) ?? getDateTimeDefault(field.name)
   field.handleChange(
-    toDate(toCalendarDateTime(date, time), getLocalTimeZone()).toISOString(),
+    toDate(toCalendarDateTime(date, time), timeZone.value).toISOString(),
   )
 }
 // stays synchronous: lazily importing `slugify` here let a submit right after
@@ -1807,6 +1865,7 @@ const updateSlug = () => {
 }
 
 // computations
+const timeZone = form.useStore((state) => state.values.timeZone)
 const slug = form.useStore((state) => state.values.slug)
 const nowCalendarDate = computed(() =>
   toCalendarDate(nowCalendarDateTime.value),
@@ -1839,7 +1898,7 @@ const invitationTextsPrevious = computed(() => {
   )
 })
 const nowCalendarDateTime = computed(() =>
-  toCalendarDateTime(fromDate(now.value, getLocalTimeZone())),
+  toCalendarDateTime(fromDate(now.value, timeZone.value)),
 )
 // what an empty field's picker starts from: the end two hours and the
 // deadline right at the start, as most events last a couple of hours and
@@ -1858,7 +1917,7 @@ const getDateTimeDefault = (name: string) => {
 // whichever replaced the button that was clicked instead of being lost
 const addDateTime = async (field: AnyFieldApi, focusId: string) => {
   field.handleChange(
-    toDate(getDateTimeDefault(field.name), getLocalTimeZone()).toISOString(),
+    toDate(getDateTimeDefault(field.name), timeZone.value).toISOString(),
   )
   await nextTick()
   document.getElementById(focusId)?.focus()
@@ -1951,6 +2010,7 @@ de:
   slug: Kennung im Link
   slugHint: Erscheint in der Adresse der Veranstaltung und darf nur Buchstaben, Ziffern und Bindestriche enthalten.
   start: Beginn
+  timeZone: Zeitzone
   validationEndAfterStart: Das Ende darf nicht vor dem Beginn liegen.
   validationExistenceNone: Du hast bereits eine Veranstaltung mit der ID "{slug}" angelegt
   validationFeedbackDeadlineBeforeStart: Die Rückmeldefrist darf nicht nach dem Beginn liegen.
@@ -2026,6 +2086,7 @@ en:
   slug: Link identifier
   slugHint: Appears in the event's address and may only contain letters, digits, and hyphens.
   start: Start
+  timeZone: Time zone
   validationEndAfterStart: The end must not be before the start.
   validationExistenceNone: You have already created an event with id "{slug}"
   validationFeedbackDeadlineBeforeStart: The RSVP deadline must not be after the start.

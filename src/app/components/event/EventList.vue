@@ -116,14 +116,7 @@ const getDistanceKilometersEvent = (event: EventListEvent) => {
 // grouping
 const { locale, t } = useI18n()
 const now = useNow()
-// The server may not know the viewer's time zone, so the first render uses the
-// one the server rendered with and only switches to the browser's once mounted,
-// as day headings that differ between the two would fail to hydrate
-const timeZoneViewer = useTimeZone()
-const timeZone = useState(STATE_KEY_TIME_ZONE, () => timeZoneViewer || 'UTC')
-onMounted(() => {
-  if (timeZoneViewer) timeZone.value = timeZoneViewer
-})
+const timeZone = useTimeZoneHydrated()
 const eventGroups = computed(() => {
   if (!isGroupedByDay || !events) return []
 
@@ -134,6 +127,7 @@ const eventGroups = computed(() => {
 
   return groupByDay({
     getDate: (event) => event.start,
+    getTimeZone: (event) => event.timeZone,
     items: events,
     now: now.value,
     timeZone: timeZone.value,

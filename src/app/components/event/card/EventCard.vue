@@ -119,12 +119,12 @@
         <AppTime
           class="text-body-small text-link"
           :datetime="event.start"
-          :options="{ month: 'short' }"
+          :options="{ month: 'short', timeZone: event.timeZone }"
         />
         <AppTime
           class="text-headline text-fg-1"
           :datetime="event.start"
-          :options="{ day: 'numeric' }"
+          :options="{ day: 'numeric', timeZone: event.timeZone }"
         />
       </div>
       <span
@@ -188,7 +188,7 @@
         {{ event.name }}
       </EventCardTitle>
       <span class="truncate text-body-small text-fg-3">
-        <AppTime :datetime="event.start" />
+        <EventTime :datetime="event.start" :time-zone="event.timeZone" />
       </span>
       <div
         v-if="
@@ -280,6 +280,7 @@ export type EventCardProps = {
     rowId: string
     slug: string
     start: string
+    timeZone: string
   }>
   // replaces the badge derived from the viewer's relation to the event
   badge?: EventCardBadge

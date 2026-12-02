@@ -41,6 +41,7 @@ const ticketGuestQuery = graphql(`
         name
         slug
         start
+        timeZone
       }
       id
       rowId
@@ -92,7 +93,7 @@ export default defineEventHandler(async (h3Event) => {
     hour: 'numeric',
     minute: '2-digit',
     month: 'long',
-    timeZone: h3Event.context.$timeZone,
+    timeZone: event.timeZone,
     timeZoneName: 'short',
     weekday: 'long',
     year: 'numeric',

@@ -156,6 +156,7 @@ const queryEventListAccount = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         pageInfo {
           hasNextPage
