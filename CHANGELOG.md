@@ -1,3 +1,9 @@
+## [21.1.3](https://github.com/maevsi/vibetype/compare/21.1.2...21.1.3) (2026-12-02)
+
+### Bug Fixes
+
+* **link:** skip the leaving prompt for trusted domains ([#3033](https://github.com/maevsi/vibetype/issues/3033)) ([cde0f6a](https://github.com/maevsi/vibetype/commit/cde0f6aa2d070235565e98df80e4381fc525666d))
+
 ## [21.1.2](https://github.com/maevsi/vibetype/compare/21.1.1...21.1.2) (2026-12-02)
 
 ### Bug Fixes
