@@ -274,6 +274,7 @@ const queryAccount = graphql(`
       }
       description
       displayName
+      isDiscoverable
       profilePictureByAccountId {
         id
         rowId
@@ -410,8 +411,11 @@ useHeadDefault({
   description: accountDescription,
   ogType: 'profile',
   profileUsername: route.params.username,
+  // the profile stays reachable by its URL, but search engines only list the accounts that opted in
   robots: computed(() =>
-    hasProfileContent.value ? undefined : { noindex: true },
+    hasProfileContent.value && account.value?.isDiscoverable
+      ? undefined
+      : { noindex: true },
   ),
   title,
 })
