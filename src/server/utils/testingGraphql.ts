@@ -1109,6 +1109,30 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'HomeEventListInvited':
+      return {
+        data: {
+          allEvents: {
+            nodes: [],
+            __typename: 'EventConnection',
+          },
+        },
+      }
+    case 'HomeEventListWeek':
+      return {
+        data: {
+          allEvents: {
+            nodes: [
+              {
+                ...EVENT_LIST_ITEM,
+                accountByCreatedBy: ACCOUNT,
+                addressByAddressId: null,
+              },
+            ],
+            __typename: 'EventConnection',
+          },
+        },
+      }
     // like postgraphile's `jwt_create`, wrong credentials yield no token rather than an error
     case 'JwtCreate': {
       const { input } = z

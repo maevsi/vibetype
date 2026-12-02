@@ -36,103 +36,128 @@
       </span>
     </AppAlert>
     <LayoutPage>
-      <div class="flex flex-1 flex-col items-center justify-between">
-        <div class="flex w-full flex-1 flex-col items-center justify-center">
-          <!-- Logo -->
-          <div
-            class="mb-6 flex size-20 items-center justify-center rounded-large bg-surface-raised"
-          >
-            <AppIconLogo v-if="dateToday.month !== 6" class="size-12" />
-            <AppIconLogoPride v-else class="size-12" />
-          </div>
+      <div class="flex flex-col items-center">
+        <!-- Logo -->
+        <div
+          class="mb-4 flex size-16 items-center justify-center rounded-large bg-surface-raised"
+        >
+          <AppIconLogo v-if="dateToday.month !== 6" class="size-10" />
+          <AppIconLogoPride v-else class="size-10" />
+        </div>
 
-          <!-- Welcome text -->
-          <h1 class="sr-only">
-            {{ t('welcomeWithSiteName') }}
-          </h1>
-          <p aria-hidden="true" class="mb-2 text-center text-body text-fg-2">
-            {{ t('welcome') }}
-          </p>
-          <AppIconLogoText aria-hidden="true" class="mb-12 h-6.5" />
+        <!-- Welcome text -->
+        <h1 class="sr-only">
+          {{ t('welcomeWithSiteName') }}
+        </h1>
+        <p aria-hidden="true" class="mb-1 text-center text-body text-fg-2">
+          {{ t('welcome') }}
+        </p>
+        <AppIconLogoText aria-hidden="true" class="mb-6 h-6.5" />
 
-          <!-- Buttons -->
-          <div class="flex w-full flex-col gap-2">
+        <!-- Buttons -->
+        <div class="flex w-full flex-col gap-2">
+          <template v-if="isApp">
             <AppButton
               :aria-label="t('register')"
               class="w-full"
-              :to="$localePath('account-create')"
+              :to="localePath('account-create')"
             >
               {{ t('createAccount') }}
             </AppButton>
-
             <AppButton
               :aria-label="t('signIn')"
               class="w-full"
-              :to="$localePath('session-create')"
+              :to="localePath('session-create')"
               variant="secondary"
             >
               {{ t('signIn') }}
             </AppButton>
+          </template>
+          <template v-else>
+            <AppButton
+              :aria-label="t('getApp')"
+              class="w-full"
+              :to="localePath('docs-app')"
+            >
+              {{ t('getApp') }}
+            </AppButton>
+            <div class="grid auto-cols-fr grid-flow-col gap-2">
+              <AppButton
+                :aria-label="t('register')"
+                :to="localePath('account-create')"
+                variant="secondary"
+              >
+                {{ t('createAccount') }}
+              </AppButton>
+              <AppButton
+                :aria-label="t('signIn')"
+                :to="localePath('session-create')"
+                variant="tertiary"
+              >
+                {{ t('signIn') }}
+              </AppButton>
+            </div>
+          </template>
+        </div>
+
+        <!-- Social login (behind feature flag) -->
+        <AppFeature class="w-full" feature="social-login">
+          <div class="my-6 flex w-full items-center">
+            <div class="h-0.5 flex-1 rounded-medium bg-line" />
+            <span class="px-4 text-body-small text-fg-2">{{ t('or') }}</span>
+            <div class="h-0.5 flex-1 rounded-medium bg-line" />
           </div>
 
-          <!-- Social login (behind feature flag) -->
-          <AppFeature class="w-full" feature="social-login">
-            <div class="my-6 flex w-full items-center">
-              <div class="h-0.5 flex-1 rounded-medium bg-line" />
-              <span class="px-4 text-body-small text-fg-2">{{ t('or') }}</span>
-              <div class="h-0.5 flex-1 rounded-medium bg-line" />
-            </div>
-
-            <div class="grid w-full grid-cols-2 gap-3">
-              <button
-                :aria-label="t('signInApple')"
-                class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
-                type="button"
-              >
-                <IFa6BrandsApple class="size-6 text-fg-1" />
-              </button>
-              <button
-                :aria-label="t('signInGoogle')"
-                class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
-                type="button"
-              >
-                <IFa6BrandsGoogle class="size-6" />
-              </button>
-            </div>
-          </AppFeature>
-        </div>
-
-        <!-- Footer -->
-        <div class="mt-6 flex flex-col gap-4">
-          <AppButton
-            v-if="!isApp"
-            :aria-label="t('more')"
-            to="https://vibetype.de"
-            variant="tertiary"
-          >
-            {{ t('more') }}
-          </AppButton>
-          <nav
-            :aria-label="t('legal')"
-            class="flex flex-wrap justify-center gap-x-4 text-caption"
-          >
-            <NuxtLinkLocale class="text-link underline" to="docs-legal-terms">
-              {{ t('terms') }}
-            </NuxtLinkLocale>
-            <NuxtLinkLocale class="text-link underline" to="docs-legal-imprint">
-              {{ t('imprint') }}
-            </NuxtLinkLocale>
-            <NuxtLinkLocale class="text-link underline" to="docs-legal-privacy">
-              {{ t('privacy') }}
-            </NuxtLinkLocale>
-            <NuxtLinkLocale
-              class="text-link underline"
-              to="session-edit-privacy"
+          <div class="grid w-full grid-cols-2 gap-3">
+            <button
+              :aria-label="t('signInApple')"
+              class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
+              type="button"
             >
-              {{ t('privacySettings') }}
-            </NuxtLinkLocale>
-          </nav>
-        </div>
+              <IFa6BrandsApple class="size-6 text-fg-1" />
+            </button>
+            <button
+              :aria-label="t('signInGoogle')"
+              class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
+              type="button"
+            >
+              <IFa6BrandsGoogle class="size-6" />
+            </button>
+          </div>
+        </AppFeature>
+      </div>
+
+      <HomeEvents />
+
+      <HomeHost />
+
+      <!-- Footer -->
+      <div class="flex flex-col gap-4">
+        <AppButton
+          v-if="!isApp"
+          :aria-label="t('more')"
+          to="https://vibetype.de"
+          variant="tertiary"
+        >
+          {{ t('more') }}
+        </AppButton>
+        <nav
+          :aria-label="t('legal')"
+          class="flex flex-wrap justify-center gap-x-4 text-caption"
+        >
+          <NuxtLinkLocale class="text-link underline" to="docs-legal-terms">
+            {{ t('terms') }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale class="text-link underline" to="docs-legal-imprint">
+            {{ t('imprint') }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale class="text-link underline" to="docs-legal-privacy">
+            {{ t('privacy') }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale class="text-link underline" to="session-edit-privacy">
+            {{ t('privacySettings') }}
+          </NuxtLinkLocale>
+        </nav>
       </div>
     </LayoutPage>
   </div>
@@ -249,6 +274,7 @@ useHeadDefault({ title: siteConfig.name })
 <i18n lang="yaml">
 de:
   createAccount: Konto erstellen
+  getApp: App holen
   imprint: Impressum
   legal: Rechtliches
   more: Mehr über Vibetype erfahren
@@ -269,6 +295,7 @@ de:
   welcomeWithSiteName: Willkommen bei @.upper:{'globalSiteName'}
 en:
   createAccount: Create account
+  getApp: Get the app
   imprint: Imprint
   legal: Legal
   more: Learn more about Vibetype
