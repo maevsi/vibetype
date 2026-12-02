@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-4">
     <div
       :aria-label="t('filterLabel')"
-      class="flex gap-1 overflow-x-auto border-b border-line"
+      class="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
       role="tablist"
     >
       <AppButton
@@ -12,7 +12,7 @@
         :aria-selected="filter === option.value"
         :class="
           cn(
-            '-mb-px gap-2 rounded-none border-b-2 px-4 py-2 text-body whitespace-nowrap',
+            'shrink-0 gap-2 rounded-none border-b-2 px-4 py-2 text-body whitespace-nowrap',
             filter === option.value
               ? 'border-action-primary text-fg-1'
               : 'border-transparent text-fg-2',
@@ -174,6 +174,7 @@ const queryEvents = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         endCursor
@@ -263,6 +264,7 @@ const querySaved = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         id
       }

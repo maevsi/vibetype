@@ -1,3 +1,52 @@
+## [21.0.0-beta.3](https://github.com/maevsi/vibetype/compare/21.0.0-beta.2...21.0.0-beta.3) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** show times in the event's time zone (#3020)
+
+### Features
+
+* **event:** show times in the event's time zone ([#3020](https://github.com/maevsi/vibetype/issues/3020)) ([a5fb5d4](https://github.com/maevsi/vibetype/commit/a5fb5d4c14030dffb14b4550d956d9514b148fd4))
+
+## [21.0.0-beta.2](https://github.com/maevsi/vibetype/compare/21.0.0-beta.1...21.0.0-beta.2) (2026-12-02)
+
+### Features
+
+* **guest:** change a reply through the sheet's title ([#3013](https://github.com/maevsi/vibetype/issues/3013)) ([5266112](https://github.com/maevsi/vibetype/commit/52661120918425f95e6b8d459c6c1109ec9f0e58))
+
+### Bug Fixes
+
+* **guest:** say before for feedback deadline ([#3015](https://github.com/maevsi/vibetype/issues/3015)) ([819e404](https://github.com/maevsi/vibetype/commit/819e4048bbfa44946819c42c7f6c5bf4db12e059))
+
+## [21.0.0-beta.1](https://github.com/maevsi/vibetype/compare/20.2.0...21.0.0-beta.1) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **account:** let accounts opt in to being discoverable (#3011)
+
+### Features
+
+* **account:** let accounts opt in to being discoverable ([#3011](https://github.com/maevsi/vibetype/issues/3011)) ([4efa8e7](https://github.com/maevsi/vibetype/commit/4efa8e7a968859612f09a0a118cc30956508fc9e))
+
+## [20.8.0](https://github.com/maevsi/vibetype/compare/20.7.0...20.8.0) (2026-12-02)
+
+### Features
+
+* **guest:** choose upcoming or past invitations from a select ([#3025](https://github.com/maevsi/vibetype/issues/3025)) ([1a72d65](https://github.com/maevsi/vibetype/commit/1a72d651f758285ff5cadf9e268b1cb47ae4b3ab))
+* **map:** open the platform's maps app from mobile browsers ([#3026](https://github.com/maevsi/vibetype/issues/3026)) ([ba64268](https://github.com/maevsi/vibetype/commit/ba64268f7c59e97140c0c25048869dd5782337dc))
+
+## [20.7.0](https://github.com/maevsi/vibetype/compare/20.6.0...20.7.0) (2026-12-02)
+
+### Features
+
+* **guest:** drop the ticket share button ([#3024](https://github.com/maevsi/vibetype/issues/3024)) ([b0b6778](https://github.com/maevsi/vibetype/commit/b0b6778f9866440662104b29dac68d1968c25d4e))
+
+## [20.6.0](https://github.com/maevsi/vibetype/compare/20.5.0...20.6.0) (2026-12-02)
+
+### Features
+
+* **app:** offer a qr code on the install page ([#3021](https://github.com/maevsi/vibetype/issues/3021)) ([e70e8b8](https://github.com/maevsi/vibetype/commit/e70e8b841b9d7a8dd1b119ae34f788807a02c43b))
+
 ## [20.5.0](https://github.com/maevsi/vibetype/compare/20.4.0...20.5.0) (2026-12-02)
 
 ### Features

@@ -7,7 +7,7 @@
     <LayoutTopBar>
       <span class="inline-flex items-center gap-2">
         <AppIconLogo aria-hidden="true" class="size-8" />
-        <AppIconLogoText aria-hidden="true" class="h-4.5" />
+        <AppIconLogoText aria-hidden="true" class="h-4.5 max-sm:hidden" />
         <span class="sr-only">{{ title }}</span>
       </span>
       <template #actions>
@@ -293,6 +293,7 @@ const eventQuery = graphql(`
       rowId
       slug
       start
+      timeZone
     }
   }
 `)
@@ -388,6 +389,7 @@ const eventUpcomingQuery = graphql(`
         rowId
         slug
         start
+        timeZone
       }
     }
   }

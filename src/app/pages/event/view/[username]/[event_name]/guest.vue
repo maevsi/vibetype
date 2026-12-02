@@ -68,6 +68,7 @@ const queryEventGuests = useApiQuery({
             rowId
             slug
             start
+            timeZone
           }
         }
         id

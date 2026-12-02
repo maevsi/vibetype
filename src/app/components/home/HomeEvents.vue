@@ -181,6 +181,7 @@ const queryHomeEventListInvited = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         hasNextPage
@@ -265,6 +266,7 @@ const queryHomeEventListWeek = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         hasNextPage

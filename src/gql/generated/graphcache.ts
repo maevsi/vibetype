@@ -103,6 +103,8 @@ export type Account = Node & {
   readonly id: Scalars['ID']['output']
   /** The account's imprint URL. Must start with "https://" and not exceed 2,000 characters. */
   readonly imprintUrl?: Maybe<Scalars['String']['output']>
+  /** Whether signed-out visitors and search engines may find the account, through account search and the sitemap. Signed-in accounts find every account they are not blocked from regardless. Opening the account by its username works either way. */
+  readonly isDiscoverable: Scalars['Boolean']['output']
   /** Reads and enables pagination through a set of `LegalTermAcceptance`. */
   readonly legalTermAcceptancesByAccountId: LegalTermAcceptanceConnection
   /** Reads and enables pagination through a set of `PreferenceEventCategory`. */
@@ -561,14 +563,6 @@ export enum AccountBlockOrderBy {
   RowIdDesc = 'ROW_ID_DESC',
 }
 
-/** A condition to be used against `Account` object types. All fields are tested for equality and combined with a logical ‘and.’ */
-export type AccountCondition = {
-  /** Checks for equality with the object’s `rowId` field. */
-  readonly rowId?: InputMaybe<Scalars['UUID']['input']>
-  /** Checks for equality with the object’s `username` field. */
-  readonly username?: InputMaybe<Scalars['String']['input']>
-}
-
 /** A connection to a list of `Account` values. */
 export type AccountConnection = {
   readonly __typename?: 'AccountConnection'
@@ -724,6 +718,8 @@ export type AccountPatch = {
   readonly displayName?: InputMaybe<Scalars['String']['input']>
   /** The account's imprint URL. Must start with "https://" and not exceed 2,000 characters. */
   readonly imprintUrl?: InputMaybe<Scalars['String']['input']>
+  /** Whether signed-out visitors and search engines may find the account, through account search and the sitemap. Signed-in accounts find every account they are not blocked from regardless. Opening the account by its username works either way. */
+  readonly isDiscoverable?: InputMaybe<Scalars['Boolean']['input']>
 }
 
 /** All input for the `accountRegistration` mutation. */
@@ -3806,6 +3802,8 @@ export type Event = Node & {
   readonly slug: Scalars['String']['output']
   /** The event's start date and time, with time zone. */
   readonly start: Scalars['Datetime']['output']
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone: Scalars['String']['output']
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: Maybe<Scalars['String']['output']>
   /** The event's visibility. */
@@ -4470,6 +4468,8 @@ export type EventInput = {
   readonly slug: Scalars['String']['input']
   /** The event's start date and time, with time zone. */
   readonly start: Scalars['Datetime']['input']
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone: Scalars['String']['input']
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: InputMaybe<Scalars['String']['input']>
   /** The event's visibility. */
@@ -4620,6 +4620,8 @@ export type EventPatch = {
   readonly slug?: InputMaybe<Scalars['String']['input']>
   /** The event's start date and time, with time zone. */
   readonly start?: InputMaybe<Scalars['Datetime']['input']>
+  /** The time zone in which the event takes place, in IANA format, e.g. `Europe/Berlin` or `America/New_York`. Its start and end are shown in it, so that they read the same for every viewer. */
+  readonly timeZone?: InputMaybe<Scalars['String']['input']>
   /** The event's unified resource locator. Must start with "https://" and not exceed 2,000 characters. */
   readonly url?: InputMaybe<Scalars['String']['input']>
   /** The event's visibility. */
@@ -6790,7 +6792,7 @@ export type Query = Node & {
   /** Get a single `Account`. */
   readonly accountByUsername?: Maybe<Account>
   /**
-   * Returns accounts with a username containing a given substring, closest matches first.
+   * Returns accounts with a username containing a given substring, closest matches first. Signed out, only discoverable accounts are returned.
    * Ordering is fully deterministic, so paginate through results via the GraphQL connection arguments rather than assuming a fixed result size.
    * Queries under 3 characters match few trigrams and so scan a larger share of the index; keep that in mind if this backs search-as-you-type.
    */
@@ -6815,8 +6817,6 @@ export type Query = Node & {
   readonly allAccountBlocks?: Maybe<AccountBlockConnection>
   /** Reads and enables pagination through a set of `AccountSocialNetwork`. */
   readonly allAccountSocialNetworks?: Maybe<AccountSocialNetworkConnection>
-  /** Reads and enables pagination through a set of `Account`. */
-  readonly allAccounts?: Maybe<AccountConnection>
   /** Reads and enables pagination through a set of `Achievement`. */
   readonly allAchievements?: Maybe<AchievementConnection>
   /** Reads and enables pagination through a set of `Address`. */
@@ -7165,17 +7165,6 @@ export type QueryAllAccountSocialNetworksArgs = {
   last?: InputMaybe<Scalars['Int']['input']>
   offset?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<ReadonlyArray<AccountSocialNetworkOrderBy>>
-}
-
-/** The root query type which gives access points into the data universe. */
-export type QueryAllAccountsArgs = {
-  after?: InputMaybe<Scalars['Cursor']['input']>
-  before?: InputMaybe<Scalars['Cursor']['input']>
-  condition?: InputMaybe<AccountCondition>
-  first?: InputMaybe<Scalars['Int']['input']>
-  last?: InputMaybe<Scalars['Int']['input']>
-  offset?: InputMaybe<Scalars['Int']['input']>
-  orderBy?: InputMaybe<ReadonlyArray<AccountOrderBy>>
 }
 
 /** The root query type which gives access points into the data universe. */
@@ -9386,11 +9375,6 @@ export type GraphCacheResolvers = {
       QueryAllAccountSocialNetworksArgs,
       WithTypename<AccountSocialNetworkConnection> | string
     >
-    allAccounts?: GraphCacheResolver<
-      WithTypename<Query>,
-      QueryAllAccountsArgs,
-      WithTypename<AccountConnection> | string
-    >
     allAchievements?: GraphCacheResolver<
       WithTypename<Query>,
       QueryAllAchievementsArgs,
@@ -10145,6 +10129,11 @@ export type GraphCacheResolvers = {
       WithTypename<Account>,
       Record<string, never>,
       Scalars['String']['output'] | string
+    >
+    isDiscoverable?: GraphCacheResolver<
+      WithTypename<Account>,
+      Record<string, never>,
+      Scalars['Boolean']['output'] | string
     >
     legalTermAcceptancesByAccountId?: GraphCacheResolver<
       WithTypename<Account>,
@@ -12593,6 +12582,11 @@ export type GraphCacheResolvers = {
       WithTypename<Event>,
       Record<string, never>,
       Scalars['Datetime']['output'] | string
+    >
+    timeZone?: GraphCacheResolver<
+      WithTypename<Event>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
     >
     url?: GraphCacheResolver<
       WithTypename<Event>,
@@ -15260,10 +15254,6 @@ export type GraphCacheUpdaters = {
       },
       QueryAllAccountSocialNetworksArgs
     >
-    allAccounts?: GraphCacheUpdateResolver<
-      { allAccounts: Maybe<WithTypename<AccountConnection>> },
-      QueryAllAccountsArgs
-    >
     allAchievements?: GraphCacheUpdateResolver<
       { allAchievements: Maybe<WithTypename<AchievementConnection>> },
       QueryAllAchievementsArgs
@@ -16774,6 +16764,10 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >
     imprintUrl?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<Account>>,
+      Record<string, never>
+    >
+    isDiscoverable?: GraphCacheUpdateResolver<
       Maybe<WithTypename<Account>>,
       Record<string, never>
     >
@@ -18770,6 +18764,10 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >
     start?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<Event>>,
+      Record<string, never>
+    >
+    timeZone?: GraphCacheUpdateResolver<
       Maybe<WithTypename<Event>>,
       Record<string, never>
     >
