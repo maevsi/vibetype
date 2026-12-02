@@ -314,50 +314,22 @@
                       {{ t('feedbackReasonSave') }}
                     </AppButton>
                   </div>
+                  <AppButton
+                    v-if="guest.feedbackReason"
+                    :aria-label="t('feedbackReasonDelete')"
+                    class="min-h-6 self-center"
+                    size="none"
+                    type="button"
+                    variant="tertiary-critical"
+                    @click="feedbackReasonDelete"
+                  >
+                    {{ t('feedbackReasonDelete') }}
+                  </AppButton>
                 </form>
-                <div
-                  v-else-if="guest.feedbackReason"
-                  class="flex min-h-18 items-center gap-3 py-3"
-                >
-                  <AppIconChatBubbleBottomCenterText
-                    aria-hidden="true"
-                    class="shrink-0"
-                  />
-                  <div class="flex min-w-0 flex-1 flex-col">
-                    <span class="text-headline">
-                      {{ t('feedbackReasonTitle', { name: organizerName }) }}
-                    </span>
-                    <p
-                      class="m-0 text-body-small break-words whitespace-pre-line text-fg-2"
-                    >
-                      {{ guest.feedbackReason }}
-                    </p>
-                  </div>
-                  <div class="flex shrink-0 items-center">
-                    <AppButton
-                      id="feedback-reason-edit"
-                      :aria-label="t('feedbackReasonEdit')"
-                      class="size-11 justify-center"
-                      size="none"
-                      variant="ghost"
-                      @click="feedbackReasonEdit"
-                    >
-                      <AppIconPencil />
-                    </AppButton>
-                    <AppButton
-                      :aria-label="t('feedbackReasonDelete')"
-                      class="size-11 justify-center"
-                      size="none"
-                      variant="tertiary-critical"
-                      @click="feedbackReasonDelete"
-                    >
-                      <AppIconTrash />
-                    </AppButton>
-                  </div>
-                </div>
+                <!-- a saved note opens like the empty row does, so it reads as editable; deleting lives in the form -->
                 <button
                   v-else
-                  id="feedback-reason-add"
+                  id="feedback-reason-edit"
                   class="flex min-h-18 w-full items-center gap-3 py-3 text-left"
                   type="button"
                   @click="feedbackReasonEdit"
@@ -366,7 +338,20 @@
                     aria-hidden="true"
                     class="shrink-0"
                   />
-                  <span class="flex min-w-0 flex-1 flex-col">
+                  <span
+                    v-if="guest.feedbackReason"
+                    class="flex min-w-0 flex-1 flex-col"
+                  >
+                    <span class="text-headline">
+                      {{ t('feedbackReasonTitle', { name: organizerName }) }}
+                    </span>
+                    <span
+                      class="text-body-small break-words whitespace-pre-line text-fg-2"
+                    >
+                      {{ guest.feedbackReason }}
+                    </span>
+                  </span>
+                  <span v-else class="flex min-w-0 flex-1 flex-col">
                     <span class="text-headline">
                       {{ t('feedbackReasonAdd', { name: organizerName }) }}
                     </span>
@@ -374,7 +359,13 @@
                       {{ t('feedbackReasonHint', { name: organizerName }) }}
                     </span>
                   </span>
+                  <AppIconPencil
+                    v-if="guest.feedbackReason"
+                    aria-hidden="true"
+                    class="size-5 shrink-0 text-fg-2"
+                  />
                   <AppIconChevronRight
+                    v-else
                     aria-hidden="true"
                     class="size-5 shrink-0 text-fg-2"
                   />
@@ -431,14 +422,6 @@
                 </AppDropdown>
                 <template v-else>{{ feedbackChipText }}</template>
               </span>
-            </template>
-            <template #footer>
-              <AppButton
-                :aria-label="t('done')"
-                @click="isDrawerReplyOpen = false"
-              >
-                {{ t('done') }}
-              </AppButton>
             </template>
           </AppDrawer>
           <AppDrawer v-model="isDrawerGuestQrCodeOpen">
@@ -834,13 +817,7 @@ const feedbackReasonEdit = async () => {
 const feedbackReasonEditClose = async () => {
   isFeedbackReasonEditing.value = false
   await nextTick()
-  document
-    .getElementById(
-      guest.value?.feedbackReason
-        ? 'feedback-reason-edit'
-        : 'feedback-reason-add',
-    )
-    ?.focus()
+  document.getElementById('feedback-reason-edit')?.focus()
 }
 const isUpdatingFeedbackReason = ref<boolean>()
 const feedbackReasonSave = async () => {
@@ -869,6 +846,8 @@ const feedbackReasonDelete = async () => {
 
   if (!(await update(rowId, { feedbackReason: null }, { toastMessage: false })))
     return
+
+  await feedbackReasonEditClose()
 
   toast.success(t('feedbackReasonDeleted'), {
     action: {
@@ -1224,7 +1203,6 @@ de:
   companionRequestSubmit: '+{count} anfragen'
   companionRequestWithdraw: Anfrage zurückziehen
   companionTitle: Weitere Gäste
-  done: Fertig
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
@@ -1237,7 +1215,6 @@ de:
   feedbackReasonCancel: Abbrechen
   feedbackReasonDelete: Notiz löschen
   feedbackReasonDeleted: Deine Notiz wurde gelöscht.
-  feedbackReasonEdit: Notiz bearbeiten
   feedbackReasonHint: 'Optional, nur {name} sieht sie'
   feedbackReasonLabel: Notiz für {name}
   feedbackReasonLength: '{count}/{maximum}'
@@ -1293,7 +1270,6 @@ en:
   companionRequestSubmit: 'Request +{count}'
   companionRequestWithdraw: Withdraw request
   companionTitle: Additional guests
-  done: Done
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
@@ -1306,7 +1282,6 @@ en:
   feedbackReasonCancel: Cancel
   feedbackReasonDelete: Delete note
   feedbackReasonDeleted: Your note was deleted.
-  feedbackReasonEdit: Edit note
   feedbackReasonHint: 'Optional, only {name} sees it'
   feedbackReasonLabel: Note for {name}
   feedbackReasonLength: '{count}/{maximum}'

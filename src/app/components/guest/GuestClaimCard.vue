@@ -27,8 +27,10 @@
         </p>
       </div>
     </div>
-    <div class="grid grid-cols-2 gap-2">
+    <!-- the app offer stays, as installing it is the way to keep the invitation on mobile -->
+    <div :class="isAppOffered ? 'flex' : 'grid grid-cols-2 gap-2'">
       <AppButton
+        v-if="!isAppOffered"
         :aria-label="t('dismiss')"
         class="data-[variant=secondary]:bg-surface"
         size="small"
@@ -40,6 +42,7 @@
       <AppButton
         v-if="isAppOffered"
         :aria-label="t('app')"
+        class="w-full"
         size="small"
         :to="localePath('docs-app')"
       >
@@ -88,7 +91,9 @@ const isDismissed = useLocalStorage(
 // the server can't know about the dismissal, so the card only renders after
 // mount instead of flashing for guests who dismissed it
 const isMounted = useMounted()
-const isVisible = computed(() => isMounted.value && !isDismissed.value)
+const isVisible = computed(
+  () => isMounted.value && (isAppOffered.value || !isDismissed.value),
+)
 // mobile browsers get the app instead, detected like `docs-app` detects them,
 // so it redirects to the matching store; desktop browsers keep the account.
 // reads `navigator` only once mounted, which the card waits for anyway
