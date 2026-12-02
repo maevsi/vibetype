@@ -1,5 +1,10 @@
 <template>
   <div class="flex flex-col gap-4">
+    <LoaderError
+      v-if="errorMessages.length"
+      :messages="errorMessages"
+      @retry="retry"
+    />
     <div v-if="accounts?.length" class="flex flex-col gap-2">
       <AccountCard v-for="account in accounts" :key="account.rowId" :account />
     </div>
@@ -11,7 +16,7 @@
       <template #icon><AppIconMagnifyingGlass /></template>
     </AppEmptyState>
     <AppEmptyState
-      v-else-if="!api.isFetching"
+      v-else-if="!api.isFetching && !errorMessages.length"
       :description="t('noMatchDescription')"
       :title="t('noMatchTitle', { query: searchQueryDebouncedTrimmed })"
     />
@@ -63,6 +68,9 @@ const accountSearchQuery = useApiQuery({
 })
 const api = await useApiData([accountSearchQuery])
 const accounts = computed(() => api.value.data.accountSearch?.nodes)
+const errorMessages = computed(() => getCombinedErrorMessages(api.value.errors))
+const retry = () =>
+  accountSearchQuery.executeQuery({ requestPolicy: 'network-only' })
 
 // template
 const { t } = useI18n()
