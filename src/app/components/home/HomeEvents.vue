@@ -74,12 +74,25 @@
         </AppLink>
       </div>
       <EventList :events="eventsWeek" />
-      <AppLink
-        class="text-body-small text-link hover:text-link-hover"
-        :to="isApp ? localePath('account-create') : localePath('docs-app')"
+      <div
+        class="flex items-center justify-between gap-3 rounded-medium bg-surface-raised p-4"
       >
-        {{ isApp ? t('picksApp') : t('picksWeb') }}
-      </AppLink>
+        <div class="flex flex-col gap-1">
+          <p class="text-headline">{{ t('picksTitle') }}</p>
+          <p class="text-body-small text-fg-2">
+            {{ t('picksDescription') }}
+          </p>
+        </div>
+        <AppButton
+          :aria-label="isApp ? t('picksActionApp') : t('picksActionWeb')"
+          class="shrink-0 bg-surface px-4 py-2 text-body-small text-fg-1"
+          size="none"
+          :to="isApp ? localePath('account-create') : localePath('docs-app')"
+          variant="ghost"
+        >
+          {{ isApp ? t('picksActionApp') : t('picksActionWeb') }}
+        </AppButton>
+      </div>
     </section>
   </div>
 </template>
@@ -317,8 +330,10 @@ de:
   invitationsKeepDescription: Sie sind bisher nur auf diesem Gerät gespeichert. Mit einem Konto hast Du sie überall dabei.
   invitationsKeepTitle: Behalte Deine Einladungen
   invitationsTitle: Deine Einladungen
-  picksApp: Nicht Dein Vibe? Erstelle ein Konto für Veranstaltungen, die passen.
-  picksWeb: Nicht Dein Vibe? Hol Dir die App für Veranstaltungen, die passen.
+  picksActionApp: Konto erstellen
+  picksActionWeb: App holen
+  picksDescription: Finde Veranstaltungen, die zu Dir passen.
+  picksTitle: Nicht Dein Vibe?
   seeAll: Alle ansehen
   weekTitle: Demnächst
 en:
@@ -329,8 +344,10 @@ en:
   invitationsKeepDescription: So far they are only saved on this device. With an account, they go wherever you go.
   invitationsKeepTitle: Keep your invitations
   invitationsTitle: Your invitations
-  picksApp: Not your vibe? Create an account for events that fit.
-  picksWeb: Not your vibe? Get the app for events that fit.
+  picksActionApp: Create account
+  picksActionWeb: Get the app
+  picksDescription: Find events that fit you.
+  picksTitle: Not your vibe?
   seeAll: See all
   weekTitle: Upcoming
 </i18n>
