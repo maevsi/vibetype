@@ -1,3 +1,10 @@
+## [21.1.2](https://github.com/maevsi/vibetype/compare/21.1.1...21.1.2) (2026-12-02)
+
+### Bug Fixes
+
+* **event:** explain an empty map instead of hiding it ([#3031](https://github.com/maevsi/vibetype/issues/3031)) ([a3ca201](https://github.com/maevsi/vibetype/commit/a3ca20134c706769451c56ee100d7a95fa3c47de))
+* **map:** keep the preview centred after fullscreen ([#3032](https://github.com/maevsi/vibetype/issues/3032)) ([45f32c2](https://github.com/maevsi/vibetype/commit/45f32c21efdc08b3aa273eb4603f2c9075dd515b))
+
 ## [21.1.1](https://github.com/maevsi/vibetype/compare/21.1.0...21.1.1) (2026-12-02)
 
 ### Bug Fixes
