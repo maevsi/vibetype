@@ -1,3 +1,10 @@
+## [20.8.0](https://github.com/maevsi/vibetype/compare/20.7.0...20.8.0) (2026-12-02)
+
+### Features
+
+* **guest:** choose upcoming or past invitations from a select ([#3025](https://github.com/maevsi/vibetype/issues/3025)) ([1a72d65](https://github.com/maevsi/vibetype/commit/1a72d651f758285ff5cadf9e268b1cb47ae4b3ab))
+* **map:** open the platform's maps app from mobile browsers ([#3026](https://github.com/maevsi/vibetype/issues/3026)) ([ba64268](https://github.com/maevsi/vibetype/commit/ba64268f7c59e97140c0c25048869dd5782337dc))
+
 ## [20.7.0](https://github.com/maevsi/vibetype/compare/20.6.0...20.7.0) (2026-12-02)
 
 ### Features
