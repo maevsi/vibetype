@@ -129,7 +129,7 @@
 
       <HomeEvents />
 
-      <HomeHost />
+      <EventPosterHunt />
 
       <!-- Footer -->
       <div class="flex flex-col gap-4">
