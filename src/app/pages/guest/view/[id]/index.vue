@@ -448,24 +448,9 @@
             <template #title>{{ t('qrCode') }}</template>
             <template #footer>
               <AppButton
-                v-if="isTicketShareable"
-                :aria-label="t('ticketShare')"
-                :disabled="!ticketFile"
-                :loading="isTicketFetching"
-                @click="ticketShare"
-              >
-                {{ t('ticketShare') }}
-                <template #prefix>
-                  <AppIconPaperAirplane />
-                </template>
-              </AppButton>
-              <!-- the iOS app's share sheet covers saving and printing, whereas Android's usually lacks a print target -->
-              <AppButton
-                v-if="!isIos"
                 :aria-label="t('ticketDownload')"
                 :disabled="!ticketFile"
                 :loading="isTicketFetching"
-                :variant="isTicketShareable ? 'secondary' : 'primary'"
                 @click="ticketDownload"
               >
                 {{ t('ticketDownload') }}
@@ -591,7 +576,6 @@ import { getGuestCompanionPatch, getGuestFeedback } from '~~/shared/utils/guest'
 
 const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
 
-const { isIos } = usePlatform()
 const { locale, t } = useI18n()
 const timeZone = useTimeZone()
 const route = useRoute()
@@ -919,14 +903,8 @@ const googleCalendarOpen = () => {
     { external: true, open: { target: '_blank' } },
   )
 }
-const isTicketShareable = ref<boolean>()
 const isTicketFetching = ref<boolean>()
 const ticketFile = ref<File>()
-onMounted(() => {
-  isTicketShareable.value = !!navigator.canShare?.({
-    files: [new File([], 'ticket.pdf', { type: 'application/pdf' })],
-  })
-})
 const ticketFetch = async () => {
   if (!event.value || !guest.value || ticketFile.value) return
 
@@ -954,22 +932,6 @@ const ticketFetch = async () => {
 watch(isDrawerGuestQrCodeOpen, (isOpen) => {
   if (isOpen) ticketFetch()
 })
-// called without awaiting anything first, as iOS drops the user activation
-// that navigator.share requires once an await runs
-const ticketShare = async () => {
-  if (!ticketFile.value) return
-
-  try {
-    await navigator.share({ files: [ticketFile.value] })
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return
-
-    alertError({
-      error: error instanceof Error ? error : undefined,
-      messageI18n: t('ticketShareError'),
-    })
-  }
-}
 const ticketDownload = () => {
   if (!ticketFile.value) return
 
@@ -1263,8 +1225,6 @@ de:
   ticket: Ticket
   ticketDownload: Ticket herunterladen (PDF)
   ticketError: Das Ticket konnte nicht erstellt werden.
-  ticketShare: Ticket speichern oder senden
-  ticketShareError: Das Ticket konnte nicht gespeichert oder gesendet werden.
   ticketShow: Ticket anzeigen
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
@@ -1331,8 +1291,6 @@ en:
   ticket: Ticket
   ticketDownload: Download ticket (PDF)
   ticketError: The ticket could not be created.
-  ticketShare: Save or send ticket
-  ticketShareError: The ticket could not be saved or sent.
   ticketShow: Show ticket
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
