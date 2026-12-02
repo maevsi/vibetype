@@ -1,3 +1,13 @@
+## [20.5.0](https://github.com/maevsi/vibetype/compare/20.4.0...20.5.0) (2026-12-02)
+
+### Features
+
+* **guest:** simplify the reply sheet ([#3017](https://github.com/maevsi/vibetype/issues/3017)) ([ed08c88](https://github.com/maevsi/vibetype/commit/ed08c884ed3c1663ae8336074b6303a37b234cf6))
+
+### Bug Fixes
+
+* **index:** rework landing page links ([#3018](https://github.com/maevsi/vibetype/issues/3018)) ([d564cbe](https://github.com/maevsi/vibetype/commit/d564cbeb4b432342efa5e54f32e6e98d57018641))
+
 ## [20.4.0](https://github.com/maevsi/vibetype/compare/20.3.1...20.4.0) (2026-12-02)
 
 ### Features
