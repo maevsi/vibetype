@@ -1113,7 +1113,25 @@ export const getTestingGraphqlResult = async ({
       return {
         data: {
           allEvents: {
-            nodes: [],
+            nodes: [
+              {
+                ...EVENT_RECOMMENDATIONS[0],
+                guestCountAccepted: 0,
+                guestsByEventId: {
+                  nodes: [
+                    {
+                      contactByContactId: null,
+                      feedback: null,
+                      id: GUEST_ID,
+                      rowId: TESTING_GUEST_ROW_ID,
+                      __typename: 'Guest',
+                    },
+                  ],
+                  __typename: 'GuestConnection',
+                },
+                isInPerson: EVENT.isInPerson,
+              },
+            ],
             __typename: 'EventConnection',
           },
         },

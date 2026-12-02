@@ -23,14 +23,28 @@
         {{ t('invitationsAwaitingReply', countAwaitingReply) }}
       </p>
       <EventList :events="eventsInvited" />
-      <AppAlert>
-        <AppLink
-          class="text-body-small text-link underline"
+      <div class="flex flex-col gap-3 rounded-medium bg-surface-raised p-4">
+        <div class="flex gap-3">
+          <AppIconBookmark
+            aria-hidden="true"
+            class="size-6 shrink-0 text-fg-2"
+          />
+          <div class="flex flex-col gap-1">
+            <p class="text-headline">{{ t('invitationsKeepTitle') }}</p>
+            <p class="text-body-small text-fg-2">
+              {{ t('invitationsKeepDescription') }}
+            </p>
+          </div>
+        </div>
+        <AppButton
+          :aria-label="t('invitationsKeepAction')"
+          class="bg-surface text-fg-1"
           :to="localePath('account-create')"
+          variant="ghost"
         >
-          {{ t('invitationsNote') }}
-        </AppLink>
-      </AppAlert>
+          {{ t('invitationsKeepAction') }}
+        </AppButton>
+      </div>
     </section>
     <section
       v-if="eventsWeek.length"
@@ -63,7 +77,7 @@
 import { graphql } from '~~/gql/generated'
 
 const COUNT_INVITED = 3
-const COUNT_WEEK = 5
+const COUNT_WEEK = 3
 
 const queryHomeEventListInvited = graphql(`
   query HomeEventListInvited($first: Int!) {
@@ -269,7 +283,9 @@ const eventsWeek = computed(() => {
 <i18n lang="yaml">
 de:
   invitationsAwaitingReply: Eine Einladung wartet auf Deine Antwort | {count} Einladungen warten auf Deine Antwort
-  invitationsNote: Deine Einladungen sind nur auf diesem Gerät gespeichert. Erstelle ein Konto, um sie zu behalten.
+  invitationsKeepAction: Konto erstellen
+  invitationsKeepDescription: Sie sind bisher nur auf diesem Gerät gespeichert. Mit einem Konto hast Du sie überall dabei.
+  invitationsKeepTitle: Behalte Deine Einladungen
   invitationsTitle: Deine Einladungen
   picksApp: Erstelle ein Konto für Veranstaltungstipps, die zu Dir passen
   picksWeb: Hol Dir die App für Veranstaltungstipps, die zu Dir passen
@@ -277,7 +293,9 @@ de:
   weekTitle: Demnächst
 en:
   invitationsAwaitingReply: 1 invitation awaits your reply | {count} invitations await your reply
-  invitationsNote: Your invitations are only saved on this device. Create an account to keep them.
+  invitationsKeepAction: Create account
+  invitationsKeepDescription: So far they are only saved on this device. With an account, they go wherever you go.
+  invitationsKeepTitle: Keep your invitations
   invitationsTitle: Your invitations
   picksApp: Create an account for event picks that match you
   picksWeb: Get event picks that match you in the app
