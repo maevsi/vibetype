@@ -3,37 +3,20 @@
     <LayoutTopBar>{{ title }}</LayoutTopBar>
     <LayoutPage>
       <div class="flex flex-col gap-4">
-        <nav :aria-label="t('timeLabel')">
-          <ul
-            class="grid grid-cols-2 gap-1 rounded-medium bg-surface-raised p-1"
-          >
-            <li v-for="option in timeOptions" :key="option.value">
-              <AppButton
-                :aria-current="time === option.value ? 'page' : undefined"
-                :aria-label="option.label"
-                :class="
-                  cn(
-                    'w-full justify-center px-4 py-2 text-body',
-                    time === option.value &&
-                      'bg-action-primary text-on-action-primary',
-                  )
-                "
-                size="none"
-                :to="{
-                  query: {
-                    ...route.query,
-                    // the default stays out of the URL
-                    time:
-                      option.value === 'upcoming' ? undefined : option.value,
-                  },
-                }"
-                variant="ghost"
-              >
-                {{ option.label }}
-              </AppButton>
-            </li>
-          </ul>
-        </nav>
+        <Select v-model="timeModel">
+          <SelectTrigger :aria-label="t('timeLabel')" class="w-fit" size="sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="option in timeOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
         <AppAlert v-if="errorMessages.length" variant="error">
           <AppSpanList :span="errorMessages" />
         </AppAlert>
@@ -52,7 +35,6 @@
 </template>
 
 <script setup lang="ts">
-import { cn } from '@/utils/shadcn'
 import { graphql } from '~~/gql/generated'
 
 defineRouteRules({
@@ -165,6 +147,19 @@ const route = useRoute()
 
 // the time lives in the URL, so a reload or a shared link keeps it
 const time = computed(() => (route.query.time === 'past' ? 'past' : 'upcoming'))
+const router = useRouter()
+const timeModel = computed({
+  get: () => time.value,
+  set: (value) => {
+    router.push({
+      query: {
+        ...route.query,
+        // the default stays out of the URL
+        time: value === 'upcoming' ? undefined : String(value),
+      },
+    })
+  },
+})
 
 // api data
 const after = ref<string | null>()

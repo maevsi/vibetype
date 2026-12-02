@@ -55,13 +55,6 @@
           </p>
           <AppIconLogoText aria-hidden="true" class="mb-12 h-6.5" />
 
-          <!-- Tagline -->
-          <p class="mb-8 text-center text-body text-fg-2">
-            {{ t('taglinePre') }}
-            <span class="text-link line-through">{{ t('taglineFomo') }}</span>
-            {{ t('taglinePost') }}
-          </p>
-
           <!-- Buttons -->
           <div class="flex w-full flex-col gap-2">
             <AppButton
@@ -132,14 +125,13 @@
             <NuxtLinkLocale class="text-link underline" to="docs-legal-privacy">
               {{ t('privacy') }}
             </NuxtLinkLocale>
+            <NuxtLinkLocale
+              class="text-link underline"
+              to="session-edit-privacy"
+            >
+              {{ t('privacySettings') }}
+            </NuxtLinkLocale>
           </nav>
-          <AppButton
-            :aria-label="t('privacySettings')"
-            :to="localePath('session-edit-privacy')"
-            variant="tertiary"
-          >
-            {{ t('privacySettings') }}
-          </AppButton>
         </div>
       </div>
     </LayoutPage>
@@ -259,7 +251,7 @@ de:
   createAccount: Konto erstellen
   imprint: Impressum
   legal: Rechtliches
-  more: Webseite besuchen, um mehr zu erfahren
+  more: Mehr über Vibetype erfahren
   or: ODER
   privacy: Datenschutzerklärung
   privacySettings: Datenschutz-Einstellungen
@@ -268,9 +260,6 @@ de:
   signInApple: Mit Apple anmelden
   signInGoogle: Mit Google anmelden
   signedOut: Erfolgreich abgemeldet
-  taglineFomo: Angst, etwas zu verpassen
-  taglinePost: von jetzt an
-  taglinePre: 'Tritt bei und erlebe keine '
   terms: Nutzungsbedingungen
   unlockConfirm: Zum meinem Profil
   unlockDeny: Nicht jetzt
@@ -282,7 +271,7 @@ en:
   createAccount: Create account
   imprint: Imprint
   legal: Legal
-  more: Visit website to find out more
+  more: Learn more about Vibetype
   or: OR
   privacy: Privacy Policy
   privacySettings: Privacy settings
@@ -291,9 +280,6 @@ en:
   signInApple: Sign in with Apple
   signInGoogle: Sign in with Google
   signedOut: Signed out successfully
-  taglineFomo: fear of missing out
-  taglinePost: from now on
-  taglinePre: 'Join and experience no more '
   terms: Terms of Use
   unlockConfirm: Go to my profile
   unlockDeny: Not now

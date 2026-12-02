@@ -28,6 +28,47 @@
 
 * **account:** let accounts opt in to being discoverable ([#3011](https://github.com/maevsi/vibetype/issues/3011)) ([4efa8e7](https://github.com/maevsi/vibetype/commit/4efa8e7a968859612f09a0a118cc30956508fc9e))
 
+## [20.8.0](https://github.com/maevsi/vibetype/compare/20.7.0...20.8.0) (2026-12-02)
+
+### Features
+
+* **guest:** choose upcoming or past invitations from a select ([#3025](https://github.com/maevsi/vibetype/issues/3025)) ([1a72d65](https://github.com/maevsi/vibetype/commit/1a72d651f758285ff5cadf9e268b1cb47ae4b3ab))
+* **map:** open the platform's maps app from mobile browsers ([#3026](https://github.com/maevsi/vibetype/issues/3026)) ([ba64268](https://github.com/maevsi/vibetype/commit/ba64268f7c59e97140c0c25048869dd5782337dc))
+
+## [20.7.0](https://github.com/maevsi/vibetype/compare/20.6.0...20.7.0) (2026-12-02)
+
+### Features
+
+* **guest:** drop the ticket share button ([#3024](https://github.com/maevsi/vibetype/issues/3024)) ([b0b6778](https://github.com/maevsi/vibetype/commit/b0b6778f9866440662104b29dac68d1968c25d4e))
+
+## [20.6.0](https://github.com/maevsi/vibetype/compare/20.5.0...20.6.0) (2026-12-02)
+
+### Features
+
+* **app:** offer a qr code on the install page ([#3021](https://github.com/maevsi/vibetype/issues/3021)) ([e70e8b8](https://github.com/maevsi/vibetype/commit/e70e8b841b9d7a8dd1b119ae34f788807a02c43b))
+
+## [20.5.0](https://github.com/maevsi/vibetype/compare/20.4.0...20.5.0) (2026-12-02)
+
+### Features
+
+* **guest:** simplify the reply sheet ([#3017](https://github.com/maevsi/vibetype/issues/3017)) ([ed08c88](https://github.com/maevsi/vibetype/commit/ed08c884ed3c1663ae8336074b6303a37b234cf6))
+
+### Bug Fixes
+
+* **index:** rework landing page links ([#3018](https://github.com/maevsi/vibetype/issues/3018)) ([d564cbe](https://github.com/maevsi/vibetype/commit/d564cbeb4b432342efa5e54f32e6e98d57018641))
+
+## [20.4.0](https://github.com/maevsi/vibetype/compare/20.3.1...20.4.0) (2026-12-02)
+
+### Features
+
+* **account:** explain the signed-out people search ([#3019](https://github.com/maevsi/vibetype/issues/3019)) ([c54258c](https://github.com/maevsi/vibetype/commit/c54258caaff16e3d547dc98df9ba02b0300c6c11))
+
+## [20.3.1](https://github.com/maevsi/vibetype/compare/20.3.0...20.3.1) (2026-12-02)
+
+### Bug Fixes
+
+* **guest:** say before for feedback deadline ([#3015](https://github.com/maevsi/vibetype/issues/3015)) ([819e404](https://github.com/maevsi/vibetype/commit/819e4048bbfa44946819c42c7f6c5bf4db12e059))
+
 ## [20.3.0](https://github.com/maevsi/vibetype/compare/20.2.0...20.3.0) (2026-12-02)
 
 ### Features

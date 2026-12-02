@@ -434,14 +434,6 @@
                 <template v-else>{{ feedbackChipText }}</template>
               </span>
             </template>
-            <template #footer>
-              <AppButton
-                :aria-label="t('done')"
-                @click="isDrawerReplyOpen = false"
-              >
-                {{ t('done') }}
-              </AppButton>
-            </template>
           </AppDrawer>
           <AppDrawer v-model="isDrawerGuestQrCodeOpen">
             <div v-if="guest" class="flex flex-col items-center gap-2 pb-4">
@@ -458,24 +450,9 @@
             <template #title>{{ t('qrCode') }}</template>
             <template #footer>
               <AppButton
-                v-if="isTicketShareable"
-                :aria-label="t('ticketShare')"
-                :disabled="!ticketFile"
-                :loading="isTicketFetching"
-                @click="ticketShare"
-              >
-                {{ t('ticketShare') }}
-                <template #prefix>
-                  <AppIconPaperAirplane />
-                </template>
-              </AppButton>
-              <!-- the iOS app's share sheet covers saving and printing, whereas Android's usually lacks a print target -->
-              <AppButton
-                v-if="!isIos"
                 :aria-label="t('ticketDownload')"
                 :disabled="!ticketFile"
                 :loading="isTicketFetching"
-                :variant="isTicketShareable ? 'secondary' : 'primary'"
                 @click="ticketDownload"
               >
                 {{ t('ticketDownload') }}
@@ -601,7 +578,6 @@ import { getGuestCompanionPatch, getGuestFeedback } from '~~/shared/utils/guest'
 
 const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
 
-const { isIos } = usePlatform()
 const { locale, t } = useI18n()
 const route = useRoute()
 const updateGuestByRowIdMutation = useMutation(
@@ -929,14 +905,8 @@ const googleCalendarOpen = () => {
     { external: true, open: { target: '_blank' } },
   )
 }
-const isTicketShareable = ref<boolean>()
 const isTicketFetching = ref<boolean>()
 const ticketFile = ref<File>()
-onMounted(() => {
-  isTicketShareable.value = !!navigator.canShare?.({
-    files: [new File([], 'ticket.pdf', { type: 'application/pdf' })],
-  })
-})
 const ticketFetch = async () => {
   if (!event.value || !guest.value || ticketFile.value) return
 
@@ -964,22 +934,6 @@ const ticketFetch = async () => {
 watch(isDrawerGuestQrCodeOpen, (isOpen) => {
   if (isOpen) ticketFetch()
 })
-// called without awaiting anything first, as iOS drops the user activation
-// that navigator.share requires once an await runs
-const ticketShare = async () => {
-  if (!ticketFile.value) return
-
-  try {
-    await navigator.share({ files: [ticketFile.value] })
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return
-
-    alertError({
-      error: error instanceof Error ? error : undefined,
-      messageI18n: t('ticketShareError'),
-    })
-  }
-}
 const ticketDownload = () => {
   if (!ticketFile.value) return
 
@@ -1229,7 +1183,6 @@ de:
   companionRequestSubmit: '+{count} anfragen'
   companionRequestWithdraw: Anfrage zurückziehen
   companionTitle: Weitere Gäste
-  done: Fertig
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
@@ -1243,7 +1196,7 @@ de:
   feedbackReasonDelete: Notiz löschen
   feedbackReasonDeleted: Deine Notiz wurde gelöscht.
   feedbackReasonEdit: Notiz bearbeiten
-  feedbackReasonHint: 'Optional, nur {name} sieht sie'
+  feedbackReasonHint: 'Optional, nur {name} sieht sie, und Du kannst sie jederzeit ändern'
   feedbackReasonLabel: Notiz für {name}
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Notiz speichern
@@ -1277,8 +1230,6 @@ de:
   ticket: Ticket
   ticketDownload: Ticket herunterladen (PDF)
   ticketError: Das Ticket konnte nicht erstellt werden.
-  ticketShare: Ticket speichern oder senden
-  ticketShareError: Das Ticket konnte nicht gespeichert oder gesendet werden.
   ticketShow: Ticket anzeigen
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
@@ -1298,7 +1249,6 @@ en:
   companionRequestSubmit: 'Request +{count}'
   companionRequestWithdraw: Withdraw request
   companionTitle: Additional guests
-  done: Done
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
@@ -1312,7 +1262,7 @@ en:
   feedbackReasonDelete: Delete note
   feedbackReasonDeleted: Your note was deleted.
   feedbackReasonEdit: Edit note
-  feedbackReasonHint: 'Optional, only {name} sees it'
+  feedbackReasonHint: 'Optional, only {name} sees it, and you can change it at any time'
   feedbackReasonLabel: Note for {name}
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Save note
@@ -1346,8 +1296,6 @@ en:
   ticket: Ticket
   ticketDownload: Download ticket (PDF)
   ticketError: The ticket could not be created.
-  ticketShare: Save or send ticket
-  ticketShareError: The ticket could not be saved or sent.
   ticketShow: Show ticket
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
