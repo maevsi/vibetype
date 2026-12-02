@@ -17,12 +17,14 @@
           </p>
         </div>
         <!-- the code links back to this page, which sends the scanning phone to its own store -->
-        <div
-          :aria-label="t('qrCode')"
-          class="rounded-large bg-white p-4"
-          role="img"
-        >
-          <QrcodeVue :margin="0" render-as="svg" :size="192" :value="url" />
+        <div class="rounded-large bg-white p-4">
+          <QrcodeVue
+            :aria-label="t('qrCode')"
+            :margin="0"
+            render-as="svg"
+            :size="192"
+            :value="url"
+          />
         </div>
         <div class="grid w-full gap-2 sm:grid-cols-2">
           <AppButton
