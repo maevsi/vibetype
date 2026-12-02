@@ -1,3 +1,9 @@
+## [20.4.0](https://github.com/maevsi/vibetype/compare/20.3.1...20.4.0) (2026-12-02)
+
+### Features
+
+* **account:** explain the signed-out people search ([#3019](https://github.com/maevsi/vibetype/issues/3019)) ([c54258c](https://github.com/maevsi/vibetype/commit/c54258caaff16e3d547dc98df9ba02b0300c6c11))
+
 ## [20.3.1](https://github.com/maevsi/vibetype/compare/20.3.0...20.3.1) (2026-12-02)
 
 ### Bug Fixes
