@@ -5,22 +5,18 @@
     class="flex flex-col items-stretch gap-4"
     role="region"
   >
-    <div class="flex items-start gap-3">
-      <AppIconLogo aria-hidden="true" class="size-12 shrink-0" />
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <div class="flex flex-col gap-1">
+      <div class="flex items-center gap-2">
+        <AppIconLogo aria-hidden="true" class="size-7 shrink-0" />
         <h2 :id="templateIdTitle" class="m-0 text-heading-medium">
           {{ t('title') }}
         </h2>
-        <p class="m-0 text-body-small text-fg-2">
-          {{
-            isAppOffered
-              ? t('textApp')
-              : hasAccount
-                ? t('textSignIn')
-                : t('text')
-          }}
-        </p>
       </div>
+      <p class="m-0 text-body-small text-fg-2">
+        {{
+          isAppOffered ? t('textApp') : hasAccount ? t('textSignIn') : t('text')
+        }}
+      </p>
     </div>
     <!-- the app offer stays, as installing it is the way to keep the invitation on mobile -->
     <div :class="isAppOffered ? 'flex' : 'grid grid-cols-2 gap-2'">
