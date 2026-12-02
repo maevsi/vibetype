@@ -1,3 +1,10 @@
+## [21.1.0](https://github.com/maevsi/vibetype/compare/21.0.0...21.1.0) (2026-12-02)
+
+### Features
+
+* **event:** open my events on going or saved instead of hosting ([#3029](https://github.com/maevsi/vibetype/issues/3029)) ([f4352ff](https://github.com/maevsi/vibetype/commit/f4352ffe4aa5fae8c5d3135a320f9cdcf4bde880))
+* **event:** show invitations and upcoming events on the signed-out home page ([#3022](https://github.com/maevsi/vibetype/issues/3022)) ([6593574](https://github.com/maevsi/vibetype/commit/6593574dd3440819814c24fd969f05a5d1cf6f93))
+
 ## [21.0.0](https://github.com/maevsi/vibetype/compare/20.8.0...21.0.0) (2026-12-02)
 
 ### ⚠ BREAKING CHANGES
