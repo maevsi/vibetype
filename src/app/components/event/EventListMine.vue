@@ -307,12 +307,26 @@ const route = useRoute()
 const store = useStore()
 const now = useNow()
 
+// upcoming only, as the page opens on upcoming events, where past ones would leave the tab empty
+const attendingAnyApi = useApiQuery({
+  query: queryEvents,
+  variables: computed(() => ({
+    condition: { hasEnded: false, isAttending: true },
+    first: 1,
+  })),
+})
+// awaited before the other queries, as their variables depend on the default tab
+await useApiData([attendingAnyApi])
+const filterDefault = computed(() =>
+  attendingAnyApi.data.value?.allEvents?.nodes.length ? 'attending' : 'saved',
+)
+
 // the filter and the time live in the URL, so a reload or a shared link keeps them
 const filter = computed(() => {
   const value = route.query.filter
   return filterOptions.value.some((option) => option.value === value)
     ? (value as (typeof filterOptions.value)[number]['value'])
-    : 'hosting'
+    : filterDefault.value
 })
 const isEventsFilter = computed(() => filter.value !== 'saved')
 const badge = computed(() =>
@@ -336,7 +350,7 @@ const getQuery = (override: { filter?: string; time?: string }) => {
   return {
     ...route.query,
     // the defaults stay out of the URL
-    filter: next.filter === 'hosting' ? undefined : next.filter,
+    filter: next.filter === filterDefault.value ? undefined : next.filter,
     time: next.time === 'upcoming' ? undefined : next.time,
   }
 }
