@@ -149,9 +149,11 @@ const applyGestureHandling = () => {
     if (isFullscreen.value) previewZoomControl?.addTo(mapLocal)
     else {
       previewZoomControl?.remove()
+      // an animated pan would still run while the map shrinks back into the page, undoing the recentring of `invalidateSize` in the fullscreen watch
       mapLocal.setView(
         [positionInitial.latitude, positionInitial.longitude],
         positionInitial.zoomLevel,
+        { animate: false },
       )
     }
     fullscreenControl
