@@ -109,7 +109,7 @@ de:
   signUp: Kostenloses Konto
   text: Mit einem kostenlosen Konto findest Du alle Deine Einladungen an einem Ort und entdeckst mehr Events wie dieses.
   textApp: In der @.upper:{'globalSiteName'}-App findest Du alle Deine Einladungen an einem Ort und entdeckst mehr Events wie dieses.
-  textSignIn: Melde Dich an, um diese Einladung bei Deinen anderen zu speichern und mehr Events wie dieses zu entdecken.
+  textSignIn: Melde Dich an, um diese Einladung zu speichern und mehr Events wie dieses zu entdecken.
   title: Behalte diese Einladung
 en:
   app: Get the app
@@ -118,6 +118,6 @@ en:
   signUp: Free account
   text: With a free account, all your invitations are in one place, and you discover more events like this one.
   textApp: In the @.upper:{'globalSiteName'} app, all your invitations are in one place, and you discover more events like this one.
-  textSignIn: Sign in to keep this invitation with your others and discover more events like it.
+  textSignIn: Sign in to keep this invitation and discover more events like it.
   title: Keep this invitation
 </i18n>

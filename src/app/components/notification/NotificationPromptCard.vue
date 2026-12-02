@@ -2,18 +2,13 @@
   <AppCard
     v-if="isVisible"
     :aria-labelledby="templateIdTitle"
-    class="flex flex-col items-stretch gap-4"
+    class="flex flex-col items-stretch gap-3 px-4 py-3"
     role="region"
   >
-    <div class="flex items-start gap-3">
-      <div
-        aria-hidden="true"
-        class="flex size-12 shrink-0 items-center justify-center rounded-large border border-line bg-surface text-action-primary"
-      >
-        <AppIconBellAlert class="size-6" />
-      </div>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 :id="templateIdTitle" class="m-0 text-heading-medium">
+    <div class="flex items-center gap-3">
+      <AppIconBellAlert aria-hidden="true" class="shrink-0" />
+      <div class="flex min-w-0 flex-1 flex-col">
+        <h2 :id="templateIdTitle" class="m-0 text-headline">
           {{ t('title') }}
         </h2>
         <p class="m-0 text-body-small text-fg-2">
