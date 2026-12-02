@@ -1,3 +1,9 @@
+## [20.3.0](https://github.com/maevsi/vibetype/compare/20.2.0...20.3.0) (2026-12-02)
+
+### Features
+
+* **guest:** change a reply through the sheet's title ([#3013](https://github.com/maevsi/vibetype/issues/3013)) ([5266112](https://github.com/maevsi/vibetype/commit/52661120918425f95e6b8d459c6c1109ec9f0e58))
+
 ## [20.2.0](https://github.com/maevsi/vibetype/compare/20.1.0...20.2.0) (2026-12-02)
 
 ### Features
