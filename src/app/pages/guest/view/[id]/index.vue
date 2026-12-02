@@ -185,37 +185,6 @@
           <!-- the reply rises from the bar it was given in, as the guest may be scrolled anywhere in a long description by then -->
           <AppDrawer v-if="!isOrganizerPreview" v-model="isDrawerReplyOpen">
             <div class="flex flex-col items-stretch gap-4 pb-4">
-              <div
-                :aria-label="t('replyTitle')"
-                class="grid grid-cols-2 gap-0.5 rounded-medium bg-surface-raised p-0.5"
-                role="group"
-              >
-                <button
-                  v-for="option in feedbackOptions"
-                  :key="option.value"
-                  :aria-pressed="feedbackEffective === option.value"
-                  class="h-9 rounded-[10px] text-body-small font-semibold disabled:opacity-50"
-                  :class="
-                    feedbackEffective === option.value
-                      ? 'bg-surface shadow-sm'
-                      : 'text-fg-2'
-                  "
-                  :disabled="
-                    feedbackEffective !== option.value &&
-                    (isFeedbackLocked || !isFeedbackChangeable)
-                  "
-                  type="button"
-                  @click="feedbackSet(option.value)"
-                >
-                  {{ option.label }}
-                </button>
-              </div>
-              <p
-                v-if="feedbackHintText"
-                class="m-0 text-center text-body-small text-fg-2"
-              >
-                {{ feedbackHintText }}
-              </p>
               <AppCard class="flex flex-col items-stretch px-4 py-0">
                 <template v-if="isAttending">
                   <div class="flex min-h-18 items-center gap-3 py-3">
@@ -417,6 +386,41 @@
                   guest.feedback === InvitationFeedback.Accepted
                 "
               />
+              <!-- changing one's mind is rare, so it stays a quiet action at the end instead of competing with the confirmation above -->
+              <div class="flex flex-col items-center gap-1 pt-2">
+                <AppButton
+                  v-if="isFeedbackChangeable"
+                  :aria-label="
+                    isAttending
+                      ? t('feedbackChangeCancel')
+                      : t('feedbackChangeAccept')
+                  "
+                  class="min-h-11"
+                  :disabled="isFeedbackLocked"
+                  :loading="!!feedbackUpdating"
+                  size="none"
+                  :variant="isAttending ? 'tertiary-critical' : 'tertiary'"
+                  @click="
+                    feedbackSet(
+                      isAttending
+                        ? InvitationFeedback.Canceled
+                        : InvitationFeedback.Accepted,
+                    )
+                  "
+                >
+                  {{
+                    isAttending
+                      ? t('feedbackChangeCancel')
+                      : t('feedbackChangeAccept')
+                  }}
+                </AppButton>
+                <p
+                  v-if="feedbackHintText"
+                  class="m-0 text-center text-body-small text-fg-2"
+                >
+                  {{ feedbackHintText }}
+                </p>
+              </div>
             </div>
             <template #title>
               <span class="flex flex-col items-center gap-3">
@@ -1051,10 +1055,6 @@ const isFeedbackLocked = computed(
 const isFeedbackChangeable = computed(
   () => !isFeedbackClosed.value && !isFeedbackOverride.value,
 )
-const feedbackOptions = computed(() => [
-  { label: t('responseGoing'), value: InvitationFeedback.Accepted },
-  { label: t('responseNotGoing'), value: InvitationFeedback.Canceled },
-])
 const feedbackChipText = computed(() => {
   if (isOrganizerPreview.value) return
 
@@ -1229,6 +1229,8 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
+  feedbackChangeAccept: Kann doch kommen
+  feedbackChangeCancel: Kann doch nicht kommen
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   feedbackDeadline: Bitte antworte bis {date}.
   feedbackDeadlineChange: Du kannst Deine Antwort bis {date} ändern.
@@ -1264,12 +1266,9 @@ de:
   invitedName: '{name}, Du bist eingeladen'
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   qrCode: Check-in-Code
-  replyTitle: Deine Antwort
   report: Veranstaltung melden
   responseAccept: Zusagen
   responseDecline: Absagen
-  responseGoing: Dabei
-  responseNotGoing: Nicht dabei
   success: Gespeichert.
   ticket: Ticket
   ticketDownload: Ticket herunterladen (PDF)
@@ -1299,6 +1298,8 @@ en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
+  feedbackChangeAccept: Can make it after all
+  feedbackChangeCancel: Can't make it after all
   feedbackClosed: The RSVP deadline has passed.
   feedbackDeadline: Please reply by {date}.
   feedbackDeadlineChange: You can change your reply until {date}.
@@ -1334,12 +1335,9 @@ en:
   invitedName: "{name}, you're invited"
   ogImageAlt: The event's preview image.
   qrCode: Check-in code
-  replyTitle: Your reply
   report: Report event
   responseAccept: Accept
   responseDecline: Decline
-  responseGoing: Going
-  responseNotGoing: Not going
   success: Saved.
   ticket: Ticket
   ticketDownload: Download ticket (PDF)
