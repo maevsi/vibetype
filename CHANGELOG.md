@@ -1,3 +1,19 @@
+## [20.2.0](https://github.com/maevsi/vibetype/compare/20.1.0...20.2.0) (2026-12-02)
+
+### Features
+
+* **guest:** confirm replies in a sheet ([#3007](https://github.com/maevsi/vibetype/issues/3007)) ([9f375e8](https://github.com/maevsi/vibetype/commit/9f375e823fe508e6fa8715e52f89e710d5ff43a7))
+* **ios:** offer store app in safari ([#3010](https://github.com/maevsi/vibetype/issues/3010)) ([f45eefb](https://github.com/maevsi/vibetype/commit/f45eefbf87d9fc112ded4abab01ac8c694486a1b))
+* **toast:** show as status capsule at the top ([#3006](https://github.com/maevsi/vibetype/issues/3006)) ([fe878d1](https://github.com/maevsi/vibetype/commit/fe878d1063a4200053c9ba0e1a4b8a928a82e7ae))
+
+### Bug Fixes
+
+* **account:** show search errors instead of no results ([#3008](https://github.com/maevsi/vibetype/issues/3008)) ([bfaeb09](https://github.com/maevsi/vibetype/commit/bfaeb09079fcfb49b3270a47d23b6872b0207a2e))
+* **ical:** end events without end after one hour ([#3003](https://github.com/maevsi/vibetype/issues/3003)) ([05cbed1](https://github.com/maevsi/vibetype/commit/05cbed115b44ca13adda1f7c6d9aa2fed88a38b9))
+* **map:** close fullscreen on back navigation ([#3005](https://github.com/maevsi/vibetype/issues/3005)) ([9ae4525](https://github.com/maevsi/vibetype/commit/9ae4525bed79856d747c5fa6dcefe2068c240847))
+* **pwa:** prefer store apps ([#3009](https://github.com/maevsi/vibetype/issues/3009)) ([e8796ee](https://github.com/maevsi/vibetype/commit/e8796ee6d93df7a8cbb3140dc463b765df80e18a))
+* **pwa:** suppress install prompts ([#3004](https://github.com/maevsi/vibetype/issues/3004)) ([b1c2b3c](https://github.com/maevsi/vibetype/commit/b1c2b3c3c89a8d21006f55a3fb277eea7fdfdf1c))
+
 ## [20.1.0](https://github.com/maevsi/vibetype/compare/20.0.4...20.1.0) (2026-12-01)
 
 ### Features
