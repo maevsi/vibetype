@@ -1,3 +1,9 @@
+## [20.6.0](https://github.com/maevsi/vibetype/compare/20.5.0...20.6.0) (2026-12-02)
+
+### Features
+
+* **app:** offer a qr code on the install page ([#3021](https://github.com/maevsi/vibetype/issues/3021)) ([e70e8b8](https://github.com/maevsi/vibetype/commit/e70e8b841b9d7a8dd1b119ae34f788807a02c43b))
+
 ## [20.5.0](https://github.com/maevsi/vibetype/compare/20.4.0...20.5.0) (2026-12-02)
 
 ### Features
