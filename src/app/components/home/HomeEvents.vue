@@ -1,6 +1,15 @@
 <template>
+  <!-- the sections below carry the nudges, so the page goal only gets a plain button when none of them shows -->
+  <AppButton
+    v-if="!eventsInvited.length && !eventsWeek.length"
+    :aria-label="isApp ? t('fallbackApp') : t('fallbackWeb')"
+    class="w-full"
+    :to="isApp ? localePath('account-create') : localePath('docs-app')"
+  >
+    {{ isApp ? t('fallbackApp') : t('fallbackWeb') }}
+  </AppButton>
   <div
-    v-if="eventsInvited.length || eventsWeek.length"
+    v-else-if="eventsInvited.length || eventsWeek.length"
     class="flex flex-col gap-10"
   >
     <section
@@ -282,23 +291,27 @@ const eventsWeek = computed(() => {
 
 <i18n lang="yaml">
 de:
+  fallbackApp: Konto erstellen
+  fallbackWeb: App holen
   invitationsAwaitingReply: Eine Einladung wartet auf Deine Antwort | {count} Einladungen warten auf Deine Antwort
   invitationsKeepAction: Konto erstellen
   invitationsKeepDescription: Sie sind bisher nur auf diesem Gerät gespeichert. Mit einem Konto hast Du sie überall dabei.
   invitationsKeepTitle: Behalte Deine Einladungen
   invitationsTitle: Deine Einladungen
-  picksApp: Erstelle ein Konto für Veranstaltungstipps, die zu Dir passen
-  picksWeb: Hol Dir die App für Veranstaltungstipps, die zu Dir passen
+  picksApp: Nicht Dein Vibe? Erstelle ein Konto für Veranstaltungen, die passen.
+  picksWeb: Nicht Dein Vibe? Hol Dir die App für Veranstaltungen, die passen.
   seeAll: Alle ansehen
   weekTitle: Demnächst
 en:
+  fallbackApp: Create account
+  fallbackWeb: Get the app
   invitationsAwaitingReply: 1 invitation awaits your reply | {count} invitations await your reply
   invitationsKeepAction: Create account
   invitationsKeepDescription: So far they are only saved on this device. With an account, they go wherever you go.
   invitationsKeepTitle: Keep your invitations
   invitationsTitle: Your invitations
-  picksApp: Create an account for event picks that match you
-  picksWeb: Get event picks that match you in the app
+  picksApp: Not your vibe? Create an account for events that fit.
+  picksWeb: Not your vibe? Get the app for events that fit.
   seeAll: See all
   weekTitle: Upcoming
 </i18n>

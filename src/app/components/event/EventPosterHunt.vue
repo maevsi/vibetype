@@ -15,7 +15,7 @@
       <AppButton
         v-if="isCameraAvailable"
         :aria-label="t('photo')"
-        class="h-15 flex-col justify-center gap-1 rounded-small p-2 text-caption"
+        class="h-15 flex-col justify-center gap-1 rounded-medium p-2 text-caption"
         size="none"
         @click="pickFromCamera"
       >
@@ -24,7 +24,7 @@
       </AppButton>
       <AppButton
         :aria-label="t('image')"
-        class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
+        class="h-15 flex-col justify-center gap-1 rounded-medium bg-surface p-2 text-caption text-fg-1"
         size="none"
         variant="ghost"
         @click="pickFromLibrary"
@@ -34,7 +34,7 @@
       </AppButton>
       <AppButton
         :aria-label="t('link')"
-        class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
+        class="h-15 flex-col justify-center gap-1 rounded-medium bg-surface p-2 text-caption text-fg-1"
         size="none"
         :to="localePath('event-ingest-url')"
         variant="ghost"
