@@ -259,7 +259,7 @@ de:
   createAccount: Konto erstellen
   imprint: Impressum
   legal: Rechtliches
-  more: Webseite besuchen, um mehr zu erfahren
+  more: Mehr über Vibetype erfahren
   or: ODER
   privacy: Datenschutzerklärung
   privacySettings: Datenschutz-Einstellungen
@@ -282,7 +282,7 @@ en:
   createAccount: Create account
   imprint: Imprint
   legal: Legal
-  more: Visit website to find out more
+  more: Learn more about Vibetype
   or: OR
   privacy: Privacy Policy
   privacySettings: Privacy settings
