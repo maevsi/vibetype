@@ -314,22 +314,50 @@
                       {{ t('feedbackReasonSave') }}
                     </AppButton>
                   </div>
-                  <AppButton
-                    v-if="guest.feedbackReason"
-                    :aria-label="t('feedbackReasonDelete')"
-                    class="min-h-6 self-center"
-                    size="none"
-                    type="button"
-                    variant="tertiary-critical"
-                    @click="feedbackReasonDelete"
-                  >
-                    {{ t('feedbackReasonDelete') }}
-                  </AppButton>
                 </form>
-                <!-- a saved note opens like the empty row does, so it reads as editable; deleting lives in the form -->
+                <div
+                  v-else-if="guest.feedbackReason"
+                  class="flex min-h-18 items-center gap-3 py-3"
+                >
+                  <AppIconChatBubbleBottomCenterText
+                    aria-hidden="true"
+                    class="shrink-0"
+                  />
+                  <div class="flex min-w-0 flex-1 flex-col">
+                    <span class="text-headline">
+                      {{ t('feedbackReasonTitle', { name: organizerName }) }}
+                    </span>
+                    <p
+                      class="m-0 text-body-small break-words whitespace-pre-line text-fg-2"
+                    >
+                      {{ guest.feedbackReason }}
+                    </p>
+                  </div>
+                  <div class="flex shrink-0 items-center">
+                    <AppButton
+                      id="feedback-reason-edit"
+                      :aria-label="t('feedbackReasonEdit')"
+                      class="size-11 justify-center"
+                      size="none"
+                      variant="ghost"
+                      @click="feedbackReasonEdit"
+                    >
+                      <AppIconPencil />
+                    </AppButton>
+                    <AppButton
+                      :aria-label="t('feedbackReasonDelete')"
+                      class="size-11 justify-center"
+                      size="none"
+                      variant="tertiary-critical"
+                      @click="feedbackReasonDelete"
+                    >
+                      <AppIconTrash />
+                    </AppButton>
+                  </div>
+                </div>
                 <button
                   v-else
-                  id="feedback-reason-edit"
+                  id="feedback-reason-add"
                   class="flex min-h-18 w-full items-center gap-3 py-3 text-left"
                   type="button"
                   @click="feedbackReasonEdit"
@@ -338,20 +366,7 @@
                     aria-hidden="true"
                     class="shrink-0"
                   />
-                  <span
-                    v-if="guest.feedbackReason"
-                    class="flex min-w-0 flex-1 flex-col"
-                  >
-                    <span class="text-headline">
-                      {{ t('feedbackReasonTitle', { name: organizerName }) }}
-                    </span>
-                    <span
-                      class="text-body-small break-words whitespace-pre-line text-fg-2"
-                    >
-                      {{ guest.feedbackReason }}
-                    </span>
-                  </span>
-                  <span v-else class="flex min-w-0 flex-1 flex-col">
+                  <span class="flex min-w-0 flex-1 flex-col">
                     <span class="text-headline">
                       {{ t('feedbackReasonAdd', { name: organizerName }) }}
                     </span>
@@ -359,13 +374,7 @@
                       {{ t('feedbackReasonHint', { name: organizerName }) }}
                     </span>
                   </span>
-                  <AppIconPencil
-                    v-if="guest.feedbackReason"
-                    aria-hidden="true"
-                    class="size-5 shrink-0 text-fg-2"
-                  />
                   <AppIconChevronRight
-                    v-else
                     aria-hidden="true"
                     class="size-5 shrink-0 text-fg-2"
                   />
@@ -817,7 +826,13 @@ const feedbackReasonEdit = async () => {
 const feedbackReasonEditClose = async () => {
   isFeedbackReasonEditing.value = false
   await nextTick()
-  document.getElementById('feedback-reason-edit')?.focus()
+  document
+    .getElementById(
+      guest.value?.feedbackReason
+        ? 'feedback-reason-edit'
+        : 'feedback-reason-add',
+    )
+    ?.focus()
 }
 const isUpdatingFeedbackReason = ref<boolean>()
 const feedbackReasonSave = async () => {
@@ -846,8 +861,6 @@ const feedbackReasonDelete = async () => {
 
   if (!(await update(rowId, { feedbackReason: null }, { toastMessage: false })))
     return
-
-  await feedbackReasonEditClose()
 
   toast.success(t('feedbackReasonDeleted'), {
     action: {
@@ -1215,7 +1228,8 @@ de:
   feedbackReasonCancel: Abbrechen
   feedbackReasonDelete: Notiz löschen
   feedbackReasonDeleted: Deine Notiz wurde gelöscht.
-  feedbackReasonHint: 'Optional, nur {name} sieht sie'
+  feedbackReasonEdit: Notiz bearbeiten
+  feedbackReasonHint: 'Optional, nur {name} sieht sie, und Du kannst sie jederzeit ändern'
   feedbackReasonLabel: Notiz für {name}
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Notiz speichern
@@ -1282,7 +1296,8 @@ en:
   feedbackReasonCancel: Cancel
   feedbackReasonDelete: Delete note
   feedbackReasonDeleted: Your note was deleted.
-  feedbackReasonHint: 'Optional, only {name} sees it'
+  feedbackReasonEdit: Edit note
+  feedbackReasonHint: 'Optional, only {name} sees it, and you can change it at any time'
   feedbackReasonLabel: Note for {name}
   feedbackReasonLength: '{count}/{maximum}'
   feedbackReasonSave: Save note

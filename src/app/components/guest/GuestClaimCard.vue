@@ -6,12 +6,7 @@
     role="region"
   >
     <div class="flex items-start gap-3">
-      <div
-        aria-hidden="true"
-        class="flex size-12 shrink-0 items-center justify-center rounded-large border border-line bg-surface"
-      >
-        <AppIconLogo class="size-8" />
-      </div>
+      <AppIconLogo aria-hidden="true" class="size-12 shrink-0" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <h2 :id="templateIdTitle" class="m-0 text-heading-medium">
           {{ t('title') }}
