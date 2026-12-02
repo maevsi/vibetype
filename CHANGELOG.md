@@ -1,3 +1,9 @@
+## [21.1.4](https://github.com/maevsi/vibetype/compare/21.1.3...21.1.4) (2026-12-02)
+
+### Bug Fixes
+
+* **guest:** match the prompt cards to the reply sheet's rows ([#3034](https://github.com/maevsi/vibetype/issues/3034)) ([e330709](https://github.com/maevsi/vibetype/commit/e330709ba9f3681742abe63ab566f9850ee28e82))
+
 ## [21.1.3](https://github.com/maevsi/vibetype/compare/21.1.2...21.1.3) (2026-12-02)
 
 ### Bug Fixes
