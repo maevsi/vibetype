@@ -1,3 +1,9 @@
+## [21.1.1](https://github.com/maevsi/vibetype/compare/21.1.0...21.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **event:** center the dashboard logo next to its actions ([#3030](https://github.com/maevsi/vibetype/issues/3030)) ([923d981](https://github.com/maevsi/vibetype/commit/923d981821197b51c425d8c3711670f7e815d524))
+
 ## [21.1.0](https://github.com/maevsi/vibetype/compare/21.0.0...21.1.0) (2026-12-02)
 
 ### Features
