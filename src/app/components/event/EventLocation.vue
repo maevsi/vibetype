@@ -47,6 +47,8 @@
 </template>
 
 <script setup lang="ts">
+import { useMounted } from '@vueuse/core'
+
 import type { AddressFields } from '#shared/utils/address'
 
 const { address = undefined, event } = defineProps<{
@@ -71,10 +73,20 @@ const text = computed(() =>
   [address?.name, getAddressText(address)].filter(Boolean).join(', '),
 )
 const { isAndroid, isIos } = usePlatform()
+// mobile browsers open the platform's maps app too, but only once mounted, as
+// a prerendered page can't know the user agent and the hydrated link must match
+// the server's
+const isMounted = useMounted()
+const platform = computed(() => {
+  if (isAndroid) return 'android'
+  if (isIos) return 'ios'
+
+  return isMounted.value ? getBrowserPlatform(navigator) : undefined
+})
 const mapsUrl = computed(() =>
   getMapsUrl({
     location: address?.location,
-    platform: isAndroid ? 'android' : isIos ? 'ios' : undefined,
+    platform: platform.value,
     text: text.value,
   }),
 )

@@ -1,7 +1,7 @@
 /** Builds the link that opens a place in a maps app: Android's `geo:` intent
  * lets the user pick an app, iOS only hands Apple Maps links to its app, and
- * browsers, which mostly lack a `geo:` handler, get OpenStreetMap's web map.
- * Without coordinates, OpenStreetMap searches the text instead. */
+ * desktop browsers, which mostly lack a `geo:` handler, get OpenStreetMap's
+ * web map. Without coordinates, OpenStreetMap searches the text instead. */
 export const getMapsUrl = ({
   location,
   platform,
