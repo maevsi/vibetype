@@ -146,6 +146,7 @@ const queryEventList = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         hasNextPage
@@ -228,6 +229,7 @@ const queryEventSearch = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         hasNextPage

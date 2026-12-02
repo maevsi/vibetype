@@ -337,6 +337,7 @@ const eventQuery = graphql(`
       rowId
       slug
       start
+      timeZone
     }
   }
 `)
@@ -432,6 +433,7 @@ const eventUpcomingQuery = graphql(`
         rowId
         slug
         start
+        timeZone
       }
     }
   }

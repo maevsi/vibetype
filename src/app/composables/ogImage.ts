@@ -15,10 +15,10 @@ export const defineEventOgImage = ({
     >[0]['eventUploadsByEventId']
     name: string
     start?: string | null
+    timeZone: string
   } | null
 }) => {
   const { locale } = useI18n({ useScope: 'global' })
-  const timeZone = useTimeZone()
   const headerImageStorageKey = event
     ? getEventHeaderImageStorageKey(event)
     : undefined
@@ -42,7 +42,7 @@ export const defineEventOgImage = ({
           locale: locale.value,
           location: event.addressByAddressId?.name,
           start: event.start || undefined,
-          timeZone,
+          timeZone: event.timeZone,
           title: event.name,
           username: event.accountByCreatedBy?.username,
         }

@@ -38,6 +38,7 @@ type Event = {
   name: string
   slug: string
   start: string // Date
+  timeZone: string
   visibility: EventVisibility
 }
 
@@ -463,6 +464,7 @@ export const sendEventInvitationMail = async ({
       eventLink: `${siteUrl}${getLocalePrefix(language)}/guest/view/${guestId}`,
       eventName: event.name,
       eventStart: event.start,
+      eventTimeZone: event.timeZone,
       eventVisibility,
       locale: payloadCamelCased.template.language,
       timeZone: timeZone ?? undefined,
