@@ -104,7 +104,8 @@ export const getPwaManifest = ({
       de: deLocaleMessages.nuxtSiteConfig.name,
       en: enLocaleMessages.nuxtSiteConfig.name,
     },
-    prefer_related_applications: false,
+    // users should install the store apps, which wrap the web app with native integrations
+    prefer_related_applications: true,
     protocol_handlers: [
       {
         protocol: 'web+vibetype',
