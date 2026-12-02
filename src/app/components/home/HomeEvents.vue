@@ -1,5 +1,8 @@
 <template>
-  <div class="flex flex-col gap-10">
+  <div
+    v-if="eventsInvited.length || eventsWeek.length"
+    class="flex flex-col gap-10"
+  >
     <section
       v-if="eventsInvited.length"
       :aria-labelledby="templateIdInvitations"

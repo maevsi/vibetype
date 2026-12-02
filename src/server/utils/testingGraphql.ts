@@ -1127,6 +1127,8 @@ export const getTestingGraphqlResult = async ({
                 ...EVENT_LIST_ITEM,
                 accountByCreatedBy: ACCOUNT,
                 addressByAddressId: null,
+                guestCountAccepted: 0,
+                isInPerson: EVENT.isInPerson,
               },
             ],
             __typename: 'EventConnection',

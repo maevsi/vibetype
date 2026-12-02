@@ -11,7 +11,7 @@
         {{ t('description') }}
       </p>
     </div>
-    <div class="grid auto-cols-fr grid-flow-col gap-2">
+    <div class="flex flex-col gap-2">
       <AppButton
         :aria-label="t('create')"
         :to="localePath('event-create')"
