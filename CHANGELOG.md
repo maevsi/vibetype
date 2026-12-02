@@ -1,3 +1,13 @@
+## [21.0.0-beta.1](https://github.com/maevsi/vibetype/compare/20.2.0...21.0.0-beta.1) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **account:** let accounts opt in to being discoverable (#3011)
+
+### Features
+
+* **account:** let accounts opt in to being discoverable ([#3011](https://github.com/maevsi/vibetype/issues/3011)) ([4efa8e7](https://github.com/maevsi/vibetype/commit/4efa8e7a968859612f09a0a118cc30956508fc9e))
+
 ## [20.2.0](https://github.com/maevsi/vibetype/compare/20.1.0...20.2.0) (2026-12-02)
 
 ### Features
