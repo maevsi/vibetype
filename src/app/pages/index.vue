@@ -55,12 +55,15 @@
           </p>
           <AppIconLogoText aria-hidden="true" class="mb-12 h-6.5" />
 
-          <!-- Tagline -->
-          <p class="mb-8 text-center text-body text-fg-2">
-            {{ t('taglinePre') }}
-            <span class="text-link line-through">{{ t('taglineFomo') }}</span>
-            {{ t('taglinePost') }}
-          </p>
+          <AppButton
+            v-if="!isApp"
+            :aria-label="t('more')"
+            class="mb-8"
+            to="https://vibetype.de"
+            variant="tertiary"
+          >
+            {{ t('more') }}
+          </AppButton>
 
           <!-- Buttons -->
           <div class="flex w-full flex-col gap-2">
@@ -111,14 +114,6 @@
 
         <!-- Footer -->
         <div class="mt-6 flex flex-col gap-4">
-          <AppButton
-            v-if="!isApp"
-            :aria-label="t('more')"
-            to="https://vibetype.de"
-            variant="tertiary"
-          >
-            {{ t('more') }}
-          </AppButton>
           <nav
             :aria-label="t('legal')"
             class="flex flex-wrap justify-center gap-x-4 text-caption"
@@ -132,14 +127,13 @@
             <NuxtLinkLocale class="text-link underline" to="docs-legal-privacy">
               {{ t('privacy') }}
             </NuxtLinkLocale>
+            <NuxtLinkLocale
+              class="text-link underline"
+              to="session-edit-privacy"
+            >
+              {{ t('privacySettings') }}
+            </NuxtLinkLocale>
           </nav>
-          <AppButton
-            :aria-label="t('privacySettings')"
-            :to="localePath('session-edit-privacy')"
-            variant="tertiary"
-          >
-            {{ t('privacySettings') }}
-          </AppButton>
         </div>
       </div>
     </LayoutPage>
@@ -268,9 +262,6 @@ de:
   signInApple: Mit Apple anmelden
   signInGoogle: Mit Google anmelden
   signedOut: Erfolgreich abgemeldet
-  taglineFomo: Angst, etwas zu verpassen
-  taglinePost: von jetzt an
-  taglinePre: 'Tritt bei und erlebe keine '
   terms: Nutzungsbedingungen
   unlockConfirm: Zum meinem Profil
   unlockDeny: Nicht jetzt
@@ -291,9 +282,6 @@ en:
   signInApple: Sign in with Apple
   signInGoogle: Sign in with Google
   signedOut: Signed out successfully
-  taglineFomo: fear of missing out
-  taglinePost: from now on
-  taglinePre: 'Join and experience no more '
   terms: Terms of Use
   unlockConfirm: Go to my profile
   unlockDeny: Not now
