@@ -139,51 +139,7 @@
             variant="recommendation"
           />
         </section>
-        <section
-          :aria-labelledby="templateIdPosterHunt"
-          class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
-        >
-          <div class="flex flex-col gap-1 px-2 pt-2">
-            <h2 :id="templateIdPosterHunt" class="text-headline">
-              {{ t('posterHuntTitle') }}
-            </h2>
-            <p class="text-body-small text-fg-2">
-              {{ t('posterHuntDescription') }}
-            </p>
-          </div>
-          <div class="grid auto-cols-fr grid-flow-col gap-2">
-            <AppButton
-              v-if="isCameraAvailable"
-              :aria-label="t('posterHuntPhoto')"
-              class="h-15 flex-col justify-center gap-1 rounded-small p-2 text-caption"
-              size="none"
-              @click="pickFromCamera"
-            >
-              <AppIconCamera />
-              {{ t('posterHuntPhoto') }}
-            </AppButton>
-            <AppButton
-              :aria-label="t('posterHuntImage')"
-              class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
-              size="none"
-              variant="ghost"
-              @click="pickFromLibrary"
-            >
-              <AppIconArrowUpTray />
-              {{ t('posterHuntImage') }}
-            </AppButton>
-            <AppButton
-              :aria-label="t('posterHuntLink')"
-              class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
-              size="none"
-              :to="localePath('event-ingest-url')"
-              variant="ghost"
-            >
-              <AppIconLink />
-              {{ t('posterHuntLink') }}
-            </AppButton>
-          </div>
-        </section>
+        <EventPosterHunt />
         <section
           :aria-labelledby="templateIdFeedback"
           class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
@@ -505,21 +461,11 @@ const { t } = useI18n()
 const title = t('title')
 useHeadDefault({ title })
 
-// poster hunt
-const posterPicked = usePosterPicked()
-const { isCameraAvailable, pickFromCamera, pickFromLibrary } = usePosterPicker(
-  async (file, { isCaptured }) => {
-    posterPicked.value = { file, isCaptured }
-    await navigateTo(localePath('event-ingest-image'))
-  },
-)
-
 // template
 const [DefineUpcoming, ReuseUpcoming] = createReusableTemplate()
 const localePath = useLocalePath()
 const menuTargets = useMenuTargets()
 const templateIdFeedback = useId()
-const templateIdPosterHunt = useId()
 const templateIdPreference = useId()
 const templateIdRecommendation = useId()
 const templateIdTopPick = useId()
@@ -534,11 +480,6 @@ de:
   feedbackTitle: Hilf uns, @.upper:{'globalSiteName'} besser zu machen
   hunt: Plakatjagd
   notifications: Benachrichtigungen
-  posterHuntDescription: Du hast eine Veranstaltung außerhalb von @.upper:{'globalSiteName'} entdeckt? Schick sie uns und sammle Punkte.
-  posterHuntImage: Bild hochladen
-  posterHuntLink: Link angeben
-  posterHuntPhoto: Foto aufnehmen
-  posterHuntTitle: Plakatjagd
   preferenceAction: KI einrichten
   preferenceDescription: Sag uns in einer Minute direkt hier, was Dir gefällt, und Du bekommst Veranstaltungen, die zu Dir passen. Nichts zu installieren.
   preferenceTitle: Stell Deinen Vibe ein
@@ -560,11 +501,6 @@ en:
   feedbackTitle: Help us improve @.upper:{'globalSiteName'}
   hunt: Poster hunt
   notifications: Notifications
-  posterHuntDescription: Spotted an event outside of @.upper:{'globalSiteName'}? Send it to us and earn points.
-  posterHuntImage: Upload image
-  posterHuntLink: Provide link
-  posterHuntPhoto: Take photo
-  posterHuntTitle: Poster hunting
   preferenceAction: Set up AI
   preferenceDescription: Tell us what you like right here in a minute and get events that fit you. Nothing to install.
   preferenceTitle: Set up your vibe

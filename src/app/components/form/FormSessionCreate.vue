@@ -70,6 +70,31 @@
         {{ t('signIn') }}
       </AppButton>
     </form>
+    <!-- Social login (behind feature flag) -->
+    <AppFeature class="w-full" feature="social-login">
+      <div class="flex w-full items-center">
+        <div class="h-0.5 flex-1 rounded-medium bg-line" />
+        <span class="px-4 text-body-small text-fg-2">{{ t('or') }}</span>
+        <div class="h-0.5 flex-1 rounded-medium bg-line" />
+      </div>
+
+      <div class="grid w-full grid-cols-2 gap-3">
+        <button
+          :aria-label="t('signInApple')"
+          class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
+          type="button"
+        >
+          <IFa6BrandsApple class="size-6 text-fg-1" />
+        </button>
+        <button
+          :aria-label="t('signInGoogle')"
+          class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
+          type="button"
+        >
+          <IFa6BrandsGoogle class="size-6" />
+        </button>
+      </div>
+    </AppFeature>
     <p class="text-center text-body text-fg-2">
       {{ t('newToVibetype') }}
       <NuxtLinkLocale
@@ -236,11 +261,14 @@ de:
   error: Es gab ein Problem bei der Anmeldung. Versuche es nochmal oder kontaktiere den Support, wir helfen Dir gerne weiter.
   forgotPassword: Passwort vergessen?
   newToVibetype: Neu bei @.upper:{'globalSiteName'}?
+  or: ODER
   password: Passwort
   passwordInvalid: Ungueltiges Passwort
   passwordRequired: Bitte gib Dein Passwort ein
   register: Neues Konto erstellen
   signIn: Einloggen
+  signInApple: Mit Apple anmelden
+  signInGoogle: Mit Google anmelden
   usernameInvalid: Ungültige E-Mail-Adresse oder Benutzername
   usernameRequired: Bitte gib Deine E-Mail-Adresse oder Deinen Benutzernamen ein
 en:
@@ -248,11 +276,14 @@ en:
   error: There was a problem signing in. Please try again or contact support, we are happy to help.
   forgotPassword: Forgot your password?
   newToVibetype: New to @.upper:{'globalSiteName'}?
+  or: OR
   password: Enter password
   passwordInvalid: Invalid password
   passwordRequired: Please enter your password
   register: Create new account
   signIn: Sign in
+  signInApple: Sign in with Apple
+  signInGoogle: Sign in with Google
   usernameInvalid: Invalid email address or username
   usernameRequired: Please enter your email address or username
 </i18n>
