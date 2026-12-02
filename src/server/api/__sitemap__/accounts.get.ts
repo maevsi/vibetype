@@ -5,7 +5,7 @@ import { graphql } from '~~/gql/generated'
 
 export const accountsSitemapQuery = graphql(`
   query AccountsSitemap($after: Cursor, $first: Int!) {
-    allAccounts(after: $after, first: $first, orderBy: ROW_ID_ASC) {
+    accountSearch(after: $after, first: $first, query: "") {
       nodes {
         username
       }
@@ -22,8 +22,9 @@ const toSitemapUrl = (loc: string): SitemapUrl => ({
   _i18nTransform: true,
 })
 
-// Accounts carry no visibility flag, unlike events - a username is public by
-// design, so every account returned here is fair game for the sitemap.
+// This request carries no token, so it runs signed out, and signed out an
+// empty search returns exactly the accounts that opted in to being
+// discoverable, which are the only ones the sitemap may list.
 const fetchAccountSitemapUrls = async (
   event: H3Event,
 ): Promise<SitemapUrl[]> => {
@@ -40,7 +41,7 @@ const fetchAccountSitemapUrls = async (
     // Postgraphile returns `null` here (not an empty connection) when the
     // requester can't see any rows, e.g. a database with no accounts yet -
     // that's a normal empty state, not a failure.
-    const connection = result.data?.allAccounts
+    const connection = result.data?.accountSearch
 
     for (const node of connection?.nodes ?? []) {
       urls.push(toSitemapUrl(`/account/view/${node.username}`))

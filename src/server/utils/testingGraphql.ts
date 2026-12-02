@@ -405,6 +405,7 @@ export const getTestingGraphqlResult = async ({
             },
             id: ACCOUNT.id,
             imprintUrl: null,
+            isDiscoverable: false,
             profilePictureByAccountId: null,
             rowId: ACCOUNT.rowId,
             __typename: 'Account',
@@ -454,6 +455,7 @@ export const getTestingGraphqlResult = async ({
             ...ACCOUNT,
             description: TESTING_ACCOUNT_DESCRIPTION,
             imprintUrl: null,
+            isDiscoverable: false,
             profilePictureByAccountId: null,
           },
           allContacts: {
@@ -1204,6 +1206,7 @@ export const getTestingGraphqlResult = async ({
               description: z.string().nullish(),
               displayName: z.string().nullish(),
               imprintUrl: z.string().nullish(),
+              isDiscoverable: z.boolean().nullish(),
             }),
           }),
         })
@@ -1223,6 +1226,7 @@ export const getTestingGraphqlResult = async ({
                   : ACCOUNT.displayName,
               id: ACCOUNT.id,
               imprintUrl: input.accountPatch.imprintUrl ?? null,
+              isDiscoverable: input.accountPatch.isDiscoverable ?? false,
               rowId: ACCOUNT.rowId,
               __typename: 'Account',
             },

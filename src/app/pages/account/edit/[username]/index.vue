@@ -115,6 +115,23 @@
               :errors="[{ message: t('imprintInvalid') }]"
             />
           </Field>
+          <div
+            class="flex items-start gap-4 rounded-medium bg-surface-raised p-4"
+          >
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <label class="text-body font-semibold" :for="templateIdSwitch">
+                {{ t('discoverableTitle') }}
+              </label>
+              <p :id="templateIdDescription" class="text-caption text-fg-2">
+                {{ t('discoverableDescription') }}
+              </p>
+            </div>
+            <Switch
+              :id="templateIdSwitch"
+              v-model="isDiscoverable"
+              :aria-describedby="templateIdDescription"
+            />
+          </div>
           <AppButton
             :aria-label="t('save')"
             :disabled="!isDirty || isImprintUrlInvalid"
@@ -188,6 +205,7 @@ const query = useApiQuery({
         displayName
         id
         imprintUrl
+        isDiscoverable
         profilePictureByAccountId {
           id
           rowId
@@ -240,6 +258,7 @@ const updateAccountByRowIdMutation = useMutation(
           displayName
           id
           imprintUrl
+          isDiscoverable
           rowId
         }
       }
@@ -256,11 +275,13 @@ const contactNameSuggestion = computed(() => {
 const displayName = ref(account.value?.displayName?.trim() ?? '')
 const description = ref(account.value?.description?.trim() ?? '')
 const imprintUrl = ref(account.value?.imprintUrl?.trim() ?? '')
+const isDiscoverable = ref(account.value?.isDiscoverable ?? false)
 const isDirty = computed(
   () =>
     displayName.value.trim() !== (account.value?.displayName?.trim() ?? '') ||
     description.value.trim() !== (account.value?.description?.trim() ?? '') ||
-    imprintUrl.value.trim() !== (account.value?.imprintUrl?.trim() ?? ''),
+    imprintUrl.value.trim() !== (account.value?.imprintUrl?.trim() ?? '') ||
+    isDiscoverable.value !== (account.value?.isDiscoverable ?? false),
 )
 const isImprintUrlInvalid = computed(
   () =>
@@ -282,6 +303,7 @@ const save = async () => {
           displayName: displayName.value.trim() || null,
           // the database rejects an empty string, so clearing the field stores no imprint
           imprintUrl: imprintUrl.value.trim() || null,
+          isDiscoverable: isDiscoverable.value,
         },
       },
     }),
@@ -298,6 +320,8 @@ const openDeleteDrawer = () => {
 
 // template
 const localePath = useLocalePath()
+const templateIdDescription = useId()
+const templateIdSwitch = useId()
 </script>
 
 <i18n lang="yaml">
@@ -308,6 +332,8 @@ de:
   displayName: Anzeigename
   displayNamePlaceholder: Wie sollen andere dich nennen?
   displayNameUseContact: „{name}“ verwenden
+  discoverableDescription: Lässt Besuchende ohne Anmeldung Dein Profil in der Personensuche finden und Suchmaschinen es aufführen. Angemeldete finden Dich immer über Deinen Nutzernamen.
+  discoverableTitle: Ohne Anmeldung auffindbar
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorUpdate: Beim Speichern des Profils ist ein Problem aufgetreten
   imprint: Impressum
@@ -327,6 +353,8 @@ en:
   displayName: Display name
   displayNamePlaceholder: What should others call you?
   displayNameUseContact: Use “{name}”
+  discoverableDescription: Lets signed-out visitors find your profile in the people search and search engines list it. Signed-in people can always find you by your username.
+  discoverableTitle: Findable without signing in
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorUpdate: There was a problem saving the profile
   imprint: Imprint

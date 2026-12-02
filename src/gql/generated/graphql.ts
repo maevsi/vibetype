@@ -68,6 +68,8 @@ export type AccountPatch = {
   readonly displayName?: string | null | undefined
   /** The account's imprint URL. Must start with "https://" and not exceed 2,000 characters. */
   readonly imprintUrl?: string | null | undefined
+  /** Whether signed-out visitors and search engines may find the account, through account search and the sitemap. Signed-in accounts find every account they are not blocked from regardless. Opening the account by its username works either way. */
+  readonly isDiscoverable?: boolean | null | undefined
 }
 
 /** All input for the `accountRegistration` mutation. */
@@ -2446,6 +2448,7 @@ export type AccountEditQuery = {
     readonly displayName: string | null
     readonly id: string
     readonly imprintUrl: string | null
+    readonly isDiscoverable: boolean
     readonly rowId: string
     readonly username: string
     readonly profilePictureByAccountId: {
@@ -2478,6 +2481,7 @@ export type UpdateAccountByRowIdMutation = {
       readonly displayName: string | null
       readonly id: string
       readonly imprintUrl: string | null
+      readonly isDiscoverable: boolean
       readonly rowId: string
     } | null
   } | null
@@ -2550,6 +2554,7 @@ export type AccountQuery = {
   readonly accountByUsername: {
     readonly description: string | null
     readonly displayName: string | null
+    readonly isDiscoverable: boolean
     readonly id: string
     readonly imprintUrl: string | null
     readonly rowId: string
@@ -3614,7 +3619,7 @@ export type AccountsSitemapQueryVariables = Exact<{
 }>
 
 export type AccountsSitemapQuery = {
-  readonly allAccounts: {
+  readonly accountSearch: {
     readonly nodes: ReadonlyArray<{ readonly username: string }>
     readonly pageInfo: {
       readonly endCursor: string | null
@@ -11869,6 +11874,10 @@ export const AccountEditDocument = {
                 { kind: 'Field', name: { kind: 'Name', value: 'imprintUrl' } },
                 {
                   kind: 'Field',
+                  name: { kind: 'Name', value: 'isDiscoverable' },
+                },
+                {
+                  kind: 'Field',
                   name: { kind: 'Name', value: 'profilePictureByAccountId' },
                   selectionSet: {
                     kind: 'SelectionSet',
@@ -12028,6 +12037,10 @@ export const UpdateAccountByRowIdDocument = {
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'imprintUrl' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'isDiscoverable' },
                       },
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                     ],
@@ -12401,6 +12414,10 @@ export const AccountDocument = {
                 },
                 { kind: 'Field', name: { kind: 'Name', value: 'description' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'isDiscoverable' },
+                },
                 {
                   kind: 'Field',
                   name: { kind: 'Name', value: 'profilePictureByAccountId' },
@@ -18206,7 +18223,7 @@ export const AccountsSitemapDocument = {
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'allAccounts' },
+            name: { kind: 'Name', value: 'accountSearch' },
             arguments: [
               {
                 kind: 'Argument',
@@ -18226,8 +18243,8 @@ export const AccountsSitemapDocument = {
               },
               {
                 kind: 'Argument',
-                name: { kind: 'Name', value: 'orderBy' },
-                value: { kind: 'EnumValue', value: 'ROW_ID_ASC' },
+                name: { kind: 'Name', value: 'query' },
+                value: { kind: 'StringValue', value: '', block: false },
               },
             ],
             selectionSet: {
