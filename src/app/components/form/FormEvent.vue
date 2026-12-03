@@ -3,7 +3,7 @@
     <form novalidate @submit.prevent="submit">
       <div class="flex flex-col gap-4">
         <Field>
-          <AppFieldLabel is-optional>{{ t('headerImage') }}</AppFieldLabel>
+          <FieldLabel>{{ t('headerImage') }}</FieldLabel>
           <FieldContent>
             <div
               class="flex items-center justify-between gap-4 rounded-medium bg-surface-raised p-3"
@@ -89,7 +89,7 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="description">
           <Field>
-            <AppFieldLabel is-optional>{{ t('description') }}</AppFieldLabel>
+            <FieldLabel>{{ t('description') }}</FieldLabel>
             <FieldContent>
               <client-only>
                 <AppTipTap
@@ -389,9 +389,9 @@
               name="locationName"
             >
               <Field>
-                <AppFieldLabel for="input-location-name" is-optional>{{
+                <FieldLabel for="input-location-name">{{
                   t('location')
-                }}</AppFieldLabel>
+                }}</FieldLabel>
                 <FieldContent>
                   <div class="flex gap-2">
                     <Input
@@ -497,9 +497,9 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="invitationText">
           <Field>
-            <AppFieldLabel for="input-invitation-text" is-optional>{{
+            <FieldLabel for="input-invitation-text">{{
               t('invitationText')
-            }}</AppFieldLabel>
+            }}</FieldLabel>
             <FieldContent>
               <Select
                 v-if="invitationTextsPrevious.length"
@@ -701,7 +701,7 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="categoryIds">
           <Field>
-            <AppFieldLabel is-optional>{{ t('categories') }}</AppFieldLabel>
+            <FieldLabel>{{ t('categories') }}</FieldLabel>
             <FieldContent>
               <FormEventCategorySelect
                 :model-value="field.state.value"
@@ -712,7 +712,7 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="formatIds">
           <Field>
-            <AppFieldLabel is-optional>{{ t('formats') }}</AppFieldLabel>
+            <FieldLabel>{{ t('formats') }}</FieldLabel>
             <FieldContent>
               <FormEventFormatSelect
                 :model-value="field.state.value"
@@ -750,9 +750,9 @@
               name="guestCountMaximum"
             >
               <Field>
-                <AppFieldLabel for="input-invitee-count-maximum" is-optional>{{
+                <FieldLabel for="input-invitee-count-maximum">{{
                   t('maximumInviteeCount')
-                }}</AppFieldLabel>
+                }}</FieldLabel>
                 <FieldContent>
                   <Input
                     id="input-invitee-count-maximum"

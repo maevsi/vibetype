@@ -55,7 +55,7 @@ Detail and rationale live in [CONTRIBUTING.md](CONTRIBUTING.md): read the named 
 - generic components without domain logic: `src/app/components/app/`, `App` prefix; migrate one that lives elsewhere instead of extending it in place
 - domain components stay in their domain folder and compose `App` components
 - write `App` components like the shadcn-vue ones in `src/app/components/scn/`: CONTRIBUTING.md, "Components"
-- form fields: required ones unmarked, optional ones marked, rare ones revealed, defaults under "More options": CONTRIBUTING.md, "Forms"
+- form fields: no required or optional markers, rare ones revealed, defaults under "More options": CONTRIBUTING.md, "Forms"
 - apply the type scale utilities from `src/app/assets/css/vibetype.css` on the element itself, no wrapper component
 - add or update `scn/` components with the shadcn-vue CLI, as Nuxt registers each name their `index.ts` exports
 

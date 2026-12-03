@@ -11,7 +11,6 @@
   "globalLoading": "Lade...",
   "globalModerationNotice": "Auf @.upper:{'globalSiteName'} sollen sich alle willkommen fühlen. Deshalb prüft ein externer KI-Dienst Deinen Text, bevor er veröffentlicht wird.",
   "globalMoreOptions": "Weitere Optionen",
-  "globalOptional": "Optional",
   "globalPlaceholderAddress": "Veranstaltungsstraße 1,\n12345 Gaststadt",
   "globalPlaceholderFirstName": "Vorname",
   "globalPlaceholderLastName": "Nachname",

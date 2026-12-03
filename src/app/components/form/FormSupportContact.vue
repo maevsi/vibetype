@@ -26,9 +26,9 @@
       </form.Field>
       <form.Field v-slot="{ field }" name="userName">
         <Field :data-invalid="isFieldInvalid(field)">
-          <AppFieldLabel :for="field.name" is-optional>
+          <FieldLabel :for="field.name">
             {{ t('userName') }}
-          </AppFieldLabel>
+          </FieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
