@@ -1,3 +1,9 @@
+## [21.3.0](https://github.com/maevsi/vibetype/compare/21.2.2...21.3.0) (2026-12-03)
+
+### Features
+
+* **form:** unify required and optional fields ([#3045](https://github.com/maevsi/vibetype/issues/3045)) ([5aa1af0](https://github.com/maevsi/vibetype/commit/5aa1af0cb0749b0f1e31c64fb8c2e331ebc3c158))
+
 ## [21.2.2](https://github.com/maevsi/vibetype/compare/21.2.1...21.2.2) (2026-12-03)
 
 ### Bug Fixes
