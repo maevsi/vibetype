@@ -791,6 +791,19 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
+    case 'CreateContact':
+      return {
+        data: {
+          createContact: {
+            contact: {
+              id: CONTACT.id,
+              rowId: CONTACT.rowId,
+              __typename: 'Contact',
+            },
+            __typename: 'CreateContactPayload',
+          },
+        },
+      }
     case 'ContactByRowId':
       return {
         data: {
