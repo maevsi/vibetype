@@ -1,3 +1,9 @@
+## [21.2.2](https://github.com/maevsi/vibetype/compare/21.2.1...21.2.2) (2026-12-03)
+
+### Bug Fixes
+
+* **deps:** update comark to v0.10.0 ([#3046](https://github.com/maevsi/vibetype/issues/3046)) ([496cfe7](https://github.com/maevsi/vibetype/commit/496cfe7db06f427b994388441c69cdf873538937))
+
 ## [21.2.1](https://github.com/maevsi/vibetype/compare/21.2.0...21.2.1) (2026-12-03)
 
 ### Bug Fixes
