@@ -329,7 +329,7 @@ de:
   fallbackWeb: App holen
   invitationsAwaitingReply: Eine Einladung wartet auf Deine Antwort | {count} Einladungen warten auf Deine Antwort
   invitationsKeepAction: Konto erstellen
-  invitationsKeepDescription: Sie sind bisher nur auf diesem Gerät gespeichert. Mit einem Konto hast Du sie überall dabei.
+  invitationsKeepDescription: Sie sind vorerst nur auf diesem Gerät gespeichert. Mit einem Konto siehst Du sie auf all Deinen Geräten.
   invitationsKeepTitle: Behalte Deine Einladungen
   invitationsTitle: Deine Einladungen
   picksActionApp: Konto erstellen
@@ -343,7 +343,7 @@ en:
   fallbackWeb: Get the app
   invitationsAwaitingReply: 1 invitation awaits your reply | {count} invitations await your reply
   invitationsKeepAction: Create account
-  invitationsKeepDescription: So far they are only saved on this device. With an account, they go wherever you go.
+  invitationsKeepDescription: They're only saved on this device for now. Create an account to see them on all your devices.
   invitationsKeepTitle: Keep your invitations
   invitationsTitle: Your invitations
   picksActionApp: Create account
