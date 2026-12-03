@@ -123,7 +123,7 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <i18n-t keypath="userConsentProcessing">
+              <i18n-t keypath="userConsentProcessing" tag="span">
                 <template #contactForm>
                   <AppLink is-underlined :to="localePath('support-contact')">
                     {{ t('userConsentProcessingContactForm') }}

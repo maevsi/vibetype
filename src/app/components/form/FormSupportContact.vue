@@ -81,7 +81,7 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <i18n-t keypath="userConsent">
+              <i18n-t keypath="userConsent" tag="span">
                 <template #privacyPolicy>
                   <AppLink is-underlined :to="localePath('docs-legal-privacy')">
                     {{ t('userConsentPrivacyPolicy') }}

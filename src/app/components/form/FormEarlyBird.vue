@@ -65,7 +65,7 @@
             />
           </FieldContent>
           <FieldLabel :for="field.name">
-            <i18n-t keypath="userConsent">
+            <i18n-t keypath="userConsent" tag="span">
               <template #contactForm>
                 <AppLink is-underlined :to="localePath('support-contact')">
                   {{ t('userConsentContactForm') }}
