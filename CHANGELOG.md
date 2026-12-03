@@ -1,3 +1,10 @@
+## [21.1.6](https://github.com/maevsi/vibetype/compare/21.1.5...21.1.6) (2026-12-03)
+
+### Bug Fixes
+
+* **layout:** give the start page's legal links room to tap ([#3040](https://github.com/maevsi/vibetype/issues/3040)) ([08750e4](https://github.com/maevsi/vibetype/commit/08750e496e80fa18dd03231c0543883eafa59ed5))
+* **preference:** hide the setup prompt once preferences are saved ([#3038](https://github.com/maevsi/vibetype/issues/3038)) ([e236e0f](https://github.com/maevsi/vibetype/commit/e236e0f772080c2ed458ae72cf95bb7343212893))
+
 ## [21.1.5](https://github.com/maevsi/vibetype/compare/21.1.4...21.1.5) (2026-12-03)
 
 ### Bug Fixes
