@@ -256,12 +256,12 @@ de:
   userConsentProcessingContactForm: Kontaktformular
   userConsentProcessingPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
-  userEmailAddressAdd: E-Mail-Adresse hinzufügen
+  userEmailAddressAdd: Deine E-Mail-Adresse hinzufügen
   userEmailAddressDescription: Damit wir Dir antworten können.
-  userEmailAddressRemove: E-Mail-Adresse entfernen
+  userEmailAddressRemove: Deine E-Mail-Adresse entfernen
   userName: Name
-  userNameAdd: Name hinzufügen
-  userNameRemove: Name entfernen
+  userNameAdd: Deinen Namen hinzufügen
+  userNameRemove: Deinen Namen entfernen
 en:
   itemDescription: Explanation of why the content is illegal
   itemUrl: Exact location of the content (URL)
@@ -270,10 +270,10 @@ en:
   userConsentProcessingContactForm: contact form
   userConsentProcessingPrivacyPolicy: privacy policy
   userEmailAddress: Email address
-  userEmailAddressAdd: Add email address
+  userEmailAddressAdd: Add your email address
   userEmailAddressDescription: So we can reply to you.
-  userEmailAddressRemove: Remove email address
+  userEmailAddressRemove: Remove your email address
   userName: Name
-  userNameAdd: Add name
-  userNameRemove: Remove name
+  userNameAdd: Add your name
+  userNameRemove: Remove your name
 </i18n>

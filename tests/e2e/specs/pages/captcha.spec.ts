@@ -22,7 +22,7 @@ const fillSupportForm = async (page: Page) => {
 
   // only the contact form requires the email address, the others reveal it on request
   const emailAddressAdd = page.getByRole('button', {
-    name: 'Add email address',
+    name: 'Add your email address',
   })
   if (await emailAddressAdd.count()) await emailAddressAdd.click()
   await page.locator('input[name="userEmailAddress"]').fill('test@example.com')

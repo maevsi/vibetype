@@ -188,14 +188,14 @@ de:
   userConsentPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
   userName: Name
-  userNameAdd: Name hinzufügen
-  userNameRemove: Name entfernen
+  userNameAdd: Deinen Namen hinzufügen
+  userNameRemove: Deinen Namen entfernen
 en:
   itemDescription: Message
   userConsent: I agree that @.upper:{'globalSiteName'} uses the details I enter here to answer my request, as described in the {privacyPolicy}. I can withdraw this consent anytime via this form.
   userConsentPrivacyPolicy: privacy policy
   userEmailAddress: Email address
   userName: Name
-  userNameAdd: Add name
-  userNameRemove: Remove name
+  userNameAdd: Add your name
+  userNameRemove: Remove your name
 </i18n>
