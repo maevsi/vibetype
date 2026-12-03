@@ -7,9 +7,13 @@
             <AppInput
               :aria-invalid="!!usernameValidation.error.value"
               :aria-label="t('emailAddressOrUsername')"
+              autocapitalize="none"
               autocomplete="username"
+              autocorrect="off"
+              inputmode="email"
               :model-value="field.state.value"
               :placeholder="t('emailAddressOrUsername')"
+              :spellcheck="false"
               type="text"
               @blur="handleUsernameBlur(field)"
               @update:model-value="handleUsernameInput(field, $event)"
@@ -31,6 +35,7 @@
         <Field>
           <FieldContent>
             <AppInputPassword
+              ref="passwordInput"
               :aria-invalid="!!passwordValidation.error.value"
               :aria-label="t('password')"
               autocomplete="current-password"
@@ -61,6 +66,9 @@
         </NuxtLinkLocale>
       </div>
       <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
+      <p v-if="signInError" class="text-caption text-error" role="alert">
+        {{ signInError }}
+      </p>
       <AppButton
         :aria-label="t('signIn')"
         class="w-full"
@@ -109,6 +117,7 @@
 
 <script setup lang="ts">
 import { useForm } from '@tanstack/vue-form'
+import { FetchError } from 'ofetch'
 import { z } from 'zod'
 
 const emit = defineEmits<{
@@ -122,6 +131,8 @@ const route = useRoute()
 const modelError = defineModel<Error>('error')
 
 const captchaIsUsed = ref<boolean>()
+const passwordInput = useTemplateRef('passwordInput')
+const signInError = ref<string>()
 
 // manual validation
 const schemaUsername = z.union([
@@ -164,6 +175,7 @@ const handleUsernameInput = async (
   value: string,
 ) => {
   field.handleChange(value)
+  signInError.value = undefined
   await usernameValidation.handleInput(value)
 }
 
@@ -180,6 +192,7 @@ const handlePasswordInput = async (
   value: string,
 ) => {
   field.handleChange(value)
+  signInError.value = undefined
   await passwordValidation.handleInput(value)
 }
 
@@ -207,6 +220,7 @@ const form = useForm({
   onSubmit: async ({ value }) => {
     try {
       loading.value = true
+      signInError.value = undefined
       const { jwtPayload } = await $csrfFetch('/api/model/jwt', {
         body: {
           password: value.password,
@@ -226,6 +240,34 @@ const form = useForm({
       await $urqlReset()
       emit('signed-in', value.username)
     } catch (error) {
+      if (error instanceof FetchError) {
+        if (error.statusCode === 401) {
+          signInError.value = t('errorCredentials')
+          form.setFieldValue('password', '')
+          await nextTick()
+          passwordInput.value?.$el.querySelector('input')?.focus()
+          return
+        }
+
+        // nitro nests the data of the server's app error below the response body's own `data`
+        const errcode = error.data?.data?.errcode
+
+        if (error.statusCode === 403 && errcode === 'VTAEV') {
+          signInError.value = t('errorEmailUnverified')
+          return
+        }
+
+        if (error.statusCode === 422 && errcode === 'captcha') {
+          signInError.value = t('errorCaptcha')
+          return
+        }
+
+        if (!error.response) {
+          signInError.value = t('errorUnreachable')
+          return
+        }
+      }
+
       alertError({
         ...(error instanceof Error ? { error } : {}),
         messageI18n: t('error'),
@@ -260,6 +302,10 @@ const handleSubmit = async () => {
 de:
   emailAddressOrUsername: E-Mail-Adresse oder Benutzername
   error: Es gab ein Problem bei der Anmeldung. Versuche es nochmal oder kontaktiere den Support, wir helfen Dir gerne weiter.
+  errorCaptcha: Die Sicherheitsprüfung ist fehlgeschlagen. Versuche es nochmal.
+  errorCredentials: E-Mail-Adresse, Benutzername oder Passwort stimmen nicht.
+  errorEmailUnverified: Bitte bestätige zuerst Deine E-Mail-Adresse. Nutze dazu den Link aus der E-Mail, die wir Dir nach der Registrierung geschickt haben.
+  errorUnreachable: "@.upper:{'globalSiteName'} ist nicht erreichbar. Prüfe Deine Verbindung und versuche es nochmal."
   forgotPassword: Passwort vergessen?
   newToVibetype: Neu bei @.upper:{'globalSiteName'}?
   or: ODER
@@ -275,6 +321,10 @@ de:
 en:
   emailAddressOrUsername: Email or username
   error: There was a problem signing in. Please try again or contact support, we are happy to help.
+  errorCaptcha: The security check failed. Please try again.
+  errorCredentials: Your email address, username or password is wrong.
+  errorEmailUnverified: Please confirm your email address first. Use the link in the email we sent you after signing up.
+  errorUnreachable: "@.upper:{'globalSiteName'} could not be reached. Check your connection and try again."
   forgotPassword: Forgot your password?
   newToVibetype: New to @.upper:{'globalSiteName'}?
   or: OR
