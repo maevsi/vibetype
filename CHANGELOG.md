@@ -1,3 +1,9 @@
+## [21.3.2](https://github.com/maevsi/vibetype/compare/21.3.1...21.3.2) (2026-12-03)
+
+### Bug Fixes
+
+* **session:** tell wrong credentials apart from failures on sign-in ([#3050](https://github.com/maevsi/vibetype/issues/3050)) ([3b78085](https://github.com/maevsi/vibetype/commit/3b78085e309aa308d33f4f1474abaf9be0b6b107))
+
 ## [21.3.1](https://github.com/maevsi/vibetype/compare/21.3.0...21.3.1) (2026-12-03)
 
 ### Bug Fixes
