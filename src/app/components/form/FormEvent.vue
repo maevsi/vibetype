@@ -3,7 +3,7 @@
     <form novalidate @submit.prevent="submit">
       <div class="flex flex-col gap-4">
         <Field>
-          <FieldLabel>{{ t('headerImage') }}</FieldLabel>
+          <AppFieldLabel is-optional>{{ t('headerImage') }}</AppFieldLabel>
           <FieldContent>
             <div
               class="flex items-center justify-between gap-4 rounded-medium bg-surface-raised p-3"
@@ -60,6 +60,7 @@
                 :aria-invalid="isFieldInvalid(nameField)"
                 :model-value="nameField.state.value"
                 :placeholder="t('namePlaceholder')"
+                required
                 type="text"
                 @blur="nameField.handleBlur"
                 @input="
@@ -88,7 +89,7 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="description">
           <Field>
-            <FieldLabel>{{ t('description') }}</FieldLabel>
+            <AppFieldLabel is-optional>{{ t('description') }}</AppFieldLabel>
             <FieldContent>
               <client-only>
                 <AppTipTap
@@ -171,86 +172,89 @@
           </Field>
         </form.Field>
         <form.Field v-slot="{ field }" name="end">
-          <Field v-if="field.state.value" class="flex flex-col">
-            <FieldLabel for="button-end">{{ t('end') }}</FieldLabel>
-            <FieldContent class="flex-row gap-2">
-              <Popover>
-                <PopoverTrigger as-child>
-                  <Button
-                    id="button-end"
-                    :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
-                    variant="outline"
-                  >
-                    {{ dateTimeFormatter(field.state.value) }}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent class="w-auto p-0">
-                  <div
-                    class="flex max-h-(--reka-popover-content-available-height) flex-col items-center gap-3 overflow-y-auto p-3"
-                  >
-                    <AppCalendar
-                      :min-value="
-                        isoToCalendarDate(form.getFieldValue('start'))
-                      "
-                      :model-value="isoToCalendarDate(field.state.value)"
-                      :placeholder="
-                        isoToCalendarDate(form.getFieldValue('start'))
-                      "
-                      :week-starts-on="1"
-                      @update:model-value="
-                        (date) => applyDateSelection(field, date)
-                      "
-                    />
-                    <AppTimeField
-                      :locale
-                      :min-value="
-                        isoToCalendarDateTime(form.getFieldValue('start'))
-                      "
-                      :model-value="isoToCalendarDateTime(field.state.value)"
-                      :placeholder="
-                        isoToCalendarDateTime(field.state.value) ??
-                        getDateTimeDefault(field.name)
-                      "
-                      :step="{ minute: 5 }"
-                      @update:model-value="
-                        (time) => applyTimeSelection(field, time)
-                      "
-                    />
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <Button
-                :aria-label="t('endClear')"
-                size="icon"
-                type="button"
-                variant="ghost"
-                @click="removeDateTime(field, 'button-end-add')"
-              >
-                <AppIconClose />
-              </Button>
-            </FieldContent>
-            <FieldError
-              v-if="isFieldInvalid(field)"
-              :errors="field.state.meta.errors"
-            />
-          </Field>
-          <AppButton
-            v-else
-            id="button-end-add"
-            :aria-label="t('endAdd')"
-            class="self-start"
-            size="none"
-            variant="tertiary"
-            @click="addDateTime(field, 'button-end')"
+          <AppFieldReveal
+            focus-id="button-end"
+            :is-filled="!!field.state.value"
+            :label="t('endAdd')"
+            @add="setDateTimeDefault(field)"
+            @remove="field.handleChange('')"
           >
-            {{ t('endAdd') }}
-            <template #prefix>
-              <AppIconAdd />
+            <template #default="{ remove }">
+              <Field class="flex flex-col">
+                <FieldLabel for="button-end">{{ t('end') }}</FieldLabel>
+                <FieldContent class="flex-row gap-2">
+                  <Popover>
+                    <PopoverTrigger as-child>
+                      <Button
+                        id="button-end"
+                        :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
+                        variant="outline"
+                      >
+                        {{ dateTimeFormatter(field.state.value) }}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent class="w-auto p-0">
+                      <div
+                        class="flex max-h-(--reka-popover-content-available-height) flex-col items-center gap-3 overflow-y-auto p-3"
+                      >
+                        <AppCalendar
+                          :min-value="
+                            isoToCalendarDate(form.getFieldValue('start'))
+                          "
+                          :model-value="isoToCalendarDate(field.state.value)"
+                          :placeholder="
+                            isoToCalendarDate(form.getFieldValue('start'))
+                          "
+                          :week-starts-on="1"
+                          @update:model-value="
+                            (date) => applyDateSelection(field, date)
+                          "
+                        />
+                        <AppTimeField
+                          :locale
+                          :min-value="
+                            isoToCalendarDateTime(form.getFieldValue('start'))
+                          "
+                          :model-value="
+                            isoToCalendarDateTime(field.state.value)
+                          "
+                          :placeholder="
+                            isoToCalendarDateTime(field.state.value) ??
+                            getDateTimeDefault(field.name)
+                          "
+                          :step="{ minute: 5 }"
+                          @update:model-value="
+                            (time) => applyTimeSelection(field, time)
+                          "
+                        />
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  <AppFieldRemove :label="t('endClear')" @click="remove" />
+                </FieldContent>
+                <FieldError
+                  v-if="isFieldInvalid(field)"
+                  :errors="field.state.meta.errors"
+                />
+              </Field>
             </template>
-          </AppButton>
+          </AppFieldReveal>
         </form.Field>
         <form.Field v-slot="{ field }" name="timeZone">
-          <Field>
+          <!-- the device's zone is right for nearly every event, so the select only takes space once someone asks to change it -->
+          <p v-if="!isTimeZoneShown" class="text-body-small text-fg-2">
+            {{ t('timeZoneDescription', { timeZone: field.state.value }) }}
+            <AppButton
+              :aria-label="t('timeZoneChange')"
+              class="inline"
+              size="none"
+              variant="tertiary"
+              @click="showTimeZone"
+            >
+              {{ t('timeZoneChange') }}
+            </AppButton>
+          </p>
+          <Field v-else>
             <FieldLabel for="input-time-zone">{{ t('timeZone') }}</FieldLabel>
             <FieldContent>
               <Select
@@ -280,86 +284,81 @@
           </Field>
         </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
-          <Field v-if="field.state.value" class="flex flex-col">
-            <FieldLabel for="button-feedbackDeadline">{{
-              t('feedbackDeadline')
-            }}</FieldLabel>
-            <FieldContent class="flex-row gap-2">
-              <Popover>
-                <PopoverTrigger as-child>
-                  <Button
-                    id="button-feedbackDeadline"
-                    :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
-                    variant="outline"
-                  >
-                    {{ dateTimeFormatter(field.state.value) }}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent class="w-auto p-0">
-                  <div
-                    class="flex max-h-(--reka-popover-content-available-height) flex-col items-center gap-3 overflow-y-auto p-3"
-                  >
-                    <AppCalendar
-                      :max-value="
-                        isoToCalendarDate(form.getFieldValue('start'))
-                      "
-                      :model-value="isoToCalendarDate(field.state.value)"
-                      :placeholder="
-                        isoToCalendarDate(form.getFieldValue('start'))
-                      "
-                      :week-starts-on="1"
-                      @update:model-value="
-                        (date) => applyDateSelection(field, date)
-                      "
-                    />
-                    <AppTimeField
-                      :locale
-                      :max-value="
-                        isoToCalendarDateTime(form.getFieldValue('start'))
-                      "
-                      :model-value="isoToCalendarDateTime(field.state.value)"
-                      :placeholder="
-                        isoToCalendarDateTime(field.state.value) ??
-                        getDateTimeDefault(field.name)
-                      "
-                      :step="{ minute: 5 }"
-                      @update:model-value="
-                        (time) => applyTimeSelection(field, time)
-                      "
-                    />
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <Button
-                :aria-label="t('feedbackDeadlineClear')"
-                size="icon"
-                type="button"
-                variant="ghost"
-                @click="removeDateTime(field, 'button-feedbackDeadline-add')"
-              >
-                <AppIconClose />
-              </Button>
-            </FieldContent>
-            <FieldError
-              v-if="isFieldInvalid(field)"
-              :errors="field.state.meta.errors"
-            />
-            <FieldDescription>{{ t('feedbackDeadlineHint') }}</FieldDescription>
-          </Field>
-          <AppButton
-            v-else
-            id="button-feedbackDeadline-add"
-            :aria-label="t('feedbackDeadlineAdd')"
-            class="self-start"
-            size="none"
-            variant="tertiary"
-            @click="addDateTime(field, 'button-feedbackDeadline')"
+          <AppFieldReveal
+            focus-id="button-feedbackDeadline"
+            :is-filled="!!field.state.value"
+            :label="t('feedbackDeadlineAdd')"
+            @add="setDateTimeDefault(field)"
+            @remove="field.handleChange('')"
           >
-            {{ t('feedbackDeadlineAdd') }}
-            <template #prefix>
-              <AppIconAdd />
+            <template #default="{ remove }">
+              <Field class="flex flex-col">
+                <FieldLabel for="button-feedbackDeadline">{{
+                  t('feedbackDeadline')
+                }}</FieldLabel>
+                <FieldContent class="flex-row gap-2">
+                  <Popover>
+                    <PopoverTrigger as-child>
+                      <Button
+                        id="button-feedbackDeadline"
+                        :class="cn(INPUT_LIKE_CLASS, 'min-w-0 flex-1')"
+                        variant="outline"
+                      >
+                        {{ dateTimeFormatter(field.state.value) }}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent class="w-auto p-0">
+                      <div
+                        class="flex max-h-(--reka-popover-content-available-height) flex-col items-center gap-3 overflow-y-auto p-3"
+                      >
+                        <AppCalendar
+                          :max-value="
+                            isoToCalendarDate(form.getFieldValue('start'))
+                          "
+                          :model-value="isoToCalendarDate(field.state.value)"
+                          :placeholder="
+                            isoToCalendarDate(form.getFieldValue('start'))
+                          "
+                          :week-starts-on="1"
+                          @update:model-value="
+                            (date) => applyDateSelection(field, date)
+                          "
+                        />
+                        <AppTimeField
+                          :locale
+                          :max-value="
+                            isoToCalendarDateTime(form.getFieldValue('start'))
+                          "
+                          :model-value="
+                            isoToCalendarDateTime(field.state.value)
+                          "
+                          :placeholder="
+                            isoToCalendarDateTime(field.state.value) ??
+                            getDateTimeDefault(field.name)
+                          "
+                          :step="{ minute: 5 }"
+                          @update:model-value="
+                            (time) => applyTimeSelection(field, time)
+                          "
+                        />
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  <AppFieldRemove
+                    :label="t('feedbackDeadlineClear')"
+                    @click="remove"
+                  />
+                </FieldContent>
+                <FieldError
+                  v-if="isFieldInvalid(field)"
+                  :errors="field.state.meta.errors"
+                />
+                <FieldDescription>{{
+                  t('feedbackDeadlineHint')
+                }}</FieldDescription>
+              </Field>
             </template>
-          </AppButton>
+          </AppFieldReveal>
         </form.Field>
         <form.Field v-slot="{ field: isInPersonField }" name="isInPerson">
           <form.Field v-slot="{ field: isRemoteField }" name="isRemote">
@@ -390,9 +389,9 @@
               name="locationName"
             >
               <Field>
-                <FieldLabel for="input-location-name">{{
+                <AppFieldLabel for="input-location-name" is-optional>{{
                   t('location')
-                }}</FieldLabel>
+                }}</AppFieldLabel>
                 <FieldContent>
                   <div class="flex gap-2">
                     <Input
@@ -463,32 +462,44 @@
           </template>
         </form.Field>
         <form.Field v-slot="{ field }" name="url">
-          <Field>
-            <FieldLabel for="input-url">{{ t('url') }}</FieldLabel>
-            <FieldContent>
-              <Input
-                id="input-url"
-                :aria-invalid="isFieldInvalid(field)"
-                :model-value="field.state.value"
-                :placeholder="t('globalPlaceholderUrl')"
-                type="url"
-                @blur="field.handleBlur"
-                @input="
-                  field.handleChange(($event.target as HTMLInputElement).value)
-                "
-              />
-            </FieldContent>
-            <FieldError
-              v-if="isFieldInvalid(field)"
-              :errors="field.state.meta.errors"
-            />
-          </Field>
+          <AppFieldReveal
+            focus-id="input-url"
+            :is-filled="!!field.state.value"
+            :label="t('urlAdd')"
+            @remove="field.handleChange('')"
+          >
+            <template #default="{ remove }">
+              <Field>
+                <FieldLabel for="input-url">{{ t('url') }}</FieldLabel>
+                <FieldContent class="flex-row gap-2">
+                  <Input
+                    id="input-url"
+                    :aria-invalid="isFieldInvalid(field)"
+                    :model-value="field.state.value"
+                    :placeholder="t('globalPlaceholderUrl')"
+                    type="url"
+                    @blur="field.handleBlur"
+                    @input="
+                      field.handleChange(
+                        ($event.target as HTMLInputElement).value,
+                      )
+                    "
+                  />
+                  <AppFieldRemove :label="t('urlRemove')" @click="remove" />
+                </FieldContent>
+                <FieldError
+                  v-if="isFieldInvalid(field)"
+                  :errors="field.state.meta.errors"
+                />
+              </Field>
+            </template>
+          </AppFieldReveal>
         </form.Field>
         <form.Field v-slot="{ field }" name="invitationText">
           <Field>
-            <FieldLabel for="input-invitation-text">{{
+            <AppFieldLabel for="input-invitation-text" is-optional>{{
               t('invitationText')
-            }}</FieldLabel>
+            }}</AppFieldLabel>
             <FieldContent>
               <Select
                 v-if="invitationTextsPrevious.length"
@@ -690,7 +701,7 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="categoryIds">
           <Field>
-            <FieldLabel>{{ t('categories') }}</FieldLabel>
+            <AppFieldLabel is-optional>{{ t('categories') }}</AppFieldLabel>
             <FieldContent>
               <FormEventCategorySelect
                 :model-value="field.state.value"
@@ -701,7 +712,7 @@
         </form.Field>
         <form.Field v-slot="{ field }" name="formatIds">
           <Field>
-            <FieldLabel>{{ t('formats') }}</FieldLabel>
+            <AppFieldLabel is-optional>{{ t('formats') }}</AppFieldLabel>
             <FieldContent>
               <FormEventFormatSelect
                 :model-value="field.state.value"
@@ -725,97 +736,73 @@
             onChangeAsyncDebounceMs: 300,
           }"
         >
-          <!-- stays open while the slug or maximum guest count is invalid, so that its error is never hidden -->
-          <Collapsible
-            class="flex flex-col gap-4"
-            :open="
-              isAdvancedOpen ||
-              isFieldInvalid(slugField) ||
-              isGuestCountMaximumInvalid()
+          <AppFieldMore
+            :is-forced-open="
+              isFieldInvalid(slugField) || isGuestCountMaximumInvalid()
             "
-            @update:open="isAdvancedOpen = $event"
           >
-            <CollapsibleTrigger as-child>
-              <Button
-                class="w-full justify-between"
-                type="button"
-                variant="ghost"
-              >
-                {{ t('advanced') }}
-                <AppIconChevronUp
-                  v-if="
-                    isAdvancedOpen ||
-                    isFieldInvalid(slugField) ||
-                    isGuestCountMaximumInvalid()
-                  "
-                  aria-hidden="true"
-                />
-                <AppIconChevronDown v-else aria-hidden="true" />
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent class="flex flex-col gap-4">
-              <form.Field
-                v-if="
-                  form.getFieldValue('visibility') === EventVisibility.Public
-                "
-                v-slot="{ field }"
-                name="guestCountMaximum"
-              >
-                <Field>
-                  <FieldLabel for="input-invitee-count-maximum">{{
-                    t('maximumInviteeCount')
-                  }}</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="input-invitee-count-maximum"
-                      :aria-invalid="isFieldInvalid(field)"
-                      :model-value="field.state.value"
-                      type="number"
-                      @blur="field.handleBlur"
-                      @input="
-                        field.handleChange(
-                          ($event.target as HTMLInputElement).value,
-                        )
-                      "
-                    />
-                  </FieldContent>
-                  <FieldError
-                    v-if="isFieldInvalid(field)"
-                    :errors="field.state.meta.errors"
-                  />
-                </Field>
-              </form.Field>
+            <template #summary>
+              {{ getMoreSummary(slugField.state.value) }}
+            </template>
+            <form.Field
+              v-if="form.getFieldValue('visibility') === EventVisibility.Public"
+              v-slot="{ field }"
+              name="guestCountMaximum"
+            >
               <Field>
-                <FieldLabel for="input-slug">{{ t('slug') }}</FieldLabel>
+                <AppFieldLabel for="input-invitee-count-maximum" is-optional>{{
+                  t('maximumInviteeCount')
+                }}</AppFieldLabel>
                 <FieldContent>
                   <Input
-                    id="input-slug"
-                    :aria-invalid="isFieldInvalid(slugField)"
-                    :model-value="slugField.state.value"
-                    type="text"
-                    @blur="slugField.handleBlur"
+                    id="input-invitee-count-maximum"
+                    :aria-invalid="isFieldInvalid(field)"
+                    :model-value="field.state.value"
+                    type="number"
+                    @blur="field.handleBlur"
                     @input="
-                      onInputSlug(
+                      field.handleChange(
                         ($event.target as HTMLInputElement).value,
-                        slugField,
                       )
                     "
                   />
-                  <FieldDescription>{{ t('slugHint') }}</FieldDescription>
                 </FieldContent>
                 <FieldError
-                  v-if="isFieldInvalid(slugField)"
-                  :errors="normalizeFieldErrors(slugField.state.meta.errors)"
+                  v-if="isFieldInvalid(field)"
+                  :errors="field.state.meta.errors"
                 />
-                <p
-                  v-if="event && event.slug !== slugField.state.value"
-                  class="rounded-small bg-warning-tint px-3 py-2 text-body-small text-fg-1"
-                >
-                  {{ t('validationWarningSlugChange') }}
-                </p>
               </Field>
-            </CollapsibleContent>
-          </Collapsible>
+            </form.Field>
+            <Field>
+              <FieldLabel for="input-slug">{{ t('slug') }}</FieldLabel>
+              <FieldContent>
+                <Input
+                  id="input-slug"
+                  :aria-invalid="isFieldInvalid(slugField)"
+                  :model-value="slugField.state.value"
+                  type="text"
+                  @blur="slugField.handleBlur"
+                  @input="
+                    onInputSlug(
+                      ($event.target as HTMLInputElement).value,
+                      slugField,
+                    )
+                  "
+                />
+                <FieldDescription>{{ t('slugHint') }}</FieldDescription>
+              </FieldContent>
+              <FieldError
+                v-if="isFieldInvalid(slugField)"
+                :errors="normalizeFieldErrors(slugField.state.meta.errors)"
+              />
+              <p
+                v-if="event && event.slug !== slugField.state.value"
+                class="rounded-small bg-warning-tint px-3 py-2 text-body-small text-fg-1"
+              >
+                {{ t('validationWarningSlugChange') }}
+              </p>
+            </Field>
+          </AppFieldMore>
         </form.Field>
         <p class="text-center text-caption text-fg-2">
           {{ t('globalModerationNotice') }}
@@ -958,7 +945,19 @@ const isGuestCountMaximumInvalid = () => {
   const meta = form.getFieldMeta('guestCountMaximum')
   return !!meta && isFieldInvalid({ state: { meta } })
 }
-const isAdvancedOpen = ref(false)
+const isTimeZoneShown = ref(false)
+// the disclosure's row names what's set inside, so nothing set is out of sight
+const getMoreSummary = (slug: string) => {
+  const guestCountMaximum = form.getFieldValue('guestCountMaximum')
+
+  return [
+    ...(slug ? [t('moreSummarySlug', { slug })] : []),
+    ...(guestCountMaximum &&
+    form.getFieldValue('visibility') === EventVisibility.Public
+      ? [t('moreSummaryGuestCountMaximum', { count: guestCountMaximum })]
+      : []),
+  ].join(', ')
+}
 const isSlugCustom = ref(false)
 
 // api data
@@ -1695,6 +1694,7 @@ const form = useForm({
       )
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 const isChanged = useFormLeaveConfirmation(form)
@@ -1743,6 +1743,11 @@ const discard = () => form.reset()
 
 // time zone
 const timeZoneOptions = Intl.supportedValuesOf('timeZone')
+const showTimeZone = async () => {
+  isTimeZoneShown.value = true
+  await nextTick()
+  document.getElementById('input-time-zone')?.focus()
+}
 // the entered wall-clock times stay and their instants shift, except for the publication, which is a moment independent of the event's place
 const applyTimeZone = (field: AnyFieldApi, value: string) => {
   const timeZoneOld = timeZone.value
@@ -1913,20 +1918,10 @@ const getDateTimeDefault = (name: string) => {
     .add({ hours: 1 })
     .set({ minute: 0, second: 0, millisecond: 0 })
 }
-// the add and remove buttons swap places with the picker, so focus moves to
-// whichever replaced the button that was clicked instead of being lost
-const addDateTime = async (field: AnyFieldApi, focusId: string) => {
+const setDateTimeDefault = (field: AnyFieldApi) =>
   field.handleChange(
     toDate(getDateTimeDefault(field.name), timeZone.value).toISOString(),
   )
-  await nextTick()
-  document.getElementById(focusId)?.focus()
-}
-const removeDateTime = async (field: AnyFieldApi, focusId: string) => {
-  field.handleChange('')
-  await nextTick()
-  document.getElementById(focusId)?.focus()
-}
 const isWarningStartPastShown = computed(() => {
   const start = form.getFieldValue('start')
   return !!start && new Date(start) < now.value
@@ -1949,7 +1944,6 @@ const submit = async () => {
 
 <i18n lang="yaml">
 de:
-  advanced: Erweitert
   attendanceType: Anwesenheitstyp
   categories: Kategorien
   changesDiscard: Verwerfen
@@ -1996,6 +1990,8 @@ de:
   locationSearch: Ort suchen
   locationSearchError: Die Adresssuche ist fehlgeschlagen. Bitte versuche es später erneut.
   maximumInviteeCount: Maximale Gästezahl
+  moreSummaryGuestCountMaximum: höchstens {count} Gäste
+  moreSummarySlug: 'Kennung im Link: {slug}'
   name: Name
   namePlaceholder: Willkommensfeier
   publication: Veröffentlichung
@@ -2011,6 +2007,11 @@ de:
   slugHint: Erscheint in der Adresse der Veranstaltung und darf nur Buchstaben, Ziffern und Bindestriche enthalten.
   start: Beginn
   timeZone: Zeitzone
+  timeZoneChange: Zeitzone ändern
+  timeZoneDescription: Zeiten in {timeZone}.
+  url: Weblink
+  urlAdd: Weblink hinzufügen
+  urlRemove: Weblink entfernen
   validationEndAfterStart: Das Ende darf nicht vor dem Beginn liegen.
   validationExistenceNone: Du hast bereits eine Veranstaltung mit der ID "{slug}" angelegt
   validationFeedbackDeadlineBeforeStart: Die Rückmeldefrist darf nicht nach dem Beginn liegen.
@@ -2023,9 +2024,7 @@ de:
   visibilityPrivateDescription: Nur eingeladene Gäste können diese Veranstaltung ansehen und daran teilnehmen.
   visibilityPublic: öffentlich
   visibilityPublicDescription: Alle können diese Veranstaltung finden, ansehen und daran teilnehmen.
-  url: Weblink
 en:
-  advanced: Advanced
   attendanceType: Attendance type
   categories: Categories
   changesDiscard: Discard
@@ -2072,6 +2071,8 @@ en:
   locationSearch: Search location
   locationSearchError: The address search failed. Please try again later.
   maximumInviteeCount: Maximum guest count
+  moreSummaryGuestCountMaximum: up to {count} guests
+  moreSummarySlug: 'Link identifier: {slug}'
   name: Name
   namePlaceholder: Welcome Party
   publication: Publication
@@ -2087,6 +2088,11 @@ en:
   slugHint: Appears in the event's address and may only contain letters, digits, and hyphens.
   start: Start
   timeZone: Time zone
+  timeZoneChange: Change time zone
+  timeZoneDescription: Times are in {timeZone}.
+  url: Weblink
+  urlAdd: Add weblink
+  urlRemove: Remove weblink
   validationEndAfterStart: The end must not be before the start.
   validationExistenceNone: You have already created an event with id "{slug}"
   validationFeedbackDeadlineBeforeStart: The RSVP deadline must not be after the start.
@@ -2099,5 +2105,4 @@ en:
   visibilityPrivateDescription: Only invited guests can view and join this event.
   visibilityPublic: public
   visibilityPublicDescription: Anyone can find, view and join this event.
-  url: Weblink
 </i18n>

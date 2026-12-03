@@ -24,6 +24,7 @@ authenticatedTest(
     await page
       .getByRole('textbox', { name: 'About you' })
       .fill('Renamed description')
+    await page.getByRole('button', { name: 'Add imprint' }).click()
     await page
       .getByRole('textbox', { name: 'Imprint' })
       .fill('https://example.com')

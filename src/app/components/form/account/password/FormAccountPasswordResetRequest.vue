@@ -153,6 +153,7 @@ const form = useForm({
 
     emit('success', value.emailAddress)
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 const handleSubmit = () => {

@@ -236,6 +236,7 @@ const form = useForm({
       loading.value = false
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 const handleSubmit = async () => {

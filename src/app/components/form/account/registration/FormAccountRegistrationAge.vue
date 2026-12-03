@@ -107,6 +107,7 @@ const form = useForm({
   onSubmit: async ({ value }) => {
     emit('success', value.birthDate)
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 // calendar

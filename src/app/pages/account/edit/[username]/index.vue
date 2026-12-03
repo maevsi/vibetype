@@ -60,7 +60,7 @@
         <form class="flex flex-col gap-4" @submit.prevent="save">
           <Field>
             <FieldLabel for="displayName">
-              <span class="text-headline">{{ t('displayName') }}</span>
+              {{ t('displayName') }}
             </FieldLabel>
             <Input
               id="displayName"
@@ -87,7 +87,7 @@
           </Field>
           <Field>
             <FieldLabel for="description">
-              <span class="text-headline">{{ t('about') }}</span>
+              {{ t('about') }}
             </FieldLabel>
             <Textarea
               id="description"
@@ -97,24 +97,34 @@
               :placeholder="t('aboutPlaceholder')"
             />
           </Field>
-          <Field>
-            <FieldLabel for="imprintUrl">
-              <span class="text-headline">{{ t('imprint') }}</span>
-            </FieldLabel>
-            <Input
-              id="imprintUrl"
-              v-model="imprintUrl"
-              :aria-invalid="isImprintUrlInvalid || undefined"
-              :maxlength="VALIDATION_URL_LENGTH_MAXIMUM"
-              name="imprintUrl"
-              :placeholder="t('globalPlaceholderUrl')"
-              type="url"
-            />
-            <FieldError
-              v-if="isImprintUrlInvalid"
-              :errors="[{ message: t('imprintInvalid') }]"
-            />
-          </Field>
+          <AppFieldReveal
+            focus-id="imprintUrl"
+            :is-filled="!!imprintUrl"
+            :label="t('imprintAdd')"
+            @remove="imprintUrl = ''"
+          >
+            <template #default="{ remove }">
+              <Field>
+                <FieldLabel for="imprintUrl">{{ t('imprint') }}</FieldLabel>
+                <div class="flex items-center gap-2">
+                  <Input
+                    id="imprintUrl"
+                    v-model="imprintUrl"
+                    :aria-invalid="isImprintUrlInvalid || undefined"
+                    :maxlength="VALIDATION_URL_LENGTH_MAXIMUM"
+                    name="imprintUrl"
+                    :placeholder="t('globalPlaceholderUrl')"
+                    type="url"
+                  />
+                  <AppFieldRemove :label="t('imprintRemove')" @click="remove" />
+                </div>
+                <FieldError
+                  v-if="isImprintUrlInvalid"
+                  :errors="[{ message: t('imprintInvalid') }]"
+                />
+              </Field>
+            </template>
+          </AppFieldReveal>
           <div
             class="flex items-start gap-4 rounded-medium bg-surface-raised p-4"
           >
@@ -337,7 +347,9 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorUpdate: Beim Speichern des Profils ist ein Problem aufgetreten
   imprint: Impressum
+  imprintAdd: Impressum hinzufügen
   imprintInvalid: Gib einen Link an, der mit https:// beginnt und keine Leerzeichen enthält.
+  imprintRemove: Impressum entfernen
   profilePicture: Profilbild
   remove: Profilbild entfernen
   replace: Profilbild ändern
@@ -358,7 +370,9 @@ en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorUpdate: There was a problem saving the profile
   imprint: Imprint
+  imprintAdd: Add imprint
   imprintInvalid: Enter a link that starts with https:// and contains no spaces.
+  imprintRemove: Remove imprint
   profilePicture: Profile picture
   remove: Remove profile picture
   replace: Change profile picture

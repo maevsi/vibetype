@@ -84,6 +84,7 @@ const form = useForm({
       password: value.password,
     })
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)

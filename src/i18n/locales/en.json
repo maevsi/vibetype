@@ -10,6 +10,8 @@
   "globalLeaveConfirm": "Discard your unsaved changes?",
   "globalLoading": "Loading...",
   "globalModerationNotice": "We want everyone to feel welcome on @.upper:{'globalSiteName'}. That's why an external AI service reviews your text before it's published.",
+  "globalMoreOptions": "More options",
+  "globalOptional": "Optional",
   "globalPlaceholderAddress": "Eventstreet 1,\n12345 Guestcity",
   "globalPlaceholderFirstName": "Firstname",
   "globalPlaceholderLastName": "Lastname",

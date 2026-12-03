@@ -4,15 +4,14 @@
       <form.Field v-slot="{ field }" name="itemDescription">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('itemDescription') }}
-            </span>
+            {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             rows="8"
             @blur="field.handleBlur"
             @input="
@@ -27,11 +26,9 @@
       </form.Field>
       <form.Field v-slot="{ field }" name="userName">
         <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userName') }}
-            </span>
-          </FieldLabel>
+          <AppFieldLabel :for="field.name" is-optional>
+            {{ t('userName') }}
+          </AppFieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
@@ -50,15 +47,14 @@
       <form.Field v-slot="{ field }" name="userEmailAddress">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userEmailAddress') }}
-            </span>
+            {{ t('userEmailAddress') }}
           </FieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="email"
             @blur="field.handleBlur"
             @update:model-value="field.handleChange"
@@ -85,18 +81,13 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <span class="text-body">
-                <i18n-t keypath="userConsent">
-                  <template #privacyPolicy>
-                    <AppLink
-                      is-underlined
-                      :to="localePath('docs-legal-privacy')"
-                    >
-                      {{ t('userConsentPrivacyPolicy') }}
-                    </AppLink>
-                  </template>
-                </i18n-t>
-              </span>
+              <i18n-t keypath="userConsent">
+                <template #privacyPolicy>
+                  <AppLink is-underlined :to="localePath('docs-legal-privacy')">
+                    {{ t('userConsentPrivacyPolicy') }}
+                  </AppLink>
+                </template>
+              </i18n-t>
             </FieldLabel>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -168,6 +159,7 @@ const form = useForm({
       captchaIsUsed.value = true
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)

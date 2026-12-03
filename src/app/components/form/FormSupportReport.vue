@@ -4,15 +4,14 @@
       <form.Field v-slot="{ field }" name="itemDescription">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('itemDescription') }}
-            </span>
+            {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             rows="8"
             @blur="field.handleBlur"
             @input="
@@ -28,15 +27,14 @@
       <form.Field v-slot="{ field }" name="itemUrl">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('itemUrl') }}
-            </span>
+            {{ t('itemUrl') }}
           </FieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="url"
             @blur="field.handleBlur"
             @update:model-value="field.handleChange"
@@ -49,11 +47,9 @@
       </form.Field>
       <form.Field v-slot="{ field }" name="userName">
         <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userName') }}
-            </span>
-          </FieldLabel>
+          <AppFieldLabel :for="field.name" is-optional>
+            {{ t('userName') }}
+          </AppFieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
@@ -71,11 +67,9 @@
       </form.Field>
       <form.Field v-slot="{ field }" name="userEmailAddress">
         <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userEmailAddress') }}
-            </span>
-          </FieldLabel>
+          <AppFieldLabel :for="field.name" is-optional>
+            {{ t('userEmailAddress') }}
+          </AppFieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
@@ -85,6 +79,9 @@
             @blur="field.handleBlur"
             @update:model-value="field.handleChange"
           />
+          <FieldDescription>{{
+            t('userEmailAddressDescription')
+          }}</FieldDescription>
           <FieldError
             v-if="isFieldInvalid(field)"
             :errors="field.state.meta.errors"
@@ -104,9 +101,7 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <span class="text-body">
-                {{ t('userConsentAccuracy') }}
-              </span>
+              {{ t('userConsentAccuracy') }}
             </FieldLabel>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -128,23 +123,18 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <span class="text-body">
-                <i18n-t keypath="userConsentProcessing">
-                  <template #contactForm>
-                    <AppLink is-underlined :to="localePath('support-contact')">
-                      {{ t('userConsentProcessingContactForm') }}
-                    </AppLink>
-                  </template>
-                  <template #privacyPolicy>
-                    <AppLink
-                      is-underlined
-                      :to="localePath('docs-legal-privacy')"
-                    >
-                      {{ t('userConsentProcessingPrivacyPolicy') }}
-                    </AppLink>
-                  </template>
-                </i18n-t>
-              </span>
+              <i18n-t keypath="userConsentProcessing">
+                <template #contactForm>
+                  <AppLink is-underlined :to="localePath('support-contact')">
+                    {{ t('userConsentProcessingContactForm') }}
+                  </AppLink>
+                </template>
+                <template #privacyPolicy>
+                  <AppLink is-underlined :to="localePath('docs-legal-privacy')">
+                    {{ t('userConsentProcessingPrivacyPolicy') }}
+                  </AppLink>
+                </template>
+              </i18n-t>
             </FieldLabel>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -220,6 +210,7 @@ const form = useForm({
       captchaIsUsed.value = true
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)
@@ -238,6 +229,7 @@ de:
   userConsentProcessingContactForm: Kontaktformular
   userConsentProcessingPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
+  userEmailAddressDescription: Damit wir Dir antworten können.
   userName: Name
 en:
   itemDescription: Explanation of why the content is illegal
@@ -247,5 +239,6 @@ en:
   userConsentProcessingContactForm: contact form
   userConsentProcessingPrivacyPolicy: privacy policy
   userEmailAddress: Email address
+  userEmailAddressDescription: So we can reply to you.
   userName: Name
 </i18n>

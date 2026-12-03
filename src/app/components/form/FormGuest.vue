@@ -358,6 +358,7 @@ const form = useForm({
     toast.success(t('guestCreateSuccess', value.contactIds.length))
     emit('submitSuccess')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)
