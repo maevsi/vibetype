@@ -25,47 +25,74 @@
         </Field>
       </form.Field>
       <form.Field v-slot="{ field }" name="userName">
-        <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            {{ t('userName') }}
-          </FieldLabel>
-          <AppInput
-            :id="field.name"
-            :aria-invalid="isFieldInvalid(field)"
-            :model-value="field.state.value"
-            :name="field.name"
-            type="text"
-            @blur="field.handleBlur"
-            @update:model-value="field.handleChange"
-          />
-          <FieldError
-            v-if="isFieldInvalid(field)"
-            :errors="field.state.meta.errors"
-          />
-        </Field>
+        <AppFieldReveal
+          :focus-id="field.name"
+          :is-filled="!!field.state.value"
+          :label="t('userNameAdd')"
+          @remove="field.handleChange('')"
+        >
+          <template #default="{ remove }">
+            <Field :data-invalid="isFieldInvalid(field)">
+              <FieldLabel :for="field.name">
+                {{ t('userName') }}
+              </FieldLabel>
+              <div class="flex items-center gap-2">
+                <AppInput
+                  :id="field.name"
+                  :aria-invalid="isFieldInvalid(field)"
+                  :model-value="field.state.value"
+                  :name="field.name"
+                  type="text"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange"
+                />
+                <AppFieldRemove :label="t('userNameRemove')" @click="remove" />
+              </div>
+              <FieldError
+                v-if="isFieldInvalid(field)"
+                :errors="field.state.meta.errors"
+              />
+            </Field>
+          </template>
+        </AppFieldReveal>
       </form.Field>
       <form.Field v-slot="{ field }" name="userEmailAddress">
-        <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            {{ t('userEmailAddress') }}
-          </FieldLabel>
-          <AppInput
-            :id="field.name"
-            :aria-invalid="isFieldInvalid(field)"
-            :model-value="field.state.value"
-            :name="field.name"
-            type="email"
-            @blur="field.handleBlur"
-            @update:model-value="field.handleChange"
-          />
-          <FieldDescription>{{
-            t('userEmailAddressDescription')
-          }}</FieldDescription>
-          <FieldError
-            v-if="isFieldInvalid(field)"
-            :errors="field.state.meta.errors"
-          />
-        </Field>
+        <AppFieldReveal
+          :focus-id="field.name"
+          :is-filled="!!field.state.value"
+          :label="t('userEmailAddressAdd')"
+          @remove="field.handleChange('')"
+        >
+          <template #default="{ remove }">
+            <Field :data-invalid="isFieldInvalid(field)">
+              <FieldLabel :for="field.name">
+                {{ t('userEmailAddress') }}
+              </FieldLabel>
+              <div class="flex items-center gap-2">
+                <AppInput
+                  :id="field.name"
+                  :aria-invalid="isFieldInvalid(field)"
+                  :model-value="field.state.value"
+                  :name="field.name"
+                  type="email"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange"
+                />
+                <AppFieldRemove
+                  :label="t('userEmailAddressRemove')"
+                  @click="remove"
+                />
+              </div>
+              <FieldDescription>{{
+                t('userEmailAddressDescription')
+              }}</FieldDescription>
+              <FieldError
+                v-if="isFieldInvalid(field)"
+                :errors="field.state.meta.errors"
+              />
+            </Field>
+          </template>
+        </AppFieldReveal>
       </form.Field>
       <form.Field v-slot="{ field }" name="userConsent">
         <Field :data-invalid="isFieldInvalid(field)" orientation="horizontal">
@@ -180,14 +207,22 @@ de:
   userConsentContactForm: Kontaktformular
   userConsentPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
+  userEmailAddressAdd: E-Mail-Adresse hinzufügen
   userEmailAddressDescription: Damit wir Dir antworten können.
+  userEmailAddressRemove: E-Mail-Adresse entfernen
   userName: Name
+  userNameAdd: Name hinzufügen
+  userNameRemove: Name entfernen
 en:
   itemDescription: Description
   userConsent: I agree that @.upper:{'globalSiteName'} uses the details I enter here to answer my request, as described in the {privacyPolicy}. I can withdraw this consent anytime via the {contactForm}.
   userConsentContactForm: contact form
   userConsentPrivacyPolicy: privacy policy
   userEmailAddress: Email address
+  userEmailAddressAdd: Add email address
   userEmailAddressDescription: So we can reply to you.
+  userEmailAddressRemove: Remove email address
   userName: Name
+  userNameAdd: Add name
+  userNameRemove: Remove name
 </i18n>
