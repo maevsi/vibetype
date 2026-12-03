@@ -20,6 +20,8 @@ minimumReleaseAgeExclude:
   - '@vercel/nft@1.11.12'
   - nitropack@2.14.0
   - nuxt@4.7.0
+  - '@comark/vue@0.10.0'
+  - comark@0.10.0
 overrides:
   leaflet: 2.0.0-beta.4
   engine.io-client>ws: ^8.23.1
