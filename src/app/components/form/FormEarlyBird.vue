@@ -3,9 +3,7 @@
     <form.Field v-slot="{ field }" name="userName">
       <Field>
         <FieldLabel :for="field.name">
-          <span class="text-body">
-            {{ t('userName') }}
-          </span>
+          {{ t('userName') }}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -13,6 +11,7 @@
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="text"
             @blur="field.handleBlur"
             @input="
@@ -29,9 +28,7 @@
     <form.Field v-slot="{ field }" name="userEmailAddress">
       <Field>
         <FieldLabel :for="field.name">
-          <span class="text-body">
-            {{ t('userEmailAddress') }}
-          </span>
+          {{ t('userEmailAddress') }}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -39,6 +36,7 @@
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="email"
             @blur="field.handleBlur"
             @input="
@@ -67,20 +65,18 @@
             />
           </FieldContent>
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              <i18n-t keypath="userConsent">
-                <template #contactForm>
-                  <AppLink is-underlined :to="localePath('support-contact')">
-                    {{ t('userConsentContactForm') }}
-                  </AppLink>
-                </template>
-                <template #privacyPolicy>
-                  <AppLink is-underlined :to="localePath('docs-legal-privacy')">
-                    {{ t('userConsentPrivacyPolicy') }}
-                  </AppLink>
-                </template>
-              </i18n-t>
-            </span>
+            <i18n-t keypath="userConsent" tag="span">
+              <template #contactForm>
+                <AppLink is-underlined :to="localePath('support-contact')">
+                  {{ t('userConsentContactForm') }}
+                </AppLink>
+              </template>
+              <template #privacyPolicy>
+                <AppLink is-underlined :to="localePath('docs-legal-privacy')">
+                  {{ t('userConsentPrivacyPolicy') }}
+                </AppLink>
+              </template>
+            </i18n-t>
           </FieldLabel>
         </div>
         <FieldError
@@ -180,6 +176,7 @@ const form = useForm({
       captchaIsUsed.value = true
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)

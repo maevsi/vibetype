@@ -89,7 +89,7 @@
                 :aria-label="t('upcomingCreate')"
                 :to="localePath('event-create')"
               >
-                <AppIconAdd />
+                <AppIconPlus />
                 {{ t('upcomingCreate') }}
               </AppButton>
               <AppButton

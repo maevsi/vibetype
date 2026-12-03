@@ -105,6 +105,7 @@ const form = useForm({
 
     emit('submitSuccess')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)

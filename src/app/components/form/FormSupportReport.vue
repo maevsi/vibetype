@@ -4,15 +4,14 @@
       <form.Field v-slot="{ field }" name="itemDescription">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('itemDescription') }}
-            </span>
+            {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             rows="8"
             @blur="field.handleBlur"
             @input="
@@ -28,15 +27,14 @@
       <form.Field v-slot="{ field }" name="itemUrl">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('itemUrl') }}
-            </span>
+            {{ t('itemUrl') }}
           </FieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="url"
             @blur="field.handleBlur"
             @update:model-value="field.handleChange"
@@ -48,48 +46,74 @@
         </Field>
       </form.Field>
       <form.Field v-slot="{ field }" name="userName">
-        <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userName') }}
-            </span>
-          </FieldLabel>
-          <AppInput
-            :id="field.name"
-            :aria-invalid="isFieldInvalid(field)"
-            :model-value="field.state.value"
-            :name="field.name"
-            type="text"
-            @blur="field.handleBlur"
-            @update:model-value="field.handleChange"
-          />
-          <FieldError
-            v-if="isFieldInvalid(field)"
-            :errors="field.state.meta.errors"
-          />
-        </Field>
+        <AppFieldReveal
+          :focus-id="field.name"
+          :is-filled="!!field.state.value"
+          :label="t('userNameAdd')"
+          @remove="field.handleChange('')"
+        >
+          <template #default="{ remove }">
+            <Field :data-invalid="isFieldInvalid(field)">
+              <FieldLabel :for="field.name">
+                {{ t('userName') }}
+              </FieldLabel>
+              <div class="flex items-center gap-2">
+                <AppInput
+                  :id="field.name"
+                  :aria-invalid="isFieldInvalid(field)"
+                  :model-value="field.state.value"
+                  :name="field.name"
+                  type="text"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange"
+                />
+                <AppFieldRemove :label="t('userNameRemove')" @click="remove" />
+              </div>
+              <FieldError
+                v-if="isFieldInvalid(field)"
+                :errors="field.state.meta.errors"
+              />
+            </Field>
+          </template>
+        </AppFieldReveal>
       </form.Field>
       <form.Field v-slot="{ field }" name="userEmailAddress">
-        <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userEmailAddress') }}
-            </span>
-          </FieldLabel>
-          <AppInput
-            :id="field.name"
-            :aria-invalid="isFieldInvalid(field)"
-            :model-value="field.state.value"
-            :name="field.name"
-            type="email"
-            @blur="field.handleBlur"
-            @update:model-value="field.handleChange"
-          />
-          <FieldError
-            v-if="isFieldInvalid(field)"
-            :errors="field.state.meta.errors"
-          />
-        </Field>
+        <AppFieldReveal
+          :focus-id="field.name"
+          :is-filled="!!field.state.value"
+          :label="t('userEmailAddressAdd')"
+          @remove="field.handleChange('')"
+        >
+          <template #default="{ remove }">
+            <Field :data-invalid="isFieldInvalid(field)">
+              <FieldLabel :for="field.name">
+                {{ t('userEmailAddress') }}
+              </FieldLabel>
+              <div class="flex items-center gap-2">
+                <AppInput
+                  :id="field.name"
+                  :aria-invalid="isFieldInvalid(field)"
+                  :model-value="field.state.value"
+                  :name="field.name"
+                  type="email"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange"
+                />
+                <AppFieldRemove
+                  :label="t('userEmailAddressRemove')"
+                  @click="remove"
+                />
+              </div>
+              <FieldDescription>{{
+                t('userEmailAddressDescription')
+              }}</FieldDescription>
+              <FieldError
+                v-if="isFieldInvalid(field)"
+                :errors="field.state.meta.errors"
+              />
+            </Field>
+          </template>
+        </AppFieldReveal>
       </form.Field>
       <form.Field v-slot="{ field }" name="userConsentAccuracy">
         <Field :data-invalid="isFieldInvalid(field)" orientation="horizontal">
@@ -104,9 +128,7 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <span class="text-body">
-                {{ t('userConsentAccuracy') }}
-              </span>
+              {{ t('userConsentAccuracy') }}
             </FieldLabel>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -128,23 +150,18 @@
           />
           <div class="flex flex-col gap-1">
             <FieldLabel :for="field.name">
-              <span class="text-body">
-                <i18n-t keypath="userConsentProcessing">
-                  <template #contactForm>
-                    <AppLink is-underlined :to="localePath('support-contact')">
-                      {{ t('userConsentProcessingContactForm') }}
-                    </AppLink>
-                  </template>
-                  <template #privacyPolicy>
-                    <AppLink
-                      is-underlined
-                      :to="localePath('docs-legal-privacy')"
-                    >
-                      {{ t('userConsentProcessingPrivacyPolicy') }}
-                    </AppLink>
-                  </template>
-                </i18n-t>
-              </span>
+              <i18n-t keypath="userConsentProcessing" tag="span">
+                <template #contactForm>
+                  <AppLink is-underlined :to="localePath('support-contact')">
+                    {{ t('userConsentProcessingContactForm') }}
+                  </AppLink>
+                </template>
+                <template #privacyPolicy>
+                  <AppLink is-underlined :to="localePath('docs-legal-privacy')">
+                    {{ t('userConsentProcessingPrivacyPolicy') }}
+                  </AppLink>
+                </template>
+              </i18n-t>
             </FieldLabel>
             <FieldError
               v-if="isFieldInvalid(field)"
@@ -220,6 +237,7 @@ const form = useForm({
       captchaIsUsed.value = true
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 useFormLeaveConfirmation(form)
@@ -238,7 +256,12 @@ de:
   userConsentProcessingContactForm: Kontaktformular
   userConsentProcessingPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
+  userEmailAddressAdd: Deine E-Mail-Adresse hinzufügen
+  userEmailAddressDescription: Damit wir Dir antworten können.
+  userEmailAddressRemove: Deine E-Mail-Adresse entfernen
   userName: Name
+  userNameAdd: Deinen Namen hinzufügen
+  userNameRemove: Deinen Namen entfernen
 en:
   itemDescription: Explanation of why the content is illegal
   itemUrl: Exact location of the content (URL)
@@ -247,5 +270,10 @@ en:
   userConsentProcessingContactForm: contact form
   userConsentProcessingPrivacyPolicy: privacy policy
   userEmailAddress: Email address
+  userEmailAddressAdd: Add your email address
+  userEmailAddressDescription: So we can reply to you.
+  userEmailAddressRemove: Remove your email address
   userName: Name
+  userNameAdd: Add your name
+  userNameRemove: Remove your name
 </i18n>

@@ -107,6 +107,7 @@ const form = useForm({
 
     emit('success')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 const handleSubmit = async () => {

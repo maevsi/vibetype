@@ -19,6 +19,12 @@ const TURNSTILE_SCRIPT = `window.turnstile = {
 
 const fillSupportForm = async (page: Page) => {
   await page.locator('textarea[name="itemDescription"]').fill('description')
+
+  // only the contact form requires the email address, the others reveal it on request
+  const emailAddressAdd = page.getByRole('button', {
+    name: 'Add your email address',
+  })
+  if (await emailAddressAdd.count()) await emailAddressAdd.click()
   await page.locator('input[name="userEmailAddress"]').fill('test@example.com')
 
   const itemUrl = page.locator('input[name="itemUrl"]')
