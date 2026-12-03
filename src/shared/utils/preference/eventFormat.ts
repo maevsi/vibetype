@@ -21,6 +21,7 @@ export const allPreferenceEventFormatsQuery = graphql(`
       nodes {
         ...PreferenceEventFormatItem
       }
+      totalCount
     }
   }
 `)
