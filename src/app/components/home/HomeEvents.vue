@@ -32,7 +32,7 @@
       <p v-if="countAwaitingReply" class="text-body-small text-fg-2">
         {{ t('invitationsAwaitingReply', countAwaitingReply) }}
       </p>
-      <EventList :events="eventsInvited" />
+      <EventList :events="eventsInvited" is-invitation-linked />
       <div class="flex flex-col gap-3 rounded-medium bg-surface-raised p-4">
         <div class="flex gap-3">
           <AppIconBookmark
