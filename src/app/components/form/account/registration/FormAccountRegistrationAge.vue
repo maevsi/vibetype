@@ -115,7 +115,7 @@ const dateFormatter = new DateFormatter(locale.value, {
 })
 // opens on a typical age instead of today, which no registration can pick
 const placeholder = shallowRef(
-  today(getLocalTimeZone()).subtract({ years: 29 }),
+  today(getLocalTimeZone()).subtract({ years: 20 }),
 )
 </script>
 
