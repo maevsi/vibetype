@@ -28,6 +28,7 @@
               :badge
               :distance-kilometers="getDistanceKilometersEvent(event)"
               :event
+              :is-invitation-linked
             />
           </li>
         </ul>
@@ -39,6 +40,7 @@
           :badge
           :distance-kilometers="getDistanceKilometersEvent(event)"
           :event
+          :is-invitation-linked
         />
       </li>
     </ul>
@@ -80,6 +82,7 @@ type EventListEvent = DeepReadonly<EventCardProps['event'] & AppMapEvent>
 const {
   badge = undefined,
   isGroupedByDay = false,
+  isInvitationLinked = false,
   isLoading = false,
   isMapVisible = false,
   events = undefined,
@@ -87,6 +90,7 @@ const {
 } = defineProps<{
   badge?: EventCardBadge
   isGroupedByDay?: boolean
+  isInvitationLinked?: boolean
   isLoading?: boolean
   isMapVisible?: boolean
   events?: readonly EventListEvent[]

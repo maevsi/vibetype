@@ -26,6 +26,7 @@
             invitedQuery.data.value?.allEvents?.pageInfo.hasNextPage
           "
           is-grouped-by-day
+          is-invitation-linked
           :is-loading="api.isFetching"
           @load-more="loadMore"
         />
