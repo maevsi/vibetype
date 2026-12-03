@@ -4037,6 +4037,7 @@ export type AllPreferenceEventCategoriesQueryVariables = Exact<{
 
 export type AllPreferenceEventCategoriesQuery = {
   readonly allPreferenceEventCategories: {
+    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       ' $fragmentRefs'?: {
         PreferenceEventCategoryItemFragment: PreferenceEventCategoryItemFragment
@@ -4056,6 +4057,7 @@ export type AllPreferenceEventFormatsQueryVariables = Exact<{
 
 export type AllPreferenceEventFormatsQuery = {
   readonly allPreferenceEventFormats: {
+    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       ' $fragmentRefs'?: {
         PreferenceEventFormatItemFragment: PreferenceEventFormatItemFragment
@@ -4077,6 +4079,7 @@ export type AllPreferenceEventLocationsQueryVariables = Exact<{
 
 export type AllPreferenceEventLocationsQuery = {
   readonly allPreferenceEventLocations: {
+    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       ' $fragmentRefs'?: {
         PreferenceEventLocationItemFragment: PreferenceEventLocationItemFragment
@@ -20038,6 +20041,7 @@ export const AllPreferenceEventCategoriesDocument = {
                     ],
                   },
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },
@@ -20096,6 +20100,7 @@ export const AllPreferenceEventFormatsDocument = {
                     ],
                   },
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },
@@ -20154,6 +20159,7 @@ export const AllPreferenceEventLocationsDocument = {
                     ],
                   },
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },

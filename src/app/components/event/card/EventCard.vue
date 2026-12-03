@@ -168,15 +168,7 @@
         :aria-label="event.name"
         class="block focus-visible:outline-0"
         size="none"
-        :to="
-          localePath({
-            name: 'event-view-username-event_name',
-            params: {
-              username: event.accountByCreatedBy.username,
-              event_name: event.slug,
-            },
-          })
-        "
+        :to="linkPath"
         variant="ghost"
       >
         <span class="absolute inset-0 z-10" />
@@ -285,6 +277,8 @@ export type EventCardProps = {
   // replaces the badge derived from the viewer's relation to the event
   badge?: EventCardBadge
   distanceKilometers?: number
+  // opens the viewer's invitation instead of the event, where they can reply
+  isInvitationLinked?: boolean
   // 0..1, only set when the recommendation score is a match
   matchScore?: number
   // TODO: turn javascript usage into attribute based styles
@@ -294,6 +288,7 @@ const {
   badge = undefined,
   distanceKilometers = undefined,
   event,
+  isInvitationLinked = false,
   matchScore = undefined,
   variant = undefined,
 } = defineProps<EventCardProps>()
@@ -348,6 +343,32 @@ const isGuest = computed(() =>
         : undefined
     : undefined,
 )
+// signed out, row level security only shows the guests the session holds, while an account also sees the guests of its contacts and of the events it organizes
+const guestOwn = computed(() => {
+  const guest = event.guestsByEventId?.nodes[0]
+
+  return !store.signedInAccountId ||
+    guest?.contactByContactId?.accountId === store.signedInAccountId
+    ? guest
+    : undefined
+})
+const linkPath = computed(() => {
+  if (isInvitationLinked && guestOwn.value)
+    return localePath({
+      name: 'guest-view-id',
+      params: { id: guestOwn.value.rowId },
+    })
+
+  if (!event.accountByCreatedBy) return
+
+  return localePath({
+    name: 'event-view-username-event_name',
+    params: {
+      username: event.accountByCreatedBy.username,
+      event_name: event.slug,
+    },
+  })
+})
 const badgeKind = computed<EventCardBadge | undefined>(
   () =>
     badge ??

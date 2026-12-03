@@ -26,6 +26,7 @@ export const allPreferenceEventLocationsQuery = graphql(`
       nodes {
         ...PreferenceEventLocationItem
       }
+      totalCount
     }
   }
 `)

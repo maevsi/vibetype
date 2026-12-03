@@ -1,4 +1,3 @@
-import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core'
 import {
   CombinedError,
   createClient,
@@ -15,12 +14,10 @@ import { requestPolicyExchange } from '@urql/exchange-request-policy'
 import { devtoolsExchange } from '@urql/devtools'
 import type { AnyVariables, UseQueryArgs, UseQueryState } from '@urql/vue'
 import { useClientHandle, useQuery } from '@urql/vue'
-import type { DocumentNode } from 'graphql'
 import type { useRuntimeConfig } from 'nuxt/app'
 import { ref, toValue } from 'vue'
 
-import type { FragmentType } from '~~/gql/generated'
-import type { GraphCacheConfig, Maybe } from '~~/gql/generated/graphcache'
+import type { GraphCacheConfig } from '~~/gql/generated/graphcache'
 import schema from '~~/gql/generated/introspection'
 import {
   allPreferenceEventCategoriesQuery,
@@ -35,6 +32,7 @@ import {
   getPreferenceEventLocationItem,
 } from '~~/shared/utils/preference/eventLocation'
 import { getFetchRetryingRateLimit } from '~~/shared/utils/networking'
+import { cacheListAppend, cacheListRemove } from '~~/shared/utils/urqlCacheList'
 import { removeRelayPaginationPagesStale } from '~~/shared/utils/urqlPagination'
 import {
   getRefetchBeforeHydrationExchange,
@@ -103,15 +101,6 @@ export const useApiQuery = <S, V extends AnyVariables = AnyVariables>(
   return response
 }
 
-type RelayConnection<T> = {
-  nodes: T[]
-  // ... TODO: add other pagination fields on demand
-}
-
-type QueryData<T> = {
-  [listKey: string]: RelayConnection<T>
-}
-
 const QUERY_FIELDS_PAGINATED = [
   'allContactGroups',
   'allContacts',
@@ -164,84 +153,6 @@ const invalidateContactGroupMemberDependents = (cache: Cache) =>
   ['allContacts', 'contactByRowId'].forEach((name) =>
     invalidateCache(cache, name),
   )
-
-const cacheListAppend = <
-  Fragment,
-  FragmentRaw,
-  Query extends QueryData<FragmentRaw>,
-  Result,
->({
-  cache,
-  getItemCreated,
-  listKey,
-  query,
-  result,
-}: {
-  cache: Cache
-  getItemCreated: (result: Result) => Maybe<Fragment> | undefined
-  listKey: keyof Query & string
-  query: DocumentNode
-  result: Result
-}) => {
-  const newNode = getItemCreated(result)
-  if (!newNode) return
-
-  cache.updateQuery<Query>({ query }, (data) => {
-    if (!data?.[listKey]) return data
-
-    return {
-      ...data,
-      [listKey]: {
-        ...data[listKey],
-        nodes: [newNode, ...data[listKey].nodes],
-      },
-    }
-  })
-}
-
-const cacheListRemove = <
-  T extends { id: string } | { nodeId: string } | undefined | null,
-  ListQuery extends QueryData<FragmentType<DocumentTypeDecoration<T, unknown>>>,
-  MutationResult,
->({
-  cache,
-  getItemDeletedId,
-  getItemOfList,
-  listKey,
-  query,
-  result,
-}: {
-  cache: Cache
-  getItemDeletedId: (result: MutationResult) => Maybe<string> | undefined
-  getItemOfList: (
-    fragment?: FragmentType<DocumentTypeDecoration<T, unknown>>,
-  ) => { id: string } | { nodeId: string } | undefined | null
-  listKey: keyof ListQuery & string
-  query: DocumentNode
-  result: MutationResult
-}) => {
-  const deletedId = getItemDeletedId(result)
-  if (!deletedId) return
-
-  cache.updateQuery<ListQuery>({ query }, (data) => {
-    if (!data?.[listKey]) return data
-
-    return {
-      ...data,
-      [listKey]: {
-        ...data[listKey],
-        nodes: data[listKey].nodes.filter((el) => {
-          const unwrapped = getItemOfList(el)
-          if (!unwrapped) return true
-          if ('id' in unwrapped && unwrapped.id === deletedId) return false
-          if ('nodeId' in unwrapped && unwrapped.nodeId === deletedId)
-            return false
-          return true
-        }),
-      },
-    }
-  })
-}
 
 export const getUrqlClient = async ({
   clientOptions,

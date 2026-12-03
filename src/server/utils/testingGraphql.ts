@@ -677,6 +677,7 @@ export const getTestingGraphqlResult = async ({
         data: {
           allPreferenceEventLocations: {
             nodes: [],
+            totalCount: 0,
             __typename: 'PreferenceEventLocationConnection',
           },
         },

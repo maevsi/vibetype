@@ -21,6 +21,7 @@ export const allPreferenceEventCategoriesQuery = graphql(`
       nodes {
         ...PreferenceEventCategoryItem
       }
+      totalCount
     }
   }
 `)

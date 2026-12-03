@@ -46,6 +46,8 @@ authenticatedTest(
     await page.getByRole('button', { exact: true, name: 'Save' }).click()
     await expect(page).toHaveURL(/\/contact$/)
 
+    // the list renders once the navigation back to it finished, which a browser back would cancel otherwise
+    await expect(page.getByRole('link', { name: 'Ada Lovelace' })).toBeVisible()
     await page.goBack()
     await expect(page).not.toHaveURL(/\/contact/)
   },
