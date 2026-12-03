@@ -1,3 +1,18 @@
+## [21.1.6](https://github.com/maevsi/vibetype/compare/21.1.5...21.1.6) (2026-12-03)
+
+### Bug Fixes
+
+* **layout:** give the start page's legal links room to tap ([#3040](https://github.com/maevsi/vibetype/issues/3040)) ([08750e4](https://github.com/maevsi/vibetype/commit/08750e496e80fa18dd03231c0543883eafa59ed5))
+* **preference:** hide the setup prompt once preferences are saved ([#3038](https://github.com/maevsi/vibetype/issues/3038)) ([e236e0f](https://github.com/maevsi/vibetype/commit/e236e0f772080c2ed458ae72cf95bb7343212893))
+
+## [21.1.5](https://github.com/maevsi/vibetype/compare/21.1.4...21.1.5) (2026-12-03)
+
+### Bug Fixes
+
+* **contact:** return from adding or importing without a history entry ([#3037](https://github.com/maevsi/vibetype/issues/3037)) ([56ac2ba](https://github.com/maevsi/vibetype/commit/56ac2ba138aff6a5a56b18c3e05518423d3b87d3))
+* **layout:** disable text selection only in the app ([#3036](https://github.com/maevsi/vibetype/issues/3036)) ([0405fcc](https://github.com/maevsi/vibetype/commit/0405fcc9acdd18a34d829022afddf0b2db805524))
+* **map:** keep two-finger gestures from scrolling the page ([#3035](https://github.com/maevsi/vibetype/issues/3035)) ([4e6593e](https://github.com/maevsi/vibetype/commit/4e6593ef70b79bcf2e27e093e9bde3a55747e6d7))
+
 ## [21.1.4](https://github.com/maevsi/vibetype/compare/21.1.3...21.1.4) (2026-12-02)
 
 ### Bug Fixes

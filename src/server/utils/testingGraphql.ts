@@ -677,6 +677,7 @@ export const getTestingGraphqlResult = async ({
         data: {
           allPreferenceEventLocations: {
             nodes: [],
+            totalCount: 0,
             __typename: 'PreferenceEventLocationConnection',
           },
         },
@@ -791,6 +792,19 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
+    case 'CreateContact':
+      return {
+        data: {
+          createContact: {
+            contact: {
+              id: CONTACT.id,
+              rowId: CONTACT.rowId,
+              __typename: 'Contact',
+            },
+            __typename: 'CreateContactPayload',
+          },
+        },
+      }
     case 'ContactByRowId':
       return {
         data: {

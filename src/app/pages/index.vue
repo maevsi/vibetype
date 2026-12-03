@@ -71,7 +71,7 @@
         </AppButton>
         <nav
           :aria-label="t('legal')"
-          class="flex flex-wrap justify-center gap-x-4 text-caption"
+          class="flex flex-wrap justify-center gap-x-4 text-caption *:py-1.5"
         >
           <NuxtLinkLocale class="text-link underline" to="docs-legal-terms">
             {{ t('terms') }}
