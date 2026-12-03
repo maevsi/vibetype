@@ -117,9 +117,15 @@ appTest.describe('authentication', () => {
     await goto({ defaultPage, path: '/session/create' })
     await signIn({ page: defaultPage.page, password: 'incorrect-password' })
 
+    const { page } = defaultPage
+
+    await expect(page.getByRole('alert')).toHaveText(
+      'Your email address, username or password is wrong.',
+    )
+    await expect(page.getByPlaceholder('Enter password')).toHaveValue('')
     await expect(
-      defaultPage.page.getByRole('button', { name: 'Back to Login' }),
-    ).toBeVisible()
+      page.getByRole('button', { name: 'Back to Login' }),
+    ).toBeHidden()
   })
 
   appTest('registers an account', async ({ defaultPage }) => {
