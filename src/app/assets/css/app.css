@@ -39,6 +39,11 @@
     @apply focus-visible:focus-ring;
   }
 
+  /* `focusHeading` focuses the page heading after navigation so screen readers start there, but the heading is no control to operate, which is all WCAG 2.4.7 asks a focus indicator for */
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
+
   /* `AppLink` opts out where its drawer already says that the link leaves the site */
   a[target='_blank']:not([is-external-icon-disabled])::after {
     /* inline-table centers the element vertically in the tiptap text area, instead of inline-block */
