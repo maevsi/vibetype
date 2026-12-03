@@ -1,3 +1,13 @@
+## [21.2.0](https://github.com/maevsi/vibetype/compare/21.1.6...21.2.0) (2026-12-03)
+
+### Features
+
+* **guest:** open invitations from the invitation lists ([#3042](https://github.com/maevsi/vibetype/issues/3042)) ([789f688](https://github.com/maevsi/vibetype/commit/789f68812ab2d15fa2a83a77087cd7bcceb5ea06))
+
+### Bug Fixes
+
+* **account:** open the birth date picker 20 years back ([#3039](https://github.com/maevsi/vibetype/issues/3039)) ([66ca8b1](https://github.com/maevsi/vibetype/commit/66ca8b1070a4e56bb03cc2f04f269eef69552e59))
+
 ## [21.1.6](https://github.com/maevsi/vibetype/compare/21.1.5...21.1.6) (2026-12-03)
 
 ### Bug Fixes
