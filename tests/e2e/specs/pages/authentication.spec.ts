@@ -132,6 +132,9 @@ appTest.describe('authentication', () => {
     await page.getByRole('button', { name: 'Continue' }).click()
 
     await page.getByRole('button', { name: 'Pick a date' }).click()
+    await expect(
+      page.getByRole('combobox', { name: 'Select year' }),
+    ).toContainText(String(new Date().getFullYear() - 29))
     await page.getByRole('combobox', { name: 'Select year' }).click()
     await page.getByRole('option', { name: '1990' }).click()
     // the trigger also reads "November 15, 1990" on the 15th, so match the calendar cell's weekday prefix
