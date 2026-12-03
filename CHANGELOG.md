@@ -1,3 +1,9 @@
+## [21.2.1](https://github.com/maevsi/vibetype/compare/21.2.0...21.2.1) (2026-12-03)
+
+### Bug Fixes
+
+* **authentication:** forward cookies from server-side requests ([#3041](https://github.com/maevsi/vibetype/issues/3041)) ([589d19b](https://github.com/maevsi/vibetype/commit/589d19bb2925015033adb8bf00e63044fd746eac))
+
 ## [21.2.0](https://github.com/maevsi/vibetype/compare/21.1.6...21.2.0) (2026-12-03)
 
 ### Features
