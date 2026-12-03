@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { getGraphQLErrorCode } from '#src/shared/utils/api'
-
 const urqlMutateMock = vi.fn()
 
 vi.mock('~~/gql/generated', () => ({ graphql: () => ({}) }))
 vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('getBodySafe', () => ({ password: 'a', username: 'b' }))
 vi.stubGlobal('urqlMutate', urqlMutateMock)
-vi.stubGlobal('getGraphQLErrorCode', getGraphQLErrorCode)
+vi.stubGlobal(
+  'getGraphQLErrorCode',
+  (graphqlError: { extensions?: { errcode?: string } }) =>
+    graphqlError.extensions?.errcode,
+)
 vi.stubGlobal('getJwtFromResult', () => 'jwt')
 vi.stubGlobal(
   'createAppError',
