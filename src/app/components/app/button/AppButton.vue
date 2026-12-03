@@ -124,6 +124,8 @@ const linkAttributes = computed(() => ({
   isColored: false,
   isDisabled: isDisabled.value,
   isExternal,
+  // the global external link icon would become a flex item and take the button's gap
+  'is-external-icon-disabled': true,
   onClick: handleClick,
   tabindex: isDisabled.value ? -1 : undefined,
   to,
