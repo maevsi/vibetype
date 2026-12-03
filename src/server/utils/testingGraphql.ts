@@ -1110,6 +1110,45 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'EventListMineEvents':
+      return {
+        data: {
+          allEvents: {
+            nodes: [
+              {
+                ...EVENT_LIST_ITEM,
+                accountByCreatedBy: ACCOUNT,
+                addressByAddressId: null,
+                end: EVENT.end,
+                guestCountAccepted: 0,
+                guestsByEventId: {
+                  nodes: [
+                    {
+                      contactByContactId: {
+                        accountId: ACCOUNT.rowId,
+                        id: OWN_CONTACT_ID,
+                        rowId: TESTING_OWN_CONTACT_ROW_ID,
+                        __typename: 'Contact',
+                      },
+                      id: GUEST_ID,
+                      rowId: TESTING_GUEST_ROW_ID,
+                      __typename: 'Guest',
+                    },
+                  ],
+                  __typename: 'GuestConnection',
+                },
+                isInPerson: EVENT.isInPerson,
+              },
+            ],
+            pageInfo: {
+              endCursor: null,
+              hasNextPage: false,
+              __typename: 'PageInfo',
+            },
+            __typename: 'EventConnection',
+          },
+        },
+      }
     case 'GuestEvent':
       return {
         data: {

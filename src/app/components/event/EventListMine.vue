@@ -50,6 +50,7 @@
       :events
       :has-next-page
       is-grouped-by-day
+      :is-invitation-linked="filter === 'attending'"
       :is-loading="api.isFetching && !events"
       :is-map-visible
       @load-more="loadMore"
