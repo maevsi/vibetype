@@ -135,11 +135,11 @@ type Documents = {
   '\n  fragment EventItem on Event {\n    accountByCreatedBy {\n      id\n      rowId\n      username\n    }\n    createdBy\n    description\n    end\n    eventCategoryMappingsByEventId {\n      nodes {\n        categoryId\n        eventCategoryByCategoryId {\n          id\n          name\n        }\n        id\n      }\n    }\n    eventFormatMappingsByEventId {\n      nodes {\n        eventFormatByFormatId {\n          id\n          name\n        }\n        formatId\n        id\n      }\n    }\n    eventUploadsByEventId {\n      nodes {\n        id\n        isHeaderImage\n        rowId\n        uploadByUploadId {\n          id\n          rowId\n          storageKey\n        }\n      }\n    }\n    feedbackDeadline\n    guestCountMaximum\n    id\n    isArchived\n    isInPerson\n    isRemote\n    name\n    publishedAt\n    rowId\n    slug\n    start\n    timeZone\n    url\n    visibility\n  }\n': typeof types.EventItemFragmentDoc
   '\n  fragment GuestItem on Guest {\n    companionCount\n    companionCountRequested\n    contactByContactId {\n      ...ContactItem\n    }\n    contactId\n    feedback\n    feedbackOverride\n    feedbackReason\n    id\n    rowId\n  }\n': typeof types.GuestItemFragmentDoc
   '\n  fragment PreferenceEventCategoryItem on PreferenceEventCategory {\n    categoryId\n    id\n  }\n': typeof types.PreferenceEventCategoryItemFragmentDoc
-  '\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n    }\n  }\n': typeof types.AllPreferenceEventCategoriesDocument
+  '\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n      totalCount\n    }\n  }\n': typeof types.AllPreferenceEventCategoriesDocument
   '\n  fragment PreferenceEventFormatItem on PreferenceEventFormat {\n    formatId\n    id\n  }\n': typeof types.PreferenceEventFormatItemFragmentDoc
-  '\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n    }\n  }\n': typeof types.AllPreferenceEventFormatsDocument
+  '\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n      totalCount\n    }\n  }\n': typeof types.AllPreferenceEventFormatsDocument
   '\n  fragment PreferenceEventLocationItem on PreferenceEventLocation {\n    id\n    location {\n      latitude\n      longitude\n    }\n    radius\n    rowId\n  }\n': typeof types.PreferenceEventLocationItemFragmentDoc
-  '\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n    }\n  }\n': typeof types.AllPreferenceEventLocationsDocument
+  '\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n      totalCount\n    }\n  }\n': typeof types.AllPreferenceEventLocationsDocument
 }
 const documents: Documents = {
   '\n    mutation AccountDelete($input: AccountDeleteInput!) {\n      accountDelete(input: $input) {\n        clientMutationId\n      }\n    }\n  ':
@@ -384,15 +384,15 @@ const documents: Documents = {
     types.GuestItemFragmentDoc,
   '\n  fragment PreferenceEventCategoryItem on PreferenceEventCategory {\n    categoryId\n    id\n  }\n':
     types.PreferenceEventCategoryItemFragmentDoc,
-  '\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n    }\n  }\n':
+  '\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n      totalCount\n    }\n  }\n':
     types.AllPreferenceEventCategoriesDocument,
   '\n  fragment PreferenceEventFormatItem on PreferenceEventFormat {\n    formatId\n    id\n  }\n':
     types.PreferenceEventFormatItemFragmentDoc,
-  '\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n    }\n  }\n':
+  '\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n      totalCount\n    }\n  }\n':
     types.AllPreferenceEventFormatsDocument,
   '\n  fragment PreferenceEventLocationItem on PreferenceEventLocation {\n    id\n    location {\n      latitude\n      longitude\n    }\n    radius\n    rowId\n  }\n':
     types.PreferenceEventLocationItemFragmentDoc,
-  '\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n    }\n  }\n':
+  '\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n      totalCount\n    }\n  }\n':
     types.AllPreferenceEventLocationsDocument,
 }
 
@@ -1140,8 +1140,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n    }\n  }\n',
-): (typeof documents)['\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n    }\n  }\n']
+  source: '\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n      totalCount\n    }\n  }\n',
+): (typeof documents)['\n  query AllPreferenceEventCategories {\n    allPreferenceEventCategories {\n      nodes {\n        ...PreferenceEventCategoryItem\n      }\n      totalCount\n    }\n  }\n']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1152,8 +1152,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n    }\n  }\n',
-): (typeof documents)['\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n    }\n  }\n']
+  source: '\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n      totalCount\n    }\n  }\n',
+): (typeof documents)['\n  query AllPreferenceEventFormats {\n    allPreferenceEventFormats {\n      nodes {\n        ...PreferenceEventFormatItem\n      }\n      totalCount\n    }\n  }\n']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1164,8 +1164,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n    }\n  }\n',
-): (typeof documents)['\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n    }\n  }\n']
+  source: '\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n      totalCount\n    }\n  }\n',
+): (typeof documents)['\n  query AllPreferenceEventLocations {\n    allPreferenceEventLocations {\n      nodes {\n        ...PreferenceEventLocationItem\n      }\n      totalCount\n    }\n  }\n']
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {}
