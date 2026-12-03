@@ -50,13 +50,13 @@ describe('jwt.post', () => {
     })
   })
 
-  test('answers 429 with the code when sign-ins are throttled', async () => {
+  test('answers 429 with the code when sign-ins are rate limited', async () => {
     urqlMutateMock.mockResolvedValue({
-      error: { graphQLErrors: [{ extensions: { errcode: 'VTSIT' } }] },
+      error: { graphQLErrors: [{ extensions: { errcode: 'VTRLE' } }] },
     })
 
     await expect(handler({})).rejects.toMatchObject({
-      data: { errcode: 'VTSIT' },
+      data: { errcode: 'VTRLE' },
       status: 429,
     })
   })

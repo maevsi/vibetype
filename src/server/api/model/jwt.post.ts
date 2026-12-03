@@ -43,11 +43,11 @@ export default defineEventHandler(async (event) => {
   const errcodes =
     mutationJwtCreate.error?.graphQLErrors.map(getGraphQLErrorCode)
 
-  if (errcodes?.includes('VTSIT')) {
+  if (errcodes?.includes('VTRLE')) {
     throw createAppError({
-      data: { errcode: 'VTSIT' },
+      data: { errcode: 'VTRLE' },
       status: 429,
-      statusText: 'Too many failed sign-in attempts.',
+      statusText: 'Too many attempts.',
     })
   }
 
