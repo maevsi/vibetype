@@ -1,3 +1,10 @@
+## [21.3.1](https://github.com/maevsi/vibetype/compare/21.3.0...21.3.1) (2026-12-03)
+
+### Bug Fixes
+
+* **home:** polish the start page links and the invitation box ([#3049](https://github.com/maevsi/vibetype/issues/3049)) ([6e4b482](https://github.com/maevsi/vibetype/commit/6e4b4826b7e570ddc6f2c61ff098f63ec1fbeb86))
+* **navigation:** hide the focus ring of the page heading after navigation ([#3051](https://github.com/maevsi/vibetype/issues/3051)) ([fab189d](https://github.com/maevsi/vibetype/commit/fab189d332c1c6ee5c12b9578dbd091c6182be31))
+
 ## [21.3.0](https://github.com/maevsi/vibetype/compare/21.2.2...21.3.0) (2026-12-03)
 
 ### Features
