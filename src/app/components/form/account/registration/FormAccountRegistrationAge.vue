@@ -114,7 +114,9 @@ const dateFormatter = new DateFormatter(locale.value, {
   dateStyle: 'long',
 })
 // opens on a typical age instead of today, which no registration can pick
-const placeholder = ref(today(getLocalTimeZone()).subtract({ years: 29 }))
+const placeholder = shallowRef(
+  today(getLocalTimeZone()).subtract({ years: 29 }),
+)
 </script>
 
 <i18n lang="yaml">
