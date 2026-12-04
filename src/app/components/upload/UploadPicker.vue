@@ -80,10 +80,11 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 // data
+const ASPECT_RATIO_TOLERANCE = 0.01
 const cropName = ref('')
 const cropSrc = ref<string>()
 const errorMessage = ref<string>()
-const isAwaitingCrop = ref(false)
+const isAwaitingUpload = ref(false)
 const isCropOpen = ref(false)
 const isOpen = defineModel<boolean>()
 const isPreparing = ref(false)
@@ -107,13 +108,13 @@ const queue = useUploadQueue({
       ? undefined
       : accountUploadQuotaBytes.value - accountUploadUsageBytes.value,
   onUploaded: (uploadRowId) => {
-    if (!isAwaitingCrop.value) return
+    if (!isAwaitingUpload.value) return
 
     const upload = uploads.value.find((item) => item.rowId === uploadRowId)
 
     if (!upload?.storageKey) return
 
-    isAwaitingCrop.value = false
+    isAwaitingUpload.value = false
     emit('select', { rowId: upload.rowId, storageKey: upload.storageKey })
     isOpen.value = false
   },
@@ -138,7 +139,25 @@ const cropOpen = (src: string, name: string) => {
   cropSrc.value = src
   isCropOpen.value = true
 }
-const onAdd = (files: File[]) => {
+// an image that already has the aspect ratio needs no crop
+const getIsAspectRatioMatching = async (blob: Blob) => {
+  if (aspectRatio === undefined) return true
+
+  const bitmap = await createImageBitmap(blob, {
+    imageOrientation: 'from-image',
+  }).catch(() => undefined)
+
+  if (!bitmap) return false
+
+  const isMatching =
+    Math.abs(bitmap.width / bitmap.height - aspectRatio) <
+    ASPECT_RATIO_TOLERANCE
+
+  bitmap.close()
+
+  return isMatching
+}
+const onAdd = async (files: File[]) => {
   errorMessage.value = undefined
 
   const [file] = files
@@ -147,13 +166,16 @@ const onAdd = (files: File[]) => {
 
   if (aspectRatio === undefined) {
     queue.add(files)
+  } else if (await getIsAspectRatioMatching(file)) {
+    isAwaitingUpload.value = true
+    queue.add([file])
   } else {
     cropOpen(URL.createObjectURL(file), file.name)
   }
 }
 const onClose = () => {
   selected.value = []
-  isAwaitingCrop.value = false
+  isAwaitingUpload.value = false
   errorMessage.value = undefined
 
   if (cropSrc.value) URL.revokeObjectURL(cropSrc.value)
@@ -182,10 +204,15 @@ const onContinue = async () => {
 
     if (!response.ok) throw new Error(response.statusText)
 
-    cropOpen(
-      URL.createObjectURL(await response.blob()),
-      upload.name ?? upload.rowId,
-    )
+    const blob = await response.blob()
+
+    if (await getIsAspectRatioMatching(blob)) {
+      emit('select', { rowId: upload.rowId, storageKey: upload.storageKey })
+      isOpen.value = false
+      return
+    }
+
+    cropOpen(URL.createObjectURL(blob), upload.name ?? upload.rowId)
   } catch (error) {
     console.error(error)
     errorMessage.value = t('errorLoad')
@@ -194,7 +221,7 @@ const onContinue = async () => {
   }
 }
 const onCrop = (blob: Blob) => {
-  isAwaitingCrop.value = true
+  isAwaitingUpload.value = true
   queue.add([new File([blob], cropName.value, { type: blob.type })])
 }
 </script>

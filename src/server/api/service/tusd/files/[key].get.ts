@@ -40,9 +40,21 @@ export default defineEventHandler(async (event) => {
   if (response.status === 404)
     throw createAppError({ status: 404, statusText: 'Not Found' })
 
-  const contentType = response.headers.get('content-type')
+  if (!response.ok || !response._data)
+    throw createAppError({
+      status: 502,
+      statusText: 'The file could not be loaded.',
+    })
 
-  if (!response.ok || !contentType || !FILE_CONTENT_TYPES.includes(contentType))
+  const data = new Uint8Array(await response._data.arrayBuffer())
+  const contentTypeHeader = response.headers.get('content-type')
+  // uploads stored without `filetype` metadata are served as `application/octet-stream`, so their bytes tell the type instead
+  const contentType =
+    contentTypeHeader && FILE_CONTENT_TYPES.includes(contentTypeHeader)
+      ? contentTypeHeader
+      : getImageMimeType(data)
+
+  if (!contentType)
     throw createAppError({
       status: 502,
       statusText: 'The file could not be loaded.',
@@ -55,5 +67,5 @@ export default defineEventHandler(async (event) => {
   )
   setHeader(event, 'Content-Type', contentType)
 
-  return Buffer.from(await response._data!.arrayBuffer())
+  return Buffer.from(data)
 })

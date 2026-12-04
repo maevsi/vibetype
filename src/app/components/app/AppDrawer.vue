@@ -1,6 +1,6 @@
 <template>
   <Drawer v-model:open="isOpen" :direction no-body-styles>
-    <DrawerContent class="gap-4" :class="classProps">
+    <DrawerContent class="gap-4" :class="classProps" :to="layer">
       <DrawerHeader class="px-3 pt-4 pb-0">
         <DrawerTitle>
           <span class="text-heading-medium text-balance">
@@ -42,6 +42,19 @@ const emit = defineEmits<{
 
 const isOpen = defineModel<boolean>()
 
+provide(drawerLinkReplaceKey, !isWithoutHistoryEntry)
+
+// stacking
+// drawers share one z-index, so the drawer opened last moves its own portal target to the end of the body to show on top
+const layer = shallowRef<HTMLElement>()
+onMounted(() => {
+  layer.value = document.createElement('div')
+  document.body.append(layer.value)
+})
+onUnmounted(() => {
+  layer.value?.remove()
+})
+
 // unsaved changes
 // closing unmounts the content, so forms inside register their unsaved changes here to be asked about first
 const dirtyStates = new Set<MaybeRefOrGetter<boolean>>()
@@ -61,20 +74,26 @@ const onPopState = () => {
   isOpen.value = false
 }
 const historyEntryAdd = () => {
-  history.pushState({ ...history.state, drawer: id }, '')
-  window.addEventListener('popstate', onPopState)
+  historyQueue = historyQueue.then(() => {
+    history.pushState({ ...history.state, drawer: id }, '')
+    window.addEventListener('popstate', onPopState)
+  })
 }
 // resolves once the entry is gone, as the back navigation removing it would cancel a navigation that `close` listeners start before
 const historyEntryRemove = () => {
-  window.removeEventListener('popstate', onPopState)
+  historyQueue = historyQueue.then(() => {
+    window.removeEventListener('popstate', onPopState)
 
-  // only while the entry is still current, as a navigation away from the page must not be undone
-  if (history.state?.drawer !== id) return Promise.resolve()
+    // only while the entry is still current, as a navigation away from the page must not be undone
+    if (history.state?.drawer !== id) return
 
-  return new Promise<void>((resolve) => {
-    window.addEventListener('popstate', () => resolve(), { once: true })
-    history.back()
+    return new Promise<void>((resolve) => {
+      window.addEventListener('popstate', () => resolve(), { once: true })
+      history.back()
+    })
   })
+
+  return historyQueue
 }
 
 // lifecycle
@@ -85,6 +104,8 @@ watch(isOpen, async (newValue) => {
   }
 
   if (newValue) {
+    if (layer.value) document.body.append(layer.value)
+
     isCloseConfirmed = false
   } else if (
     !isCloseConfirmed &&
@@ -118,5 +139,17 @@ watch(isOpen, async (newValue) => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('popstate', onPopState)
+
+  if (!isOpen.value) return
+
+  // the watcher above stops with the component, so a drawer unmounted while open, like one behind a `v-if` on the data it deletes, would leave its `v-model` open and its history entry behind
+  isOpen.value = false
+
+  if (!isWithoutHistoryEntry) historyEntryRemove()
 })
+</script>
+
+<script lang="ts">
+// shared by all drawers, as closing stacked drawers at once must remove their entries one after another, each seeing the entry the one above left current
+let historyQueue = Promise.resolve()
 </script>
