@@ -3,6 +3,7 @@
     <AppTabs
       v-model="filterModel"
       :aria-label="t('filterLabel')"
+      is-filled
       :items="
         filterOptions.map((option) => ({
           icon: option.icon,
