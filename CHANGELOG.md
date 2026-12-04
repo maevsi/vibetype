@@ -1,3 +1,14 @@
+## [23.0.0-beta.1](https://github.com/maevsi/vibetype/compare/22.2.0...23.0.0-beta.1) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **early-bird:** allow to leave the program (#3096)
+
+### Features
+
+* **contact:** split edit page into contact and invitations tabs ([#3098](https://github.com/maevsi/vibetype/issues/3098)) ([7b8f948](https://github.com/maevsi/vibetype/commit/7b8f9483df2dd64a078caf19f0dba9d6afeb76d3))
+* **early-bird:** allow to leave the program ([#3096](https://github.com/maevsi/vibetype/issues/3096)) ([912d344](https://github.com/maevsi/vibetype/commit/912d344a843e20bcf70845158cabab7b43e5d2ad))
+
 ## [22.2.0](https://github.com/maevsi/vibetype/compare/22.1.0...22.2.0) (2026-12-04)
 
 ### Features
