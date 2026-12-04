@@ -363,7 +363,7 @@ de:
   imprintAdd: Impressum hinzufügen
   imprintInvalid: Gib einen Link an, der mit https:// beginnt und keine Leerzeichen enthält.
   imprintRemove: Impressum entfernen
-  pickerHint: Wähle ein Bild aus Deinen Dateien oder lade ein neues hoch. Danach schneidest Du es quadratisch zu.
+  pickerHint: Wähle ein Bild aus Deinen Dateien oder lade ein neues hoch. Ist es nicht quadratisch, schneidest Du es danach zu.
   pickerTitle: Wähle ein Profilbild
   profilePicture: Profilbild
   profilePictureSaved: Profilbild gespeichert
@@ -390,7 +390,7 @@ en:
   imprintAdd: Add imprint
   imprintInvalid: Enter a link that starts with https:// and contains no spaces.
   imprintRemove: Remove imprint
-  pickerHint: Choose an image from your files or upload a new one. You then crop it to a square.
+  pickerHint: Choose an image from your files or upload a new one. If it isn't square, you then crop it.
   pickerTitle: Select a profile picture
   profilePicture: Profile picture
   profilePictureSaved: Profile picture saved

@@ -211,10 +211,22 @@
               class="flex justify-between rounded-large bg-surface-raised px-6 py-2"
             >
               <div
-                v-if="hasMeetTheTeamAchievement"
+                v-if="hasEarlyBirdAchievement || hasMeetTheTeamAchievement"
                 class="flex gap-2 text-center"
               >
-                <div class="flex flex-1 flex-col items-center gap-2 py-2">
+                <div
+                  v-if="hasEarlyBirdAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
+                  <AppIconEarlyBird class="text-fg-2" />
+                  <span class="text-caption font-bold">
+                    {{ t('achievementEarlyBird') }}
+                  </span>
+                </div>
+                <div
+                  v-if="hasMeetTheTeamAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
                   <AppIconHandshake class="text-fg-2" />
                   <span class="text-caption font-bold">
                     {{ t('achievementMeetTheTeam') }}
@@ -360,11 +372,18 @@ const accountImprintUrl = computed(() => account.value?.imprintUrl?.trim())
 const achievements = computed(
   () => account.value?.achievementsByAccountId.nodes,
 )
+const hasEarlyBirdAchievement = computed(() =>
+  Boolean(
+    achievements.value?.some(
+      (achievement) => achievement.achievement === AchievementType.EarlyBird,
+    ),
+  ),
+)
 const hasMeetTheTeamAchievement = computed(() =>
   Boolean(
-    achievements.value?.filter(
+    achievements.value?.some(
       (achievement) => achievement.achievement === AchievementType.MeetTheTeam,
-    ).length,
+    ),
   ),
 )
 const events = computed(() =>
@@ -378,6 +397,7 @@ const hasProfileContent = computed(() =>
     accountDescription.value ||
     accountImprintUrl.value ||
     events.value?.length ||
+    hasEarlyBirdAchievement.value ||
     hasMeetTheTeamAchievement.value,
   ),
 )
@@ -435,6 +455,7 @@ const friendAvatars = [
 <i18n lang="yaml">
 de:
   about: Über
+  achievementEarlyBird: Early Bird
   achievementMeetTheTeam: Triff das Team
   achievements: Errungenschaften
   achievementsNone: Noch keine freigeschaltet
@@ -454,6 +475,7 @@ de:
   username: "{'@'}{username}"
 en:
   about: About
+  achievementEarlyBird: Early bird
   achievementMeetTheTeam: Meet the team
   achievements: Achievements
   achievementsNone: None unlocked yet

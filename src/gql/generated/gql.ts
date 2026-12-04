@@ -40,7 +40,6 @@ type Documents = {
   '\n    mutation CreateContact($input: CreateContactInput!) {\n      createContact(input: $input) {\n        contact {\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateContactDocument
   '\n    mutation DeleteContactGroupMemberByContactGroupIdAndContactId(\n      $input: DeleteContactGroupMemberByContactGroupIdAndContactIdInput!\n    ) {\n      deleteContactGroupMemberByContactGroupIdAndContactId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteContactGroupMemberByContactGroupIdAndContactIdDocument
   '\n    mutation UpdateContactByRowId($input: UpdateContactByRowIdInput!) {\n      updateContactByRowId(input: $input) {\n        contact {\n          ...ContactItem\n        }\n      }\n    }\n  ': typeof types.UpdateContactByRowIdDocument
-  '\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ': typeof types.UserPrefillDocument
   '\n    mutation CreateEvent($input: CreateEventInput!) {\n      createEvent(input: $input) {\n        event {\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateEventDocument
   '\n    mutation updateEventByRowId($input: UpdateEventByRowIdInput!) {\n      updateEventByRowId(input: $input) {\n        event {\n          addressByAddressId {\n            city\n            country\n            id\n            line1\n            line2\n            location {\n              latitude\n              longitude\n            }\n            name\n            postalCode\n            region\n            rowId\n          }\n          description\n          end\n          feedbackDeadline\n          guestCountMaximum\n          id\n          invitationText\n          isInPerson\n          isRemote\n          name\n          slug\n          start\n          timeZone\n          url\n          visibility\n        }\n      }\n    }\n  ': typeof types.UpdateEventByRowIdDocument
   '\n    mutation CreateAddress($input: CreateAddressInput!) {\n      createAddress(input: $input) {\n        address {\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateAddressDocument
@@ -66,6 +65,11 @@ type Documents = {
   '\n    mutation UpdateGuestByRowIdCompanion($input: UpdateGuestByRowIdInput!) {\n      updateGuestByRowId(input: $input) {\n        guest {\n          companionCount\n          companionCountRequested\n          eventByEventId {\n            guestCount\n            id\n          }\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.UpdateGuestByRowIdCompanionDocument
   '\n  query HomeEventListInvited($first: Int!) {\n    allEvents(\n      condition: { hasEnded: false, isInvited: true }\n      first: $first\n      orderBy: START_ASC\n    ) {\n      nodes {\n        accountByCreatedBy {\n          id\n          rowId\n          username\n        }\n        addressByAddressId {\n          city\n          id\n          location {\n            latitude\n            longitude\n          }\n          rowId\n        }\n        eventCategoryMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n          nodes {\n            eventCategoryByCategoryId {\n              id\n              name\n            }\n            id\n          }\n        }\n        eventFavoritesByEventId(first: 1) {\n          nodes {\n            createdBy\n            id\n            rowId\n          }\n        }\n        eventFormatMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n          nodes {\n            eventFormatByFormatId {\n              id\n              name\n            }\n            id\n          }\n        }\n        eventUploadsByEventId {\n          nodes {\n            id\n            isHeaderImage\n            rowId\n            uploadByUploadId {\n              id\n              rowId\n              storageKey\n            }\n          }\n        }\n        guestCountAccepted\n        guestsByEventId(condition: { isOwn: true }, first: 1) {\n          nodes {\n            feedback\n            id\n            rowId\n          }\n        }\n        id\n        isInPerson\n        name\n        rowId\n        slug\n        start\n        timeZone\n      }\n      pageInfo {\n        hasNextPage\n      }\n    }\n  }\n': typeof types.HomeEventListInvitedDocument
   '\n  query HomeEventListWeek($first: Int!) {\n    allEvents(\n      condition: { hasEnded: false }\n      first: $first\n      orderBy: START_ASC\n    ) {\n      nodes {\n        accountByCreatedBy {\n          id\n          rowId\n          username\n        }\n        addressByAddressId {\n          city\n          id\n          location {\n            latitude\n            longitude\n          }\n          rowId\n        }\n        eventCategoryMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n          nodes {\n            eventCategoryByCategoryId {\n              id\n              name\n            }\n            id\n          }\n        }\n        eventFavoritesByEventId(first: 1) {\n          nodes {\n            createdBy\n            id\n            rowId\n          }\n        }\n        eventFormatMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n          nodes {\n            eventFormatByFormatId {\n              id\n              name\n            }\n            id\n          }\n        }\n        eventUploadsByEventId {\n          nodes {\n            id\n            isHeaderImage\n            rowId\n            uploadByUploadId {\n              id\n              rowId\n              storageKey\n            }\n          }\n        }\n        guestCountAccepted\n        guestsByEventId(condition: { isOwn: true }, first: 1) {\n          nodes {\n            feedback\n            id\n            rowId\n          }\n        }\n        id\n        isInPerson\n        name\n        rowId\n        slug\n        start\n        timeZone\n      }\n      pageInfo {\n        hasNextPage\n      }\n    }\n  }\n': typeof types.HomeEventListWeekDocument
+  '\n  query AllPreferenceEventSizesForReset {\n    allPreferenceEventSizes {\n      nodes {\n        eventSize\n        id\n        rowId\n      }\n    }\n  }\n': typeof types.AllPreferenceEventSizesForResetDocument
+  '\n  mutation DeletePreferenceEventCategoryForReset(\n    $input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput!\n  ) {\n    deletePreferenceEventCategoryByAccountIdAndCategoryId(input: $input) {\n      deletedPreferenceEventCategoryId\n    }\n  }\n': typeof types.DeletePreferenceEventCategoryForResetDocument
+  '\n  mutation DeletePreferenceEventFormatForReset(\n    $input: DeletePreferenceEventFormatByAccountIdAndFormatIdInput!\n  ) {\n    deletePreferenceEventFormatByAccountIdAndFormatId(input: $input) {\n      deletedPreferenceEventFormatId\n    }\n  }\n': typeof types.DeletePreferenceEventFormatForResetDocument
+  '\n  mutation DeletePreferenceEventLocationForReset(\n    $input: DeletePreferenceEventLocationByRowIdInput!\n  ) {\n    deletePreferenceEventLocationByRowId(input: $input) {\n      deletedPreferenceEventLocationId\n    }\n  }\n': typeof types.DeletePreferenceEventLocationForResetDocument
+  '\n  mutation DeletePreferenceEventSizeForReset(\n    $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n  ) {\n    deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n      clientMutationId\n    }\n  }\n': typeof types.DeletePreferenceEventSizeForResetDocument
   '\n    query AllEventCategories {\n      allEventCategories {\n        nodes {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ': typeof types.AllEventCategoriesDocument
   '\n    mutation CreatePreferenceEventCategory(\n      $input: CreatePreferenceEventCategoryInput!\n    ) {\n      createPreferenceEventCategory(input: $input) {\n        preferenceEventCategory {\n          ...PreferenceEventCategoryItem\n        }\n      }\n    }\n  ': typeof types.CreatePreferenceEventCategoryDocument
   '\n      mutation DeletePreferenceEventCategoryByAccountIdAndCategoryId(\n        $input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput!\n      ) {\n        deletePreferenceEventCategoryByAccountIdAndCategoryId(input: $input) {\n          deletedPreferenceEventCategoryId\n        }\n      }\n    ': typeof types.DeletePreferenceEventCategoryByAccountIdAndCategoryIdDocument
@@ -77,6 +81,7 @@ type Documents = {
   '\n    query AllPreferenceEventSizes {\n      allPreferenceEventSizes {\n        nodes {\n          eventSize\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.AllPreferenceEventSizesDocument
   '\n    mutation CreatePreferenceEventSize(\n      $input: CreatePreferenceEventSizeInput!\n    ) {\n      createPreferenceEventSize(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.CreatePreferenceEventSizeDocument
   '\n    mutation DeletePreferenceEventSizeByAccountIdAndEventSize(\n      $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n    ) {\n      deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeletePreferenceEventSizeByAccountIdAndEventSizeDocument
+  '\n    query PreferenceStepWelcomeCount {\n      allPreferenceEventCategories {\n        totalCount\n      }\n      allPreferenceEventFormats {\n        totalCount\n      }\n      allPreferenceEventLocations {\n        totalCount\n      }\n      allPreferenceEventSizes {\n        totalCount\n      }\n    }\n  ': typeof types.PreferenceStepWelcomeCountDocument
   '\n    mutation DeleteUploadByRowId($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteUploadByRowIdDocument
   '\n    mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {\n      updateUploadByRowId(input: $input) {\n        upload {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ': typeof types.UpdateUploadNameDocument
   '\n      mutation AttendanceCreate($input: CreateAttendanceInput!) {\n        createAttendance(input: $input) {\n          attendance {\n            guestByGuestId {\n              attendanceByGuestId {\n                checkedOut\n                createdAt\n                id\n                rowId\n                updatedAt\n              }\n              id\n              rowId\n            }\n            id\n            rowId\n          }\n        }\n      }\n    ': typeof types.AttendanceCreateDocument
@@ -85,6 +90,7 @@ type Documents = {
   '\n  query OwnContact($accountId: UUID!) {\n    contactByCreatedByAndAccountId(\n      accountId: $accountId\n      createdBy: $accountId\n    ) {\n      id\n      language\n      rowId\n    }\n  }\n': typeof types.OwnContactDocument
   '\n  mutation UpdateOwnContactLanguage($input: UpdateContactByRowIdInput!) {\n    updateContactByRowId(input: $input) {\n      contact {\n        id\n        language\n        rowId\n      }\n    }\n  }\n': typeof types.UpdateOwnContactLanguageDocument
   '\n    mutation JwtUpdateGuestAddGuest($input: JwtUpdateGuestAddInput!) {\n      jwtUpdateGuestAdd(input: $input) {\n        result\n      }\n    }\n  ': typeof types.JwtUpdateGuestAddGuestDocument
+  '\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ': typeof types.UserPrefillDocument
   '\n      query ProfilePictureOfAccount($id: UUID!) {\n        accountByRowId(rowId: $id) {\n          id\n          profilePictureByAccountId {\n            id\n            rowId\n          }\n          rowId\n        }\n      }\n    ': typeof types.ProfilePictureOfAccountDocument
   '\n      mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n        createProfilePicture(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ': typeof types.CreateProfilePictureDocument
   '\n      mutation UpdateProfilePictureByAccountId(\n        $input: UpdateProfilePictureByAccountIdInput!\n      ) {\n        updateProfilePictureByAccountId(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ': typeof types.UpdateProfilePictureByAccountIdDocument
@@ -197,8 +203,6 @@ const documents: Documents = {
     types.DeleteContactGroupMemberByContactGroupIdAndContactIdDocument,
   '\n    mutation UpdateContactByRowId($input: UpdateContactByRowIdInput!) {\n      updateContactByRowId(input: $input) {\n        contact {\n          ...ContactItem\n        }\n      }\n    }\n  ':
     types.UpdateContactByRowIdDocument,
-  '\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ':
-    types.UserPrefillDocument,
   '\n    mutation CreateEvent($input: CreateEventInput!) {\n      createEvent(input: $input) {\n        event {\n          id\n          rowId\n        }\n      }\n    }\n  ':
     types.CreateEventDocument,
   '\n    mutation updateEventByRowId($input: UpdateEventByRowIdInput!) {\n      updateEventByRowId(input: $input) {\n        event {\n          addressByAddressId {\n            city\n            country\n            id\n            line1\n            line2\n            location {\n              latitude\n              longitude\n            }\n            name\n            postalCode\n            region\n            rowId\n          }\n          description\n          end\n          feedbackDeadline\n          guestCountMaximum\n          id\n          invitationText\n          isInPerson\n          isRemote\n          name\n          slug\n          start\n          timeZone\n          url\n          visibility\n        }\n      }\n    }\n  ':
@@ -249,6 +253,16 @@ const documents: Documents = {
     types.HomeEventListInvitedDocument,
   '\n  query HomeEventListWeek($first: Int!) {\n    allEvents(\n      condition: { hasEnded: false }\n      first: $first\n      orderBy: START_ASC\n    ) {\n      nodes {\n        accountByCreatedBy {\n          id\n          rowId\n          username\n        }\n        addressByAddressId {\n          city\n          id\n          location {\n            latitude\n            longitude\n          }\n          rowId\n        }\n        eventCategoryMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n          nodes {\n            eventCategoryByCategoryId {\n              id\n              name\n            }\n            id\n          }\n        }\n        eventFavoritesByEventId(first: 1) {\n          nodes {\n            createdBy\n            id\n            rowId\n          }\n        }\n        eventFormatMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n          nodes {\n            eventFormatByFormatId {\n              id\n              name\n            }\n            id\n          }\n        }\n        eventUploadsByEventId {\n          nodes {\n            id\n            isHeaderImage\n            rowId\n            uploadByUploadId {\n              id\n              rowId\n              storageKey\n            }\n          }\n        }\n        guestCountAccepted\n        guestsByEventId(condition: { isOwn: true }, first: 1) {\n          nodes {\n            feedback\n            id\n            rowId\n          }\n        }\n        id\n        isInPerson\n        name\n        rowId\n        slug\n        start\n        timeZone\n      }\n      pageInfo {\n        hasNextPage\n      }\n    }\n  }\n':
     types.HomeEventListWeekDocument,
+  '\n  query AllPreferenceEventSizesForReset {\n    allPreferenceEventSizes {\n      nodes {\n        eventSize\n        id\n        rowId\n      }\n    }\n  }\n':
+    types.AllPreferenceEventSizesForResetDocument,
+  '\n  mutation DeletePreferenceEventCategoryForReset(\n    $input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput!\n  ) {\n    deletePreferenceEventCategoryByAccountIdAndCategoryId(input: $input) {\n      deletedPreferenceEventCategoryId\n    }\n  }\n':
+    types.DeletePreferenceEventCategoryForResetDocument,
+  '\n  mutation DeletePreferenceEventFormatForReset(\n    $input: DeletePreferenceEventFormatByAccountIdAndFormatIdInput!\n  ) {\n    deletePreferenceEventFormatByAccountIdAndFormatId(input: $input) {\n      deletedPreferenceEventFormatId\n    }\n  }\n':
+    types.DeletePreferenceEventFormatForResetDocument,
+  '\n  mutation DeletePreferenceEventLocationForReset(\n    $input: DeletePreferenceEventLocationByRowIdInput!\n  ) {\n    deletePreferenceEventLocationByRowId(input: $input) {\n      deletedPreferenceEventLocationId\n    }\n  }\n':
+    types.DeletePreferenceEventLocationForResetDocument,
+  '\n  mutation DeletePreferenceEventSizeForReset(\n    $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n  ) {\n    deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n      clientMutationId\n    }\n  }\n':
+    types.DeletePreferenceEventSizeForResetDocument,
   '\n    query AllEventCategories {\n      allEventCategories {\n        nodes {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ':
     types.AllEventCategoriesDocument,
   '\n    mutation CreatePreferenceEventCategory(\n      $input: CreatePreferenceEventCategoryInput!\n    ) {\n      createPreferenceEventCategory(input: $input) {\n        preferenceEventCategory {\n          ...PreferenceEventCategoryItem\n        }\n      }\n    }\n  ':
@@ -271,6 +285,8 @@ const documents: Documents = {
     types.CreatePreferenceEventSizeDocument,
   '\n    mutation DeletePreferenceEventSizeByAccountIdAndEventSize(\n      $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n    ) {\n      deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n        clientMutationId\n      }\n    }\n  ':
     types.DeletePreferenceEventSizeByAccountIdAndEventSizeDocument,
+  '\n    query PreferenceStepWelcomeCount {\n      allPreferenceEventCategories {\n        totalCount\n      }\n      allPreferenceEventFormats {\n        totalCount\n      }\n      allPreferenceEventLocations {\n        totalCount\n      }\n      allPreferenceEventSizes {\n        totalCount\n      }\n    }\n  ':
+    types.PreferenceStepWelcomeCountDocument,
   '\n    mutation DeleteUploadByRowId($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ':
     types.DeleteUploadByRowIdDocument,
   '\n    mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {\n      updateUploadByRowId(input: $input) {\n        upload {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ':
@@ -287,6 +303,8 @@ const documents: Documents = {
     types.UpdateOwnContactLanguageDocument,
   '\n    mutation JwtUpdateGuestAddGuest($input: JwtUpdateGuestAddInput!) {\n      jwtUpdateGuestAdd(input: $input) {\n        result\n      }\n    }\n  ':
     types.JwtUpdateGuestAddGuestDocument,
+  '\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ':
+    types.UserPrefillDocument,
   '\n      query ProfilePictureOfAccount($id: UUID!) {\n        accountByRowId(rowId: $id) {\n          id\n          profilePictureByAccountId {\n            id\n            rowId\n          }\n          rowId\n        }\n      }\n    ':
     types.ProfilePictureOfAccountDocument,
   '\n      mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n        createProfilePicture(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ':
@@ -579,12 +597,6 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ',
-): (typeof documents)['\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ']
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
   source: '\n    mutation CreateEvent($input: CreateEventInput!) {\n      createEvent(input: $input) {\n        event {\n          id\n          rowId\n        }\n      }\n    }\n  ',
 ): (typeof documents)['\n    mutation CreateEvent($input: CreateEventInput!) {\n      createEvent(input: $input) {\n        event {\n          id\n          rowId\n        }\n      }\n    }\n  ']
 /**
@@ -735,6 +747,36 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
+  source: '\n  query AllPreferenceEventSizesForReset {\n    allPreferenceEventSizes {\n      nodes {\n        eventSize\n        id\n        rowId\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query AllPreferenceEventSizesForReset {\n    allPreferenceEventSizes {\n      nodes {\n        eventSize\n        id\n        rowId\n      }\n    }\n  }\n']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  mutation DeletePreferenceEventCategoryForReset(\n    $input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput!\n  ) {\n    deletePreferenceEventCategoryByAccountIdAndCategoryId(input: $input) {\n      deletedPreferenceEventCategoryId\n    }\n  }\n',
+): (typeof documents)['\n  mutation DeletePreferenceEventCategoryForReset(\n    $input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput!\n  ) {\n    deletePreferenceEventCategoryByAccountIdAndCategoryId(input: $input) {\n      deletedPreferenceEventCategoryId\n    }\n  }\n']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  mutation DeletePreferenceEventFormatForReset(\n    $input: DeletePreferenceEventFormatByAccountIdAndFormatIdInput!\n  ) {\n    deletePreferenceEventFormatByAccountIdAndFormatId(input: $input) {\n      deletedPreferenceEventFormatId\n    }\n  }\n',
+): (typeof documents)['\n  mutation DeletePreferenceEventFormatForReset(\n    $input: DeletePreferenceEventFormatByAccountIdAndFormatIdInput!\n  ) {\n    deletePreferenceEventFormatByAccountIdAndFormatId(input: $input) {\n      deletedPreferenceEventFormatId\n    }\n  }\n']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  mutation DeletePreferenceEventLocationForReset(\n    $input: DeletePreferenceEventLocationByRowIdInput!\n  ) {\n    deletePreferenceEventLocationByRowId(input: $input) {\n      deletedPreferenceEventLocationId\n    }\n  }\n',
+): (typeof documents)['\n  mutation DeletePreferenceEventLocationForReset(\n    $input: DeletePreferenceEventLocationByRowIdInput!\n  ) {\n    deletePreferenceEventLocationByRowId(input: $input) {\n      deletedPreferenceEventLocationId\n    }\n  }\n']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  mutation DeletePreferenceEventSizeForReset(\n    $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n  ) {\n    deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n      clientMutationId\n    }\n  }\n',
+): (typeof documents)['\n  mutation DeletePreferenceEventSizeForReset(\n    $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n  ) {\n    deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n      clientMutationId\n    }\n  }\n']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
   source: '\n    query AllEventCategories {\n      allEventCategories {\n        nodes {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ',
 ): (typeof documents)['\n    query AllEventCategories {\n      allEventCategories {\n        nodes {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ']
 /**
@@ -801,6 +843,12 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
+  source: '\n    query PreferenceStepWelcomeCount {\n      allPreferenceEventCategories {\n        totalCount\n      }\n      allPreferenceEventFormats {\n        totalCount\n      }\n      allPreferenceEventLocations {\n        totalCount\n      }\n      allPreferenceEventSizes {\n        totalCount\n      }\n    }\n  ',
+): (typeof documents)['\n    query PreferenceStepWelcomeCount {\n      allPreferenceEventCategories {\n        totalCount\n      }\n      allPreferenceEventFormats {\n        totalCount\n      }\n      allPreferenceEventLocations {\n        totalCount\n      }\n      allPreferenceEventSizes {\n        totalCount\n      }\n    }\n  ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
   source: '\n    mutation DeleteUploadByRowId($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ',
 ): (typeof documents)['\n    mutation DeleteUploadByRowId($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ']
 /**
@@ -845,6 +893,12 @@ export function graphql(
 export function graphql(
   source: '\n    mutation JwtUpdateGuestAddGuest($input: JwtUpdateGuestAddInput!) {\n      jwtUpdateGuestAdd(input: $input) {\n        result\n      }\n    }\n  ',
 ): (typeof documents)['\n    mutation JwtUpdateGuestAddGuest($input: JwtUpdateGuestAddInput!) {\n      jwtUpdateGuestAdd(input: $input) {\n        result\n      }\n    }\n  ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ',
+): (typeof documents)['\n      query UserPrefill($accountId: UUID!) {\n        accountEmailAddress\n        accountByRowId(rowId: $accountId) {\n          displayName\n          id\n        }\n        contactByCreatedByAndAccountId(\n          accountId: $accountId\n          createdBy: $accountId\n        ) {\n          emailAddresses\n          firstName\n          id\n          lastName\n        }\n      }\n    ']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
