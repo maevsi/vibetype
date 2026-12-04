@@ -1,3 +1,9 @@
+## [22.3.0](https://github.com/maevsi/vibetype/compare/22.2.0...22.3.0) (2026-12-04)
+
+### Features
+
+* **contact:** split edit page into contact and invitations tabs ([#3098](https://github.com/maevsi/vibetype/issues/3098)) ([7b8f948](https://github.com/maevsi/vibetype/commit/7b8f9483df2dd64a078caf19f0dba9d6afeb76d3))
+
 ## [22.2.0](https://github.com/maevsi/vibetype/compare/22.1.0...22.2.0) (2026-12-04)
 
 ### Features
