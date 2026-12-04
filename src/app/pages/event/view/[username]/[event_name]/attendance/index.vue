@@ -58,22 +58,13 @@
           </section>
           <div class="flex flex-col gap-3">
             <AppInputSearch v-model="search" :placeholder="t('search')" />
-            <div
+            <AppTabs
               v-if="!search"
-              class="grid grid-cols-2 gap-0.5 rounded-medium bg-surface-raised p-0.5"
-            >
-              <button
-                v-for="tab in tabs"
-                :key="tab.id"
-                :aria-pressed="list === tab.id"
-                class="h-8 rounded-[10px] text-body-small font-semibold"
-                :class="list === tab.id ? 'bg-surface shadow-sm' : 'text-fg-2'"
-                type="button"
-                @click="list = tab.id"
-              >
-                {{ tab.label }}
-              </button>
-            </div>
+              v-model="list"
+              :aria-label="t('listLabel')"
+              is-filled
+              :items="tabs.map((tab) => ({ label: tab.label, value: tab.id }))"
+            />
           </div>
           <AppCard
             v-if="guestsShown.length"
@@ -219,7 +210,7 @@ const progress = computed(() =>
 
 // guests
 const search = ref('')
-const list = ref<'expected' | 'here'>('expected')
+const list = ref('expected')
 const tabs = computed(() => [
   {
     id: 'expected' as const,
@@ -322,6 +313,7 @@ de:
   headcountTitle: Anwesende Gäste
   here: Da seit
   hereCount: Da · {count}
+  listLabel: Gästeliste
   scan: Ticket scannen
   search: Gast finden
   title: Check-in
@@ -347,6 +339,7 @@ en:
   headcountTitle: Guests here
   here: Here since
   hereCount: Here · {count}
+  listLabel: Guest list
   scan: Scan ticket
   search: Find a guest
   title: Check in
