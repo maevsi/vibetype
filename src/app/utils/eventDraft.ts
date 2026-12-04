@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
 import { SITE_NAME } from '~~/node/static'
-import type { EventImported } from '~/utils/eventImport'
 
 export const EVENT_DRAFT_STORAGE_KEY = `${SITE_NAME}-event-draft`
 
@@ -78,42 +77,6 @@ export const parseEventDraft = (
     return
   }
 }
-
-/** Builds the prefill the event form takes from stored draft values. */
-export const getEventDraftImported = (
-  values: EventDraftValues,
-): NonNullable<EventImported> => ({
-  addressByAddressId: {
-    ...values.address,
-    location: values.location,
-    name: values.locationName,
-  },
-  description: values.description || null,
-  end: values.end || null,
-  eventCategoryMappingsByEventId: {
-    nodes: (values.categoryIds ?? []).map((categoryId) => ({ categoryId })),
-  },
-  eventFormatMappingsByEventId: {
-    nodes: (values.formatIds ?? []).map((formatId) => ({ formatId })),
-  },
-  feedbackDeadline: values.feedbackDeadline || null,
-  guestCountMaximum: values.guestCountMaximum
-    ? Number(values.guestCountMaximum)
-    : null,
-  invitationText: values.invitationText,
-  isInPerson: values.isInPerson ?? false,
-  isRemote: values.isRemote ?? false,
-  name: values.name ?? '',
-  publication: values.publication,
-  publishedAt: values.publishedAt || null,
-  rowId: '', // without a `rowId` the form still creates a new event
-  slug: values.slug ?? '',
-  start: values.start ?? '',
-  timeZone: values.timeZone,
-  url: values.url || null,
-  visibility: (values.visibility ??
-    'PUBLIC') as NonNullable<EventImported>['visibility'],
-})
 
 export const getEventDraftStored = () => {
   try {

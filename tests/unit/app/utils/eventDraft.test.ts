@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 
 import {
   EVENT_DRAFT_MAX_AGE_MS,
-  getEventDraftImported,
   parseEventDraft,
   serializeEventDraft,
 } from '#src/app/utils/eventDraft'
@@ -31,11 +30,5 @@ describe('event draft', () => {
   test('ignores malformed storage', () => {
     for (const raw of [null, '', 'x', '{}', '{"savedAt":1,"values":1}'])
       expect(parseEventDraft(raw, NOW)).toBeUndefined()
-  })
-
-  test('prefills a new event', () => {
-    expect(
-      getEventDraftImported({ name: 'Party', publication: 'draft' }),
-    ).toMatchObject({ name: 'Party', publication: 'draft', rowId: '' })
   })
 })
