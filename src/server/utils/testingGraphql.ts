@@ -898,6 +898,27 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'PreferenceStepWelcomeCount':
+      return {
+        data: {
+          allPreferenceEventCategories: {
+            totalCount: 0,
+            __typename: 'PreferenceEventCategoryConnection',
+          },
+          allPreferenceEventFormats: {
+            totalCount: 0,
+            __typename: 'PreferenceEventFormatConnection',
+          },
+          allPreferenceEventLocations: {
+            totalCount: 0,
+            __typename: 'PreferenceEventLocationConnection',
+          },
+          allPreferenceEventSizes: {
+            totalCount: 0,
+            __typename: 'PreferenceEventSizeConnection',
+          },
+        },
+      }
     case 'Event':
       return {
         data: {

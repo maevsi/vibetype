@@ -1786,24 +1786,6 @@ export type UpdateContactByRowIdMutation = {
   } | null
 }
 
-export type UserPrefillQueryVariables = Exact<{
-  accountId: string
-}>
-
-export type UserPrefillQuery = {
-  readonly accountEmailAddress: string | null
-  readonly accountByRowId: {
-    readonly displayName: string | null
-    readonly id: string
-  } | null
-  readonly contactByCreatedByAndAccountId: {
-    readonly emailAddresses: ReadonlyArray<string> | null
-    readonly firstName: string | null
-    readonly id: string
-    readonly lastName: string | null
-  } | null
-}
-
 export type CreateEventMutationVariables = Exact<{
   input: CreateEventInput
 }>
@@ -2342,6 +2324,60 @@ export type HomeEventListWeekQuery = {
   } | null
 }
 
+export type AllPreferenceEventSizesForResetQueryVariables = Exact<{
+  [key: string]: never
+}>
+
+export type AllPreferenceEventSizesForResetQuery = {
+  readonly allPreferenceEventSizes: {
+    readonly nodes: ReadonlyArray<{
+      readonly eventSize: EventSize
+      readonly id: string
+      readonly rowId: string
+    }>
+  } | null
+}
+
+export type DeletePreferenceEventCategoryForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput
+}>
+
+export type DeletePreferenceEventCategoryForResetMutation = {
+  readonly deletePreferenceEventCategoryByAccountIdAndCategoryId: {
+    readonly deletedPreferenceEventCategoryId: string | null
+  } | null
+}
+
+export type DeletePreferenceEventFormatForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventFormatByAccountIdAndFormatIdInput
+}>
+
+export type DeletePreferenceEventFormatForResetMutation = {
+  readonly deletePreferenceEventFormatByAccountIdAndFormatId: {
+    readonly deletedPreferenceEventFormatId: string | null
+  } | null
+}
+
+export type DeletePreferenceEventLocationForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventLocationByRowIdInput
+}>
+
+export type DeletePreferenceEventLocationForResetMutation = {
+  readonly deletePreferenceEventLocationByRowId: {
+    readonly deletedPreferenceEventLocationId: string | null
+  } | null
+}
+
+export type DeletePreferenceEventSizeForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput
+}>
+
+export type DeletePreferenceEventSizeForResetMutation = {
+  readonly deletePreferenceEventSizeByAccountIdAndEventSize: {
+    readonly clientMutationId: string | null
+  } | null
+}
+
 export type AllEventCategoriesQueryVariables = Exact<{ [key: string]: never }>
 
 export type AllEventCategoriesQuery = {
@@ -2475,6 +2511,17 @@ export type DeletePreferenceEventSizeByAccountIdAndEventSizeMutation = {
   } | null
 }
 
+export type PreferenceStepWelcomeCountQueryVariables = Exact<{
+  [key: string]: never
+}>
+
+export type PreferenceStepWelcomeCountQuery = {
+  readonly allPreferenceEventCategories: { readonly totalCount: number } | null
+  readonly allPreferenceEventFormats: { readonly totalCount: number } | null
+  readonly allPreferenceEventLocations: { readonly totalCount: number } | null
+  readonly allPreferenceEventSizes: { readonly totalCount: number } | null
+}
+
 export type DeleteUploadByRowIdMutationVariables = Exact<{
   input: DeleteUploadByRowIdInput
 }>
@@ -2590,6 +2637,24 @@ export type JwtUpdateGuestAddGuestMutationVariables = Exact<{
 
 export type JwtUpdateGuestAddGuestMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
+}
+
+export type UserPrefillQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type UserPrefillQuery = {
+  readonly accountEmailAddress: string | null
+  readonly accountByRowId: {
+    readonly displayName: string | null
+    readonly id: string
+  } | null
+  readonly contactByCreatedByAndAccountId: {
+    readonly emailAddresses: ReadonlyArray<string> | null
+    readonly firstName: string | null
+    readonly id: string
+    readonly lastName: string | null
+  } | null
 }
 
 export type ProfilePictureOfAccountQueryVariables = Exact<{
@@ -8215,93 +8280,6 @@ export const UpdateContactByRowIdDocument = {
   UpdateContactByRowIdMutation,
   UpdateContactByRowIdMutationVariables
 >
-export const UserPrefillDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'UserPrefill' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'accountId' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountEmailAddress' },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountByRowId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'rowId' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-              ],
-            },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'accountId' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'createdBy' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'emailAddresses' },
-                },
-                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
 export const CreateEventDocument = {
   kind: 'Document',
   definitions: [
@@ -11341,6 +11319,310 @@ export const HomeEventListWeekDocument = {
   HomeEventListWeekQuery,
   HomeEventListWeekQueryVariables
 >
+export const AllPreferenceEventSizesForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AllPreferenceEventSizesForReset' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventSizes' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'eventSize' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AllPreferenceEventSizesForResetQuery,
+  AllPreferenceEventSizesForResetQueryVariables
+>
+export const DeletePreferenceEventCategoryForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventCategoryForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value:
+                  'DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventCategoryByAccountIdAndCategoryId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'deletedPreferenceEventCategoryId',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventCategoryForResetMutation,
+  DeletePreferenceEventCategoryForResetMutationVariables
+>
+export const DeletePreferenceEventFormatForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventFormatForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeletePreferenceEventFormatByAccountIdAndFormatIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventFormatByAccountIdAndFormatId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'deletedPreferenceEventFormatId',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventFormatForResetMutation,
+  DeletePreferenceEventFormatForResetMutationVariables
+>
+export const DeletePreferenceEventLocationForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventLocationForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeletePreferenceEventLocationByRowIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventLocationByRowId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'deletedPreferenceEventLocationId',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventLocationForResetMutation,
+  DeletePreferenceEventLocationForResetMutationVariables
+>
+export const DeletePreferenceEventSizeForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventSizeForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeletePreferenceEventSizeByAccountIdAndEventSizeInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventSizeByAccountIdAndEventSize',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventSizeForResetMutation,
+  DeletePreferenceEventSizeForResetMutationVariables
+>
 export const AllEventCategoriesDocument = {
   kind: 'Document',
   definitions: [
@@ -12059,6 +12341,64 @@ export const DeletePreferenceEventSizeByAccountIdAndEventSizeDocument = {
   DeletePreferenceEventSizeByAccountIdAndEventSizeMutation,
   DeletePreferenceEventSizeByAccountIdAndEventSizeMutationVariables
 >
+export const PreferenceStepWelcomeCountDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'PreferenceStepWelcomeCount' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventCategories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventFormats' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventLocations' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventSizes' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PreferenceStepWelcomeCountQuery,
+  PreferenceStepWelcomeCountQueryVariables
+>
 export const DeleteUploadByRowIdDocument = {
   kind: 'Document',
   definitions: [
@@ -12723,6 +13063,93 @@ export const JwtUpdateGuestAddGuestDocument = {
   JwtUpdateGuestAddGuestMutation,
   JwtUpdateGuestAddGuestMutationVariables
 >
+export const UserPrefillDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'UserPrefill' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountEmailAddress' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'createdBy' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'emailAddresses' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
 export const ProfilePictureOfAccountDocument = {
   kind: 'Document',
   definitions: [
