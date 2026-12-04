@@ -896,18 +896,39 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
-    case 'Event':
+    case 'Event': {
+      // the organizer is also invited, while a signed-out visitor has no claim and so no own guest
+      const isSignedIn =
+        (await getJwtPayloadFromCookie())?.sub === TESTING_ACCOUNT_ROW_ID
+
       return {
         data: {
           accountByUsername: {
             ...ACCOUNT,
             eventsByCreatedBy: {
-              nodes: [EVENT_VIEW],
+              nodes: [
+                {
+                  ...EVENT_VIEW,
+                  guestsByEventId: {
+                    nodes: isSignedIn
+                      ? [
+                          {
+                            id: GUEST_ID,
+                            rowId: TESTING_GUEST_ROW_ID,
+                            __typename: 'Guest',
+                          },
+                        ]
+                      : [],
+                    __typename: 'GuestConnection',
+                  },
+                },
+              ],
               __typename: 'EventConnection',
             },
           },
         },
       }
+    }
     case 'EventAttendance':
       return {
         data: {
@@ -1124,12 +1145,6 @@ export const getTestingGraphqlResult = async ({
                 guestsByEventId: {
                   nodes: [
                     {
-                      contactByContactId: {
-                        accountId: ACCOUNT.rowId,
-                        id: OWN_CONTACT_ID,
-                        rowId: TESTING_OWN_CONTACT_ROW_ID,
-                        __typename: 'Contact',
-                      },
                       id: GUEST_ID,
                       rowId: TESTING_GUEST_ROW_ID,
                       __typename: 'Guest',
@@ -1181,7 +1196,6 @@ export const getTestingGraphqlResult = async ({
                 guestsByEventId: {
                   nodes: [
                     {
-                      contactByContactId: null,
                       feedback: null,
                       id: GUEST_ID,
                       rowId: TESTING_GUEST_ROW_ID,

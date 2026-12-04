@@ -323,13 +323,8 @@ const queryAccount = graphql(`
               }
             }
           }
-          guestsByEventId(first: 1) {
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
             nodes {
-              contactByContactId {
-                accountId
-                id
-                rowId
-              }
               id
               rowId
             }

@@ -257,11 +257,6 @@ export type EventCardProps = {
     guestCountAccepted?: number
     guestsByEventId?: {
       nodes: {
-        contactByContactId?: {
-          accountId?: string | null
-          id: string
-          rowId: string
-        } | null
         id: string
         rowId: string
       }[]
@@ -329,34 +324,12 @@ const isCreator = computed(
     event.accountByCreatedBy.rowId === store.signedInAccountId,
 )
 const isDraft = false
-const isGuest = computed(() =>
-  event.guestsByEventId?.nodes[0]
-    ? event.guestsByEventId.nodes[0].contactByContactId &&
-      store.signedInAccountId
-      ? event.guestsByEventId.nodes[0].contactByContactId.accountId &&
-        event.guestsByEventId.nodes[0].contactByContactId.accountId ===
-          store.signedInAccountId
-      : store.jwtPayload &&
-          'guests' in store.jwtPayload &&
-          Array.isArray(store.jwtPayload.guests)
-        ? store.jwtPayload.guests.includes(event.guestsByEventId.nodes[0].rowId)
-        : undefined
-    : undefined,
-)
-// signed out, row level security only shows the guests the session holds, while an account also sees the guests of its contacts and of the events it organizes
-const guestOwn = computed(() => {
-  const guest = event.guestsByEventId?.nodes[0]
-
-  return !store.signedInAccountId ||
-    guest?.contactByContactId?.accountId === store.signedInAccountId
-    ? guest
-    : undefined
-})
+const isGuest = computed(() => !!event.guestsByEventId?.nodes[0])
 const linkPath = computed(() => {
-  if (isInvitationLinked && guestOwn.value)
+  if (isInvitationLinked && event.guestsByEventId?.nodes[0])
     return localePath({
       name: 'guest-view-id',
-      params: { id: guestOwn.value.rowId },
+      params: { id: event.guestsByEventId.nodes[0].rowId },
     })
 
   if (!event.accountByCreatedBy) return

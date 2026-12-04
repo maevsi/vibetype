@@ -3,8 +3,10 @@ import { expect } from '@playwright/test'
 import {
   TESTING_ACCOUNT_USERNAME,
   TESTING_EVENT_SLUG,
+  TESTING_GUEST_ROW_ID,
 } from '#src/shared/utils/testing'
 import { appTest } from '#tests/e2e/fixtures/appTest'
+import { authenticatedTest } from '#tests/e2e/fixtures/authenticatedTest'
 import { getFeatureTest } from '#tests/e2e/fixtures/featureTest'
 import { testOgImage, testVisualRegression } from '#tests/e2e/utils/tests'
 
@@ -47,3 +49,14 @@ featureTest.describe('with participation', () => {
   featureTest.skip(({ isMobile }) => !isMobile)
   testVisualRegression(PAGE_PATH, false, { test: featureTest })
 })
+
+getFeatureTest(['participation'], authenticatedTest)(
+  'links the organizer to their own invitation',
+  async ({ defaultPage }) => {
+    await defaultPage.goto(PAGE_PATH)
+
+    await expect(
+      defaultPage.page.getByRole('link', { name: 'Your participation' }),
+    ).toHaveAttribute('href', `/guest/view/${TESTING_GUEST_ROW_ID}`)
+  },
+)

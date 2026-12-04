@@ -391,7 +391,7 @@ const eventQuery = useApiQuery({
                 }
               }
             }
-            guestsByEventId(first: 1) {
+            guestsByEventId(condition: { isOwn: true }, first: 1) {
               nodes {
                 id
                 rowId
@@ -459,12 +459,7 @@ useRobotsRule(
 )
 
 // participation
-// an organizer sees every guest of the event, anyone else only their own
-const guestOwn = computed(() =>
-  event.value?.createdBy === store.signedInAccountId
-    ? undefined
-    : event.value?.guestsByEventId.nodes[0],
-)
+const guestOwn = computed(() => event.value?.guestsByEventId.nodes[0])
 const isParticipatePending = ref<boolean>()
 const participate = async () => {
   if (!event.value || !store.signedInAccountId) return
