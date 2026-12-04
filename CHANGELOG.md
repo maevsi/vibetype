@@ -1,3 +1,14 @@
+## [21.7.0](https://github.com/maevsi/vibetype/compare/21.6.0...21.7.0) (2026-12-04)
+
+### Features
+
+* **event:** let iOS and desktop pick the maps app ([#3072](https://github.com/maevsi/vibetype/issues/3072)) ([79c95e2](https://github.com/maevsi/vibetype/commit/79c95e28e8577ac5f91e112fd7f95d32cd0e8208))
+* **settings:** move signing out from the profile into the settings ([#3073](https://github.com/maevsi/vibetype/issues/3073)) ([3e45676](https://github.com/maevsi/vibetype/commit/3e45676f84f684656c5edff81aa73eb4b0ce65e6))
+
+### Bug Fixes
+
+* **preference:** lead the finished setup to the recommendations ([#3071](https://github.com/maevsi/vibetype/issues/3071)) ([1f46a0d](https://github.com/maevsi/vibetype/commit/1f46a0d85b2e4572df7f89a5b2e0788a4af7eaf1))
+
 ## [21.6.0](https://github.com/maevsi/vibetype/compare/21.5.0...21.6.0) (2026-12-04)
 
 ### Features
