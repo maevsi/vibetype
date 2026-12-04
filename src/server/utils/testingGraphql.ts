@@ -1276,6 +1276,7 @@ export const getTestingGraphqlResult = async ({
     case 'UserPrefill':
       return {
         data: {
+          accountEmailAddress: null,
           accountByRowId: ACCOUNT,
           contactByCreatedByAndAccountId: {
             emailAddresses: null,

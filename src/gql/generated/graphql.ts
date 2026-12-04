@@ -1791,6 +1791,7 @@ export type UserPrefillQueryVariables = Exact<{
 }>
 
 export type UserPrefillQuery = {
+  readonly accountEmailAddress: string | null
   readonly accountByRowId: {
     readonly displayName: string | null
     readonly id: string
@@ -8237,6 +8238,10 @@ export const UserPrefillDocument = {
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountEmailAddress' },
+          },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'accountByRowId' },
