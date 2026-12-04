@@ -104,6 +104,8 @@ const getError = (code?: UploadQueueErrorCode) => {
   switch (code) {
     case 'decode':
       return t('errorDecode')
+    case 'moderated':
+      return t('errorModerated')
     case 'quota':
       return t('errorQuota')
     case 'size':
@@ -128,6 +130,7 @@ const getStatus = (item: UploadQueueItem) =>
 de:
   cancelAll: Alle abbrechen
   errorDecode: Dieses Bild kann nicht gelesen werden.
+  errorModerated: Wir möchten, dass sich alle willkommen fühlen, deshalb können wir dieses Bild nicht verwenden.
   errorQuota: Dafür ist nicht genug Speicherplatz frei.
   errorSize: Diese Datei ist zu groß.
   errorType: Das ist kein unterstütztes Bild.
@@ -142,6 +145,7 @@ de:
 en:
   cancelAll: Cancel all
   errorDecode: This image can't be read.
+  errorModerated: We want everyone to feel welcome, so we can't use this image.
   errorQuota: There isn't enough free storage for this.
   errorSize: This file is too large.
   errorType: This isn't a supported image.

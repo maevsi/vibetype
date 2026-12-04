@@ -1,6 +1,6 @@
 import { useMutation } from '@urql/vue'
 import prettyBytes from 'pretty-bytes'
-import { Upload } from 'tus-js-client'
+import { DetailedError, Upload } from 'tus-js-client'
 
 import { graphql } from '~~/gql/generated'
 import type { AllUploadsQueryVariables } from '~~/gql/generated/graphql'
@@ -64,7 +64,7 @@ export const useUploadBytesLabel = () => {
 }
 
 export type UploadQueueErrorCode =
-  'decode' | 'quota' | 'size' | 'type' | 'upload'
+  'decode' | 'moderated' | 'quota' | 'size' | 'type' | 'upload'
 
 export type UploadQueueItem = {
   error?: UploadQueueErrorCode
@@ -323,7 +323,13 @@ export const useUploadQueue = ({
       const upload = new Upload(blob, {
         endpoint: tusdFilesUrl,
         metadata: { filename: item.name, id: uploadRowId },
-        onError: reject,
+        onError: (error) =>
+          reject(
+            error instanceof DetailedError &&
+              error.originalResponse?.getBody() === MODERATION_ERROR_CODE
+              ? new UploadQueueError('moderated')
+              : error,
+          ),
         onProgress: (bytesSent, bytesTotal) => {
           item.progress = Math.round((bytesSent / bytesTotal) * 100)
         },
