@@ -146,7 +146,6 @@
           />
         </section>
         <EventPosterHunt />
-        <FeedbackPromptCard />
         <section
           v-if="!eventTopPick || eventRecommendationsOther.length"
           :aria-labelledby="templateIdRecommendation"
@@ -198,6 +197,7 @@
           </AppEmptyState>
         </section>
         <ReuseUpcoming v-if="!eventUpcoming" />
+        <FeedbackPromptCard />
       </div>
     </LayoutPage>
   </div>
