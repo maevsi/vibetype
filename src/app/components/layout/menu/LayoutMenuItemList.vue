@@ -19,10 +19,10 @@
   </AppLink>
   <LayoutMenuItem
     v-if="menuTargets.events"
-    :title="t('events')"
+    :title="t('plans')"
     :to="menuTargets.events"
   >
-    <AppIconToday />
+    <AppIconCalendarCheck />
   </LayoutMenuItem>
   <LayoutMenuItem
     v-if="menuTargets.settings"
@@ -60,8 +60,8 @@ de:
   createShort: Erstellen
   dashboard: Dashboard
   discover: Entdecken
-  events: Veranstaltungen
   home: Start
+  plans: Pläne
   settings: Einstellungen
   signIn: Anmelden
 en:
@@ -70,8 +70,8 @@ en:
   createShort: Create
   dashboard: Dashboard
   discover: Discover
-  events: Events
   home: Home
+  plans: Plans
   settings: Settings
   signIn: Sign in
 </i18n>
