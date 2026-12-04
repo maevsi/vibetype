@@ -190,7 +190,10 @@ const groupIdsIncluded = ref(getQueryIds(route.query.groupsIncluded))
 const isDeleteDrawerOpen = ref(false)
 const isGroupsDrawerOpen = ref(false)
 const isMergeDrawerOpen = ref(false)
-const searchString = ref<string>('')
+// the search lives in the URL as `?search` for the same reasons as the group filter
+const searchString = ref(
+  typeof route.query.search === 'string' ? route.query.search : '',
+)
 const searchStringDebounced = refDebounced(searchString, 200)
 
 // api data
@@ -357,23 +360,30 @@ const searchClear = () => {
 }
 
 // lifecycle
-// one watcher writes both lists, as two replaces in the same tick would each
-// start from the old query and the second would undo the first
-watch([groupIdsExcluded, groupIdsIncluded], ([excluded, included]) => {
-  const {
-    groupsExcluded: _groupsExcluded,
-    groupsIncluded: _groupsIncluded,
-    ...queryRest
-  } = route.query
+// one watcher writes the lists and the search, as two replaces in the same tick
+// would each start from the old query and the second would undo the first;
+// the search is written from the debounced value, so typing replaces the URL
+// once per pause instead of once per keystroke
+watch(
+  [groupIdsExcluded, groupIdsIncluded, searchStringDebounced],
+  ([excluded, included, search]) => {
+    const {
+      groupsExcluded: _groupsExcluded,
+      groupsIncluded: _groupsIncluded,
+      search: _search,
+      ...queryRest
+    } = route.query
 
-  router.replace({
-    query: {
-      ...queryRest,
-      ...(excluded.length ? { groupsExcluded: excluded.join(',') } : {}),
-      ...(included.length ? { groupsIncluded: included.join(',') } : {}),
-    },
-  })
-})
+    router.replace({
+      query: {
+        ...queryRest,
+        ...(excluded.length ? { groupsExcluded: excluded.join(',') } : {}),
+        ...(included.length ? { groupsIncluded: included.join(',') } : {}),
+        ...(search.trim() ? { search } : {}),
+      },
+    })
+  },
+)
 // Sorting and searching happen in the client, which needs every page to be complete.
 const isComplete = usePagesAll(
   after,
