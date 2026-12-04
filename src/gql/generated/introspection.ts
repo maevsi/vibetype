@@ -11464,30 +11464,6 @@ export default {
       },
       {
         kind: 'OBJECT',
-        name: 'InvitePayload',
-        fields: [
-          {
-            name: 'clientMutationId',
-            type: {
-              kind: 'SCALAR',
-              name: 'Any',
-            },
-            args: [],
-          },
-          {
-            name: 'query',
-            type: {
-              kind: 'OBJECT',
-              name: 'Query',
-              ofType: null,
-            },
-            args: [],
-          },
-        ],
-        interfaces: [],
-      },
-      {
-        kind: 'OBJECT',
         name: 'JwtCreatePayload',
         fields: [
           {
@@ -13956,26 +13932,6 @@ export default {
             ],
           },
           {
-            name: 'invite',
-            type: {
-              kind: 'OBJECT',
-              name: 'InvitePayload',
-              ofType: null,
-            },
-            args: [
-              {
-                name: 'input',
-                type: {
-                  kind: 'NON_NULL',
-                  ofType: {
-                    kind: 'SCALAR',
-                    name: 'Any',
-                  },
-                },
-              },
-            ],
-          },
-          {
             name: 'jwtCreate',
             type: {
               kind: 'OBJECT',
@@ -16042,6 +15998,14 @@ export default {
             ],
           },
           {
+            name: 'accountEmailAddress',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
             name: 'accountSearch',
             type: {
               kind: 'OBJECT',
@@ -16131,6 +16095,14 @@ export default {
           },
           {
             name: 'accountUploadQuotaBytes',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'accountUploadUsageBytes',
             type: {
               kind: 'SCALAR',
               name: 'Any',

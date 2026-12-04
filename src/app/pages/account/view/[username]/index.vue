@@ -466,7 +466,7 @@ de:
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
   settings: Einstellungen
-  uploads: Meine Dateien
+  uploads: Dateien
   username: "{'@'}{username}"
 en:
   about: About
@@ -487,6 +487,6 @@ en:
   ogImageAlt: The account's profile picture.
   profile: Profile
   settings: Settings
-  uploads: Uploads
+  uploads: Files
   username: "{'@'}{username}"
 </i18n>

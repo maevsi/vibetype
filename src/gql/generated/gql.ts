@@ -78,20 +78,23 @@ type Documents = {
   '\n    mutation CreatePreferenceEventSize(\n      $input: CreatePreferenceEventSizeInput!\n    ) {\n      createPreferenceEventSize(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.CreatePreferenceEventSizeDocument
   '\n    mutation DeletePreferenceEventSizeByAccountIdAndEventSize(\n      $input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput!\n    ) {\n      deletePreferenceEventSizeByAccountIdAndEventSize(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeletePreferenceEventSizeByAccountIdAndEventSizeDocument
   '\n    mutation DeleteUploadByRowId($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteUploadByRowIdDocument
-  '\n    query AccountUploadQuotaBytes {\n      accountUploadQuotaBytes\n    }\n  ': typeof types.AccountUploadQuotaBytesDocument
-  '\n    query AllUploads($after: Cursor, $first: Int!, $createdBy: UUID) {\n      allUploads(\n        after: $after\n        condition: { createdBy: $createdBy }\n        first: $first\n      ) {\n        nodes {\n          id\n          rowId\n          sizeByte\n          storageKey\n        }\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        totalCount\n      }\n    }\n  ': typeof types.AllUploadsDocument
-  '\n    mutation CreateUpload($input: CreateUploadInput!) {\n      createUpload(input: $input) {\n        clientMutationId\n        upload {\n          id\n          rowId\n        }\n      }\n    }\n  ': typeof types.CreateUploadDocument
-  '\n    mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteFailedUploadDocument
+  '\n    mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {\n      updateUploadByRowId(input: $input) {\n        upload {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ': typeof types.UpdateUploadNameDocument
   '\n      mutation AttendanceCreate($input: CreateAttendanceInput!) {\n        createAttendance(input: $input) {\n          attendance {\n            guestByGuestId {\n              attendanceByGuestId {\n                checkedOut\n                createdAt\n                id\n                rowId\n                updatedAt\n              }\n              id\n              rowId\n            }\n            id\n            rowId\n          }\n        }\n      }\n    ': typeof types.AttendanceCreateDocument
   '\n      mutation AttendanceUpdate(\n        $attendancePatch: AttendancePatch!\n        $rowId: UUID!\n      ) {\n        updateAttendanceByRowId(\n          input: { attendancePatch: $attendancePatch, rowId: $rowId }\n        ) {\n          attendance {\n            checkedOut\n            createdAt\n            id\n            rowId\n            updatedAt\n          }\n        }\n      }\n    ': typeof types.AttendanceUpdateDocument
   '\n      query AllContactGroups($after: Cursor, $createdBy: UUID, $first: Int!) {\n        allContactGroups(\n          after: $after\n          condition: { createdBy: $createdBy }\n          first: $first\n          orderBy: [PRIMARY_KEY_ASC]\n        ) {\n          nodes {\n            ...ContactGroupItem\n          }\n          pageInfo {\n            hasNextPage\n            endCursor\n          }\n        }\n      }\n    ': typeof types.AllContactGroupsDocument
   '\n  query OwnContact($accountId: UUID!) {\n    contactByCreatedByAndAccountId(\n      accountId: $accountId\n      createdBy: $accountId\n    ) {\n      id\n      language\n      rowId\n    }\n  }\n': typeof types.OwnContactDocument
   '\n  mutation UpdateOwnContactLanguage($input: UpdateContactByRowIdInput!) {\n    updateContactByRowId(input: $input) {\n      contact {\n        id\n        language\n        rowId\n      }\n    }\n  }\n': typeof types.UpdateOwnContactLanguageDocument
   '\n    mutation JwtUpdateGuestAddGuest($input: JwtUpdateGuestAddInput!) {\n      jwtUpdateGuestAdd(input: $input) {\n        result\n      }\n    }\n  ': typeof types.JwtUpdateGuestAddGuestDocument
+  '\n      query ProfilePictureOfAccount($id: UUID!) {\n        accountByRowId(rowId: $id) {\n          id\n          profilePictureByAccountId {\n            id\n            rowId\n          }\n          rowId\n        }\n      }\n    ': typeof types.ProfilePictureOfAccountDocument
+  '\n      mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n        createProfilePicture(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ': typeof types.CreateProfilePictureDocument
+  '\n      mutation UpdateProfilePictureByAccountId(\n        $input: UpdateProfilePictureByAccountIdInput!\n      ) {\n        updateProfilePictureByAccountId(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ': typeof types.UpdateProfilePictureByAccountIdDocument
+  '\n      query AccountUploadQuotaBytes {\n        accountUploadQuotaBytes\n      }\n    ': typeof types.AccountUploadQuotaBytesDocument
+  '\n      query AccountUploadUsageBytes {\n        accountUploadUsageBytes\n      }\n    ': typeof types.AccountUploadUsageBytesDocument
+  '\n      query AllUploads($after: Cursor, $createdBy: UUID, $first: Int!) {\n        allUploads(\n          after: $after\n          condition: { createdBy: $createdBy }\n          first: $first\n        ) {\n          nodes {\n            createdAt\n            eventUploadsByUploadId {\n              nodes {\n                eventByEventId {\n                  accountByCreatedBy {\n                    id\n                    username\n                  }\n                  id\n                  name\n                  rowId\n                  slug\n                }\n                id\n                isHeaderImage\n                rowId\n              }\n            }\n            id\n            name\n            profilePicturesByUploadId {\n              nodes {\n                id\n                rowId\n              }\n            }\n            rowId\n            sizeByte\n            storageKey\n          }\n          pageInfo {\n            endCursor\n            hasNextPage\n          }\n          totalCount\n        }\n      }\n    ': typeof types.AllUploadsDocument
+  '\n      mutation CreateUpload($input: CreateUploadInput!) {\n        createUpload(input: $input) {\n          clientMutationId\n          upload {\n            id\n            rowId\n          }\n        }\n      }\n    ': typeof types.CreateUploadDocument
+  '\n      mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n        deleteUploadByRowId(input: $input) {\n          clientMutationId\n        }\n      }\n    ': typeof types.DeleteFailedUploadDocument
   '\n    query AccountEdit($accountId: UUID, $username: String!) {\n      accountByUsername(username: $username) {\n        description\n        displayName\n        id\n        imprintUrl\n        isDiscoverable\n        profilePictureByAccountId {\n          id\n          rowId\n          uploadByUploadId {\n            id\n            rowId\n            storageKey\n          }\n        }\n        rowId\n        username\n      }\n      allContacts(\n        condition: { accountId: $accountId, createdBy: $accountId }\n        first: 1\n      ) {\n        nodes {\n          firstName\n          id\n          lastName\n        }\n      }\n    }\n  ': typeof types.AccountEditDocument
   '\n    mutation UpdateAccountByRowId($input: UpdateAccountByRowIdInput!) {\n      updateAccountByRowId(input: $input) {\n        account {\n          description\n          displayName\n          id\n          imprintUrl\n          isDiscoverable\n          rowId\n        }\n      }\n    }\n  ': typeof types.UpdateAccountByRowIdDocument
-  '\n    query AccountProfilePicture($username: String!) {\n      accountByUsername(username: $username) {\n        id\n        profilePictureByAccountId {\n          id\n          rowId\n        }\n        rowId\n      }\n    }\n  ': typeof types.AccountProfilePictureDocument
-  '\n    mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n      createProfilePicture(input: $input) {\n        profilePicture {\n          accountByAccountId {\n            id\n            profilePictureByAccountId {\n              id\n              rowId\n            }\n            rowId\n          }\n          id\n          rowId\n          uploadId\n        }\n      }\n    }\n  ': typeof types.CreateProfilePictureDocument
   '\n    mutation AccountEmailAddressVerification(\n      $input: AccountEmailAddressVerificationInput!\n    ) {\n      accountEmailAddressVerification(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.AccountEmailAddressVerificationDocument
   '\n    query AccountBlockAccounts {\n      accountBlockAccounts {\n        nodes {\n          id\n          storageKey\n          username\n        }\n      }\n    }\n  ': typeof types.AccountBlockAccountsDocument
   '\n  query Account($username: String!) {\n    accountByUsername(username: $username) {\n      achievementsByAccountId(first: 5) {\n        nodes {\n          achievement\n          id\n          rowId\n        }\n      }\n      description\n      displayName\n      isDiscoverable\n      profilePictureByAccountId {\n        id\n        rowId\n        uploadByUploadId {\n          id\n          rowId\n          storageKey\n        }\n      }\n      eventsByCreatedBy(first: 3, orderBy: START_DESC) {\n        nodes {\n          eventCategoryMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n            nodes {\n              eventCategoryByCategoryId {\n                id\n                name\n              }\n              id\n            }\n          }\n          eventFavoritesByEventId(first: 1) {\n            nodes {\n              createdBy\n              id\n              rowId\n            }\n          }\n          eventFormatMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {\n            nodes {\n              eventFormatByFormatId {\n                id\n                name\n              }\n              id\n            }\n          }\n          eventUploadsByEventId {\n            nodes {\n              id\n              isHeaderImage\n              rowId\n              uploadByUploadId {\n                id\n                rowId\n                storageKey\n              }\n            }\n          }\n          guestsByEventId(condition: { isOwn: true }, first: 1) {\n            nodes {\n              feedback\n              id\n              rowId\n            }\n          }\n          id\n          name\n          rowId\n          slug\n          start\n          timeZone\n        }\n        totalCount\n      }\n      id\n      imprintUrl\n      rowId\n    }\n  }\n': typeof types.AccountDocument
@@ -270,14 +273,8 @@ const documents: Documents = {
     types.DeletePreferenceEventSizeByAccountIdAndEventSizeDocument,
   '\n    mutation DeleteUploadByRowId($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ':
     types.DeleteUploadByRowIdDocument,
-  '\n    query AccountUploadQuotaBytes {\n      accountUploadQuotaBytes\n    }\n  ':
-    types.AccountUploadQuotaBytesDocument,
-  '\n    query AllUploads($after: Cursor, $first: Int!, $createdBy: UUID) {\n      allUploads(\n        after: $after\n        condition: { createdBy: $createdBy }\n        first: $first\n      ) {\n        nodes {\n          id\n          rowId\n          sizeByte\n          storageKey\n        }\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        totalCount\n      }\n    }\n  ':
-    types.AllUploadsDocument,
-  '\n    mutation CreateUpload($input: CreateUploadInput!) {\n      createUpload(input: $input) {\n        clientMutationId\n        upload {\n          id\n          rowId\n        }\n      }\n    }\n  ':
-    types.CreateUploadDocument,
-  '\n    mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ':
-    types.DeleteFailedUploadDocument,
+  '\n    mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {\n      updateUploadByRowId(input: $input) {\n        upload {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ':
+    types.UpdateUploadNameDocument,
   '\n      mutation AttendanceCreate($input: CreateAttendanceInput!) {\n        createAttendance(input: $input) {\n          attendance {\n            guestByGuestId {\n              attendanceByGuestId {\n                checkedOut\n                createdAt\n                id\n                rowId\n                updatedAt\n              }\n              id\n              rowId\n            }\n            id\n            rowId\n          }\n        }\n      }\n    ':
     types.AttendanceCreateDocument,
   '\n      mutation AttendanceUpdate(\n        $attendancePatch: AttendancePatch!\n        $rowId: UUID!\n      ) {\n        updateAttendanceByRowId(\n          input: { attendancePatch: $attendancePatch, rowId: $rowId }\n        ) {\n          attendance {\n            checkedOut\n            createdAt\n            id\n            rowId\n            updatedAt\n          }\n        }\n      }\n    ':
@@ -290,14 +287,26 @@ const documents: Documents = {
     types.UpdateOwnContactLanguageDocument,
   '\n    mutation JwtUpdateGuestAddGuest($input: JwtUpdateGuestAddInput!) {\n      jwtUpdateGuestAdd(input: $input) {\n        result\n      }\n    }\n  ':
     types.JwtUpdateGuestAddGuestDocument,
+  '\n      query ProfilePictureOfAccount($id: UUID!) {\n        accountByRowId(rowId: $id) {\n          id\n          profilePictureByAccountId {\n            id\n            rowId\n          }\n          rowId\n        }\n      }\n    ':
+    types.ProfilePictureOfAccountDocument,
+  '\n      mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n        createProfilePicture(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ':
+    types.CreateProfilePictureDocument,
+  '\n      mutation UpdateProfilePictureByAccountId(\n        $input: UpdateProfilePictureByAccountIdInput!\n      ) {\n        updateProfilePictureByAccountId(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ':
+    types.UpdateProfilePictureByAccountIdDocument,
+  '\n      query AccountUploadQuotaBytes {\n        accountUploadQuotaBytes\n      }\n    ':
+    types.AccountUploadQuotaBytesDocument,
+  '\n      query AccountUploadUsageBytes {\n        accountUploadUsageBytes\n      }\n    ':
+    types.AccountUploadUsageBytesDocument,
+  '\n      query AllUploads($after: Cursor, $createdBy: UUID, $first: Int!) {\n        allUploads(\n          after: $after\n          condition: { createdBy: $createdBy }\n          first: $first\n        ) {\n          nodes {\n            createdAt\n            eventUploadsByUploadId {\n              nodes {\n                eventByEventId {\n                  accountByCreatedBy {\n                    id\n                    username\n                  }\n                  id\n                  name\n                  rowId\n                  slug\n                }\n                id\n                isHeaderImage\n                rowId\n              }\n            }\n            id\n            name\n            profilePicturesByUploadId {\n              nodes {\n                id\n                rowId\n              }\n            }\n            rowId\n            sizeByte\n            storageKey\n          }\n          pageInfo {\n            endCursor\n            hasNextPage\n          }\n          totalCount\n        }\n      }\n    ':
+    types.AllUploadsDocument,
+  '\n      mutation CreateUpload($input: CreateUploadInput!) {\n        createUpload(input: $input) {\n          clientMutationId\n          upload {\n            id\n            rowId\n          }\n        }\n      }\n    ':
+    types.CreateUploadDocument,
+  '\n      mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n        deleteUploadByRowId(input: $input) {\n          clientMutationId\n        }\n      }\n    ':
+    types.DeleteFailedUploadDocument,
   '\n    query AccountEdit($accountId: UUID, $username: String!) {\n      accountByUsername(username: $username) {\n        description\n        displayName\n        id\n        imprintUrl\n        isDiscoverable\n        profilePictureByAccountId {\n          id\n          rowId\n          uploadByUploadId {\n            id\n            rowId\n            storageKey\n          }\n        }\n        rowId\n        username\n      }\n      allContacts(\n        condition: { accountId: $accountId, createdBy: $accountId }\n        first: 1\n      ) {\n        nodes {\n          firstName\n          id\n          lastName\n        }\n      }\n    }\n  ':
     types.AccountEditDocument,
   '\n    mutation UpdateAccountByRowId($input: UpdateAccountByRowIdInput!) {\n      updateAccountByRowId(input: $input) {\n        account {\n          description\n          displayName\n          id\n          imprintUrl\n          isDiscoverable\n          rowId\n        }\n      }\n    }\n  ':
     types.UpdateAccountByRowIdDocument,
-  '\n    query AccountProfilePicture($username: String!) {\n      accountByUsername(username: $username) {\n        id\n        profilePictureByAccountId {\n          id\n          rowId\n        }\n        rowId\n      }\n    }\n  ':
-    types.AccountProfilePictureDocument,
-  '\n    mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n      createProfilePicture(input: $input) {\n        profilePicture {\n          accountByAccountId {\n            id\n            profilePictureByAccountId {\n              id\n              rowId\n            }\n            rowId\n          }\n          id\n          rowId\n          uploadId\n        }\n      }\n    }\n  ':
-    types.CreateProfilePictureDocument,
   '\n    mutation AccountEmailAddressVerification(\n      $input: AccountEmailAddressVerificationInput!\n    ) {\n      accountEmailAddressVerification(input: $input) {\n        clientMutationId\n      }\n    }\n  ':
     types.AccountEmailAddressVerificationDocument,
   '\n    query AccountBlockAccounts {\n      accountBlockAccounts {\n        nodes {\n          id\n          storageKey\n          username\n        }\n      }\n    }\n  ':
@@ -798,26 +807,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n    query AccountUploadQuotaBytes {\n      accountUploadQuotaBytes\n    }\n  ',
-): (typeof documents)['\n    query AccountUploadQuotaBytes {\n      accountUploadQuotaBytes\n    }\n  ']
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
-  source: '\n    query AllUploads($after: Cursor, $first: Int!, $createdBy: UUID) {\n      allUploads(\n        after: $after\n        condition: { createdBy: $createdBy }\n        first: $first\n      ) {\n        nodes {\n          id\n          rowId\n          sizeByte\n          storageKey\n        }\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        totalCount\n      }\n    }\n  ',
-): (typeof documents)['\n    query AllUploads($after: Cursor, $first: Int!, $createdBy: UUID) {\n      allUploads(\n        after: $after\n        condition: { createdBy: $createdBy }\n        first: $first\n      ) {\n        nodes {\n          id\n          rowId\n          sizeByte\n          storageKey\n        }\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        totalCount\n      }\n    }\n  ']
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
-  source: '\n    mutation CreateUpload($input: CreateUploadInput!) {\n      createUpload(input: $input) {\n        clientMutationId\n        upload {\n          id\n          rowId\n        }\n      }\n    }\n  ',
-): (typeof documents)['\n    mutation CreateUpload($input: CreateUploadInput!) {\n      createUpload(input: $input) {\n        clientMutationId\n        upload {\n          id\n          rowId\n        }\n      }\n    }\n  ']
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
-  source: '\n    mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ',
-): (typeof documents)['\n    mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n      deleteUploadByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ']
+  source: '\n    mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {\n      updateUploadByRowId(input: $input) {\n        upload {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ',
+): (typeof documents)['\n    mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {\n      updateUploadByRowId(input: $input) {\n        upload {\n          id\n          name\n          rowId\n        }\n      }\n    }\n  ']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -858,6 +849,54 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
+  source: '\n      query ProfilePictureOfAccount($id: UUID!) {\n        accountByRowId(rowId: $id) {\n          id\n          profilePictureByAccountId {\n            id\n            rowId\n          }\n          rowId\n        }\n      }\n    ',
+): (typeof documents)['\n      query ProfilePictureOfAccount($id: UUID!) {\n        accountByRowId(rowId: $id) {\n          id\n          profilePictureByAccountId {\n            id\n            rowId\n          }\n          rowId\n        }\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n        createProfilePicture(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ',
+): (typeof documents)['\n      mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n        createProfilePicture(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      mutation UpdateProfilePictureByAccountId(\n        $input: UpdateProfilePictureByAccountIdInput!\n      ) {\n        updateProfilePictureByAccountId(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ',
+): (typeof documents)['\n      mutation UpdateProfilePictureByAccountId(\n        $input: UpdateProfilePictureByAccountIdInput!\n      ) {\n        updateProfilePictureByAccountId(input: $input) {\n          profilePicture {\n            id\n            rowId\n            uploadId\n          }\n        }\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      query AccountUploadQuotaBytes {\n        accountUploadQuotaBytes\n      }\n    ',
+): (typeof documents)['\n      query AccountUploadQuotaBytes {\n        accountUploadQuotaBytes\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      query AccountUploadUsageBytes {\n        accountUploadUsageBytes\n      }\n    ',
+): (typeof documents)['\n      query AccountUploadUsageBytes {\n        accountUploadUsageBytes\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      query AllUploads($after: Cursor, $createdBy: UUID, $first: Int!) {\n        allUploads(\n          after: $after\n          condition: { createdBy: $createdBy }\n          first: $first\n        ) {\n          nodes {\n            createdAt\n            eventUploadsByUploadId {\n              nodes {\n                eventByEventId {\n                  accountByCreatedBy {\n                    id\n                    username\n                  }\n                  id\n                  name\n                  rowId\n                  slug\n                }\n                id\n                isHeaderImage\n                rowId\n              }\n            }\n            id\n            name\n            profilePicturesByUploadId {\n              nodes {\n                id\n                rowId\n              }\n            }\n            rowId\n            sizeByte\n            storageKey\n          }\n          pageInfo {\n            endCursor\n            hasNextPage\n          }\n          totalCount\n        }\n      }\n    ',
+): (typeof documents)['\n      query AllUploads($after: Cursor, $createdBy: UUID, $first: Int!) {\n        allUploads(\n          after: $after\n          condition: { createdBy: $createdBy }\n          first: $first\n        ) {\n          nodes {\n            createdAt\n            eventUploadsByUploadId {\n              nodes {\n                eventByEventId {\n                  accountByCreatedBy {\n                    id\n                    username\n                  }\n                  id\n                  name\n                  rowId\n                  slug\n                }\n                id\n                isHeaderImage\n                rowId\n              }\n            }\n            id\n            name\n            profilePicturesByUploadId {\n              nodes {\n                id\n                rowId\n              }\n            }\n            rowId\n            sizeByte\n            storageKey\n          }\n          pageInfo {\n            endCursor\n            hasNextPage\n          }\n          totalCount\n        }\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      mutation CreateUpload($input: CreateUploadInput!) {\n        createUpload(input: $input) {\n          clientMutationId\n          upload {\n            id\n            rowId\n          }\n        }\n      }\n    ',
+): (typeof documents)['\n      mutation CreateUpload($input: CreateUploadInput!) {\n        createUpload(input: $input) {\n          clientMutationId\n          upload {\n            id\n            rowId\n          }\n        }\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n      mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n        deleteUploadByRowId(input: $input) {\n          clientMutationId\n        }\n      }\n    ',
+): (typeof documents)['\n      mutation DeleteFailedUpload($input: DeleteUploadByRowIdInput!) {\n        deleteUploadByRowId(input: $input) {\n          clientMutationId\n        }\n      }\n    ']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
   source: '\n    query AccountEdit($accountId: UUID, $username: String!) {\n      accountByUsername(username: $username) {\n        description\n        displayName\n        id\n        imprintUrl\n        isDiscoverable\n        profilePictureByAccountId {\n          id\n          rowId\n          uploadByUploadId {\n            id\n            rowId\n            storageKey\n          }\n        }\n        rowId\n        username\n      }\n      allContacts(\n        condition: { accountId: $accountId, createdBy: $accountId }\n        first: 1\n      ) {\n        nodes {\n          firstName\n          id\n          lastName\n        }\n      }\n    }\n  ',
 ): (typeof documents)['\n    query AccountEdit($accountId: UUID, $username: String!) {\n      accountByUsername(username: $username) {\n        description\n        displayName\n        id\n        imprintUrl\n        isDiscoverable\n        profilePictureByAccountId {\n          id\n          rowId\n          uploadByUploadId {\n            id\n            rowId\n            storageKey\n          }\n        }\n        rowId\n        username\n      }\n      allContacts(\n        condition: { accountId: $accountId, createdBy: $accountId }\n        first: 1\n      ) {\n        nodes {\n          firstName\n          id\n          lastName\n        }\n      }\n    }\n  ']
 /**
@@ -866,18 +905,6 @@ export function graphql(
 export function graphql(
   source: '\n    mutation UpdateAccountByRowId($input: UpdateAccountByRowIdInput!) {\n      updateAccountByRowId(input: $input) {\n        account {\n          description\n          displayName\n          id\n          imprintUrl\n          isDiscoverable\n          rowId\n        }\n      }\n    }\n  ',
 ): (typeof documents)['\n    mutation UpdateAccountByRowId($input: UpdateAccountByRowIdInput!) {\n      updateAccountByRowId(input: $input) {\n        account {\n          description\n          displayName\n          id\n          imprintUrl\n          isDiscoverable\n          rowId\n        }\n      }\n    }\n  ']
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
-  source: '\n    query AccountProfilePicture($username: String!) {\n      accountByUsername(username: $username) {\n        id\n        profilePictureByAccountId {\n          id\n          rowId\n        }\n        rowId\n      }\n    }\n  ',
-): (typeof documents)['\n    query AccountProfilePicture($username: String!) {\n      accountByUsername(username: $username) {\n        id\n        profilePictureByAccountId {\n          id\n          rowId\n        }\n        rowId\n      }\n    }\n  ']
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
-  source: '\n    mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n      createProfilePicture(input: $input) {\n        profilePicture {\n          accountByAccountId {\n            id\n            profilePictureByAccountId {\n              id\n              rowId\n            }\n            rowId\n          }\n          id\n          rowId\n          uploadId\n        }\n      }\n    }\n  ',
-): (typeof documents)['\n    mutation CreateProfilePicture($input: CreateProfilePictureInput!) {\n      createProfilePicture(input: $input) {\n        profilePicture {\n          accountByAccountId {\n            id\n            profilePictureByAccountId {\n              id\n              rowId\n            }\n            rowId\n          }\n          id\n          rowId\n          uploadId\n        }\n      }\n    }\n  ']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
