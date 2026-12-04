@@ -6,28 +6,32 @@
     /> -->
     <LayoutTopBar>
       <!-- a block, as an inline box would sit on the heading's tall line instead of centered next to the actions -->
-      <span class="flex items-center gap-2">
-        <AppIconLogo aria-hidden="true" class="size-8" />
+      <span class="flex items-center gap-2" data-slot="logo">
+        <AppIconLogo aria-hidden="true" class="size-8 shrink-0" />
         <AppIconLogoText aria-hidden="true" class="h-4.5 max-sm:hidden" />
         <span class="sr-only">{{ title }}</span>
       </span>
       <template #actions>
         <AppButton
           :aria-label="t('hunt')"
-          class="px-4 py-2 text-body-small font-semibold"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
           size="none"
           :to="localePath('event-ingest-image')"
         >
-          <AppIconCamera class="size-4" />
-          {{ t('hunt') }}
+          <AppIconCamera class="size-4 shrink-0 max-[400px]:hidden" />
+          <span class="truncate">{{ t('hunt') }}</span>
         </AppButton>
         <AppButton
-          :aria-label="t('feedbackAction')"
-          size="icon"
-          :to="localePath('support-contact')"
+          :aria-label="t('feedback')"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
+          size="none"
           variant="secondary"
+          @click="isFeedbackDrawerOpen = true"
         >
-          <AppIconChatBubbleBottomCenterText />
+          <AppIconChatBubbleBottomCenterText
+            class="size-4 shrink-0 max-[400px]:hidden"
+          />
+          <span class="truncate">{{ t('feedback') }}</span>
         </AppButton>
         <AppFeature feature="notifications">
           <AppButton
@@ -41,6 +45,7 @@
         </AppFeature>
       </template>
     </LayoutTopBar>
+    <FeedbackDrawer v-model="isFeedbackDrawerOpen" />
     <LayoutPage>
       <AppLoaderPlaceholder
         v-if="!authentication.isSignedIn || isLoading"
@@ -141,28 +146,7 @@
           />
         </section>
         <EventPosterHunt />
-        <section
-          :aria-labelledby="templateIdFeedback"
-          class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
-        >
-          <div class="flex flex-col gap-1 px-2 pt-2">
-            <h2 :id="templateIdFeedback" class="text-headline">
-              {{ t('feedbackTitle') }}
-            </h2>
-            <p class="text-body-small text-fg-2">
-              {{ t('feedbackDescription') }}
-            </p>
-          </div>
-          <AppButton
-            :aria-label="t('feedbackAction')"
-            class="w-full"
-            :to="localePath('support-contact')"
-            variant="secondary"
-          >
-            <AppIconChatBubbleBottomCenterText />
-            {{ t('feedbackAction') }}
-          </AppButton>
-        </section>
+        <FeedbackPromptCard />
         <section
           v-if="!eventTopPick || eventRecommendationsOther.length"
           :aria-labelledby="templateIdRecommendation"
@@ -466,7 +450,7 @@ useHeadDefault({ title })
 const [DefineUpcoming, ReuseUpcoming] = createReusableTemplate()
 const localePath = useLocalePath()
 const menuTargets = useMenuTargets()
-const templateIdFeedback = useId()
+const isFeedbackDrawerOpen = ref(false)
 const templateIdPreference = useId()
 const templateIdRecommendation = useId()
 const templateIdTopPick = useId()
@@ -476,9 +460,7 @@ const templateIdUpcoming = useId()
 <i18n lang="yaml">
 de:
   discover: Veranstaltungen entdecken
-  feedbackAction: Feedback geben
-  feedbackDescription: Was gefällt Dir, was fehlt Dir? Wir lesen jede Nachricht.
-  feedbackTitle: Hilf uns, @.upper:{'globalSiteName'} besser zu machen
+  feedback: Feedback
   hunt: Plakatjagd
   notifications: Benachrichtigungen
   preferenceAction: KI einrichten
@@ -497,9 +479,7 @@ de:
   upcomingTitle: Deine nächste Veranstaltung
 en:
   discover: Discover new events
-  feedbackAction: Give feedback
-  feedbackDescription: What do you like, what's missing? We read every message.
-  feedbackTitle: Help us improve @.upper:{'globalSiteName'}
+  feedback: Feedback
   hunt: Poster hunt
   notifications: Notifications
   preferenceAction: Set up AI

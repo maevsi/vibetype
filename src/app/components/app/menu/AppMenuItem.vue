@@ -23,7 +23,12 @@
     >
       <slot />
     </span>
-    <span class="min-w-0 flex-1 text-body">{{ title }}</span>
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="text-body">{{ title }}</span>
+      <span v-if="description" class="text-body-small text-fg-2">
+        {{ description }}
+      </span>
+    </span>
     <!-- accessibility checks join text nodes without spaces, so without one the title and the suffix read as a single word that the accessible name does not contain -->
     <template v-if="$slots.suffix">{{ ' ' }}<slot name="suffix" /></template>
     <AppIconChevronRight v-else-if="to" class="size-5 shrink-0 text-fg-2" />
@@ -42,6 +47,7 @@ import { cn } from '@/utils/shadcn'
 const {
   ariaLabel = undefined,
   class: classProps = undefined,
+  description = undefined,
   to = undefined,
   tone = undefined,
   variant = 'default',
@@ -49,6 +55,7 @@ const {
   // a suffix with text has to be part of the accessible name, which is the title otherwise
   ariaLabel?: string
   class?: HTMLAttributes['class']
+  description?: string
   title: string
   // an optional prop typed with all routes exceeds the union size Vue's prop types can represent (https://github.com/vuejs/core/issues/10514), so links take untyped route locations until that is fixed
   to?: string | RouteLocationAsPathGeneric | RouteLocationAsRelativeGeneric
