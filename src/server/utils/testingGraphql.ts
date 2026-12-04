@@ -1273,7 +1273,7 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
-    case 'EarlyBirdPrefill':
+    case 'UserPrefill':
       return {
         data: {
           accountByRowId: ACCOUNT,

@@ -82,35 +82,69 @@
             </div>
             <AppIconPlus class="ml-auto shrink-0" />
           </AppButton>
-          <AppCheckboxGroup
-            v-if="isComplete"
-            :aria-label="t('contactsSelect')"
-            class="shrink-0"
-            :model-value="[
-              ...(guestContactIdsExisting ?? []),
-              ...field.state.value,
-            ]"
-            variant="card"
-            @update:model-value="
-              (values) =>
-                field.handleChange(
-                  values
-                    .map(String)
-                    .filter(
-                      (value) => !guestContactIdsExisting?.includes(value),
-                    ),
-                )
-            "
-          >
-            <AppCheckboxGroupItem
-              v-for="contact in contactsFiltered"
-              :key="contact.rowId"
-              :disabled="guestContactIdsExisting?.includes(contact.rowId)"
-              :value="contact.rowId"
+          <template v-if="isComplete">
+            <AppCheckboxGroup
+              :aria-label="t('contactsSelect')"
+              class="shrink-0"
+              :model-value="field.state.value"
+              variant="card"
+              @update:model-value="
+                (values) => field.handleChange(values.map(String))
+              "
             >
-              <ContactPreview :contact :is-username-linked="false" />
-            </AppCheckboxGroupItem>
-          </AppCheckboxGroup>
+              <AppCheckboxGroupItem
+                v-for="contact in contactsSelectable"
+                :key="contact.rowId"
+                :value="contact.rowId"
+              >
+                <ContactPreview :contact :is-username-linked="false" />
+              </AppCheckboxGroupItem>
+            </AppCheckboxGroup>
+            <template v-if="contactsInvited.length">
+              <p
+                v-if="!contactsSelectable.length"
+                class="text-body-small text-fg-2"
+              >
+                {{ t('contactsAllInvited') }}
+              </p>
+              <Collapsible
+                v-model:open="isInvitedOpen"
+                class="flex shrink-0 flex-col gap-2"
+              >
+                <CollapsibleTrigger as-child>
+                  <button
+                    class="flex w-full items-center justify-between gap-4 text-start"
+                    type="button"
+                  >
+                    <span class="text-body-small text-fg-2">
+                      {{ t('contactsInvited', contactsInvited.length) }}
+                    </span>
+                    <AppIconChevronDown
+                      aria-hidden="true"
+                      :class="
+                        cn(
+                          'shrink-0 motion-safe:transition-transform',
+                          isInvitedOpen && 'rotate-180',
+                        )
+                      "
+                    />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent class="flex flex-col gap-2">
+                  <div
+                    v-for="contact in contactsInvited"
+                    :key="contact.rowId"
+                    class="flex items-center justify-between gap-4"
+                  >
+                    <ContactPreview :contact :is-username-linked="false" />
+                    <span class="shrink-0 text-body-small text-fg-2">
+                      {{ t('invited') }}
+                    </span>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            </template>
+          </template>
         </div>
       </form.Field>
       <AppFeature feature="account-management">
@@ -129,7 +163,6 @@
           </AppButton>
         </div>
       </AppFeature>
-      <FormPrivacyNotice />
       <div class="flex flex-col items-center">
         <AppButton
           :aria-label="submitLabel"
@@ -152,6 +185,8 @@ import { useForm } from '@tanstack/vue-form'
 import { useMutation, useQuery } from '@urql/vue'
 import { refDebounced } from '@vueuse/core'
 import { z } from 'zod'
+
+import { cn } from '@/utils/shadcn'
 
 import { graphql } from '~~/gql/generated'
 import type {
@@ -435,6 +470,18 @@ const contactsFiltered = computed(() =>
     : contactsIndexed.value.map(({ contact }) => contact),
 )
 
+const contactsSelectable = computed(() =>
+  contactsFiltered.value.filter(
+    ({ rowId }) => !guestContactIdsExisting?.includes(rowId),
+  ),
+)
+const contactsInvited = computed(() =>
+  contactsFiltered.value.filter(({ rowId }) =>
+    guestContactIdsExisting?.includes(rowId),
+  ),
+)
+const isInvitedOpen = ref(false)
+
 const contactCreationCandidate = computed(() =>
   // Offering to create a contact before the whole book is known would suggest a duplicate of a contact that is still being loaded.
   isContactBookComplete.value
@@ -459,6 +506,10 @@ const errorMessages = computed(() =>
 )
 
 // lifecycle
+// Searching for someone already invited must show them as invited instead of showing nothing.
+watch(searchStringTrimmed, (value) => {
+  if (value && contactsInvited.value.length) isInvitedOpen.value = true
+})
 // Sorting and searching happen in the client, which needs every page to be complete.
 const isComplete = usePagesAll(
   after,
@@ -473,8 +524,11 @@ de:
   contactCreate: Zum Kontaktbuch hinzufügen
   contactExisting: Ein Kontakt für dieses Konto existiert bereits!
   contactsAdd: Zu meinem Kontaktbuch
+  contactsAllInvited: Alle hier sind bereits eingeladen.
+  contactsInvited: '{count} bereits eingeladen'
   contactsSelect: Kontakte auswählen
   guestCreateSuccess: Gast hinzugefügt | {n} Gäste hinzugefügt
+  invited: Eingeladen
   placeholderContact: Max Mustermann
   select: Zur Gästeliste hinzufügen | Eine Person zur Gästeliste hinzufügen | {count} Personen zur Gästeliste hinzufügen
 en:
@@ -483,8 +537,11 @@ en:
   contactCreate: Add to contact book
   contactExisting: A contact for this account already exists!
   contactsAdd: To my contact book
+  contactsAllInvited: Everyone here is already invited.
+  contactsInvited: '{count} already invited'
   contactsSelect: Select contacts
   guestCreateSuccess: Guest added | {n} guests added
+  invited: Invited
   placeholderContact: John Doe
   select: Add to guest list | Add one person to the guest list | Add {count} people to the guest list
 </i18n>

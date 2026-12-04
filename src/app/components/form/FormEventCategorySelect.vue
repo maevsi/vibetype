@@ -1,10 +1,22 @@
 <template>
-  <ul class="flex flex-wrap gap-2">
-    <li v-for="eventCategory in eventCategories" :key="eventCategory.rowId">
+  <ul
+    :class="
+      cn(
+        layout === 'tiles' ? 'grid grid-cols-3 gap-2' : 'flex gap-2',
+        layout === 'default' && 'flex-wrap',
+      )
+    "
+  >
+    <li
+      v-for="eventCategory in eventCategories"
+      :key="eventCategory.rowId"
+      :class="layout === 'chips' && 'shrink-0'"
+    >
       <PreferenceElement
         v-if="eventCategory.label"
         :id="eventCategory.rowId"
-        is-compact
+        :is-compact="layout !== 'tiles'"
+        :is-filled="layout === 'chips'"
         :name="eventCategory.label"
         :selected="modelValue"
         @toggle="toggle(eventCategory.rowId)"
@@ -49,7 +61,13 @@
 </template>
 
 <script setup lang="ts">
+import { cn } from '@/utils/shadcn'
 import { graphql } from '~~/gql/generated'
+
+// `chips` is a single non-wrapping row with selected categories first, `tiles` a three column grid of large tiles
+const { layout = 'default' } = defineProps<{
+  layout?: 'chips' | 'default' | 'tiles'
+}>()
 
 const modelValue = defineModel<string[]>({ default: () => [] })
 
@@ -107,6 +125,12 @@ const eventCategories = computed(() =>
     .filter(isNeitherNullNorUndefined)
     .map((item) => ({ ...item, label: translate(item.name) }))
     .sort((a, b) => {
+      if (layout === 'chips') {
+        const selectedDifference =
+          Number(modelValue.value.includes(b.rowId)) -
+          Number(modelValue.value.includes(a.rowId))
+        if (selectedDifference) return selectedDifference
+      }
       if (a.name === 'other') return 1
       if (b.name === 'other') return -1
       return a.name.localeCompare(b.name)

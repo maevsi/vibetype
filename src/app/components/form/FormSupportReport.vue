@@ -1,14 +1,18 @@
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="form.handleSubmit">
-    <FieldGroup>
+  <form
+    class="flex flex-col gap-4 max-sm:flex-1"
+    @submit.prevent="form.handleSubmit"
+  >
+    <FieldGroup class="max-sm:flex-1">
       <form.Field v-slot="{ field }" name="itemDescription">
-        <Field :data-invalid="isFieldInvalid(field)">
+        <Field class="max-sm:flex-1" :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
             {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
+            class="max-sm:flex-1"
             :model-value="field.state.value"
             :name="field.name"
             required
@@ -137,39 +141,6 @@
           </div>
         </Field>
       </form.Field>
-      <form.Field v-slot="{ field }" name="userConsentProcessing">
-        <Field :data-invalid="isFieldInvalid(field)" orientation="horizontal">
-          <Checkbox
-            :id="field.name"
-            class="mt-1"
-            :model-value="field.state.value"
-            required
-            @update:model-value="
-              (checked) => field.handleChange(checked === true)
-            "
-          />
-          <div class="flex flex-col gap-1">
-            <FieldLabel :for="field.name">
-              <i18n-t keypath="userConsentProcessing" tag="span">
-                <template #contactForm>
-                  <AppLink is-underlined :to="localePath('support-contact')">
-                    {{ t('userConsentProcessingContactForm') }}
-                  </AppLink>
-                </template>
-                <template #privacyPolicy>
-                  <AppLink is-underlined :to="localePath('docs-legal-privacy')">
-                    {{ t('userConsentProcessingPrivacyPolicy') }}
-                  </AppLink>
-                </template>
-              </i18n-t>
-            </FieldLabel>
-            <FieldError
-              v-if="isFieldInvalid(field)"
-              :errors="field.state.meta.errors"
-            />
-          </div>
-        </Field>
-      </form.Field>
       <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
     </FieldGroup>
   </form>
@@ -184,6 +155,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
+// prefill
+const prefill = await useUserPrefill()
+
 // form
 const modelError = defineModel<Error>('error')
 const isSubmitting = defineModel<boolean>('isSubmitting')
@@ -194,7 +168,6 @@ const formSchema = z.object({
   itemDescription: SCHEMA_ITEM_DESCRIPTION_REQUIRED,
   itemUrl: SCHEMA_URL_HTTPS_REQUIRED,
   userConsentAccuracy: SCHEMA_CONSENT_REQUIRED,
-  userConsentProcessing: SCHEMA_CONSENT_REQUIRED,
   userEmailAddress: SCHEMA_EMAIL_ADDRESS_OPTIONAL,
   userName: SCHEMA_USER_NAME_OPTIONAL,
 })
@@ -206,9 +179,8 @@ const form = useForm({
     itemDescription: '',
     itemUrl: '',
     userConsentAccuracy: false,
-    userConsentProcessing: false,
-    userEmailAddress: '',
-    userName: '',
+    userEmailAddress: prefill.userEmailAddress,
+    userName: prefill.userName,
   },
   validators: {
     onSubmit: formSchema,
@@ -244,7 +216,6 @@ useFormLeaveConfirmation(form)
 
 // template
 const { t } = useI18n()
-const localePath = useLocalePath()
 </script>
 
 <i18n lang="yaml">
@@ -252,9 +223,6 @@ de:
   itemDescription: Begründung, warum der Inhalt rechtswidrig ist
   itemUrl: Genauer Ort des Inhalts (URL)
   userConsentAccuracy: Ich bin in gutem Glauben überzeugt, dass die Angaben und Behauptungen in dieser Meldung richtig und vollständig sind.
-  userConsentProcessing: Ich bin einverstanden, dass @.upper:{'globalSiteName'} meine Angaben aus diesem Formular nutzt, um meine Anfrage zu beantworten, wie in der {privacyPolicy} beschrieben. Diese Einwilligung kann ich jederzeit über das {contactForm} widerrufen.
-  userConsentProcessingContactForm: Kontaktformular
-  userConsentProcessingPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
   userEmailAddressAdd: Deine E-Mail-Adresse hinzufügen
   userEmailAddressDescription: Damit wir Dir antworten können.
@@ -266,9 +234,6 @@ en:
   itemDescription: Explanation of why the content is illegal
   itemUrl: Exact location of the content (URL)
   userConsentAccuracy: I believe in good faith that the information and claims in this report are accurate and complete.
-  userConsentProcessing: I agree that @.upper:{'globalSiteName'} uses the details I enter here to answer my request, as described in the {privacyPolicy}. I can withdraw this consent anytime via the {contactForm}.
-  userConsentProcessingContactForm: contact form
-  userConsentProcessingPrivacyPolicy: privacy policy
   userEmailAddress: Email address
   userEmailAddressAdd: Add your email address
   userEmailAddressDescription: So we can reply to you.

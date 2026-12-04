@@ -1786,11 +1786,11 @@ export type UpdateContactByRowIdMutation = {
   } | null
 }
 
-export type EarlyBirdPrefillQueryVariables = Exact<{
+export type UserPrefillQueryVariables = Exact<{
   accountId: string
 }>
 
-export type EarlyBirdPrefillQuery = {
+export type UserPrefillQuery = {
   readonly accountByRowId: {
     readonly displayName: string | null
     readonly id: string
@@ -8214,13 +8214,13 @@ export const UpdateContactByRowIdDocument = {
   UpdateContactByRowIdMutation,
   UpdateContactByRowIdMutationVariables
 >
-export const EarlyBirdPrefillDocument = {
+export const UserPrefillDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'query',
-      name: { kind: 'Name', value: 'EarlyBirdPrefill' },
+      name: { kind: 'Name', value: 'UserPrefill' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
@@ -8297,8 +8297,8 @@ export const EarlyBirdPrefillDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  EarlyBirdPrefillQuery,
-  EarlyBirdPrefillQueryVariables
+  UserPrefillQuery,
+  UserPrefillQueryVariables
 >
 export const CreateEventDocument = {
   kind: 'Document',

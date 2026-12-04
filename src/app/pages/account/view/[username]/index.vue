@@ -22,19 +22,6 @@
               >
                 <AppIconSettings class="size-5" />
               </AppButton>
-              <AppDropdown>
-                <AppDropdownItem variant="destructive" @select="signOutToRoot">
-                  {{ t('logout') }}
-                </AppDropdownItem>
-                <template #trigger>
-                  <span
-                    class="flex size-11 items-center justify-center rounded-full bg-surface hover:bg-line"
-                  >
-                    <span class="sr-only">{{ t('more') }}</span>
-                    <AppIconMoreVertical />
-                  </span>
-                </template>
-              </AppDropdown>
             </div>
             <template v-else>
               <div
@@ -203,7 +190,7 @@
               </h2>
               <AppLink
                 v-if="account.eventsByCreatedBy.totalCount > 3"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="
                   localePath({
                     name: 'event-view-username',
@@ -438,7 +425,6 @@ defineOgImage(
 // template
 const localePath = useLocalePath()
 const isBlockDrawerOpen = ref<boolean>()
-const signOutToRoot = useSignOutToRoot()
 const friendAvatars = [
   { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
   { left: '28px', top: '5px', transform: 'rotate(5deg)' },
@@ -460,8 +446,6 @@ de:
   friendAdd: Freundschaftsanfrage senden
   friends: Freundschaften
   imprint: Impressum
-  logout: Abmelden
-  more: Mehr
   myProfile: Mein Profil
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
@@ -481,8 +465,6 @@ en:
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
-  logout: Log Out
-  more: More
   myProfile: My Profile
   ogImageAlt: The account's profile picture.
   profile: Profile

@@ -60,7 +60,6 @@ const FORMS: {
       // the early bird inputs carry neither a name nor an accessible label
       await page.locator('input[type="text"]').fill('name')
       await page.locator('input[type="email"]').fill('test@example.com')
-      await page.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Join now!' }).click()
     },
     isAuthenticated: true,
@@ -71,7 +70,7 @@ const FORMS: {
   {
     // a successful login continues into account state that needs the backend, so only the request is checked
     endpoint: '/api/model/jwt',
-    errorButton: 'Back to Login',
+    errorButton: 'Back to sign-in',
     fill: async (page) => {
       await page
         .getByRole('textbox', { name: 'Email or username' })
