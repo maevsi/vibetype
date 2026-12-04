@@ -59,6 +59,8 @@
 
       <EventPosterHunt />
 
+      <FeedbackPromptCard />
+
       <!-- Footer -->
       <div class="flex flex-col gap-4">
         <AppButton
