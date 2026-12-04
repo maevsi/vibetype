@@ -23,18 +23,19 @@ authenticatedTest.describe('language', () => {
   )
 
   authenticatedTest(
-    'keeps the new locale when going back',
+    'switches the locale from the settings sheet without leaving the settings',
     async ({ defaultPage }) => {
       const { page } = defaultPage
 
       await defaultPage.goto('/session/edit')
-      await page.getByRole('link', { name: 'Language' }).click()
+      await page.getByRole('button', { name: 'Language English' }).click()
       await page.getByRole('radio', { name: 'Deutsch' }).click()
-      await page.waitForURL(/\/de\/session\/edit\/language$/)
 
-      await page.goBack()
       await expect(page).toHaveURL(/\/de\/session\/edit$/)
-      await expect(page.getByRole('link', { name: 'Sprache' })).toBeVisible()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: 'Sprache Deutsch' }),
+      ).toBeVisible()
     },
   )
 })
