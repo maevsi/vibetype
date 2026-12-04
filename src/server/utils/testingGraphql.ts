@@ -902,7 +902,23 @@ export const getTestingGraphqlResult = async ({
           accountByUsername: {
             ...ACCOUNT,
             eventsByCreatedBy: {
-              nodes: [EVENT_VIEW],
+              nodes: [
+                {
+                  ...EVENT_VIEW,
+                  // the viewer's own invitation, which the page links to
+                  guestsByEventId: {
+                    nodes: [
+                      {
+                        feedback: 'accepted',
+                        id: GUEST_ID,
+                        rowId: TESTING_GUEST_ROW_ID,
+                        __typename: 'Guest',
+                      },
+                    ],
+                    __typename: 'GuestConnection',
+                  },
+                },
+              ],
               __typename: 'EventConnection',
             },
           },

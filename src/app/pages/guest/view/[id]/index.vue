@@ -62,22 +62,46 @@
       </AppAlert>
       <LayoutPage>
         <div class="flex flex-col gap-8">
-          <EventHeroImage class="h-auto max-h-80 rounded-large" :event />
-          <div class="flex flex-col items-start gap-2">
-            <p v-if="!isOrganizerPreview" class="m-0 text-body-small text-fg-2">
+          <!-- the invitation sits on a card of its own, where the event page lays the same event out full width -->
+          <AppCard class="flex flex-col items-start gap-4 p-4">
+            <EventHeroImage
+              class="h-auto max-h-80 w-full rounded-medium"
+              :event
+            />
+            <AppLink
+              v-if="!isOrganizerPreview"
+              class="flex items-center gap-3 text-body-small text-fg-2"
+              :is-colored="false"
+              :to="
+                localePath({
+                  name: 'account-view-username',
+                  params: { username: account.username },
+                })
+              "
+            >
+              <AccountProfilePicture
+                :account-id="account.rowId"
+                class="size-10 shrink-0 rounded-full"
+                height="40"
+                width="40"
+              />
               {{
                 contactName
-                  ? t('invitedName', { name: contactName })
-                  : t('invited')
+                  ? t('invitedByName', {
+                      name: contactName,
+                      organizer: organizerName,
+                    })
+                  : t('invitedBy', { organizer: organizerName })
               }}
-            </p>
+            </AppLink>
             <h1 class="m-0 text-heading-large">{{ event.name }}</h1>
             <EventOwner
-              :display-name="event.accountByCreatedBy.displayName"
+              v-if="isOrganizerPreview"
+              :display-name="account.displayName"
               link
-              :username="event.accountByCreatedBy.username"
+              :username="account.username"
             />
-          </div>
+          </AppCard>
           <AppCard class="flex flex-col items-stretch px-4 py-0">
             <div class="flex min-h-18 items-center gap-3 py-3">
               <AppIconCalendar aria-hidden="true" class="shrink-0" />
@@ -172,6 +196,22 @@
               </div>
             </template>
           </AppCard>
+          <AppButton
+            :aria-label="t('eventDetails')"
+            class="data-[variant=secondary]:bg-surface"
+            :to="
+              localePath({
+                name: 'event-view-username-event_name',
+                params: { event_name: event.slug, username: account.username },
+              })
+            "
+            variant="secondary"
+          >
+            {{ t('eventDetails') }}
+            <template #suffix>
+              <AppIconChevronRight aria-hidden="true" class="size-5 shrink-0" />
+            </template>
+          </AppButton>
           <section
             v-if="eventDescriptionHtml"
             aria-labelledby="about-title"
@@ -579,6 +619,7 @@ import { getGuestCompanionPatch, getGuestFeedback } from '~~/shared/utils/guest'
 const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 const updateGuestByRowIdMutation = useMutation(
   graphql(`
@@ -1186,6 +1227,7 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
+  eventDetails: Veranstaltungsdetails ansehen
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   feedbackDeadline: Bitte antworte vor {date}.
   feedbackDeadlineChange: Du kannst Deine Antwort vor {date} ändern.
@@ -1217,8 +1259,8 @@ de:
   invitationCanceledOverrideAdmin: Du hast {name} als abgesagt eingetragen.
   invitationPendingAdmin: '{name} hat noch nicht geantwortet.'
   invitationViewFor: 'Du siehst die Einladung für {name}. Damit es einfach bleibt, ist keine Anmeldung nötig: Alle mit dem Link oder der ID können sie öffnen und beantworten.'
-  invited: Du bist eingeladen
-  invitedName: '{name}, Du bist eingeladen'
+  invitedBy: '{organizer} hat Dich eingeladen'
+  invitedByName: '{name}, {organizer} hat Dich eingeladen'
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   qrCode: Check-in-Code
   report: Veranstaltung melden
@@ -1252,6 +1294,7 @@ en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
+  eventDetails: View event details
   feedbackClosed: The RSVP deadline has passed.
   feedbackDeadline: Please reply before {date}.
   feedbackDeadlineChange: You can change your reply before {date}.
@@ -1283,8 +1326,8 @@ en:
   invitationCanceledOverrideAdmin: You marked {name} as not going.
   invitationPendingAdmin: '{name} has not responded yet.'
   invitationViewFor: "You're viewing the invitation for {name}. To keep it simple, no sign-in is needed: anyone with the link or ID can open and answer it."
-  invited: "You're invited"
-  invitedName: "{name}, you're invited"
+  invitedBy: '{organizer} invited you'
+  invitedByName: '{name}, {organizer} invited you'
   ogImageAlt: The event's preview image.
   qrCode: Check-in code
   report: Report event

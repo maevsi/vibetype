@@ -74,6 +74,37 @@
               </template>
             </i18n-t>
           </AppAlert>
+          <!-- the viewer's own invitation, so a visit from search or a shared link still finds the reply -->
+          <AppLink
+            v-if="guestOwn"
+            class="flex items-center gap-3 rounded-large bg-surface-raised p-4 text-fg-1"
+            :is-colored="false"
+            :to="
+              localePath({
+                name: 'guest-view-id',
+                params: { id: guestOwn.rowId },
+              })
+            "
+          >
+            <AppIconTicket aria-hidden="true" class="shrink-0" />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="text-headline">{{ t('invitation') }}</span>
+              <span class="text-body-small text-fg-2">
+                {{ invitationStatusText }}
+              </span>
+            </span>
+            <span class="shrink-0 text-body-small text-link">
+              {{
+                guestOwn.feedback
+                  ? t('invitationReplyChange')
+                  : t('invitationReply')
+              }}
+            </span>
+            <AppIconChevronRight
+              aria-hidden="true"
+              class="size-5 shrink-0 text-fg-2"
+            />
+          </AppLink>
           <NotificationPromptCard
             v-if="
               store.signedInAccountId &&
@@ -201,32 +232,16 @@
           </AppButtonGroup>
           <AppFeature
             v-else-if="
+              !guestOwn &&
               !routeQueryIc &&
               eventState !== 'ended' &&
-              (guestOwn || event.visibility === EventVisibility.Public)
+              event.visibility === EventVisibility.Public
             "
             feature="participation"
           >
             <AppButtonGroup class="grid grid-cols-2 gap-2 lg:gap-2">
               <AppButton
-                v-if="guestOwn"
-                :aria-label="t('participation')"
-                class="h-14 flex-col justify-center gap-1 rounded-medium text-body-small"
-                size="none"
-                :to="
-                  localePath({
-                    name: 'guest-view-id',
-                    params: { id: guestOwn.rowId },
-                  })
-                "
-              >
-                {{ t('participation') }}
-                <template #prefix>
-                  <AppIconTicket />
-                </template>
-              </AppButton>
-              <AppButton
-                v-else-if="isFeedbackClosed"
+                v-if="isFeedbackClosed"
                 :aria-label="t('feedbackClosed')"
                 class="h-14 flex-col justify-center gap-1 rounded-medium text-body-small"
                 disabled
@@ -393,6 +408,7 @@ const eventQuery = useApiQuery({
             }
             guestsByEventId(condition: { isOwn: true }, first: 1) {
               nodes {
+                feedback
                 id
                 rowId
               }
@@ -460,6 +476,16 @@ useRobotsRule(
 
 // participation
 const guestOwn = computed(() => event.value?.guestsByEventId.nodes[0])
+const invitationStatusText = computed(() => {
+  switch (guestOwn.value?.feedback) {
+    case 'accepted':
+      return t('invitationAccepted')
+    case 'canceled':
+      return t('invitationCanceled')
+    default:
+      return t('invitationPending')
+  }
+})
 const isParticipatePending = ref<boolean>()
 const participate = async () => {
   if (!event.value || !store.signedInAccountId) return
@@ -631,12 +657,17 @@ de:
   errorTemplate: Wert nur in der Einladung verfügbar
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   guests: Gäste
+  invitation: Du bist eingeladen
+  invitationAccepted: Du bist dabei
+  invitationCanceled: Du hast abgesagt
+  invitationPending: Noch nicht beantwortet
+  invitationReply: Antworten
+  invitationReplyChange: Antwort ändern
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   participants: Teilnehmende
   participate: Teilnehmen
   participateClosed: Anmeldung geschlossen
   participateError: Teilnahme fehlgeschlagen
-  participation: Deine Teilnahme
   report: Veranstaltung melden
   scheduledNotice: Diese Veranstaltung wird am {date} veröffentlicht. Bis dahin kannst nur du sie sehen.
   stateEnded: Vorbei
@@ -655,12 +686,17 @@ en:
   errorTemplate: value available in invitation only
   feedbackClosed: The RSVP deadline has passed.
   guests: Guests
+  invitation: "You're invited"
+  invitationAccepted: "You're going"
+  invitationCanceled: You declined
+  invitationPending: Not answered yet
+  invitationReply: Reply
+  invitationReplyChange: Change reply
   ogImageAlt: The event's preview image.
   participants: Participants
   participate: Participate
   participateClosed: RSVP closed
   participateError: Participation failed
-  participation: Your participation
   report: Report event
   scheduledNotice: This event will be published on {date}. Until then, only you can see it.
   stateEnded: Ended
