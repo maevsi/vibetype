@@ -33,7 +33,10 @@
         {{ t('invitationsAwaitingReply', countAwaitingReply) }}
       </p>
       <EventList :events="eventsInvited" is-invitation-linked />
-      <div class="flex flex-col gap-3 rounded-medium bg-surface-raised p-4">
+      <!-- twice the heading's gap, so the card reads as following the list instead of being one more item in it -->
+      <div
+        class="mt-2 flex flex-col gap-3 rounded-medium bg-surface-raised p-4"
+      >
         <div class="flex gap-3">
           <AppIconBookmark
             aria-hidden="true"
@@ -75,7 +78,7 @@
       </div>
       <EventList :events="eventsWeek" />
       <div
-        class="flex items-center justify-between gap-3 rounded-medium bg-surface-raised p-4"
+        class="mt-2 flex items-center justify-between gap-3 rounded-medium bg-surface-raised p-4"
       >
         <div class="flex flex-col gap-1">
           <p class="text-headline">{{ t('picksTitle') }}</p>
