@@ -1,3 +1,13 @@
+## [22.0.0-beta.2](https://github.com/maevsi/vibetype/compare/22.0.0-beta.1...22.0.0-beta.2) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **upload:** replace the image gallery with a file manager (#3074)
+
+### Features
+
+* **upload:** replace the image gallery with a file manager ([#3074](https://github.com/maevsi/vibetype/issues/3074)) ([4c2bceb](https://github.com/maevsi/vibetype/commit/4c2bcebbc4574c292b9cf7d77ddb920aa8db734f))
+
 ## [22.0.0-beta.1](https://github.com/maevsi/vibetype/compare/21.3.3-beta.1...22.0.0-beta.1) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES
