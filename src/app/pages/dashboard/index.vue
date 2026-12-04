@@ -6,32 +6,32 @@
     /> -->
     <LayoutTopBar>
       <!-- a block, as an inline box would sit on the heading's tall line instead of centered next to the actions -->
-      <span class="flex items-center gap-2">
-        <AppIconLogo aria-hidden="true" class="size-8" />
+      <span class="flex items-center gap-2" data-slot="logo">
+        <AppIconLogo aria-hidden="true" class="size-8 shrink-0" />
         <AppIconLogoText aria-hidden="true" class="h-4.5 max-sm:hidden" />
         <span class="sr-only">{{ title }}</span>
       </span>
       <template #actions>
         <AppButton
           :aria-label="t('hunt')"
-          class="px-4 py-2 text-body-small font-semibold"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
           size="none"
           :to="localePath('event-ingest-image')"
         >
-          <AppIconCamera class="size-4" />
-          {{ t('hunt') }}
+          <AppIconCamera class="size-4 shrink-0 max-[400px]:hidden" />
+          <span class="truncate">{{ t('hunt') }}</span>
         </AppButton>
         <AppButton
           :aria-label="t('feedback')"
-          class="px-4 py-2 text-body-small font-semibold"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
           size="none"
           variant="secondary"
           @click="isFeedbackDrawerOpen = true"
         >
           <AppIconChatBubbleBottomCenterText
-            class="size-4 max-[400px]:hidden"
+            class="size-4 shrink-0 max-[400px]:hidden"
           />
-          {{ t('feedback') }}
+          <span class="truncate">{{ t('feedback') }}</span>
         </AppButton>
         <AppFeature feature="notifications">
           <AppButton

@@ -5,9 +5,10 @@
     class="flex w-full max-w-2xl items-center gap-3 self-center px-4 pt-6 empty:hidden"
     data-slot="top-bar"
   >
+    <!-- a logo keeps its width, as truncating it would cut it off instead of shortening a text -->
     <h1
       v-if="$slots.default"
-      class="m-0 min-w-0 flex-1 truncate text-heading-large"
+      class="m-0 min-w-0 flex-1 truncate text-heading-large has-[[data-slot=logo]]:min-w-fit"
       :class="{ 'sr-only': titleHidden }"
     >
       <slot />
