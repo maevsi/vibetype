@@ -15,9 +15,9 @@ const localePath = useLocalePath()
 
 <i18n lang="yaml">
 de:
-  notice: Wir gehen sorgsam mit Deinen Daten um. Wie genau, erklärt die {privacyPolicy}.
+  notice: Wir nutzen Deine Angaben nur, um Dein Anliegen zu bearbeiten. Mehr dazu in der {privacyPolicy}.
   privacyPolicy: Datenschutzerklärung
 en:
-  notice: We handle your data with care. The {privacyPolicy} explains how.
+  notice: We only use your details to handle your request. Learn more in the {privacyPolicy}.
   privacyPolicy: privacy policy
 </i18n>

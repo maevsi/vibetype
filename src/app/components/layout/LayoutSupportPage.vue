@@ -39,6 +39,7 @@
     <AppStepPanel v-slot="attributes" :is-active="step === 'default'">
       <LayoutPage v-bind="attributes">
         <slot :form-id="templateIdForm" />
+        <FormPrivacyNotice />
         <template #bottom>
           <AppButton
             :aria-label="formButton"
