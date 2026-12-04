@@ -27,7 +27,7 @@
                       ? t('headerImageReplace')
                       : t('headerImageSelect')
                   "
-                  @click="isModalUploadSelectionOpen = true"
+                  @click="selectHeaderImage"
                 >
                   <span class="text-caption">
                     {{
@@ -861,6 +861,10 @@
     >
       <template #header>{{ t('headerImageSelect') }}</template>
     </ModalUploadSelection>
+    <EventCreateSignInDrawer
+      v-model="isSignInDrawerOpen"
+      :reason="signInReason"
+    />
   </div>
 </template>
 
@@ -879,6 +883,7 @@ import { toDate } from 'reka-ui/date'
 import { useForm } from '@tanstack/vue-form'
 import type { AnyFieldApi } from '@tanstack/vue-form'
 import { useMutation, useQuery } from '@urql/vue'
+import { useEventListener, watchDebounced } from '@vueuse/core'
 import slugify from 'slugify'
 import { z } from 'zod'
 
@@ -929,6 +934,7 @@ const { event = undefined } = defineProps<{
       }[]
     } | null
     invitationText?: string | null
+    publication?: 'draft' | 'now' | 'schedule'
     timeZone?: string
   }
 }>()
@@ -959,6 +965,8 @@ const getMoreSummary = (slug: string) => {
   ].join(', ')
 }
 const isSlugCustom = ref(false)
+const isSignInDrawerOpen = ref(false)
+const signInReason = ref<'photo' | 'save'>('save')
 
 // api data
 const createEventMutation = useMutation(
@@ -1169,7 +1177,7 @@ const api = await useApiData([
 
 // slug validation
 const validateEventSlugFn = async (value: string) => {
-  if (!value) return false
+  if (!value || !store.signedInAccountId) return false
   if (value === event?.slug) return false
 
   try {
@@ -1332,6 +1340,16 @@ const onHeaderImageSelect = (
 
   form.setFieldValue('headerImageUploadId', uploadId)
   form.setFieldValue('headerImageStorageKey', storageKey ?? '')
+}
+// an upload needs an account, which signing in or registering makes
+const selectHeaderImage = () => {
+  if (store.signedInAccountId) {
+    isModalUploadSelectionOpen.value = true
+    return
+  }
+
+  signInReason.value = 'photo'
+  isSignInDrawerOpen.value = true
 }
 const removeHeaderImage = () => {
   form.setFieldValue('headerImageUploadId', '')
@@ -1529,9 +1547,14 @@ const form = useForm({
       ? 'draft'
       : publicationStateInitial === 'scheduled'
         ? 'schedule'
-        : 'now') as 'draft' | 'now' | 'schedule',
+        : publicationStateInitial
+          ? 'now'
+          : (event?.publication ?? 'now')) as 'draft' | 'now' | 'schedule',
     publishedAt:
-      publicationStateInitial === 'scheduled' ? (event?.publishedAt ?? '') : '',
+      publicationStateInitial === 'scheduled' ||
+      (!publicationStateInitial && event?.publication === 'schedule')
+        ? (event?.publishedAt ?? '')
+        : '',
     rowId: (event?.rowId as string) ?? '',
     slug: (event?.slug as string) ?? '',
     start: (event?.start as string) ?? '',
@@ -1544,7 +1567,11 @@ const form = useForm({
     onSubmit: formSchema,
   },
   onSubmit: async ({ value }) => {
-    if (!store.signedInAccountId) throw new Error('Account id is missing!')
+    if (!store.signedInAccountId) {
+      signInReason.value = 'save'
+      isSignInDrawerOpen.value = true
+      return
+    }
 
     if (value.rowId) {
       // Edit
@@ -1675,6 +1702,7 @@ const form = useForm({
       }
 
       toast.success(t('eventCreateSuccess'))
+      removeEventDraftStored()
 
       if (!store.signedInUsername || !value.slug)
         throw new Error(
@@ -1697,7 +1725,8 @@ const form = useForm({
   onSubmitInvalid: focusFieldInvalid,
 })
 
-const isChanged = useFormLeaveConfirmation(form)
+// signed out, the values are kept on the device, so leaving to sign in loses nothing
+const isChanged = useFormLeaveConfirmation(form, () => !store.signedInAccountId)
 const isEditChanged = computed(
   () => !!form.getFieldValue('rowId') && isChanged.value,
 )
@@ -1740,6 +1769,24 @@ watch(locationValue, (location) => {
   map.setView([location.latitude, location.longitude], map.getZoom())
 })
 const discard = () => form.reset()
+
+// draft
+// the values stay on the device while signed out, so they survive signing in, which usually leaves this page
+const formValues = form.useStore((state) => state.values)
+const saveDraft = () => {
+  if (!store.signedInAccountId && !event?.rowId)
+    setEventDraftStored(formValues.value)
+}
+watchDebounced(formValues, saveDraft, { debounce: 500, deep: true })
+// the debounce would drop the last input of a visitor who leaves right away; an untouched form must not replace a stored draft that is yet to be restored into it
+const saveDraftChanged = () => {
+  if (isChanged.value) saveDraft()
+}
+onBeforeUnmount(saveDraftChanged)
+useEventListener('pagehide', saveDraftChanged)
+onMounted(() => {
+  if (event && !event.rowId) saveDraft()
+})
 
 // time zone
 const timeZoneOptions = Intl.supportedValuesOf('timeZone')
