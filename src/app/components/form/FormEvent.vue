@@ -240,49 +240,6 @@
             </template>
           </AppFieldReveal>
         </form.Field>
-        <form.Field v-slot="{ field }" name="timeZone">
-          <!-- the device's zone is right for nearly every event, so the select only takes space once someone asks to change it -->
-          <p v-if="!isTimeZoneShown" class="text-body-small text-fg-2">
-            {{ t('timeZoneDescription', { timeZone: field.state.value }) }}
-            <AppButton
-              :aria-label="t('timeZoneChange')"
-              class="inline"
-              size="none"
-              variant="tertiary"
-              @click="showTimeZone"
-            >
-              {{ t('timeZoneChange') }}
-            </AppButton>
-          </p>
-          <Field v-else>
-            <FieldLabel for="input-time-zone">{{ t('timeZone') }}</FieldLabel>
-            <FieldContent>
-              <Select
-                :model-value="field.state.value"
-                @update:model-value="
-                  (value) => applyTimeZone(field, String(value))
-                "
-              >
-                <SelectTrigger
-                  id="input-time-zone"
-                  class="w-full"
-                  @blur="field.handleBlur"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    v-for="timeZoneOption in timeZoneOptions"
-                    :key="timeZoneOption"
-                    :value="timeZoneOption"
-                  >
-                    {{ timeZoneOption }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FieldContent>
-          </Field>
-        </form.Field>
         <form.Field v-slot="{ field }" name="feedbackDeadline">
           <AppFieldReveal
             focus-id="button-feedbackDeadline"
@@ -359,6 +316,49 @@
               </Field>
             </template>
           </AppFieldReveal>
+        </form.Field>
+        <form.Field v-slot="{ field }" name="timeZone">
+          <!-- the device's zone is right for nearly every event, so the select only takes space once someone asks to change it -->
+          <p v-if="!isTimeZoneShown" class="text-body-small text-fg-2">
+            {{ t('timeZoneDescription', { timeZone: field.state.value }) }}
+            <AppButton
+              :aria-label="t('timeZoneChange')"
+              class="inline"
+              size="none"
+              variant="tertiary"
+              @click="showTimeZone"
+            >
+              {{ t('timeZoneChange') }}
+            </AppButton>
+          </p>
+          <Field v-else>
+            <FieldLabel for="input-time-zone">{{ t('timeZone') }}</FieldLabel>
+            <FieldContent>
+              <Select
+                :model-value="field.state.value"
+                @update:model-value="
+                  (value) => applyTimeZone(field, String(value))
+                "
+              >
+                <SelectTrigger
+                  id="input-time-zone"
+                  class="w-full"
+                  @blur="field.handleBlur"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="timeZoneOption in timeZoneOptions"
+                    :key="timeZoneOption"
+                    :value="timeZoneOption"
+                  >
+                    {{ timeZoneOption }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FieldContent>
+          </Field>
         </form.Field>
         <form.Field v-slot="{ field: isInPersonField }" name="isInPerson">
           <form.Field v-slot="{ field: isRemoteField }" name="isRemote">
