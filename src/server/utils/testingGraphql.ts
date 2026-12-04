@@ -1124,12 +1124,7 @@ export const getTestingGraphqlResult = async ({
                 guestsByEventId: {
                   nodes: [
                     {
-                      contactByContactId: {
-                        accountId: ACCOUNT.rowId,
-                        id: OWN_CONTACT_ID,
-                        rowId: TESTING_OWN_CONTACT_ROW_ID,
-                        __typename: 'Contact',
-                      },
+                      feedback: 'accepted',
                       id: GUEST_ID,
                       rowId: TESTING_GUEST_ROW_ID,
                       __typename: 'Guest',
@@ -1181,7 +1176,6 @@ export const getTestingGraphqlResult = async ({
                 guestsByEventId: {
                   nodes: [
                     {
-                      contactByContactId: null,
                       feedback: null,
                       id: GUEST_ID,
                       rowId: TESTING_GUEST_ROW_ID,

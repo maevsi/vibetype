@@ -163,13 +163,8 @@ const queryHomeEventListInvited = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
             feedback
             id
             rowId
@@ -249,13 +244,9 @@ const queryHomeEventListWeek = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }

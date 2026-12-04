@@ -4962,6 +4962,8 @@ export type GuestCondition = {
   readonly contactId?: InputMaybe<Scalars['UUID']['input']>
   /** Checks for equality with the object’s `eventId` field. */
   readonly eventId?: InputMaybe<Scalars['UUID']['input']>
+  /** Whether the guest is the invoker's own, that is whether they claimed it or its contact refers to their account. Select an event's guests with `true` to get the invoker's guest even for an event they organize, whose every guest they see. */
+  readonly isOwn?: InputMaybe<Scalars['Boolean']['input']>
   /** Checks for equality with the object’s `rowId` field. */
   readonly rowId?: InputMaybe<Scalars['UUID']['input']>
   /** Checks for equality with the object’s `updatedBy` field. */

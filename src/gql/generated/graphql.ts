@@ -1416,13 +1416,9 @@ export type EventListMineEventsQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -1505,13 +1501,9 @@ export type EventListMineSavedQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
-            readonly contactByContactId: {
-              readonly accountId: string | null
-              readonly id: string
-              readonly rowId: string
-            } | null
           }>
         }
       } | null
@@ -1590,13 +1582,9 @@ export type EventListQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -1678,13 +1666,9 @@ export type EventSearchQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -2230,11 +2214,6 @@ export type HomeEventListInvitedQuery = {
           readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -2310,13 +2289,9 @@ export type HomeEventListWeekQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -2796,13 +2771,9 @@ export type AccountQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
-            readonly contactByContactId: {
-              readonly accountId: string | null
-              readonly id: string
-              readonly rowId: string
-            } | null
           }>
         }
       }>
@@ -3064,13 +3035,9 @@ export type DashboardEventRecommendationsQuery = {
     }
     readonly guestsByEventId: {
       readonly nodes: ReadonlyArray<{
+        readonly feedback: InvitationFeedback | null
         readonly id: string
         readonly rowId: string
-        readonly contactByContactId: {
-          readonly accountId: string | null
-          readonly id: string
-          readonly rowId: string
-        } | null
       }>
     }
   } | null
@@ -3456,13 +3423,9 @@ export type EventListAccountQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
-            readonly contactByContactId: {
-              readonly accountId: string | null
-              readonly id: string
-              readonly rowId: string
-            } | null
           }>
         }
       }>
@@ -3545,13 +3508,9 @@ export type EventListInvitedQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -6161,6 +6120,20 @@ export const EventListMineEventsDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -6176,33 +6149,7 @@ export const EventListMineEventsDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -6679,6 +6626,23 @@ export const EventListMineSavedDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -6696,33 +6660,7 @@ export const EventListMineSavedDocument = {
                                           kind: 'Field',
                                           name: {
                                             kind: 'Name',
-                                            value: 'contactByContactId',
-                                          },
-                                          selectionSet: {
-                                            kind: 'SelectionSet',
-                                            selections: [
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'accountId',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'id',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'rowId',
-                                                },
-                                              },
-                                            ],
+                                            value: 'feedback',
                                           },
                                         },
                                         {
@@ -7185,6 +7123,20 @@ export const EventListDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -7200,33 +7152,7 @@ export const EventListDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -7650,6 +7576,20 @@ export const EventSearchDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -7665,33 +7605,7 @@ export const EventSearchDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -10804,6 +10718,20 @@ export const HomeEventListInvitedDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -10817,36 +10745,6 @@ export const HomeEventListInvitedDocument = {
                               selectionSet: {
                                 kind: 'SelectionSet',
                                 selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
-                                  },
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'feedback' },
@@ -11261,6 +11159,20 @@ export const HomeEventListWeekDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -11276,33 +11188,7 @@ export const HomeEventListWeekDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -13859,6 +13745,23 @@ export const AccountDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -13876,33 +13779,7 @@ export const AccountDocument = {
                                           kind: 'Field',
                                           name: {
                                             kind: 'Name',
-                                            value: 'contactByContactId',
-                                          },
-                                          selectionSet: {
-                                            kind: 'SelectionSet',
-                                            selections: [
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'accountId',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'id',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'rowId',
-                                                },
-                                              },
-                                            ],
+                                            value: 'feedback',
                                           },
                                         },
                                         {
@@ -15244,6 +15121,20 @@ export const DashboardEventRecommendationsDocument = {
                   arguments: [
                     {
                       kind: 'Argument',
+                      name: { kind: 'Name', value: 'condition' },
+                      value: {
+                        kind: 'ObjectValue',
+                        fields: [
+                          {
+                            kind: 'ObjectField',
+                            name: { kind: 'Name', value: 'isOwn' },
+                            value: { kind: 'BooleanValue', value: true },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      kind: 'Argument',
                       name: { kind: 'Name', value: 'first' },
                       value: { kind: 'IntValue', value: '1' },
                     },
@@ -15259,27 +15150,7 @@ export const DashboardEventRecommendationsDocument = {
                           selections: [
                             {
                               kind: 'Field',
-                              name: {
-                                kind: 'Name',
-                                value: 'contactByContactId',
-                              },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'accountId' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'rowId' },
-                                  },
-                                ],
-                              },
+                              name: { kind: 'Name', value: 'feedback' },
                             },
                             {
                               kind: 'Field',
@@ -16874,6 +16745,23 @@ export const EventDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -17454,6 +17342,23 @@ export const EventListAccountDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -17471,33 +17376,7 @@ export const EventListAccountDocument = {
                                           kind: 'Field',
                                           name: {
                                             kind: 'Name',
-                                            value: 'contactByContactId',
-                                          },
-                                          selectionSet: {
-                                            kind: 'SelectionSet',
-                                            selections: [
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'accountId',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'id',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'rowId',
-                                                },
-                                              },
-                                            ],
+                                            value: 'feedback',
                                           },
                                         },
                                         {
@@ -17992,6 +17871,20 @@ export const EventListInvitedDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -18007,33 +17900,7 @@ export const EventListInvitedDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
