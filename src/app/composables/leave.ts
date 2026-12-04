@@ -67,8 +67,11 @@ export const useLeaveConfirmation = (isDirty: MaybeRefOrGetter<boolean>) => {
   }
 }
 
-/** `useLeaveConfirmation` for a form, whose values count as unsaved while they differ from its default values, so submit handlers pass the saved values to `form.reset` before navigating away. Returns whether the form holds unsaved changes. */
-export const useFormLeaveConfirmation = (form: AnyFormApi) => {
+/** `useLeaveConfirmation` for a form, whose values count as unsaved while they differ from its default values, so submit handlers pass the saved values to `form.reset` before navigating away. `isDisabled` suspends the confirmation for a form whose values are kept elsewhere. Returns whether the form holds unsaved changes. */
+export const useFormLeaveConfirmation = (
+  form: AnyFormApi,
+  isDisabled?: MaybeRefOrGetter<boolean>,
+) => {
   // the form's own `isDirty` stays set once a field was edited, even when the edit was undone, and selected ids may come back in another order
   const isChanged = useStore(form.store, (state) => {
     const valuesInitial = new Map(
@@ -90,7 +93,7 @@ export const useFormLeaveConfirmation = (form: AnyFormApi) => {
     )
   })
 
-  useLeaveConfirmation(isChanged)
+  useLeaveConfirmation(() => isChanged.value && !toValue(isDisabled))
 
   return isChanged
 }
