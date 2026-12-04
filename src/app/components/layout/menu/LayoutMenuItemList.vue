@@ -63,7 +63,7 @@ de:
   events: Veranstaltungen
   home: Start
   settings: Einstellungen
-  signIn: Einloggen
+  signIn: Anmelden
 en:
   account: Account
   create: Create event
@@ -73,5 +73,5 @@ en:
   events: Events
   home: Home
   settings: Settings
-  signIn: Log in
+  signIn: Sign in
 </i18n>

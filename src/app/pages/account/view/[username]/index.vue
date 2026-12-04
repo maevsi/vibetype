@@ -485,7 +485,7 @@ en:
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
-  logout: Log Out
+  logout: Sign out
   more: More
   myProfile: My Profile
   ogImageAlt: The account's profile picture.
