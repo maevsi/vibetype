@@ -35,11 +35,11 @@
         {{ t('reset') }}
       </AppButton>
     </template>
+    <PreferenceResetDrawer
+      v-model:open="isResetOpen"
+      @success="toast.success(t('resetSuccess'))"
+    />
   </LayoutPage>
-  <PreferenceResetDrawer
-    v-model:open="isResetOpen"
-    @success="toast.success(t('resetSuccess'))"
-  />
 </template>
 
 <script setup lang="ts">
