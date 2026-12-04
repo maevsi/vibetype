@@ -54,7 +54,7 @@
       />
     </AppStepPanel>
     <AppStepPanel v-slot="attributes" :is-active="step === 'done'">
-      <PreferenceStepDone v-bind="attributes" @next="store.navigateBack()" />
+      <PreferenceStepDone v-bind="attributes" @next="showRecommendations" />
     </AppStepPanel>
     <AppStepPanel v-slot="attributes" :is-active="step === 'error'">
       <LayoutPage v-bind="attributes">
@@ -84,7 +84,7 @@ defineRouteRules({
 })
 
 const { t } = useI18n()
-const store = useStore()
+const localePath = useLocalePath()
 const templateIdTitle = useId()
 
 // validation
@@ -121,6 +121,11 @@ const { error, step, previous, title } = useStepperPage<
     },
   },
 })
+
+// the done step promises the recommendations, so it leads there wherever the
+// setup started, like the settings, and leaves the finished setup out of history
+const showRecommendations = () =>
+  navigateTo(localePath('dashboard'), { replace: true })
 
 // page
 useHeadDefault({ title })
