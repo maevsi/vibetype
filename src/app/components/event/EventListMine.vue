@@ -160,6 +160,7 @@ const queryEvents = graphql(`
         guestCountAccepted
         guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
+            feedback
             id
             rowId
           }
@@ -245,6 +246,7 @@ const querySaved = graphql(`
           guestCountAccepted
           guestsByEventId(condition: { isOwn: true }, first: 1) {
             nodes {
+              feedback
               id
               rowId
             }

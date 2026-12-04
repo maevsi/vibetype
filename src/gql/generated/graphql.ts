@@ -1416,6 +1416,7 @@ export type EventListMineEventsQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
         }>
@@ -1500,6 +1501,7 @@ export type EventListMineSavedQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
           }>
@@ -1580,6 +1582,7 @@ export type EventListQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
         }>
@@ -1663,6 +1666,7 @@ export type EventSearchQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
         }>
@@ -2285,6 +2289,7 @@ export type HomeEventListWeekQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
         }>
@@ -2766,6 +2771,7 @@ export type AccountQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
           }>
@@ -3029,6 +3035,7 @@ export type DashboardEventRecommendationsQuery = {
     }
     readonly guestsByEventId: {
       readonly nodes: ReadonlyArray<{
+        readonly feedback: InvitationFeedback | null
         readonly id: string
         readonly rowId: string
       }>
@@ -3416,6 +3423,7 @@ export type EventListAccountQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
           }>
@@ -3500,6 +3508,7 @@ export type EventListInvitedQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
         }>
@@ -6140,6 +6149,10 @@ export const EventListMineEventsDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
+                                    name: { kind: 'Name', value: 'feedback' },
+                                  },
+                                  {
+                                    kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },
                                   },
                                   {
@@ -6645,6 +6658,13 @@ export const EventListMineSavedDocument = {
                                       selections: [
                                         {
                                           kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'feedback',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
                                           name: { kind: 'Name', value: 'id' },
                                         },
                                         {
@@ -7132,6 +7152,10 @@ export const EventListDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
+                                    name: { kind: 'Name', value: 'feedback' },
+                                  },
+                                  {
+                                    kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },
                                   },
                                   {
@@ -7579,6 +7603,10 @@ export const EventSearchDocument = {
                               selectionSet: {
                                 kind: 'SelectionSet',
                                 selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'feedback' },
+                                  },
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },
@@ -11160,6 +11188,10 @@ export const HomeEventListWeekDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
+                                    name: { kind: 'Name', value: 'feedback' },
+                                  },
+                                  {
+                                    kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },
                                   },
                                   {
@@ -13745,6 +13777,13 @@ export const AccountDocument = {
                                       selections: [
                                         {
                                           kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'feedback',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
                                           name: { kind: 'Name', value: 'id' },
                                         },
                                         {
@@ -15109,6 +15148,10 @@ export const DashboardEventRecommendationsDocument = {
                         selectionSet: {
                           kind: 'SelectionSet',
                           selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'feedback' },
+                            },
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'id' },
@@ -17331,6 +17374,13 @@ export const EventListAccountDocument = {
                                       selections: [
                                         {
                                           kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'feedback',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
                                           name: { kind: 'Name', value: 'id' },
                                         },
                                         {
@@ -17848,6 +17898,10 @@ export const EventListInvitedDocument = {
                               selectionSet: {
                                 kind: 'SelectionSet',
                                 selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'feedback' },
+                                  },
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },

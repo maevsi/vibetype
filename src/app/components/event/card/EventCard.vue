@@ -220,6 +220,7 @@
 import type { DeepReadonly } from 'vue'
 
 import { cn } from '@/utils/shadcn'
+import type { InvitationFeedback } from '~~/gql/generated/graphql'
 
 // compiler
 export type EventCardBadge = 'draft' | 'going' | 'hosting' | 'saved'
@@ -257,6 +258,7 @@ export type EventCardProps = {
     guestCountAccepted?: number
     guestsByEventId?: {
       nodes: {
+        feedback?: InvitationFeedback | null
         id: string
         rowId: string
       }[]
@@ -324,7 +326,9 @@ const isCreator = computed(
     event.accountByCreatedBy.rowId === store.signedInAccountId,
 )
 const isDraft = false
-const isGuest = computed(() => !!event.guestsByEventId?.nodes[0])
+const isGoing = computed(
+  () => event.guestsByEventId?.nodes[0]?.feedback === 'accepted',
+)
 const linkPath = computed(() => {
   if (isInvitationLinked && event.guestsByEventId?.nodes[0])
     return localePath({
@@ -349,7 +353,7 @@ const badgeKind = computed<EventCardBadge | undefined>(
       ? 'draft'
       : isCreator.value
         ? 'hosting'
-        : isGuest.value
+        : isGoing.value
           ? 'going'
           : undefined),
 )

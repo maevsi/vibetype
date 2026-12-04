@@ -896,39 +896,18 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
-    case 'Event': {
-      // the organizer is also invited, while a signed-out visitor has no claim and so no own guest
-      const isSignedIn =
-        (await getJwtPayloadFromCookie())?.sub === TESTING_ACCOUNT_ROW_ID
-
+    case 'Event':
       return {
         data: {
           accountByUsername: {
             ...ACCOUNT,
             eventsByCreatedBy: {
-              nodes: [
-                {
-                  ...EVENT_VIEW,
-                  guestsByEventId: {
-                    nodes: isSignedIn
-                      ? [
-                          {
-                            id: GUEST_ID,
-                            rowId: TESTING_GUEST_ROW_ID,
-                            __typename: 'Guest',
-                          },
-                        ]
-                      : [],
-                    __typename: 'GuestConnection',
-                  },
-                },
-              ],
+              nodes: [EVENT_VIEW],
               __typename: 'EventConnection',
             },
           },
         },
       }
-    }
     case 'EventAttendance':
       return {
         data: {
@@ -1145,6 +1124,7 @@ export const getTestingGraphqlResult = async ({
                 guestsByEventId: {
                   nodes: [
                     {
+                      feedback: 'accepted',
                       id: GUEST_ID,
                       rowId: TESTING_GUEST_ROW_ID,
                       __typename: 'Guest',

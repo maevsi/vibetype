@@ -142,6 +142,7 @@ const queryEventListAccount = graphql(`
           }
           guestsByEventId(condition: { isOwn: true }, first: 1) {
             nodes {
+              feedback
               id
               rowId
             }
