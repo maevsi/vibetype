@@ -151,6 +151,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
+// prefill
+const prefill = await useUserPrefill()
+
 // form
 const modelError = defineModel<Error>('error')
 const isSubmitting = defineModel<boolean>('isSubmitting')
@@ -172,8 +175,8 @@ const form = useForm({
     itemDescription: '',
     itemUrl: '',
     userConsentAccuracy: false,
-    userEmailAddress: '',
-    userName: '',
+    userEmailAddress: prefill.userEmailAddress,
+    userName: prefill.userName,
   },
   validators: {
     onSubmit: formSchema,
