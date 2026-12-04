@@ -1,3 +1,10 @@
+## [21.3.3](https://github.com/maevsi/vibetype/compare/21.3.2...21.3.3) (2026-12-04)
+
+### Bug Fixes
+
+* **account:** explain rate limited sign-ins and password reset requests ([#3052](https://github.com/maevsi/vibetype/issues/3052)) ([6d2ade5](https://github.com/maevsi/vibetype/commit/6d2ade5c013ffbfac4bf1ef7bf3e5ec1ca30aa30))
+* **event:** open invitations from the attended events ([#3047](https://github.com/maevsi/vibetype/issues/3047)) ([07e0061](https://github.com/maevsi/vibetype/commit/07e00617d73f39308f6b8711ce7329f3d9294a35))
+
 ## [21.3.2](https://github.com/maevsi/vibetype/compare/21.3.1...21.3.2) (2026-12-03)
 
 ### Bug Fixes
