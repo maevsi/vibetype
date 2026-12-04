@@ -1786,24 +1786,6 @@ export type UpdateContactByRowIdMutation = {
   } | null
 }
 
-export type UserPrefillQueryVariables = Exact<{
-  accountId: string
-}>
-
-export type UserPrefillQuery = {
-  readonly accountEmailAddress: string | null
-  readonly accountByRowId: {
-    readonly displayName: string | null
-    readonly id: string
-  } | null
-  readonly contactByCreatedByAndAccountId: {
-    readonly emailAddresses: ReadonlyArray<string> | null
-    readonly firstName: string | null
-    readonly id: string
-    readonly lastName: string | null
-  } | null
-}
-
 export type CreateEventMutationVariables = Exact<{
   input: CreateEventInput
 }>
@@ -2529,6 +2511,17 @@ export type DeletePreferenceEventSizeByAccountIdAndEventSizeMutation = {
   } | null
 }
 
+export type PreferenceStepWelcomeCountQueryVariables = Exact<{
+  [key: string]: never
+}>
+
+export type PreferenceStepWelcomeCountQuery = {
+  readonly allPreferenceEventCategories: { readonly totalCount: number } | null
+  readonly allPreferenceEventFormats: { readonly totalCount: number } | null
+  readonly allPreferenceEventLocations: { readonly totalCount: number } | null
+  readonly allPreferenceEventSizes: { readonly totalCount: number } | null
+}
+
 export type DeleteUploadByRowIdMutationVariables = Exact<{
   input: DeleteUploadByRowIdInput
 }>
@@ -2644,6 +2637,24 @@ export type JwtUpdateGuestAddGuestMutationVariables = Exact<{
 
 export type JwtUpdateGuestAddGuestMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
+}
+
+export type UserPrefillQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type UserPrefillQuery = {
+  readonly accountEmailAddress: string | null
+  readonly accountByRowId: {
+    readonly displayName: string | null
+    readonly id: string
+  } | null
+  readonly contactByCreatedByAndAccountId: {
+    readonly emailAddresses: ReadonlyArray<string> | null
+    readonly firstName: string | null
+    readonly id: string
+    readonly lastName: string | null
+  } | null
 }
 
 export type ProfilePictureOfAccountQueryVariables = Exact<{
@@ -8269,93 +8280,6 @@ export const UpdateContactByRowIdDocument = {
   UpdateContactByRowIdMutation,
   UpdateContactByRowIdMutationVariables
 >
-export const UserPrefillDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'UserPrefill' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'accountId' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountEmailAddress' },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountByRowId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'rowId' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-              ],
-            },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'accountId' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'createdBy' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'emailAddresses' },
-                },
-                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
 export const CreateEventDocument = {
   kind: 'Document',
   definitions: [
@@ -12417,6 +12341,64 @@ export const DeletePreferenceEventSizeByAccountIdAndEventSizeDocument = {
   DeletePreferenceEventSizeByAccountIdAndEventSizeMutation,
   DeletePreferenceEventSizeByAccountIdAndEventSizeMutationVariables
 >
+export const PreferenceStepWelcomeCountDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'PreferenceStepWelcomeCount' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventCategories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventFormats' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventLocations' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventSizes' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PreferenceStepWelcomeCountQuery,
+  PreferenceStepWelcomeCountQueryVariables
+>
 export const DeleteUploadByRowIdDocument = {
   kind: 'Document',
   definitions: [
@@ -13081,6 +13063,93 @@ export const JwtUpdateGuestAddGuestDocument = {
   JwtUpdateGuestAddGuestMutation,
   JwtUpdateGuestAddGuestMutationVariables
 >
+export const UserPrefillDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'UserPrefill' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountEmailAddress' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'createdBy' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'emailAddresses' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
 export const ProfilePictureOfAccountDocument = {
   kind: 'Document',
   definitions: [

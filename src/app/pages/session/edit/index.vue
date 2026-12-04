@@ -59,13 +59,6 @@
               <AppIconNetworkIntelligence />
             </AppMenuItem>
             <AppMenuItem
-              :title="t('recommendationPreferencesReset')"
-              tone="danger"
-              @click="isPreferenceResetOpen = true"
-            >
-              <AppIconRestartAlt />
-            </AppMenuItem>
-            <AppMenuItem
               :title="t('accountBlock')"
               :to="
                 localePath({
@@ -254,11 +247,6 @@
         </section>
       </div>
     </LayoutPage>
-    <PreferenceResetDrawer
-      v-if="store.signedInUsername"
-      v-model:open="isPreferenceResetOpen"
-      @success="onPreferenceResetSuccess"
-    />
     <AppDrawer v-model="isLanguageOpen" @close="onLanguageClose?.()">
       <template #title>{{ t('language') }}</template>
       <template #description>{{ t('language') }}</template>
@@ -284,10 +272,6 @@ const { isDevelopmentModeActive, onDevelopmentModeTrigger } =
 const colorMode = useColorMode()
 const isColorSchemeOpen = ref(false)
 const isLanguageOpen = ref(false)
-const isPreferenceResetOpen = ref(false)
-const onPreferenceResetSuccess = () => {
-  toast.success(t('recommendationPreferencesResetSuccess'))
-}
 // the switch replaces the current history entry, which is the open drawer's, so closing afterwards would go back to this page in the previous language
 let onLanguageClose: (() => void) | undefined
 const closeLanguage = () =>
@@ -389,8 +373,6 @@ de:
   privacyNecessaryOnly: Nur notwendige
   privacySettings: Datenschutz-Einstellungen
   recommendationPreferences: Empfehlungseinstellungen
-  recommendationPreferencesReset: Empfehlungseinstellungen zurücksetzen
-  recommendationPreferencesResetSuccess: Empfehlungseinstellungen zurückgesetzt
   report: Meldung von Inhalten
   signOut: Abmelden
   support: Hilfe
@@ -425,8 +407,6 @@ en:
   privacyNecessaryOnly: Necessary only
   privacySettings: Privacy settings
   recommendationPreferences: Recommendation preferences
-  recommendationPreferencesReset: Reset recommendation preferences
-  recommendationPreferencesResetSuccess: Recommendation preferences reset
   report: Content Report
   signOut: Sign out
   support: Support
