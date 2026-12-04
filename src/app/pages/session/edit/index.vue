@@ -79,7 +79,7 @@
             </AppMenuItem>
             <AppMenuItem
               :title="t('signOut')"
-              variant="critical"
+              tone="danger"
               @click="signOutToRoot"
             >
               <AppIconOutlineLogout />
