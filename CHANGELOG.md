@@ -1,3 +1,20 @@
+## [21.5.0](https://github.com/maevsi/vibetype/compare/21.4.0...21.5.0) (2026-12-04)
+
+### Features
+
+* **discover:** filter categories from one row and a sheet ([#3064](https://github.com/maevsi/vibetype/issues/3064)) ([3a3144e](https://github.com/maevsi/vibetype/commit/3a3144e414d052f16a6cb863e55871c4b3acd9b6))
+* **event:** let signed-out visitors start an event and keep it on the device ([#3066](https://github.com/maevsi/vibetype/issues/3066)) ([2afe4ee](https://github.com/maevsi/vibetype/commit/2afe4ee01137dde951ad552bfd70b13cef04741f))
+* **navigation:** keep the menu on the sign-in page for signed-out visitors ([#3068](https://github.com/maevsi/vibetype/issues/3068)) ([94de15c](https://github.com/maevsi/vibetype/commit/94de15cadc488c7e25453ba5fe231eb6fee5aed9))
+* **session:** redesign the developer information page ([#3061](https://github.com/maevsi/vibetype/issues/3061)) ([a429438](https://github.com/maevsi/vibetype/commit/a4294383ee3834f6bd28cd39862f308d86659b2a))
+* **settings:** choose language and color scheme in sheets ([#3070](https://github.com/maevsi/vibetype/issues/3070)) ([8cc1bf0](https://github.com/maevsi/vibetype/commit/8cc1bf064837dc02b2aabf8f529debfbe2275a12))
+* **support:** let the description fill the screen on phones ([#3063](https://github.com/maevsi/vibetype/issues/3063)) ([061c537](https://github.com/maevsi/vibetype/commit/061c53719e0a01fbaa3cb7e819a8c2849f343a44))
+
+### Bug Fixes
+
+* **early-bird:** drop the consent checkbox ([#3067](https://github.com/maevsi/vibetype/issues/3067)) ([f4ab79b](https://github.com/maevsi/vibetype/commit/f4ab79be3b948ba23631f056224671131cb8bb83))
+* **home:** space the prompt cards apart from the event lists ([#3062](https://github.com/maevsi/vibetype/issues/3062)) ([136f262](https://github.com/maevsi/vibetype/commit/136f262bdd90d5fec3fe7e4cc2219e632e2a68f7))
+* **link:** align links with the link concept ([#3069](https://github.com/maevsi/vibetype/issues/3069)) ([8babdce](https://github.com/maevsi/vibetype/commit/8babdce5beed00b10b65af0b5908b35676b248f6))
+
 ## [21.4.0](https://github.com/maevsi/vibetype/compare/21.3.5...21.4.0) (2026-12-04)
 
 ### Features
