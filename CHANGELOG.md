@@ -1,3 +1,9 @@
+## [21.3.4](https://github.com/maevsi/vibetype/compare/21.3.3...21.3.4) (2026-12-04)
+
+### Bug Fixes
+
+* **auth:** align forms, hide duplicate titles, and unify sign-in wording ([#3055](https://github.com/maevsi/vibetype/issues/3055)) ([be39487](https://github.com/maevsi/vibetype/commit/be3948789b6b1c20c1fc80c93a038c151b2e002f))
+
 ## [21.3.3](https://github.com/maevsi/vibetype/compare/21.3.2...21.3.3) (2026-12-04)
 
 ### Bug Fixes
