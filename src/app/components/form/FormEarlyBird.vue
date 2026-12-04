@@ -60,6 +60,10 @@ import { useForm } from '@tanstack/vue-form'
 import { z } from 'zod'
 
 // compiler
+const { isLeaving } = defineProps<{
+  isLeaving?: boolean
+}>()
+
 const emit = defineEmits<{
   success: []
 }>()
@@ -97,7 +101,7 @@ const form = useForm({
         headers: {
           ...(value.captcha ? { [TURNSTILE_HEADER_KEY]: value.captcha } : {}),
         },
-        method: 'POST',
+        method: isLeaving ? 'DELETE' : 'POST',
       })
       form.reset(value)
       emit('success')
