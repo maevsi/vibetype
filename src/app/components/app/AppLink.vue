@@ -5,6 +5,7 @@
     :disabled="isDisabled"
     :external="isExternal"
     :is-external-icon-disabled="isLeavingSiteUntrusted || undefined"
+    :replace="isInDrawer"
     :target="targetComputed"
     :to
     @click="onClick"
@@ -52,6 +53,7 @@ const emit = defineEmits<{
 
 // data
 const isDrawerExternalLinkOpen = ref(false)
+const isInDrawer = inject(drawerLinkReplaceKey, false)
 
 // computations
 const classComputed = computed(() =>
