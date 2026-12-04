@@ -898,6 +898,12 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'EarlyBirdMembership':
+      return {
+        data: {
+          achievementByAccountIdAndAchievement: null,
+        },
+      }
     case 'Event':
       return {
         data: {

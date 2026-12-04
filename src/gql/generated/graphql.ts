@@ -87,6 +87,11 @@ export type AccountRegistrationInput = {
   readonly username: string
 }
 
+export type AchievementInput = {
+  readonly accountId: string
+  readonly achievement: AchievementType
+}
+
 /** Achievements that can be unlocked by users. */
 export type AchievementType = 'early_bird' | 'meet_the_team'
 
@@ -261,6 +266,11 @@ export type CreateAccountBlockInput = {
    * An arbitrary string value with no semantic meaning. Will be included in the
    * payload verbatim. May be used to track mutations by the client.
    */
+  readonly clientMutationId?: string | null | undefined
+}
+
+export type CreateAchievementInput = {
+  readonly achievement: AchievementInput
   readonly clientMutationId?: string | null | undefined
 }
 
@@ -526,6 +536,12 @@ export type DeleteAccountBlockByCreatedByAndBlockedAccountIdInput = {
   readonly clientMutationId?: string | null | undefined
   /** The account id of the user who created the account block. */
   readonly createdBy: string
+}
+
+export type DeleteAchievementByAccountIdAndAchievementInput = {
+  readonly accountId: string
+  readonly achievement: AchievementType
+  readonly clientMutationId?: string | null | undefined
 }
 
 /** All input for the `deleteContactByRowId` mutation. */
@@ -1351,6 +1367,14 @@ export type AllLegalTermsQuery = {
   } | null
 }
 
+export type EarlyBirdMembershipQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type EarlyBirdMembershipQuery = {
+  readonly achievementByAccountIdAndAchievement: { readonly id: string } | null
+}
+
 export type EventDeleteMutationVariables = Exact<{
   input: EventDeleteInput
 }>
@@ -1786,21 +1810,23 @@ export type UpdateContactByRowIdMutation = {
   } | null
 }
 
-export type UserPrefillQueryVariables = Exact<{
-  accountId: string
+export type EarlyBirdJoinMutationVariables = Exact<{
+  input: CreateAchievementInput
 }>
 
-export type UserPrefillQuery = {
-  readonly accountEmailAddress: string | null
-  readonly accountByRowId: {
-    readonly displayName: string | null
-    readonly id: string
+export type EarlyBirdJoinMutation = {
+  readonly createAchievement: {
+    readonly clientMutationId: string | null
   } | null
-  readonly contactByCreatedByAndAccountId: {
-    readonly emailAddresses: ReadonlyArray<string> | null
-    readonly firstName: string | null
-    readonly id: string
-    readonly lastName: string | null
+}
+
+export type EarlyBirdLeaveMutationVariables = Exact<{
+  input: DeleteAchievementByAccountIdAndAchievementInput
+}>
+
+export type EarlyBirdLeaveMutation = {
+  readonly deleteAchievementByAccountIdAndAchievement: {
+    readonly clientMutationId: string | null
   } | null
 }
 
@@ -2590,6 +2616,24 @@ export type JwtUpdateGuestAddGuestMutationVariables = Exact<{
 
 export type JwtUpdateGuestAddGuestMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
+}
+
+export type UserPrefillQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type UserPrefillQuery = {
+  readonly accountEmailAddress: string | null
+  readonly accountByRowId: {
+    readonly displayName: string | null
+    readonly id: string
+  } | null
+  readonly contactByCreatedByAndAccountId: {
+    readonly emailAddresses: ReadonlyArray<string> | null
+    readonly firstName: string | null
+    readonly id: string
+    readonly lastName: string | null
+  } | null
 }
 
 export type ProfilePictureOfAccountQueryVariables = Exact<{
@@ -5619,6 +5663,65 @@ export const AllLegalTermsDocument = {
     },
   ],
 } as unknown as DocumentNode<AllLegalTermsQuery, AllLegalTermsQueryVariables>
+export const EarlyBirdMembershipDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'EarlyBirdMembership' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'achievementByAccountIdAndAchievement',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'achievement' },
+                value: { kind: 'EnumValue', value: 'early_bird' },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EarlyBirdMembershipQuery,
+  EarlyBirdMembershipQueryVariables
+>
 export const EventDeleteDocument = {
   kind: 'Document',
   definitions: [
@@ -8215,23 +8318,26 @@ export const UpdateContactByRowIdDocument = {
   UpdateContactByRowIdMutation,
   UpdateContactByRowIdMutationVariables
 >
-export const UserPrefillDocument = {
+export const EarlyBirdJoinDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'UserPrefill' },
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'EarlyBirdJoin' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
           variable: {
             kind: 'Variable',
-            name: { kind: 'Name', value: 'accountId' },
+            name: { kind: 'Name', value: 'input' },
           },
           type: {
             kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'CreateAchievementInput' },
+            },
           },
         },
       ],
@@ -8240,47 +8346,14 @@ export const UserPrefillDocument = {
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'accountEmailAddress' },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountByRowId' },
+            name: { kind: 'Name', value: 'createAchievement' },
             arguments: [
               {
                 kind: 'Argument',
-                name: { kind: 'Name', value: 'rowId' },
+                name: { kind: 'Name', value: 'input' },
                 value: {
                   kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-              ],
-            },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'accountId' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'createdBy' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
+                  name: { kind: 'Name', value: 'input' },
                 },
               },
             ],
@@ -8289,11 +8362,8 @@ export const UserPrefillDocument = {
               selections: [
                 {
                   kind: 'Field',
-                  name: { kind: 'Name', value: 'emailAddresses' },
+                  name: { kind: 'Name', value: 'clientMutationId' },
                 },
-                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
               ],
             },
           },
@@ -8301,7 +8371,73 @@ export const UserPrefillDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
+} as unknown as DocumentNode<
+  EarlyBirdJoinMutation,
+  EarlyBirdJoinMutationVariables
+>
+export const EarlyBirdLeaveDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'EarlyBirdLeave' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeleteAchievementByAccountIdAndAchievementInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deleteAchievementByAccountIdAndAchievement',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EarlyBirdLeaveMutation,
+  EarlyBirdLeaveMutationVariables
+>
 export const CreateEventDocument = {
   kind: 'Document',
   definitions: [
@@ -12723,6 +12859,93 @@ export const JwtUpdateGuestAddGuestDocument = {
   JwtUpdateGuestAddGuestMutation,
   JwtUpdateGuestAddGuestMutationVariables
 >
+export const UserPrefillDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'UserPrefill' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountEmailAddress' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'createdBy' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'emailAddresses' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
 export const ProfilePictureOfAccountDocument = {
   kind: 'Document',
   definitions: [
