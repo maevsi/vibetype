@@ -77,6 +77,13 @@
             >
               <AppIconEarlyBird />
             </AppMenuItem>
+            <AppMenuItem
+              :title="t('signOut')"
+              variant="critical"
+              @click="signOutToRoot"
+            >
+              <AppIconOutlineLogout />
+            </AppMenuItem>
           </div>
         </section>
         <section class="flex flex-col gap-4">
@@ -257,6 +264,7 @@
 const { locale, locales, t } = useI18n()
 const localePath = useLocalePath()
 const store = useStore()
+const signOutToRoot = useSignOutToRoot()
 const { isDevelopmentModeActive, onDevelopmentModeTrigger } =
   useDevelopmentModeTrigger()
 
@@ -366,6 +374,7 @@ de:
   privacySettings: Datenschutz-Einstellungen
   recommendationPreferences: Empfehlungseinstellungen
   report: Meldung von Inhalten
+  signOut: Abmelden
   support: Hilfe
   terms: Nutzungsbedingungen
 en:
@@ -399,6 +408,7 @@ en:
   privacySettings: Privacy settings
   recommendationPreferences: Recommendation preferences
   report: Content Report
+  signOut: Sign out
   support: Support
   terms: Terms of Use
 </i18n>
