@@ -8296,10 +8296,7 @@ export const UserPrefillDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<
-  UserPrefillQuery,
-  UserPrefillQueryVariables
->
+} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
 export const CreateEventDocument = {
   kind: 'Document',
   definitions: [
