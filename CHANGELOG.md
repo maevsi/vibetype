@@ -1,3 +1,10 @@
+## [21.9.0](https://github.com/maevsi/vibetype/compare/21.8.0...21.9.0) (2026-12-04)
+
+### Features
+
+* **event:** split the event form into event and invitation tabs ([#3080](https://github.com/maevsi/vibetype/issues/3080)) ([7c63cbb](https://github.com/maevsi/vibetype/commit/7c63cbb09c5633fc8017589ede24c74b7a8bf43e))
+* **tabs:** share one underline tab style across the app ([#3078](https://github.com/maevsi/vibetype/issues/3078)) ([9ae0f8c](https://github.com/maevsi/vibetype/commit/9ae0f8c49bb3668e650cff2cce2f0d9d08323daf))
+
 ## [21.8.0](https://github.com/maevsi/vibetype/compare/21.7.0...21.8.0) (2026-12-04)
 
 ### Features
