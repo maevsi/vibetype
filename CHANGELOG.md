@@ -1,3 +1,9 @@
+## [22.1.0](https://github.com/maevsi/vibetype/compare/22.0.0...22.1.0) (2026-12-04)
+
+### Features
+
+* **navigation:** rename events to plans ([#3087](https://github.com/maevsi/vibetype/issues/3087)) ([66fd9a0](https://github.com/maevsi/vibetype/commit/66fd9a0a9e1c0bf289bc51e643d719f44740daee))
+
 ## [22.0.0](https://github.com/maevsi/vibetype/compare/21.9.0...22.0.0) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES
