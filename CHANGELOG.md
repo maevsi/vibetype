@@ -1,3 +1,23 @@
+## [22.0.0](https://github.com/maevsi/vibetype/compare/21.9.0...22.0.0) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **support:** prefill the account's email address (#3086)
+* **upload:** replace the image gallery with a file manager (#3074)
+* **guest:** select the viewer's own guest (#3053)
+
+### Features
+
+* **discover:** fade out the category pills at the end ([#3083](https://github.com/maevsi/vibetype/issues/3083)) ([62c4e25](https://github.com/maevsi/vibetype/commit/62c4e257afccfac0154669ce4e26a554c76af756))
+* **event:** spread the event list tabs to full width ([#3084](https://github.com/maevsi/vibetype/issues/3084)) ([abe9821](https://github.com/maevsi/vibetype/commit/abe9821cdd1df58cf5ebf3bcf2e51ca0f2dba984))
+* **support:** prefill the account's email address ([#3086](https://github.com/maevsi/vibetype/issues/3086)) ([9912a3b](https://github.com/maevsi/vibetype/commit/9912a3bbc0f1bf85a6b6d40f66fe27f06f6f6db6))
+* **upload:** replace the image gallery with a file manager ([#3074](https://github.com/maevsi/vibetype/issues/3074)) ([4c2bceb](https://github.com/maevsi/vibetype/commit/4c2bcebbc4574c292b9cf7d77ddb920aa8db734f))
+
+### Bug Fixes
+
+* **guest:** select the viewer's own guest ([#3053](https://github.com/maevsi/vibetype/issues/3053)) ([7d4face](https://github.com/maevsi/vibetype/commit/7d4face16b058cd0ecf34c1e01a1ffe5eae6387c))
+* **session:** style sign out like the other settings items ([#3085](https://github.com/maevsi/vibetype/issues/3085)) ([3af1adf](https://github.com/maevsi/vibetype/commit/3af1adfc3127b9110571a6d75a9e5a2eaf86786a))
+
 ## [22.0.0-beta.2](https://github.com/maevsi/vibetype/compare/22.0.0-beta.1...22.0.0-beta.2) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES
