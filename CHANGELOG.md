@@ -1,3 +1,9 @@
+## [22.5.0](https://github.com/maevsi/vibetype/compare/22.4.0...22.5.0) (2026-12-04)
+
+### Features
+
+* **upload:** moderate uploaded images ([#3101](https://github.com/maevsi/vibetype/issues/3101)) ([ff3985d](https://github.com/maevsi/vibetype/commit/ff3985de78d8e642b4bd6c5dbf93ee79b90d68fc))
+
 ## [22.4.0](https://github.com/maevsi/vibetype/compare/22.3.0...22.4.0) (2026-12-04)
 
 ### Features
