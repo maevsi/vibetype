@@ -322,7 +322,8 @@ export const useUploadQueue = ({
     new Promise<void>((resolve, reject) => {
       const upload = new Upload(blob, {
         endpoint: tusdFilesUrl,
-        metadata: { filename: item.name, id: uploadRowId },
+        // tusd serves the file with this type, falling back to `application/octet-stream` without it
+        metadata: { filename: item.name, filetype: blob.type, id: uploadRowId },
         onError: reject,
         onProgress: (bytesSent, bytesTotal) => {
           item.progress = Math.round((bytesSent / bytesTotal) * 100)
