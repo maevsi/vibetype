@@ -1,18 +1,15 @@
 <template>
   <section
     :aria-labelledby="templateIdTitle"
-    class="flex flex-col gap-3 rounded-medium bg-surface-raised p-4"
+    class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
   >
-    <div class="flex gap-3">
-      <AppIconIdea aria-hidden="true" class="size-6 shrink-0 text-link" />
-      <div class="flex flex-col gap-1">
-        <h2 :id="templateIdTitle" class="text-headline">
-          {{ t('title') }}
-        </h2>
-        <p class="text-body-small text-fg-2">
-          {{ t('description') }}
-        </p>
-      </div>
+    <div class="flex flex-col gap-1 px-2 pt-2">
+      <h2 :id="templateIdTitle" class="text-headline">
+        {{ t('title') }}
+      </h2>
+      <p class="text-body-small text-fg-2">
+        {{ t('description') }}
+      </p>
     </div>
     <AppButton
       :aria-label="t('action')"
