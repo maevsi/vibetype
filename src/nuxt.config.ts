@@ -241,6 +241,12 @@ export default defineNuxtConfig({
       redis: {
         url: 'redis://redis:6379',
       },
+      upload: {
+        s3: {
+          endpoint: '', // tusd's `-s3-endpoint`, as uploaded images are read from its bucket for moderation
+          region: 'eu-central-1',
+        },
+      },
       zammad: {
         apiToken: undefined,
         groupId: 1,
