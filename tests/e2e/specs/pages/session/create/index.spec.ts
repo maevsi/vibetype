@@ -22,7 +22,7 @@ appTest.describe('signed out in the iOS app', () => {
       await defaultPage.goto('/event/ingest/image')
 
       expect(page.url()).toBe(`${SITE_URL}${PAGE_PATH}?to=/event/ingest/image`)
-      await expect(page.getByText('Log in to continue.')).toBeVisible()
+      await expect(page.getByText('Sign in to continue.')).toBeVisible()
     },
   )
 

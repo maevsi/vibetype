@@ -35,7 +35,7 @@ authenticatedTest.describe('sign out', () => {
 
       await defaultPage.goto(PAGE_PATH)
       await page.getByRole('button', { name: 'More' }).click()
-      await page.getByRole('menuitem', { name: 'Log Out' }).click()
+      await page.getByRole('menuitem', { name: 'Sign out' }).click()
 
       await page.waitForURL(/\/\?signOut/)
       await expect
