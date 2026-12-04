@@ -139,6 +139,9 @@ export default defineNuxtConfig({
     '/early-bird/create': {
       robots: false,
     },
+    '/early-bird/leave': {
+      robots: false,
+    },
     '/event/create': {
       robots: false,
     },

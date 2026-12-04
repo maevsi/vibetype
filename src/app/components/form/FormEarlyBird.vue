@@ -57,15 +57,45 @@
 
 <script setup lang="ts">
 import { useForm } from '@tanstack/vue-form'
+import { useMutation } from '@urql/vue'
 import { z } from 'zod'
 
+import { graphql } from '~~/gql/generated'
+
 // compiler
+const { isLeaving } = defineProps<{
+  isLeaving?: boolean
+}>()
+
 const emit = defineEmits<{
   success: []
 }>()
 
 // prefill
 const prefill = await useUserPrefill()
+
+// api data
+const createAchievementMutation = useMutation(
+  graphql(`
+    mutation EarlyBirdJoin($input: CreateAchievementInput!) {
+      createAchievement(input: $input) {
+        clientMutationId
+      }
+    }
+  `),
+)
+const deleteAchievementMutation = useMutation(
+  graphql(`
+    mutation EarlyBirdLeave(
+      $input: DeleteAchievementByAccountIdAndAchievementInput!
+    ) {
+      deleteAchievementByAccountIdAndAchievement(input: $input) {
+        clientMutationId
+      }
+    }
+  `),
+)
+const store = useStore()
 
 // form
 const modelError = defineModel<Error>('error')
@@ -97,8 +127,25 @@ const form = useForm({
         headers: {
           ...(value.captcha ? { [TURNSTILE_HEADER_KEY]: value.captcha } : {}),
         },
-        method: 'POST',
+        method: isLeaving ? 'DELETE' : 'POST',
       })
+      // the team learns of the change first, so a failing ticket leaves the membership as it was
+      const accountId = store.signedInAccountId
+      if (!accountId) throw new Error(t('globalErrorNoData'))
+
+      const result = isLeaving
+        ? getResultData(
+            await deleteAchievementMutation.executeMutation({
+              input: { accountId, achievement: 'early_bird' },
+            }),
+          )
+        : getResultData(
+            await createAchievementMutation.executeMutation({
+              input: { achievement: { accountId, achievement: 'early_bird' } },
+            }),
+          )
+      if (!result) throw new Error(t('globalErrorNoData'))
+
       form.reset(value)
       emit('success')
     } catch (error) {
