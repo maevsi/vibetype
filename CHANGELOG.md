@@ -1,3 +1,13 @@
+## [22.2.0](https://github.com/maevsi/vibetype/compare/22.1.0...22.2.0) (2026-12-04)
+
+### Features
+
+* **report:** add a text input for the other reason ([#3092](https://github.com/maevsi/vibetype/issues/3092)) ([a0baa82](https://github.com/maevsi/vibetype/commit/a0baa82eeb88b17f58bcb63b087f231723435b0e))
+
+### Bug Fixes
+
+* **contact:** keep search in query ([#3088](https://github.com/maevsi/vibetype/issues/3088)) ([ea85191](https://github.com/maevsi/vibetype/commit/ea851911cef012986ce7ad4055256ee1a9692dbb))
+
 ## [22.1.0](https://github.com/maevsi/vibetype/compare/22.0.0...22.1.0) (2026-12-04)
 
 ### Features
