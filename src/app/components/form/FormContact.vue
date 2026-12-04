@@ -59,7 +59,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-nickname">{{ t('nickname') }}</FieldLabel>
-              <FieldContent class="flex-row items-center gap-2">
+              <FieldContent class="flex-row gap-2">
                 <Input
                   id="input-nickname"
                   :aria-invalid="isFieldInvalid(field)"
@@ -266,7 +266,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-url">{{ t('url') }}</FieldLabel>
-              <FieldContent class="flex-row items-center gap-2">
+              <FieldContent class="flex-row gap-2">
                 <Input
                   id="input-url"
                   :aria-invalid="isFieldInvalid(field)"
@@ -300,7 +300,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-language">{{ t('language') }}</FieldLabel>
-              <FieldContent class="flex-row items-center gap-2">
+              <FieldContent class="flex-row gap-2">
                 <Select
                   :model-value="field.state.value || LANGUAGE_NONE"
                   @update:model-value="
@@ -353,7 +353,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-note">{{ t('note') }}</FieldLabel>
-              <FieldContent class="flex-row items-start gap-2">
+              <FieldContent class="flex-row gap-2">
                 <Textarea
                   id="input-note"
                   :aria-invalid="isFieldInvalid(field)"
@@ -367,7 +367,11 @@
                     )
                   "
                 />
-                <AppFieldRemove :label="t('noteRemove')" @click="remove" />
+                <AppFieldRemove
+                  class="self-start"
+                  :label="t('noteRemove')"
+                  @click="remove"
+                />
               </FieldContent>
               <FieldError
                 v-if="isFieldInvalid(field)"

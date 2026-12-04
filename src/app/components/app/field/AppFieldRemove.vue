@@ -1,7 +1,7 @@
 <template>
   <Button
     :aria-label="label"
-    :class="cn('shrink-0', classProps)"
+    :class="cn('shrink-0 self-center', classProps)"
     data-slot="field-remove"
     size="icon"
     type="button"
