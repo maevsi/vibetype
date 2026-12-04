@@ -1,14 +1,19 @@
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="form.handleSubmit">
-    <FieldGroup>
+  <form
+    class="flex flex-col gap-4 max-sm:flex-1"
+    @submit.prevent="form.handleSubmit"
+  >
+    <!-- on phones, the description fills the screen down to the send button, as the other fields are mostly collapsed -->
+    <FieldGroup class="max-sm:flex-1">
       <form.Field v-slot="{ field }" name="itemDescription">
-        <Field :data-invalid="isFieldInvalid(field)">
+        <Field class="max-sm:flex-1" :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
             {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
+            class="max-sm:flex-1"
             :model-value="field.state.value"
             :name="field.name"
             required
