@@ -13,7 +13,6 @@ const userNameOptional = z.preprocess(emptyToUndefined, userName.optional())
 
 export const schemaFormContact = z.object({
   itemDescription,
-  userConsent,
   userEmailAddress,
   userName: userNameOptional,
 })
@@ -24,13 +23,11 @@ export const schemaFormEarlyBird = z.object({
 })
 export const schemaFormIdea = z.object({
   itemDescription,
-  userConsent,
   userEmailAddress: userEmailAddressOptional,
   userName: userNameOptional,
 })
 export const schemaFormIssue = z.object({
   itemDescription,
-  userConsent,
   userEmailAddress: userEmailAddressOptional,
   userName: userNameOptional,
 })
@@ -38,7 +35,6 @@ export const schemaFormReport = z.object({
   itemDescription,
   itemUrl: z.url().min(1).max(2000),
   userConsentAccuracy: userConsent,
-  userConsentProcessing: userConsent,
   userEmailAddress: userEmailAddressOptional,
   userName: userNameOptional,
 })

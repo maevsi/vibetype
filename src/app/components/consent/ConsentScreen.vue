@@ -1,31 +1,35 @@
 <template>
-  <!-- the scroll lock disables pointer events on the body, which this screen would otherwise inherit -->
+  <!-- the scroll lock disables pointer events on the body, which this screen would otherwise inherit; the screen scrolls, not the sheet, as `mt-auto` keeps a sheet taller than the screen reachable from its top where `justify-end` would cut it off -->
   <div
     v-if="isVisible"
     ref="screenElement"
     :aria-labelledby="titleId"
     aria-modal="true"
-    class="pointer-events-auto fixed inset-0 z-2000 flex flex-col overflow-y-auto overscroll-contain bg-surface"
+    class="pointer-events-auto fixed inset-0 z-2000 flex flex-col overflow-y-auto overscroll-contain bg-black/40 pt-12 lg:items-center lg:p-6"
     data-testid="consent-screen"
     role="dialog"
   >
     <FocusScope as-child loop trapped>
-      <LayoutPage>
-        <div class="flex flex-col items-start gap-3">
-          <div
-            class="flex size-16 items-center justify-center rounded-full bg-surface-raised text-action-primary"
-          >
-            <AppIconShieldCheck class="size-8" />
+      <div
+        class="mt-auto flex w-full flex-col rounded-t-large bg-surface-overlay pb-[env(safe-area-inset-bottom)] lg:my-auto lg:max-w-2xl lg:rounded-large lg:pb-0"
+      >
+        <LayoutPage>
+          <div class="flex flex-col items-start gap-3">
+            <div
+              class="flex size-16 items-center justify-center rounded-full bg-surface-raised text-action-primary"
+            >
+              <AppIconShieldCheck class="size-8" />
+            </div>
+            <h1 :id="titleId" class="text-heading-medium">
+              {{ t('title') }}
+            </h1>
+            <p class="text-body text-fg-2">
+              {{ t('description') }}
+            </p>
           </div>
-          <h1 :id="titleId" class="text-heading-medium">
-            {{ t('title') }}
-          </h1>
-          <p class="text-body text-fg-2">
-            {{ t('description') }}
-          </p>
-        </div>
-        <ConsentSettings />
-      </LayoutPage>
+          <ConsentSettings />
+        </LayoutPage>
+      </div>
     </FocusScope>
   </div>
 </template>

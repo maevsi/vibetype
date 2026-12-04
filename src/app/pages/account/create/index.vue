@@ -119,15 +119,6 @@
             }
           "
         />
-        <p class="text-body-small text-fg-2">
-          {{ t('privacyNoticePrefix') }}
-          <NuxtLinkLocale
-            class="font-semibold text-link underline"
-            to="docs-legal-privacy"
-            >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-            t('privacyNoticeSuffix')
-          }}
-        </p>
       </LayoutPage>
     </AppStepPanel>
 
@@ -186,15 +177,6 @@
           >
             {{ t('continue') }}
           </AppButton>
-          <p class="text-body-small text-fg-2">
-            {{ t('privacyNoticePrefix') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              to="docs-legal-privacy"
-              >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-              t('privacyNoticeSuffix')
-            }}
-          </p>
         </form>
       </LayoutPage>
     </AppStepPanel>
@@ -220,15 +202,6 @@
           >
             {{ t('confirmAge') }}
           </AppButton>
-          <p class="text-body-small text-fg-2">
-            {{ t('privacyNoticePrefix') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              to="docs-legal-privacy"
-              >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-              t('privacyNoticeSuffix')
-            }}
-          </p>
         </div>
       </LayoutPage>
     </AppStepPanel>
