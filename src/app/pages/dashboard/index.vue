@@ -68,7 +68,7 @@
               </h2>
               <AppLink
                 v-if="eventUpcoming && menuTargets.events"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="menuTargets.events"
               >
                 {{ t('seeAll') }}

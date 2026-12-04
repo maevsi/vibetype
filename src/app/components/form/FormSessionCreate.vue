@@ -58,12 +58,12 @@
         </Field>
       </form.Field>
       <div class="text-right">
-        <NuxtLinkLocale
-          class="text-body text-fg-1"
-          to="account-password-reset-request"
+        <AppLink
+          class="text-body-small"
+          :to="localePath('account-password-reset-request')"
         >
           {{ t('forgotPassword') }}
-        </NuxtLinkLocale>
+        </AppLink>
       </div>
       <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
       <p v-if="signInError" class="text-caption text-error" role="alert">
@@ -105,12 +105,14 @@
     </AppFeature>
     <p class="text-center text-body text-fg-2">
       {{ t('newToVibetype') }}
-      <NuxtLinkLocale
-        class="font-semibold text-link underline"
-        :to="{ name: 'account-create', query: { to: route.query.to } }"
+      <AppLink
+        is-underlined
+        :to="
+          localePath({ name: 'account-create', query: { to: route.query.to } })
+        "
       >
         {{ t('register') }}
-      </NuxtLinkLocale>
+      </AppLink>
     </p>
   </div>
 </template>
@@ -125,6 +127,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 
 // data
