@@ -1,3 +1,5 @@
+import { DeleteObjectsCommand, GetObjectCommand } from '@aws-sdk/client-s3'
+import sharp from 'sharp'
 import { z } from 'zod'
 
 const tusdPostBodySchema = z.object({
@@ -10,12 +12,69 @@ const tusdPostBodySchema = z.object({
       }),
       Size: z.number().nullable(),
       SizeIsDeferred: z.boolean(),
+      Storage: z
+        .object({
+          Bucket: z.string(),
+          Key: z.string(),
+        })
+        .nullish(),
     }),
     HTTPRequest: z.object({
       Header: z.record(z.string(), z.any()),
     }),
   }),
 })
+
+// tusd serves every finished file at its public url, whether its key is stored or not, so an image that isn't approved must be deleted
+const isUploadApproved = async ({
+  Bucket,
+  Key,
+}: {
+  Bucket: string
+  Key: string
+}) => {
+  const s3Client = useUploadS3Client()
+
+  if (!s3Client || !openAiClient) {
+    ;(import.meta.dev ? console.warn : console.error)(
+      'Image moderation skipped, as the upload bucket or the OpenAI api key is not set',
+    )
+    return true
+  }
+
+  let isApproved = false
+
+  try {
+    const object = await s3Client.send(new GetObjectCommand({ Bucket, Key }))
+    // re-encoded, so OpenAI gets a format it accepts, and anything that isn't an image fails here
+    const image = await sharp(await object.Body!.transformToByteArray())
+      .jpeg()
+      .toBuffer()
+
+    isApproved = !(await isModerationFlagged([
+      {
+        image_url: {
+          url: `data:image/jpeg;base64,${image.toString('base64')}`,
+        },
+        type: 'image_url',
+      },
+    ]))
+
+    return isApproved
+  } finally {
+    if (!isApproved)
+      await s3Client
+        .send(
+          new DeleteObjectsCommand({
+            Bucket,
+            Delete: { Objects: [{ Key }, { Key: `${Key}.info` }] },
+          }),
+        )
+        .catch((error: unknown) =>
+          console.error('Rejected upload could not be deleted', error),
+        )
+  }
+}
 
 export default defineEventHandler(async (event) => {
   const body = await getBodySafe({ event, schema: tusdPostBodySchema })
@@ -67,6 +126,16 @@ export default defineEventHandler(async (event) => {
       )
 
       // if this api endpoint was public, a check for file existence and size in the storage would be needed here
+
+      if (
+        body.Event.Upload.Storage &&
+        !(await isUploadApproved(body.Event.Upload.Storage))
+      ) {
+        // tusd answers the upload's last request with this response, and the client matches the code to show its moderation message
+        return {
+          HTTPResponse: { Body: MODERATION_ERROR_CODE, StatusCode: 422 },
+        }
+      }
 
       await executeQuery(
         sql`
