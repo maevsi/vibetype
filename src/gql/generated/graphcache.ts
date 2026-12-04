@@ -4962,6 +4962,8 @@ export type GuestCondition = {
   readonly contactId?: InputMaybe<Scalars['UUID']['input']>
   /** Checks for equality with the object’s `eventId` field. */
   readonly eventId?: InputMaybe<Scalars['UUID']['input']>
+  /** Whether the guest is the invoker's own, that is whether they claimed it or its contact refers to their account. Select an event's guests with `true` to get the invoker's guest even for an event they organize, whose every guest they see. */
+  readonly isOwn?: InputMaybe<Scalars['Boolean']['input']>
   /** Checks for equality with the object’s `rowId` field. */
   readonly rowId?: InputMaybe<Scalars['UUID']['input']>
   /** Checks for equality with the object’s `updatedBy` field. */
@@ -5059,29 +5061,6 @@ export type GuestPatch = {
 export enum InvitationFeedback {
   Accepted = 'accepted',
   Canceled = 'canceled',
-}
-
-/** All input for the `invite` mutation. */
-export type InviteInput = {
-  /**
-   * An arbitrary string value with no semantic meaning. Will be included in the
-   * payload verbatim. May be used to track mutations by the client.
-   */
-  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
-  readonly guestId: Scalars['UUID']['input']
-  readonly language: Scalars['String']['input']
-}
-
-/** The output of our `invite` mutation. */
-export type InvitePayload = {
-  readonly __typename?: 'InvitePayload'
-  /**
-   * The exact same `clientMutationId` that was provided in the mutation input,
-   * unchanged and unused. May be used by a client to track mutations.
-   */
-  readonly clientMutationId?: Maybe<Scalars['String']['output']>
-  /** Our root query field type. Allows us to run any query from our mutation payload. */
-  readonly query?: Maybe<Query>
 }
 
 /** All input for the `jwtCreate` mutation. */
@@ -5354,7 +5333,12 @@ export type Mutation = {
   readonly accountPasswordChange?: Maybe<AccountPasswordChangePayload>
   /** Sets a new password for an account if there was a request to do so before that's still up to date.\n\nError codes:\n- **22023** when the password is too short.\n- **P0002** when the reset code is unknown.\n- **55000** when the reset code has expired. */
   readonly accountPasswordReset?: Maybe<AccountPasswordResetPayload>
-  /** Sets a new password reset verification code for an account. */
+  /**
+   * Sets a new password reset verification code for an account.
+   *
+   * Error codes:
+   * - **VTRLE** when too many password resets were requested for the email address recently and the next one has to wait.
+   */
   readonly accountPasswordResetRequest?: Maybe<AccountPasswordResetRequestPayload>
   /**
    * Creates a contact and registers an account referencing it.
@@ -5563,9 +5547,13 @@ export type Mutation = {
    * - **VTGCM** when the event's maximum guest count is reached.
    */
   readonly eventInvitationLinkRedeem?: Maybe<EventInvitationLinkRedeemPayload>
-  /** Adds a notification for the invitation channel.\n\nError codes:\n- **P0002** when the guest, event, contact, the contact email address, or the account email address is not accessible.\n- **VTEUP** when the event is a draft or not yet published. */
-  readonly invite?: Maybe<InvitePayload>
-  /** Creates a JWT token that will securely identify an account and give it certain permissions. */
+  /**
+   * Creates a JWT token that will securely identify an account and give it certain permissions.
+   *
+   * Error codes:
+   * - **VTAEV** when the password is correct but the email address has not been verified yet.
+   * - **VTRLE** when too many sign-in attempts failed recently and the next one has to wait.
+   */
   readonly jwtCreate?: Maybe<JwtCreatePayload>
   /** Refreshes a JWT. */
   readonly jwtUpdate?: Maybe<JwtUpdatePayload>
@@ -6126,11 +6114,6 @@ export type MutationEventDeleteArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationEventInvitationLinkRedeemArgs = {
   input: EventInvitationLinkRedeemInput
-}
-
-/** The root mutation type which contains root level fields which mutate data. */
-export type MutationInviteArgs = {
-  input: InviteInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -6791,6 +6774,8 @@ export type Query = Node & {
   readonly accountByRowId?: Maybe<Account>
   /** Get a single `Account`. */
   readonly accountByUsername?: Maybe<Account>
+  /** Gets the email address of the invoking account, which stays private to it. */
+  readonly accountEmailAddress?: Maybe<Scalars['String']['output']>
   /**
    * Returns accounts with a username containing a given substring, closest matches first. Signed out, only discoverable accounts are returned.
    * Ordering is fully deterministic, so paginate through results via the GraphQL connection arguments rather than assuming a fixed result size.
@@ -6803,6 +6788,8 @@ export type Query = Node & {
   readonly accountSocialNetworkByAccountIdAndSocialNetwork?: Maybe<AccountSocialNetwork>
   /** Gets the total upload quota in bytes for the invoking account. */
   readonly accountUploadQuotaBytes?: Maybe<Scalars['BigInt']['output']>
+  /** Gets the upload usage in bytes that counts against the invoking account's quota. */
+  readonly accountUploadUsageBytes?: Maybe<Scalars['BigInt']['output']>
   /** Reads a single `Achievement` using its globally unique `ID`. */
   readonly achievement?: Maybe<Achievement>
   /** Get a single `Achievement`. */
@@ -9172,7 +9159,6 @@ export type GraphCacheKeysConfig = {
     data: WithTypename<GuestContactIdsEdge>,
   ) => null | string
   GuestEdge?: (data: WithTypename<GuestEdge>) => null | string
-  InvitePayload?: (data: WithTypename<InvitePayload>) => null | string
   JwtCreatePayload?: (data: WithTypename<JwtCreatePayload>) => null | string
   JwtUpdateAttendanceAddPayload?: (
     data: WithTypename<JwtUpdateAttendanceAddPayload>,
@@ -9320,6 +9306,11 @@ export type GraphCacheResolvers = {
       QueryAccountByUsernameArgs,
       WithTypename<Account> | string
     >
+    accountEmailAddress?: GraphCacheResolver<
+      WithTypename<Query>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
     accountSearch?: GraphCacheResolver<
       WithTypename<Query>,
       QueryAccountSearchArgs,
@@ -9336,6 +9327,11 @@ export type GraphCacheResolvers = {
       WithTypename<AccountSocialNetwork> | string
     >
     accountUploadQuotaBytes?: GraphCacheResolver<
+      WithTypename<Query>,
+      Record<string, never>,
+      Scalars['BigInt']['output'] | string
+    >
+    accountUploadUsageBytes?: GraphCacheResolver<
       WithTypename<Query>,
       Record<string, never>,
       Scalars['BigInt']['output'] | string
@@ -13544,18 +13540,6 @@ export type GraphCacheResolvers = {
       WithTypename<Guest> | string
     >
   }
-  InvitePayload?: {
-    clientMutationId?: GraphCacheResolver<
-      WithTypename<InvitePayload>,
-      Record<string, never>,
-      Scalars['String']['output'] | string
-    >
-    query?: GraphCacheResolver<
-      WithTypename<InvitePayload>,
-      Record<string, never>,
-      WithTypename<Query> | string
-    >
-  }
   JwtCreatePayload?: {
     clientMutationId?: GraphCacheResolver<
       WithTypename<JwtCreatePayload>,
@@ -15000,10 +14984,6 @@ export type GraphCacheOptimisticUpdaters = {
     MutationEventInvitationLinkRedeemArgs,
     Maybe<WithTypename<EventInvitationLinkRedeemPayload>>
   >
-  invite?: GraphCacheOptimisticMutationResolver<
-    MutationInviteArgs,
-    Maybe<WithTypename<InvitePayload>>
-  >
   jwtCreate?: GraphCacheOptimisticMutationResolver<
     MutationJwtCreateArgs,
     Maybe<WithTypename<JwtCreatePayload>>
@@ -15200,6 +15180,10 @@ export type GraphCacheUpdaters = {
       { accountByUsername: Maybe<WithTypename<Account>> },
       QueryAccountByUsernameArgs
     >
+    accountEmailAddress?: GraphCacheUpdateResolver<
+      { accountEmailAddress: Maybe<Scalars['String']['output']> },
+      Record<string, never>
+    >
     accountSearch?: GraphCacheUpdateResolver<
       { accountSearch: Maybe<WithTypename<AccountConnection>> },
       QueryAccountSearchArgs
@@ -15218,6 +15202,10 @@ export type GraphCacheUpdaters = {
     >
     accountUploadQuotaBytes?: GraphCacheUpdateResolver<
       { accountUploadQuotaBytes: Maybe<Scalars['BigInt']['output']> },
+      Record<string, never>
+    >
+    accountUploadUsageBytes?: GraphCacheUpdateResolver<
+      { accountUploadUsageBytes: Maybe<Scalars['BigInt']['output']> },
       Record<string, never>
     >
     achievement?: GraphCacheUpdateResolver<
@@ -16449,10 +16437,6 @@ export type GraphCacheUpdaters = {
         >
       },
       MutationEventInvitationLinkRedeemArgs
-    >
-    invite?: GraphCacheUpdateResolver<
-      { invite: Maybe<WithTypename<InvitePayload>> },
-      MutationInviteArgs
     >
     jwtCreate?: GraphCacheUpdateResolver<
       { jwtCreate: Maybe<WithTypename<JwtCreatePayload>> },
@@ -19549,16 +19533,6 @@ export type GraphCacheUpdaters = {
     >
     node?: GraphCacheUpdateResolver<
       Maybe<WithTypename<GuestEdge>>,
-      Record<string, never>
-    >
-  }
-  InvitePayload?: {
-    clientMutationId?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<InvitePayload>>,
-      Record<string, never>
-    >
-    query?: GraphCacheUpdateResolver<
-      Maybe<WithTypename<InvitePayload>>,
       Record<string, never>
     >
   }

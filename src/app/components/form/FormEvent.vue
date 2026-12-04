@@ -873,12 +873,11 @@
         </AppAlert>
       </div>
     </form>
-    <ModalUploadSelection
-      v-model="isModalUploadSelectionOpen"
+    <UploadPicker
+      v-model="isUploadPickerOpen"
+      :title="t('headerImageSelect')"
       @select="onHeaderImageSelect"
-    >
-      <template #header>{{ t('headerImageSelect') }}</template>
-    </ModalUploadSelection>
+    />
     <EventCreateSignInDrawer
       v-model="isSignInDrawerOpen"
       :reason="signInReason"
@@ -1354,20 +1353,21 @@ const syncEventFormatMappings = async ({
 const headerImageOriginal = computed(() =>
   event?.eventUploadsByEventId?.nodes.find((node) => node.isHeaderImage),
 )
-const isModalUploadSelectionOpen = ref<boolean>()
-const onHeaderImageSelect = (
-  uploadId?: string | null,
-  storageKey?: string | null,
-) => {
-  if (!uploadId) return
-
-  form.setFieldValue('headerImageUploadId', uploadId)
-  form.setFieldValue('headerImageStorageKey', storageKey ?? '')
+const isUploadPickerOpen = ref<boolean>()
+const onHeaderImageSelect = ({
+  rowId,
+  storageKey,
+}: {
+  rowId: string
+  storageKey: string
+}) => {
+  form.setFieldValue('headerImageUploadId', rowId)
+  form.setFieldValue('headerImageStorageKey', storageKey)
 }
 // an upload needs an account, which signing in or registering makes
 const selectHeaderImage = () => {
   if (store.signedInAccountId) {
-    isModalUploadSelectionOpen.value = true
+    isUploadPickerOpen.value = true
     return
   }
 

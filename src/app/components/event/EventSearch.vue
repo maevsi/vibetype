@@ -129,13 +129,9 @@ const queryEventList = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }
@@ -212,13 +208,9 @@ const queryEventSearch = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }
