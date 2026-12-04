@@ -1,3 +1,9 @@
+## [21.3.5](https://github.com/maevsi/vibetype/compare/21.3.4...21.3.5) (2026-12-04)
+
+### Bug Fixes
+
+* **legal:** drop redundant privacy notices and consent checkboxes ([#3058](https://github.com/maevsi/vibetype/issues/3058)) ([25dc171](https://github.com/maevsi/vibetype/commit/25dc1717b42cad2c50644ae763a3b611d831cca4))
+
 ## [21.3.4](https://github.com/maevsi/vibetype/compare/21.3.3...21.3.4) (2026-12-04)
 
 ### Bug Fixes
