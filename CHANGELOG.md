@@ -21,6 +21,12 @@
 * **contact:** split edit page into contact and invitations tabs ([#3098](https://github.com/maevsi/vibetype/issues/3098)) ([7b8f948](https://github.com/maevsi/vibetype/commit/7b8f9483df2dd64a078caf19f0dba9d6afeb76d3))
 * **early-bird:** allow to leave the program ([#3096](https://github.com/maevsi/vibetype/issues/3096)) ([912d344](https://github.com/maevsi/vibetype/commit/912d344a843e20bcf70845158cabab7b43e5d2ad))
 
+## [22.5.0](https://github.com/maevsi/vibetype/compare/22.4.0...22.5.0) (2026-12-04)
+
+### Features
+
+* **upload:** moderate uploaded images ([#3101](https://github.com/maevsi/vibetype/issues/3101)) ([ff3985d](https://github.com/maevsi/vibetype/commit/ff3985de78d8e642b4bd6c5dbf93ee79b90d68fc))
+
 ## [22.4.0](https://github.com/maevsi/vibetype/compare/22.3.0...22.4.0) (2026-12-04)
 
 ### Features
