@@ -498,6 +498,8 @@ export const getTestingGraphqlResult = async ({
       }
     case 'AccountUploadQuotaBytes':
       return { data: { accountUploadQuotaBytes: 10485760 } }
+    case 'AccountUploadUsageBytes':
+      return { data: { accountUploadUsageBytes: 0 } }
     case 'AllContactsEmailAddresses':
       return {
         data: {

@@ -101,6 +101,15 @@ export const useApiQuery = <S, V extends AnyVariables = AnyVariables>(
   return response
 }
 
+const UPLOAD_USAGE_QUERY_FIELDS = [
+  'accountByRowId',
+  'accountByUsername',
+  'accountUploadUsageBytes',
+  'allEvents',
+  'allUploads',
+  'eventByCreatedByAndSlug',
+] as const
+
 const QUERY_FIELDS_PAGINATED = [
   'allContactGroups',
   'allContacts',
@@ -442,8 +451,15 @@ export const getUrqlClient = async ({
         ) => invalidateCache(cache, 'allPreferenceEventSizes'),
         deleteProfilePictureByRowId: (_result, args, cache, _info) =>
           invalidateCache(cache, 'ProfilePicture', args),
+        // the database deletes the upload's profile picture and event covers with it
         deleteUploadByRowId: (_result, _args, cache, _info) =>
-          invalidateCache(cache, 'allUploads'),
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
+        profilePictureSet: (_result, _args, cache, _info) =>
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
       },
     },
   }

@@ -21,15 +21,7 @@
               class="group absolute inset-0 rounded-medium"
               :title="t('replace')"
               type="button"
-              @click="
-                navigateTo(
-                  localePath({
-                    name: 'account-edit-username-picture',
-                    params: { username: account.username },
-                    query: { redirect: route.fullPath },
-                  }),
-                )
-              "
+              @click="isUploadPickerOpen = true"
             >
               <span
                 class="absolute right-2 bottom-2 flex size-10 items-center justify-center rounded-full bg-action-primary text-on-action-primary group-hover:bg-action-primary-hover"
@@ -51,6 +43,13 @@
           <span class="text-body text-fg-2">{{
             t('usernameHandle', { username: account.username })
           }}</span>
+          <UploadPicker
+            v-model="isUploadPickerOpen"
+            :aspect-ratio="1"
+            :hint="t('pickerHint')"
+            :title="t('pickerTitle')"
+            @select="onProfilePictureSelect"
+          />
           <AccountProfilePictureRemoveDrawer
             v-if="account?.profilePictureByAccountId?.rowId"
             v-model:open="isProfilePictureRemoveDrawerOpen"
@@ -250,6 +249,29 @@ const executeUrqlRequest = useExecuteUrqlRequest()
 const account = computed(() => api.value.data.accountByUsername)
 
 // profile picture
+const isUploadPickerOpen = ref(false)
+const profilePictureSetMutation = useMutation(
+  graphql(`
+    mutation ProfilePictureSetFromPicker($input: ProfilePictureSetInput!) {
+      profilePictureSet(input: $input) {
+        clientMutationId
+      }
+    }
+  `),
+)
+const onProfilePictureSelect = async ({ rowId }: { rowId: string }) => {
+  const result = await executeUrqlRequest({
+    errorMessageI18n: t('errorProfilePictureSet'),
+    request: profilePictureSetMutation.executeMutation({
+      input: { uploadId: rowId },
+    }),
+  })
+
+  if (!result) return
+
+  query.executeQuery({ requestPolicy: 'network-only' })
+  toast.success(t('profilePictureSaved'))
+}
 const isProfilePictureRemoveDrawerOpen = ref(false)
 const openProfilePictureRemoveDrawer = () => {
   isProfilePictureRemoveDrawerOpen.value = true
@@ -345,12 +367,16 @@ de:
   discoverableDescription: Lässt Besuchende ohne Anmeldung Dein Profil in der Personensuche finden und Suchmaschinen es aufführen. Angemeldete finden Dich immer über Deinen Nutzernamen.
   discoverableTitle: Ohne Anmeldung auffindbar
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
+  errorProfilePictureSet: Beim Speichern des Profilbildes ist ein Problem aufgetreten
   errorUpdate: Beim Speichern des Profils ist ein Problem aufgetreten
   imprint: Impressum
   imprintAdd: Impressum hinzufügen
   imprintInvalid: Gib einen Link an, der mit https:// beginnt und keine Leerzeichen enthält.
   imprintRemove: Impressum entfernen
+  pickerHint: Wähle ein Bild aus Deinen Dateien oder lade ein neues hoch. Danach schneidest Du es quadratisch zu.
+  pickerTitle: Wähle ein Profilbild
   profilePicture: Profilbild
+  profilePictureSaved: Profilbild gespeichert
   remove: Profilbild entfernen
   replace: Profilbild ändern
   resetPassword: Passwort zurücksetzen
@@ -368,12 +394,16 @@ en:
   discoverableDescription: Lets signed-out visitors find your profile in the people search and search engines list it. Signed-in people can always find you by your username.
   discoverableTitle: Findable without signing in
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
+  errorProfilePictureSet: There was a problem saving the profile picture
   errorUpdate: There was a problem saving the profile
   imprint: Imprint
   imprintAdd: Add imprint
   imprintInvalid: Enter a link that starts with https:// and contains no spaces.
   imprintRemove: Remove imprint
+  pickerHint: Choose an image from your files or upload a new one. You then crop it to a square.
+  pickerTitle: Select a profile picture
   profilePicture: Profile picture
+  profilePictureSaved: Profile picture saved
   remove: Remove profile picture
   replace: Change profile picture
   resetPassword: Reset Password
