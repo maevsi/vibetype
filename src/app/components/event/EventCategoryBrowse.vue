@@ -1,7 +1,8 @@
 <template>
+  <!-- the end padding matches the fade width, so the last pill leaves the fade once scrolled to the end -->
   <div
     :aria-label="t('title')"
-    class="-my-1 -ms-1 -me-4 flex snap-x [scrollbar-width:none] gap-2 overflow-x-auto py-1 ps-1 pe-4 [&::-webkit-scrollbar]:hidden"
+    class="-my-1 -ms-1 -me-4 flex snap-x [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)] py-1 ps-1 pe-12 [&::-webkit-scrollbar]:hidden"
     role="group"
   >
     <AppButton
