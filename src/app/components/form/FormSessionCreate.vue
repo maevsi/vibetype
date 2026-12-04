@@ -257,6 +257,12 @@ const form = useForm({
           return
         }
 
+        // the database throttles repeated failures per account and the reverse proxy per address, both answer 429
+        if (error.statusCode === 429) {
+          signInError.value = t('errorRateLimit')
+          return
+        }
+
         if (error.statusCode === 422 && errcode === 'captcha') {
           signInError.value = t('errorCaptcha')
           return
@@ -305,6 +311,7 @@ de:
   errorCaptcha: Die Sicherheitsprüfung ist fehlgeschlagen. Versuche es nochmal.
   errorCredentials: E-Mail-Adresse, Benutzername oder Passwort stimmen nicht.
   errorEmailUnverified: Bitte bestätige zuerst Deine E-Mail-Adresse. Nutze dazu den Link aus der E-Mail, die wir Dir nach der Registrierung geschickt haben.
+  errorRateLimit: Zu viele Versuche. Warte ein paar Minuten und versuche es dann nochmal.
   errorUnreachable: "@.upper:{'globalSiteName'} ist nicht erreichbar. Prüfe Deine Verbindung und versuche es nochmal."
   forgotPassword: Passwort vergessen?
   newToVibetype: Neu bei @.upper:{'globalSiteName'}?
@@ -324,6 +331,7 @@ en:
   errorCaptcha: The security check failed. Please try again.
   errorCredentials: Your email address, username or password is wrong.
   errorEmailUnverified: Please confirm your email address first. Use the link in the email we sent you after signing up.
+  errorRateLimit: Too many attempts. Wait a few minutes, then try again.
   errorUnreachable: "@.upper:{'globalSiteName'} could not be reached. Check your connection and try again."
   forgotPassword: Forgot your password?
   newToVibetype: New to @.upper:{'globalSiteName'}?

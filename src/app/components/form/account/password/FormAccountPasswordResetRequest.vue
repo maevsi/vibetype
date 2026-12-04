@@ -73,6 +73,9 @@ const api = await useApiData([passwordResetRequestMutation])
 useApiErrorModel({
   errorModel: modelError,
   errors: () => api.value.errors,
+  postgresErrorMap: {
+    postgresVTRLE: t('postgresVTRLE'),
+  },
 })
 
 // validation
@@ -168,6 +171,7 @@ const handleSubmit = () => {
 <i18n lang="yaml">
 de:
   emailAddress: E-Mail-Adresse
+  postgresVTRLE: Für diese E-Mail-Adresse wurden gerade schon mehrere Links angefordert. Warte eine Viertelstunde und versuche es dann nochmal.
   rememberPassword: 'Erinnerst Du Dich an Dein Passwort? '
   send: Link zum Zurücksetzen senden
   signIn: Anmelden
@@ -175,6 +179,7 @@ de:
   validationEmailRequired: E-Mail-Adresse erforderlich
 en:
   emailAddress: Email address
+  postgresVTRLE: Several links were requested for this email address just now. Wait a quarter of an hour, then try again.
   rememberPassword: 'Remember your password? '
   send: Send reset link
   signIn: Sign in

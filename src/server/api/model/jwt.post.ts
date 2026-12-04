@@ -40,11 +40,18 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  if (
-    mutationJwtCreate.error?.graphQLErrors.some(
-      (graphqlError) => getGraphQLErrorCode(graphqlError) === 'VTAEV',
-    )
-  ) {
+  const errcodes =
+    mutationJwtCreate.error?.graphQLErrors.map(getGraphQLErrorCode)
+
+  if (errcodes?.includes('VTRLE')) {
+    throw createAppError({
+      data: { errcode: 'VTRLE' },
+      status: 429,
+      statusText: 'Too many attempts.',
+    })
+  }
+
+  if (errcodes?.includes('VTAEV')) {
     throw createAppError({
       data: { errcode: 'VTAEV' },
       status: 403,

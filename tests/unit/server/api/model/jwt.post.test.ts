@@ -50,6 +50,17 @@ describe('jwt.post', () => {
     })
   })
 
+  test('answers 429 with the code when sign-ins are rate limited', async () => {
+    urqlMutateMock.mockResolvedValue({
+      error: { graphQLErrors: [{ extensions: { errcode: 'VTRLE' } }] },
+    })
+
+    await expect(handler({})).rejects.toMatchObject({
+      data: { errcode: 'VTRLE' },
+      status: 429,
+    })
+  })
+
   test.each([401, 422])(
     'answers 422 when the captcha check fails with %i',
     async (status) => {
