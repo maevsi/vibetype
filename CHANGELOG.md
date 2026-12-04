@@ -1,3 +1,9 @@
+## [21.6.0](https://github.com/maevsi/vibetype/compare/21.5.0...21.6.0) (2026-12-04)
+
+### Features
+
+* **feedback:** label the feedback entry and sort feedback by kind ([#3065](https://github.com/maevsi/vibetype/issues/3065)) ([b41f7ca](https://github.com/maevsi/vibetype/commit/b41f7ca29cd8c4a19564f884fc0a8d56798b5ba9))
+
 ## [21.5.0](https://github.com/maevsi/vibetype/compare/21.4.0...21.5.0) (2026-12-04)
 
 ### Features
