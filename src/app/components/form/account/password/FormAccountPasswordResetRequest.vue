@@ -29,12 +29,9 @@
     </AppButton>
     <p class="text-center text-body text-fg-2">
       {{ t('rememberPassword') }}
-      <NuxtLinkLocale
-        class="font-semibold text-link underline"
-        to="session-create"
-      >
+      <AppLink is-underlined :to="localePath('session-create')">
         {{ t('signIn') }}
-      </NuxtLinkLocale>
+      </AppLink>
     </p>
   </form>
 </template>
@@ -53,6 +50,7 @@ const emit = defineEmits<{
 const modelError = defineModel<Error>('error')
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 
 // api data
 const passwordResetRequestMutation = useMutation(
