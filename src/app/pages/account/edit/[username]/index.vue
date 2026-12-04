@@ -250,21 +250,11 @@ const account = computed(() => api.value.data.accountByUsername)
 
 // profile picture
 const isUploadPickerOpen = ref(false)
-const profilePictureSetMutation = useMutation(
-  graphql(`
-    mutation ProfilePictureSetFromPicker($input: ProfilePictureSetInput!) {
-      profilePictureSet(input: $input) {
-        clientMutationId
-      }
-    }
-  `),
-)
+const { setProfilePicture } = useProfilePictureSet()
 const onProfilePictureSelect = async ({ rowId }: { rowId: string }) => {
   const result = await executeUrqlRequest({
     errorMessageI18n: t('errorProfilePictureSet'),
-    request: profilePictureSetMutation.executeMutation({
-      input: { uploadId: rowId },
-    }),
+    request: setProfilePicture(rowId),
   })
 
   if (!result) return

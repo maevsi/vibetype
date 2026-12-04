@@ -79,7 +79,7 @@
       <AppButton
         v-if="upload.storageKey && !isProfilePicture"
         :aria-label="t('useAsProfilePicture')"
-        :loading="profilePictureSetMutation.fetching.value"
+        :loading="profilePictureSet.isPending.value"
         @click="onProfilePictureSet"
       >
         {{ t('useAsProfilePicture') }}
@@ -131,15 +131,7 @@ const name = ref(upload.name ?? '')
 const pixels = ref<string>()
 
 // api data
-const profilePictureSetMutation = useMutation(
-  graphql(`
-    mutation ProfilePictureSet($input: ProfilePictureSetInput!) {
-      profilePictureSet(input: $input) {
-        clientMutationId
-      }
-    }
-  `),
-)
+const profilePictureSet = useProfilePictureSet()
 const updateUploadMutation = useMutation(
   graphql(`
     mutation UpdateUploadName($input: UpdateUploadByRowIdInput!) {
@@ -191,9 +183,7 @@ const onLoad = (event: Event) => {
 const onProfilePictureSet = async () => {
   error.value = undefined
 
-  const result = await profilePictureSetMutation.executeMutation({
-    input: { uploadId: upload.rowId },
-  })
+  const result = await profilePictureSet.setProfilePicture(upload.rowId)
 
   if (!getResultData(result)) {
     error.value = result.error ?? new Error(t('globalErrorNoData'))

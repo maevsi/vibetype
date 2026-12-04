@@ -482,6 +482,17 @@ export type CreatePreferenceEventSizeInput = {
   readonly preferenceEventSize: PreferenceEventSizeInput
 }
 
+/** All input for the create `ProfilePicture` mutation. */
+export type CreateProfilePictureInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  /** The `ProfilePicture` to be created by this mutation. */
+  readonly profilePicture: ProfilePictureInput
+}
+
 /** All input for the create `Report` mutation. */
 export type CreateReportInput = {
   /**
@@ -1010,14 +1021,20 @@ export type PreferenceEventSizeInput = {
   readonly rowId?: string | null | undefined
 }
 
-/** All input for the `profilePictureSet` mutation. */
-export type ProfilePictureSetInput = {
-  /**
-   * An arbitrary string value with no semantic meaning. Will be included in the
-   * payload verbatim. May be used to track mutations by the client.
-   */
-  readonly clientMutationId?: string | null | undefined
+/** An input for mutations affecting `ProfilePicture` */
+export type ProfilePictureInput = {
+  /** The account's id. */
+  readonly accountId: string
+  /** The upload's id. */
   readonly uploadId: string
+}
+
+/** Represents an update to a `ProfilePicture`. Fields that are set will be updated. */
+export type ProfilePicturePatch = {
+  /** The account's id. */
+  readonly accountId?: string | null | undefined
+  /** The upload's id. */
+  readonly uploadId?: string | null | undefined
 }
 
 /** An input for mutations affecting `Report` */
@@ -1110,6 +1127,19 @@ export type UpdateGuestByRowIdInput = {
   readonly guestPatch: GuestPatch
   /** The guest's internal id. */
   readonly rowId: string
+}
+
+/** All input for the `updateProfilePictureByAccountId` mutation. */
+export type UpdateProfilePictureByAccountIdInput = {
+  /** The account's id. */
+  readonly accountId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  /** An object where the defined keys will be set on the `ProfilePicture` being updated. */
+  readonly profilePicturePatch: ProfilePicturePatch
 }
 
 /** All input for the `updateUploadByRowId` mutation. */
@@ -2454,16 +2484,6 @@ export type DeleteUploadByRowIdMutation = {
   } | null
 }
 
-export type ProfilePictureSetMutationVariables = Exact<{
-  input: ProfilePictureSetInput
-}>
-
-export type ProfilePictureSetMutation = {
-  readonly profilePictureSet: {
-    readonly clientMutationId: string | null
-  } | null
-}
-
 export type UpdateUploadNameMutationVariables = Exact<{
   input: UpdateUploadByRowIdInput
 }>
@@ -2569,6 +2589,49 @@ export type JwtUpdateGuestAddGuestMutationVariables = Exact<{
 
 export type JwtUpdateGuestAddGuestMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
+}
+
+export type ProfilePictureOfAccountQueryVariables = Exact<{
+  id: string
+}>
+
+export type ProfilePictureOfAccountQuery = {
+  readonly accountByRowId: {
+    readonly id: string
+    readonly rowId: string
+    readonly profilePictureByAccountId: {
+      readonly id: string
+      readonly rowId: string
+    } | null
+  } | null
+}
+
+export type CreateProfilePictureMutationVariables = Exact<{
+  input: CreateProfilePictureInput
+}>
+
+export type CreateProfilePictureMutation = {
+  readonly createProfilePicture: {
+    readonly profilePicture: {
+      readonly id: string
+      readonly rowId: string
+      readonly uploadId: string
+    } | null
+  } | null
+}
+
+export type UpdateProfilePictureByAccountIdMutationVariables = Exact<{
+  input: UpdateProfilePictureByAccountIdInput
+}>
+
+export type UpdateProfilePictureByAccountIdMutation = {
+  readonly updateProfilePictureByAccountId: {
+    readonly profilePicture: {
+      readonly id: string
+      readonly rowId: string
+      readonly uploadId: string
+    } | null
+  } | null
 }
 
 export type AccountUploadQuotaBytesQueryVariables = Exact<{
@@ -2685,16 +2748,6 @@ export type AccountEditQuery = {
       readonly id: string
       readonly lastName: string | null
     }>
-  } | null
-}
-
-export type ProfilePictureSetFromPickerMutationVariables = Exact<{
-  input: ProfilePictureSetInput
-}>
-
-export type ProfilePictureSetFromPickerMutation = {
-  readonly profilePictureSet: {
-    readonly clientMutationId: string | null
   } | null
 }
 
@@ -12061,63 +12114,6 @@ export const DeleteUploadByRowIdDocument = {
   DeleteUploadByRowIdMutation,
   DeleteUploadByRowIdMutationVariables
 >
-export const ProfilePictureSetDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'mutation',
-      name: { kind: 'Name', value: 'ProfilePictureSet' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'input' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: {
-              kind: 'NamedType',
-              name: { kind: 'Name', value: 'ProfilePictureSetInput' },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'profilePictureSet' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'input' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'input' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'clientMutationId' },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  ProfilePictureSetMutation,
-  ProfilePictureSetMutationVariables
->
 export const UpdateUploadNameDocument = {
   kind: 'Document',
   definitions: [
@@ -12725,6 +12721,205 @@ export const JwtUpdateGuestAddGuestDocument = {
   JwtUpdateGuestAddGuestMutation,
   JwtUpdateGuestAddGuestMutationVariables
 >
+export const ProfilePictureOfAccountDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'ProfilePictureOfAccount' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'profilePictureByAccountId' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ProfilePictureOfAccountQuery,
+  ProfilePictureOfAccountQueryVariables
+>
+export const CreateProfilePictureDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'CreateProfilePicture' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'CreateProfilePictureInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'createProfilePicture' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'profilePicture' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'uploadId' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateProfilePictureMutation,
+  CreateProfilePictureMutationVariables
+>
+export const UpdateProfilePictureByAccountIdDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'UpdateProfilePictureByAccountId' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'UpdateProfilePictureByAccountIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateProfilePictureByAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'profilePicture' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'uploadId' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateProfilePictureByAccountIdMutation,
+  UpdateProfilePictureByAccountIdMutationVariables
+>
 export const AccountUploadQuotaBytesDocument = {
   kind: 'Document',
   definitions: [
@@ -13302,63 +13497,6 @@ export const AccountEditDocument = {
     },
   ],
 } as unknown as DocumentNode<AccountEditQuery, AccountEditQueryVariables>
-export const ProfilePictureSetFromPickerDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'mutation',
-      name: { kind: 'Name', value: 'ProfilePictureSetFromPicker' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'input' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: {
-              kind: 'NamedType',
-              name: { kind: 'Name', value: 'ProfilePictureSetInput' },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'profilePictureSet' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'input' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'input' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'clientMutationId' },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  ProfilePictureSetFromPickerMutation,
-  ProfilePictureSetFromPickerMutationVariables
->
 export const UpdateAccountByRowIdDocument = {
   kind: 'Document',
   definitions: [
