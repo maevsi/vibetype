@@ -191,7 +191,7 @@
               <template #default="{ remove }">
                 <Field class="flex flex-col">
                   <FieldLabel for="button-end">{{ t('end') }}</FieldLabel>
-                  <FieldContent class="flex-row gap-2">
+                  <FieldContent class="flex-row items-center gap-2">
                     <Popover>
                       <PopoverTrigger as-child>
                         <Button
@@ -262,7 +262,7 @@
                   <FieldLabel for="button-feedbackDeadline">{{
                     t('feedbackDeadline')
                   }}</FieldLabel>
-                  <FieldContent class="flex-row gap-2">
+                  <FieldContent class="flex-row items-center gap-2">
                     <Popover>
                       <PopoverTrigger as-child>
                         <Button
@@ -480,7 +480,7 @@
               <template #default="{ remove }">
                 <Field>
                   <FieldLabel for="input-url">{{ t('url') }}</FieldLabel>
-                  <FieldContent class="flex-row gap-2">
+                  <FieldContent class="flex-row items-center gap-2">
                     <Input
                       id="input-url"
                       :aria-invalid="isFieldInvalid(field)"

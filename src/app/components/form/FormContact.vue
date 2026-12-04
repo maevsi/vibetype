@@ -59,7 +59,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-nickname">{{ t('nickname') }}</FieldLabel>
-              <FieldContent class="flex-row gap-2">
+              <FieldContent class="flex-row items-center gap-2">
                 <Input
                   id="input-nickname"
                   :aria-invalid="isFieldInvalid(field)"
@@ -84,10 +84,8 @@
       </form.Field>
       <!-- the database needs one way to reach a contact, so the three share one error instead of repeating it on each -->
       <FieldSet class="gap-4">
-        <FieldLegend class="mb-0 text-body">{{ t('contactWays') }}</FieldLegend>
-        <FieldDescription class="-mt-3">{{
-          t('contactWaysDescription')
-        }}</FieldDescription>
+        <FieldLegend class="mb-1 text-body">{{ t('contactWays') }}</FieldLegend>
+        <FieldDescription>{{ t('contactWaysDescription') }}</FieldDescription>
         <form.Field v-slot="{ field }" name="accountUsername">
           <Field>
             <FieldLabel for="input-username">{{ t('username') }}</FieldLabel>
@@ -268,7 +266,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-url">{{ t('url') }}</FieldLabel>
-              <FieldContent class="flex-row gap-2">
+              <FieldContent class="flex-row items-center gap-2">
                 <Input
                   id="input-url"
                   :aria-invalid="isFieldInvalid(field)"
@@ -302,7 +300,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-language">{{ t('language') }}</FieldLabel>
-              <FieldContent class="flex-row gap-2">
+              <FieldContent class="flex-row items-center gap-2">
                 <Select
                   :model-value="field.state.value || LANGUAGE_NONE"
                   @update:model-value="
