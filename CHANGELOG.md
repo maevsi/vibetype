@@ -1,3 +1,12 @@
+## [21.8.0](https://github.com/maevsi/vibetype/compare/21.7.0...21.8.0) (2026-12-04)
+
+### Features
+
+* **dashboard:** move the feedback card to the end ([#3077](https://github.com/maevsi/vibetype/issues/3077)) ([cf54fdc](https://github.com/maevsi/vibetype/commit/cf54fdc72e5b34e1ce418f4d43d76823731a2515))
+* **event:** place the feedback deadline before the time zone ([#3079](https://github.com/maevsi/vibetype/issues/3079)) ([4fb712e](https://github.com/maevsi/vibetype/commit/4fb712eda6ec399126a4a9f0fea6ee10174bb373))
+* **guest:** move invited contacts out of the contact picker list ([#3076](https://github.com/maevsi/vibetype/issues/3076)) ([5a97fad](https://github.com/maevsi/vibetype/commit/5a97fad1e847ea72b3392676d6e57b725efb04f4))
+* **guest:** show the share button on every screen size ([#3075](https://github.com/maevsi/vibetype/issues/3075)) ([6e68af2](https://github.com/maevsi/vibetype/commit/6e68af2cad8ee816ddaf9d37ea9d7fc2257fc953))
+
 ## [21.7.0](https://github.com/maevsi/vibetype/compare/21.6.0...21.7.0) (2026-12-04)
 
 ### Features
