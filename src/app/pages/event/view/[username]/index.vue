@@ -7,7 +7,8 @@
     <div v-else class="flex flex-1 flex-col">
       <LayoutPage>
         <div class="flex flex-1 flex-col gap-4">
-          <h1 class="sr-only">
+          <h1 v-if="isOwn" class="sr-only">{{ t('titleOwn') }}</h1>
+          <h1 v-else class="sr-only">
             <i18n-t keypath="title">
               <template #name>
                 <AppLink
@@ -169,7 +170,11 @@ const queryEventListAccount = graphql(`
 // page
 const { t } = useI18n()
 const route = useRoute()
-const title = t('title', { name: `@${route.params.username}` })
+const store = useStore()
+const isOwn = computed(() => route.params.username === store.signedInUsername)
+const title = isOwn.value
+  ? t('titleOwn')
+  : t('title', { name: `@${route.params.username}` })
 useHeadDefault({
   ogType: 'profile',
   profileUsername: route.params.username,
@@ -191,8 +196,6 @@ watch(
   },
   { flush: 'sync' },
 )
-const store = useStore()
-const isOwn = computed(() => route.params.username === store.signedInUsername)
 const query = useApiQuery({
   query: queryEventListAccount,
   variables: computed(() => ({
@@ -225,6 +228,7 @@ de:
   searchPlaceholderOther: Veranstaltungen von {name} durchsuchen
   searchPlaceholderOwn: Deine Veranstaltungen durchsuchen
   title: Veranstaltungen von {name}
+  titleOwn: Pläne
 en:
   emptyDescription: Check back later, or find other events to join.
   emptyDiscover: Discover events
@@ -233,4 +237,5 @@ en:
   searchPlaceholderOther: Search events by {name}
   searchPlaceholderOwn: Search for your events
   title: Events by {name}
+  titleOwn: Plans
 </i18n>
