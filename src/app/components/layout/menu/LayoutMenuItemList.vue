@@ -33,7 +33,7 @@
   </LayoutMenuItem>
   <LayoutMenuItem
     :title="store.signedInUsername ? t('account') : t('signIn')"
-    :to="menuTargets.account ?? localePath('session-create')"
+    :to="menuTargets.account"
   >
     <AccountProfilePicture
       v-if="store.signedInAccountId"
