@@ -17,7 +17,6 @@ export const schemaFormContact = z.object({
   userName: userNameOptional,
 })
 export const schemaFormEarlyBird = z.object({
-  userConsent,
   userEmailAddress,
   userName,
 })
