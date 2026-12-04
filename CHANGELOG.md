@@ -1,3 +1,13 @@
+## [22.0.0-beta.1](https://github.com/maevsi/vibetype/compare/21.3.3-beta.1...22.0.0-beta.1) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **guest:** select the viewer's own guest (#3053)
+
+### Bug Fixes
+
+* **guest:** select the viewer's own guest ([#3053](https://github.com/maevsi/vibetype/issues/3053)) ([7d4face](https://github.com/maevsi/vibetype/commit/7d4face16b058cd0ecf34c1e01a1ffe5eae6387c))
+
 ## [21.3.3-beta.1](https://github.com/maevsi/vibetype/compare/21.3.2...21.3.3-beta.1) (2026-12-04)
 
 ### Bug Fixes
