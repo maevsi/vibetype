@@ -1,8 +1,5 @@
 <template>
-  <form
-    class="flex w-full max-w-md flex-col self-center px-3 pt-6 lg:px-6"
-    @submit.prevent="handleSubmit"
-  >
+  <form class="flex w-full flex-col gap-4" @submit.prevent="handleSubmit">
     <FormAuthPasswordPair
       :password-error="passwordPairValidation.password.error.value"
       :password-placeholder="t('passwordNew')"
@@ -17,7 +14,7 @@
     />
     <AppButton
       :aria-label="t('save')"
-      class="mt-4 w-full"
+      class="w-full"
       :loading="api.isFetching"
       type="submit"
     >

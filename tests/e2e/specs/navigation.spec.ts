@@ -29,7 +29,7 @@ appTest.describe('sign-in gate', () => {
         new RegExp(`/session/create\\?to=${path}$`),
       )
       await expect(
-        defaultPage.page.getByText('Log in to continue'),
+        defaultPage.page.getByText('Sign in to continue'),
       ).toBeVisible()
     })
   }

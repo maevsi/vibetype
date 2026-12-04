@@ -8,6 +8,7 @@
     <h1
       v-if="$slots.default"
       class="m-0 min-w-0 flex-1 truncate text-heading-large"
+      :class="{ 'sr-only': titleHidden }"
     >
       <slot />
     </h1>
@@ -26,10 +27,11 @@
       <h1
         v-if="$slots.default"
         class="m-0 min-w-0 flex-1 truncate text-center text-title3"
+        :class="{ 'sr-only': titleHidden }"
       >
         <slot />
       </h1>
-      <div v-else class="flex-1" />
+      <div v-if="!$slots.default || titleHidden" class="flex-1" />
       <div class="flex h-12 min-w-12 items-center justify-center">
         <slot name="actions" />
       </div>
@@ -38,5 +40,10 @@
 </template>
 
 <script setup lang="ts">
+const { titleHidden } = defineProps<{
+  // visually only: the title stays the page's name for screen readers and the heading `focusHeading` moves focus to
+  titleHidden?: boolean
+}>()
+
 const isMenuRoute = useIsMenuRoute()
 </script>

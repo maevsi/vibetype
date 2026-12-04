@@ -1,8 +1,5 @@
 <template>
-  <form
-    class="flex w-full max-w-md flex-col self-center px-3 pt-6 lg:px-6"
-    @submit.prevent="handleSubmit"
-  >
+  <form class="flex w-full flex-col gap-4" @submit.prevent="handleSubmit">
     <form.Field v-slot="{ field }" name="emailAddress">
       <AppInput
         :aria-invalid="!!emailError"
@@ -17,20 +14,20 @@
           <IHeroiconsEnvelope />
         </template>
       </AppInput>
-      <p v-if="emailError" class="mt-1 text-caption text-error">
+      <p v-if="emailError" class="text-caption text-error">
         {{ emailError }}
       </p>
     </form.Field>
     <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
     <AppButton
       :aria-label="t('send')"
-      class="mt-4 w-full"
+      class="w-full"
       :loading="api.isFetching"
       type="submit"
     >
       {{ t('send') }}
     </AppButton>
-    <p class="mt-6 text-center text-body text-fg-2">
+    <p class="text-center text-body text-fg-2">
       {{ t('rememberPassword') }}
       <NuxtLinkLocale
         class="font-semibold text-link underline"

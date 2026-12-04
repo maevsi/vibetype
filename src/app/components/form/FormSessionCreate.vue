@@ -319,8 +319,8 @@ de:
   password: Passwort
   passwordInvalid: Ungueltiges Passwort
   passwordRequired: Bitte gib Dein Passwort ein
-  register: Neues Konto erstellen
-  signIn: Einloggen
+  register: Konto erstellen
+  signIn: Anmelden
   signInApple: Mit Apple anmelden
   signInGoogle: Mit Google anmelden
   usernameInvalid: Ungültige E-Mail-Adresse oder Benutzername
@@ -339,7 +339,7 @@ en:
   password: Enter password
   passwordInvalid: Invalid password
   passwordRequired: Please enter your password
-  register: Create new account
+  register: Create account
   signIn: Sign in
   signInApple: Sign in with Apple
   signInGoogle: Sign in with Google

@@ -87,7 +87,7 @@ appTest.describe('authentication', () => {
     'returns from the sign-in page with the back button',
     async ({ defaultPage }) => {
       await goto({ defaultPage, path: '/discover' })
-      await defaultPage.page.getByRole('link', { name: 'Log in' }).click()
+      await defaultPage.page.getByRole('link', { name: 'Sign in' }).click()
       await expect(defaultPage.page).toHaveURL(/\/session\/create$/)
 
       await defaultPage.page
@@ -124,7 +124,7 @@ appTest.describe('authentication', () => {
     )
     await expect(page.getByPlaceholder('Enter password')).toHaveValue('')
     await expect(
-      page.getByRole('button', { name: 'Back to Login' }),
+      page.getByRole('button', { name: 'Back to sign-in' }),
     ).toBeHidden()
   })
 

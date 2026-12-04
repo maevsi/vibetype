@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="templateIdTitle" class="flex flex-1 flex-col">
-    <LayoutTopBar>
+    <LayoutTopBar title-hidden>
       <span :id="templateIdTitle">{{ t('titleShort') }}</span>
       <template v-if="previous" #back>
         <AppButton
@@ -538,7 +538,7 @@ de:
   titleAge: Alter bestätigen
   titleEmail: Registriere Dich mit Deiner E-Mail
   titlePassword: Erstelle Dein Passwort
-  titleShort: Registrieren
+  titleShort: Konto erstellen
   titleUsername: Wähle Deinen Nutzernamen
   titleVerification: Überprüfe Dein Postfach
   usernameAlreadyTaken: Dieser Nutzername ist bereits vergeben
@@ -578,7 +578,7 @@ en:
   titleAge: Confirm your age
   titleEmail: Sign up using your email
   titlePassword: Create your password
-  titleShort: Sign up
+  titleShort: Create account
   titleUsername: Choose your username
   titleVerification: Check your inbox for a verification link
   usernameAlreadyTaken: This username is already taken
