@@ -1,3 +1,9 @@
+## [21.4.0](https://github.com/maevsi/vibetype/compare/21.3.5...21.4.0) (2026-12-04)
+
+### Features
+
+* **support:** prefill name and email address ([#3060](https://github.com/maevsi/vibetype/issues/3060)) ([ebda036](https://github.com/maevsi/vibetype/commit/ebda036888b4a37803bd1a44ee32256d751b684c))
+
 ## [21.3.5](https://github.com/maevsi/vibetype/compare/21.3.4...21.3.5) (2026-12-04)
 
 ### Bug Fixes

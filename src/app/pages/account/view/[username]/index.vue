@@ -203,7 +203,7 @@
               </h2>
               <AppLink
                 v-if="account.eventsByCreatedBy.totalCount > 3"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="
                   localePath({
                     name: 'event-view-username',

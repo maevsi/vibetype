@@ -5,4 +5,4 @@ export type SelectionItem = {
   value: string
 }
 
-export type SelectionVariant = 'card' | 'list'
+export type SelectionVariant = 'card' | 'list' | 'tile'

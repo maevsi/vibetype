@@ -10,11 +10,7 @@
           <AppIconCheckCircleSolid />
         </template>
       </AppButton>
-      <AppButton
-        :aria-label="t('cancel')"
-        variant="secondary"
-        @click="onCancel"
-      >
+      <AppButton :aria-label="t('cancel')" variant="tertiary" @click="onCancel">
         {{ t('cancel') }}
         <template #prefix>
           <AppIconXMark />

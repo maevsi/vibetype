@@ -29,7 +29,8 @@
         {{ description }}
       </span>
     </span>
-    <slot v-if="$slots.suffix" name="suffix" />
+    <!-- accessibility checks join text nodes without spaces, so without one the title and the suffix read as a single word that the accessible name does not contain -->
+    <template v-if="$slots.suffix">{{ ' ' }}<slot name="suffix" /></template>
     <AppIconChevronRight v-else-if="to" class="size-5 shrink-0 text-fg-2" />
   </AppButton>
 </template>

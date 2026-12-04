@@ -1,14 +1,18 @@
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="form.handleSubmit">
-    <FieldGroup>
+  <form
+    class="flex flex-col gap-4 max-sm:flex-1"
+    @submit.prevent="form.handleSubmit"
+  >
+    <FieldGroup class="max-sm:flex-1">
       <form.Field v-slot="{ field }" name="itemDescription">
-        <Field :data-invalid="isFieldInvalid(field)">
+        <Field class="max-sm:flex-1" :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
             {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
+            class="max-sm:flex-1"
             :model-value="field.state.value"
             :name="field.name"
             required
@@ -151,6 +155,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
+// prefill
+const prefill = await useUserPrefill()
+
 // form
 const modelError = defineModel<Error>('error')
 const isSubmitting = defineModel<boolean>('isSubmitting')
@@ -172,8 +179,8 @@ const form = useForm({
     itemDescription: '',
     itemUrl: '',
     userConsentAccuracy: false,
-    userEmailAddress: '',
-    userName: '',
+    userEmailAddress: prefill.userEmailAddress,
+    userName: prefill.userName,
   },
   validators: {
     onSubmit: formSchema,

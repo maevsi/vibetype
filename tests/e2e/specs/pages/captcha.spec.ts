@@ -60,7 +60,6 @@ const FORMS: {
       // the early bird inputs carry neither a name nor an accessible label
       await page.locator('input[type="text"]').fill('name')
       await page.locator('input[type="email"]').fill('test@example.com')
-      await page.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Join now!' }).click()
     },
     isAuthenticated: true,

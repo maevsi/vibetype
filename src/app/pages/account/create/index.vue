@@ -64,11 +64,9 @@
             <label for="agree-to-terms">
               <span class="text-body-small text-fg-2">
                 {{ t('agreePrefix') }}
-                <NuxtLinkLocale
-                  class="font-semibold text-link underline"
-                  to="docs-legal-terms"
-                  >{{ t('termsOfUse') }}</NuxtLinkLocale
-                >
+                <AppLink is-underlined :to="localePath('docs-legal-terms')">{{
+                  t('termsOfUse')
+                }}</AppLink>
               </span>
             </label>
           </div>
@@ -81,22 +79,24 @@
           </p>
           <p class="text-body-small text-fg-2">
             {{ t('privacyNoticePrefix') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              to="docs-legal-privacy"
-              >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-              t('privacyNoticeSuffix')
-            }}
+            <AppLink is-underlined :to="localePath('docs-legal-privacy')">{{
+              t('privacyPolicy')
+            }}</AppLink>{{ t('privacyNoticeSuffix') }}
           </p>
           <AppButton :aria-label="t('continue')" class="w-full" type="submit">
             {{ t('continue') }}
           </AppButton>
           <p class="text-center text-body text-fg-2">
             {{ t('alreadyHaveAccount') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              :to="{ name: 'session-create', query: { to: route.query.to } }"
-              >{{ t('signInLink') }}</NuxtLinkLocale
+            <AppLink
+              is-underlined
+              :to="
+                localePath({
+                  name: 'session-create',
+                  query: { to: route.query.to },
+                })
+              "
+              >{{ t('signInLink') }}</AppLink
             >
           </p>
         </form>
@@ -224,13 +224,13 @@
         <p class="text-body-small text-fg-2">
           {{ t('verificationDescription') }}
         </p>
-        <NuxtLinkLocale
-          class="flex items-center justify-center gap-2 text-body text-fg-2"
-          to="support-contact"
+        <AppLink
+          class="flex items-center justify-center gap-2 text-body"
+          :to="localePath('support-contact')"
         >
           <IHeroiconsQuestionMarkCircle class="size-5" />
           {{ t('support') }}
-        </NuxtLinkLocale>
+        </AppLink>
       </div>
     </FormAuthStepSuccess>
 
@@ -258,6 +258,7 @@ import {
 } from '~/composables/useValidation'
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 
 // api data

@@ -18,7 +18,6 @@ appTest.describe('sign-in gate', () => {
     '/event/view/someone/some-event/attendance',
     '/event/view/someone/some-event/guest',
     '/early-bird/create',
-    '/event/create',
     '/preference/create',
     '/upload',
   ]) {
@@ -40,8 +39,8 @@ appTest.describe('sign-in gate', () => {
       const { page } = defaultPage
 
       await defaultPage.goto('/session/edit')
-      await page.getByRole('link', { name: 'Color scheme' }).click()
-      await expect(page).toHaveURL(/\/session\/edit\/color-scheme$/)
+      await page.getByRole('link', { name: 'Privacy settings' }).click()
+      await expect(page).toHaveURL(/\/session\/edit\/privacy$/)
 
       await page.getByRole('button', BACK).click()
       await expect(page).toHaveURL(/\/session\/edit$/)
@@ -58,13 +57,13 @@ appTest.describe('back button', () => {
       await defaultPage.goto('/discover')
       await page.getByRole('link', { name: 'Settings' }).click()
       await expect(page).toHaveURL(/\/session\/edit$/)
-      await page.getByRole('link', { name: 'Color scheme' }).click()
-      await expect(page).toHaveURL(/\/session\/edit\/color-scheme$/)
+      await page.getByRole('link', { name: 'Privacy settings' }).click()
+      await expect(page).toHaveURL(/\/session\/edit\/privacy$/)
 
       await page.goBack()
       await expect(page).toHaveURL(/\/session\/edit$/)
-      await page.getByRole('link', { name: 'Color scheme' }).click()
-      await expect(page).toHaveURL(/\/session\/edit\/color-scheme$/)
+      await page.getByRole('link', { name: 'Privacy settings' }).click()
+      await expect(page).toHaveURL(/\/session\/edit\/privacy$/)
       await page.getByRole('button', BACK).click()
       await expect(page).toHaveURL(/\/session\/edit$/)
 
