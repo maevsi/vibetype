@@ -110,7 +110,6 @@
     <div class="flex shrink-0 items-center gap-4 text-fg-1">
       <AppButton
         :aria-label="shareLabel"
-        class="hidden md:block"
         :disabled="isDraft"
         size="none"
         variant="ghost"
@@ -158,16 +157,6 @@
           </AppDropdownItem>
           <AppDropdownSeparator />
         </template>
-        <AppDropdownItem
-          class="md:hidden"
-          :disabled="isDraft"
-          @select="share(guest)"
-        >
-          <AppIconShare />
-          <span>
-            {{ shareLabel }}
-          </span>
-        </AppDropdownItem>
         <AppDropdownItem @select="copyLink(guest)">
           <AppIconLink />
           <span>
