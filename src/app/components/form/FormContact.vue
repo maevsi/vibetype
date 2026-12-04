@@ -84,10 +84,8 @@
       </form.Field>
       <!-- the database needs one way to reach a contact, so the three share one error instead of repeating it on each -->
       <FieldSet class="gap-4">
-        <FieldLegend class="mb-0 text-body">{{ t('contactWays') }}</FieldLegend>
-        <FieldDescription class="-mt-3">{{
-          t('contactWaysDescription')
-        }}</FieldDescription>
+        <FieldLegend class="mb-1 text-body">{{ t('contactWays') }}</FieldLegend>
+        <FieldDescription>{{ t('contactWaysDescription') }}</FieldDescription>
         <form.Field v-slot="{ field }" name="accountUsername">
           <Field>
             <FieldLabel for="input-username">{{ t('username') }}</FieldLabel>
@@ -355,7 +353,7 @@
           <template #default="{ remove }">
             <Field>
               <FieldLabel for="input-note">{{ t('note') }}</FieldLabel>
-              <FieldContent class="flex-row items-start gap-2">
+              <FieldContent class="flex-row gap-2">
                 <Textarea
                   id="input-note"
                   :aria-invalid="isFieldInvalid(field)"
@@ -369,7 +367,11 @@
                     )
                   "
                 />
-                <AppFieldRemove :label="t('noteRemove')" @click="remove" />
+                <AppFieldRemove
+                  class="self-start"
+                  :label="t('noteRemove')"
+                  @click="remove"
+                />
               </FieldContent>
               <FieldError
                 v-if="isFieldInvalid(field)"
