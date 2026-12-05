@@ -1,3 +1,9 @@
+## [23.0.1](https://github.com/maevsi/vibetype/compare/23.0.0...23.0.1) (2026-12-05)
+
+### Bug Fixes
+
+* **drawer:** follow links instead of undoing their navigation ([#3104](https://github.com/maevsi/vibetype/issues/3104)) ([0d0a0d7](https://github.com/maevsi/vibetype/commit/0d0a0d77d587bf350dd4b01738981249037f0368))
+
 ## [23.0.0](https://github.com/maevsi/vibetype/compare/22.5.0...23.0.0) (2026-12-05)
 
 ### ⚠ BREAKING CHANGES
