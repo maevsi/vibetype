@@ -172,6 +172,23 @@ authenticatedTest(
   },
 )
 
+authenticatedTest(
+  'follows a link in a drawer and skips the drawer going back',
+  async ({ defaultPage }) => {
+    const { page } = defaultPage
+    const drawer = page.getByRole('dialog', { name: 'Feedback' })
+
+    await defaultPage.goto('/dashboard')
+    await page.getByRole('button', { name: 'Give feedback' }).click()
+    await drawer.getByRole('link', { name: 'Share an idea' }).click()
+    await expect(page).toHaveURL(/\/support\/idea$/)
+
+    await page.goBack()
+    await expect(page).toHaveURL(/\/dashboard$/)
+    await expect(drawer).toBeHidden()
+  },
+)
+
 appTest.describe('unfinished pages', () => {
   for (const [path, feature] of [
     ['/attendance', 'participation'],
