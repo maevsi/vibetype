@@ -18,6 +18,7 @@ appTest.describe('sign-in gate', () => {
     '/event/view/someone/some-event/attendance',
     '/event/view/someone/some-event/guest',
     '/early-bird/create',
+    '/early-bird/leave',
     '/preference/create',
     '/upload',
   ]) {

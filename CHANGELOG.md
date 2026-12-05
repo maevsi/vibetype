@@ -1,3 +1,26 @@
+## [23.0.0-beta.2](https://github.com/maevsi/vibetype/compare/23.0.0-beta.1...23.0.0-beta.2) (2026-12-04)
+
+### Features
+
+* **achievement:** show the early bird achievement ([#3095](https://github.com/maevsi/vibetype/issues/3095)) ([a8934cc](https://github.com/maevsi/vibetype/commit/a8934ccb8d935fd9f1f8eae7804e1ca946acb905))
+* **preference:** allow to reset recommendation preferences ([#3097](https://github.com/maevsi/vibetype/issues/3097)) ([cb7bc47](https://github.com/maevsi/vibetype/commit/cb7bc471388bb3108a48c611a6d6ee0aec48536b))
+* **upload:** moderate uploaded images ([#3101](https://github.com/maevsi/vibetype/issues/3101)) ([ff3985d](https://github.com/maevsi/vibetype/commit/ff3985de78d8e642b4bd6c5dbf93ee79b90d68fc))
+
+### Bug Fixes
+
+* **upload:** repair downloads, crops and drawers of the file manager ([#3099](https://github.com/maevsi/vibetype/issues/3099)) ([03dccca](https://github.com/maevsi/vibetype/commit/03dccca40d1a4cd7da8d8527ee877f457a3e3faf))
+
+## [23.0.0-beta.1](https://github.com/maevsi/vibetype/compare/22.2.0...23.0.0-beta.1) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **early-bird:** allow to leave the program (#3096)
+
+### Features
+
+* **contact:** split edit page into contact and invitations tabs ([#3098](https://github.com/maevsi/vibetype/issues/3098)) ([7b8f948](https://github.com/maevsi/vibetype/commit/7b8f9483df2dd64a078caf19f0dba9d6afeb76d3))
+* **early-bird:** allow to leave the program ([#3096](https://github.com/maevsi/vibetype/issues/3096)) ([912d344](https://github.com/maevsi/vibetype/commit/912d344a843e20bcf70845158cabab7b43e5d2ad))
+
 ## [22.5.0](https://github.com/maevsi/vibetype/compare/22.4.0...22.5.0) (2026-12-04)
 
 ### Features

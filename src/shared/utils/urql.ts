@@ -206,6 +206,11 @@ export const getUrqlClient = async ({
           invalidateCache(cache, 'accountByUsername'),
 
         // create
+        // the early bird achievement doubles as the program membership
+        createAchievement: (_result, _args, cache, _info) =>
+          ['accountByUsername', 'achievementByAccountIdAndAchievement'].forEach(
+            (name) => invalidateCache(cache, name),
+          ),
         createAccountBlock: (_result, _args, cache, _info) =>
           invalidateAccountBlockDependents(cache),
         createContact: (_result, _args, cache, _info) =>
@@ -443,6 +448,15 @@ export const getUrqlClient = async ({
             query: allPreferenceEventLocationsQuery,
             result,
           }),
+        deleteAchievementByAccountIdAndAchievement: (
+          _result,
+          _args,
+          cache,
+          _info,
+        ) =>
+          ['accountByUsername', 'achievementByAccountIdAndAchievement'].forEach(
+            (name) => invalidateCache(cache, name),
+          ),
         deletePreferenceEventSizeByAccountIdAndEventSize: (
           _result,
           _args,

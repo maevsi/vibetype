@@ -68,6 +68,18 @@ const FORMS: {
     successButton: 'OK',
   },
   {
+    endpoint: '/api/service/zammad/early-bird',
+    errorButton: 'Back to Form',
+    fill: async (page) => {
+      await page.locator('input[type="text"]').fill('name')
+      await page.locator('input[type="email"]').fill('test@example.com')
+      await page.getByRole('button', { name: 'Leave the program' }).click()
+    },
+    isAuthenticated: true,
+    path: '/early-bird/leave',
+    successButton: 'OK',
+  },
+  {
     // a successful login continues into account state that needs the backend, so only the request is checked
     endpoint: '/api/model/jwt',
     errorButton: 'Back to sign-in',
