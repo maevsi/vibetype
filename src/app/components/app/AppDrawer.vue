@@ -68,6 +68,8 @@ let isReopening = false
 // history
 // an open drawer owns one history entry, so a back navigation closes it instead of leaving the page behind it
 const id = useId()
+// a link that replaces the entry keeps its state, as the router merges into it, so only the url tells that the entry is the page's again
+let entryHref: string | undefined
 const onPopState = () => {
   if (history.state?.drawer === id) return
 
@@ -76,6 +78,7 @@ const onPopState = () => {
 const historyEntryAdd = () => {
   historyQueue = historyQueue.then(() => {
     history.pushState({ ...history.state, drawer: id }, '')
+    entryHref = location.href
     window.addEventListener('popstate', onPopState)
   })
 }
@@ -85,7 +88,7 @@ const historyEntryRemove = () => {
     window.removeEventListener('popstate', onPopState)
 
     // only while the entry is still current, as a navigation away from the page must not be undone
-    if (history.state?.drawer !== id) return
+    if (history.state?.drawer !== id || location.href !== entryHref) return
 
     return new Promise<void>((resolve) => {
       window.addEventListener('popstate', () => resolve(), { once: true })
