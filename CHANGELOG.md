@@ -1,3 +1,13 @@
+## [23.0.0](https://github.com/maevsi/vibetype/compare/22.5.0...23.0.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* **early-bird:** allow to leave the program (#3096)
+
+### Features
+
+* **early-bird:** allow to leave the program ([#3096](https://github.com/maevsi/vibetype/issues/3096)) ([912d344](https://github.com/maevsi/vibetype/commit/912d344a843e20bcf70845158cabab7b43e5d2ad))
+
 ## [23.0.0-beta.2](https://github.com/maevsi/vibetype/compare/23.0.0-beta.1...23.0.0-beta.2) (2026-12-04)
 
 ### Features
