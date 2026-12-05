@@ -43,8 +43,8 @@
     "description": "Find events, guests and friends 💙❤️💚",
     "name": "Vibetype",
     "pwa": {
-      "screenshotLabelEvents": "events",
-      "screenshotLabelRoot": "root",
+      "screenshotLabelEvents": "Events",
+      "screenshotLabelRoot": "Start page",
       "shortcutDescription": "See a list of events.",
       "shortcutName": "Explore events",
       "shortcutShortName": "Events"

@@ -123,14 +123,14 @@ export const getPwaManifest = ({
     screenshots: [
       {
         src: '/assets/static/screenshots/narrow/root.png',
-        sizes: '432x768',
+        sizes: '786x1704',
         type: 'image/png',
         form_factor: 'narrow',
         label: messages.pwa.screenshotLabelRoot,
       },
       {
         src: '/assets/static/screenshots/narrow/events.png',
-        sizes: '432x768',
+        sizes: '786x1704',
         type: 'image/png',
         form_factor: 'narrow',
         label: messages.pwa.screenshotLabelEvents,
