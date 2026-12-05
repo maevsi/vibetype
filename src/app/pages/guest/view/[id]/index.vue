@@ -62,129 +62,146 @@
       </AppAlert>
       <LayoutPage>
         <div class="flex flex-col gap-8">
-          <EventHeroImage class="h-auto max-h-80 rounded-large" :event />
-          <div class="flex flex-col items-start gap-2">
-            <p v-if="!isOrganizerPreview" class="m-0 text-body-small text-fg-2">
-              {{
-                contactName
-                  ? t('invitedName', { name: contactName })
-                  : t('invited')
-              }}
-            </p>
-            <h1 class="m-0 text-heading-large">{{ event.name }}</h1>
-            <EventOwner
-              :display-name="event.accountByCreatedBy.displayName"
-              link
-              :username="event.accountByCreatedBy.username"
-            />
-          </div>
-          <AppCard class="flex flex-col items-stretch px-4 py-0">
-            <div class="flex min-h-18 items-center gap-3 py-3">
-              <AppIconCalendar aria-hidden="true" class="shrink-0" />
-              <div class="flex min-w-0 flex-1 flex-col">
-                <AppTime
-                  class="text-headline"
-                  :datetime="event.start"
-                  :options="{ dateStyle: 'full', timeZone: event.timeZone }"
-                />
-                <i18n-t
-                  v-if="event.end"
-                  class="text-body-small text-fg-2"
-                  keypath="timeRange"
-                  tag="span"
-                >
-                  <template #start>
-                    <EventTime
-                      :datetime="event.start"
-                      :options="{ timeStyle: 'short' }"
-                      :time-zone="event.timeZone"
-                    />
-                  </template>
-                  <template #end>
-                    <AppTime
-                      :datetime="event.end"
-                      :options="{
-                        ...(isEndOnStartDay ? {} : { dateStyle: 'medium' }),
-                        timeStyle: 'short',
-                        timeZone: event.timeZone,
-                      }"
-                    />
-                  </template>
-                  <template #relative>
-                    <AppTime :datetime="event.start" relative />
-                  </template>
-                </i18n-t>
-                <i18n-t
-                  v-else
-                  class="text-body-small text-fg-2"
-                  keypath="timeStart"
-                  tag="span"
-                >
-                  <template #start>
-                    <EventTime
-                      :datetime="event.start"
-                      :options="{ timeStyle: 'short' }"
-                      :time-zone="event.timeZone"
-                    />
-                  </template>
-                  <template #relative>
-                    <AppTime :datetime="event.start" relative />
-                  </template>
-                </i18n-t>
-              </div>
-              <AppDropdown v-if="isGoogleCalendarEnabled">
-                <AppDropdownItem @select="downloadIcal">
-                  <AppIconArrowDownTray />
-                  <span>{{ t('iCalDownload') }}</span>
-                </AppDropdownItem>
-                <AppDropdownItem @select="googleCalendarOpen">
-                  <AppIconCalendar />
-                  <span>{{ t('googleCalendarAdd') }}</span>
-                </AppDropdownItem>
-                <template #trigger>
-                  <span
-                    class="feature-preview flex h-10 shrink-0 items-center rounded-medium bg-surface px-4 text-link"
-                  >
-                    {{ t('calendarAddShort') }}
-                  </span>
-                </template>
-              </AppDropdown>
-              <AppButton
-                v-else
-                :aria-label="t('calendarAdd')"
-                class="shrink-0 px-4 text-link data-[variant=secondary]:bg-surface"
-                size="small"
-                variant="secondary"
-                @click="downloadIcal"
-              >
-                {{ t('calendarAddShort') }}
-              </AppButton>
-            </div>
-            <template v-if="isLocationShown">
-              <div class="ml-9 h-px bg-line" />
-              <EventLocation :address class="my-4" :event />
-            </template>
-            <template v-if="isLinkShown">
-              <div class="ml-9 h-px bg-line" />
-              <div class="flex flex-col gap-3 py-4">
-                <EventDashletAttendanceType :address :event />
-                <EventDashletLink :event />
-              </div>
-            </template>
-          </AppCard>
-          <section
-            v-if="eventDescriptionHtml"
-            aria-labelledby="about-title"
-            class="flex flex-col gap-3"
+          <!-- who invites whom stands apart from the event it is about -->
+          <AppLink
+            v-if="!isOrganizerPreview"
+            class="flex items-center gap-3 text-fg-1"
+            :is-colored="false"
+            :to="
+              localePath({
+                name: 'account-view-username',
+                params: { username: account.username },
+              })
+            "
           >
-            <h2 id="about-title" class="m-0 text-title3">
-              {{ t('aboutTitle') }}
-            </h2>
-            <LayoutProse class="w-full">
-              <AppHtml :html="eventDescriptionHtml" />
-            </LayoutProse>
-          </section>
-          <!-- the reply rises from the bar it was given in, as the guest may be scrolled anywhere in a long description by then -->
+            <AccountProfilePicture
+              :account-id="account.rowId"
+              class="size-12 shrink-0 rounded-full"
+              height="48"
+              width="48"
+            />
+            {{
+              contactName
+                ? t('invitedByName', {
+                    name: contactName,
+                    organizer: organizerName,
+                  })
+                : t('invitedBy', { organizer: organizerName })
+            }}
+          </AppLink>
+          <!-- the event page holds the details and the full text, this card only leads there -->
+          <AppLink
+            class="flex flex-col gap-4 rounded-large bg-surface-raised p-4 text-fg-1"
+            :is-colored="false"
+            :to="
+              localePath({
+                name: 'event-view-username-event_name',
+                params: { event_name: event.slug, username: account.username },
+              })
+            "
+          >
+            <EventHeroImage
+              class="h-auto max-h-80 w-full rounded-medium"
+              :event
+            />
+            <div class="flex flex-col gap-1">
+              <h1 class="m-0 text-heading-large">{{ event.name }}</h1>
+              <EventOwner
+                v-if="isOrganizerPreview"
+                :display-name="account.displayName"
+                :username="account.username"
+              />
+              <AppTime
+                class="text-headline"
+                :datetime="event.start"
+                :options="{ dateStyle: 'full', timeZone: event.timeZone }"
+              />
+              <i18n-t
+                v-if="event.end"
+                class="text-body-small text-fg-2"
+                keypath="timeRange"
+                tag="span"
+              >
+                <template #start>
+                  <EventTime
+                    :datetime="event.start"
+                    :options="{ timeStyle: 'short' }"
+                    :time-zone="event.timeZone"
+                  />
+                </template>
+                <template #end>
+                  <AppTime
+                    :datetime="event.end"
+                    :options="{
+                      ...(isEndOnStartDay ? {} : { dateStyle: 'medium' }),
+                      timeStyle: 'short',
+                      timeZone: event.timeZone,
+                    }"
+                  />
+                </template>
+                <template #relative>
+                  <AppTime :datetime="event.start" relative />
+                </template>
+              </i18n-t>
+              <i18n-t
+                v-else
+                class="text-body-small text-fg-2"
+                keypath="timeStart"
+                tag="span"
+              >
+                <template #start>
+                  <EventTime
+                    :datetime="event.start"
+                    :options="{ timeStyle: 'short' }"
+                    :time-zone="event.timeZone"
+                  />
+                </template>
+                <template #relative>
+                  <AppTime :datetime="event.start" relative />
+                </template>
+              </i18n-t>
+            </div>
+            <p
+              v-if="eventDescriptionExcerpt"
+              class="m-0 line-clamp-3 text-body-small whitespace-pre-line text-fg-2"
+            >
+              {{ eventDescriptionExcerpt }}
+            </p>
+            <span class="flex items-center gap-1 text-body-small text-link">
+              {{ t('eventDetails') }}
+              <AppIconChevronRight aria-hidden="true" class="size-4 shrink-0" />
+            </span>
+          </AppLink>
+          <AppDropdown v-if="isGoogleCalendarEnabled">
+            <AppDropdownItem @select="downloadIcal">
+              <AppIconArrowDownTray />
+              <span>{{ t('iCalDownload') }}</span>
+            </AppDropdownItem>
+            <AppDropdownItem @select="googleCalendarOpen">
+              <AppIconCalendar />
+              <span>{{ t('googleCalendarAdd') }}</span>
+            </AppDropdownItem>
+            <template #trigger>
+              <span
+                class="feature-preview flex h-12 w-full items-center justify-center gap-2 rounded-medium bg-surface-raised px-4"
+              >
+                <AppIconCalendar aria-hidden="true" class="shrink-0" />
+                {{ t('calendarAdd') }}
+              </span>
+            </template>
+          </AppDropdown>
+          <AppButton
+            v-else
+            :aria-label="t('calendarAdd')"
+            variant="secondary"
+            @click="downloadIcal"
+          >
+            {{ t('calendarAdd') }}
+            <template #prefix>
+              <AppIconCalendar aria-hidden="true" />
+            </template>
+          </AppButton>
+          <!-- the reply rises from the bar it was given in -->
           <AppDrawer v-if="!isOrganizerPreview" v-model="isDrawerReplyOpen">
             <div class="flex flex-col items-stretch gap-4 pb-4">
               <p
@@ -568,7 +585,6 @@
 import { useMutation } from '@urql/vue'
 import { useIntervalFn } from '@vueuse/core'
 import downloadJs from 'downloadjs'
-import { sanitize } from 'isomorphic-dompurify'
 import QrcodeVue from 'qrcode.vue'
 
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
@@ -579,6 +595,7 @@ import { getGuestCompanionPatch, getGuestFeedback } from '~~/shared/utils/guest'
 const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 const updateGuestByRowIdMutation = useMutation(
   graphql(`
@@ -970,11 +987,11 @@ const update = async (
 }
 
 // computations
-const eventDescriptionHtml = computed(() => {
-  if (!event.value?.description) return
-
-  return sanitize(event.value.description, { ADD_ATTR: ['target'] })
-})
+const eventDescriptionExcerpt = computed(() =>
+  event.value?.description
+    ? getTextFromHtml(event.value.description)
+    : undefined,
+)
 const isCompanionCountChanged = computed(
   () =>
     !!guest.value &&
@@ -1076,16 +1093,6 @@ const isEndOnStartDay = computed(() => {
     day.format(new Date(event.value.end))
   )
 })
-const isLocationShown = computed(
-  () => !!event.value?.isInPerson && !!address.value?.name,
-)
-// mirrors when the attendance type and link dashlets render anything
-const isLinkShown = computed(
-  () =>
-    !!event.value?.url ||
-    !!event.value?.isRemote ||
-    (!!event.value?.isInPerson && !address.value?.name),
-)
 const organizerStatusText = computed(() => {
   const name = contactName.value
 
@@ -1169,9 +1176,7 @@ defineEventOgImage({ alt: t('ogImageAlt'), event: event.value })
 
 <i18n lang="yaml">
 de:
-  aboutTitle: Über die Veranstaltung
   calendarAdd: Zum Kalender hinzufügen
-  calendarAddShort: Hinzufügen
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} bestätigt'
   companionCountLower: 'Ohne weitere Gäste kommen | Auf +1 reduzieren | Auf +{count} reduzieren'
@@ -1186,6 +1191,7 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   errorGuestMissing: Diese Einladung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
+  eventDetails: Veranstaltungsdetails ansehen
   feedbackClosed: Die Rückmeldefrist ist abgelaufen.
   feedbackDeadline: Bitte antworte vor {date}.
   feedbackDeadlineChange: Du kannst Deine Antwort vor {date} ändern.
@@ -1217,8 +1223,8 @@ de:
   invitationCanceledOverrideAdmin: Du hast {name} als abgesagt eingetragen.
   invitationPendingAdmin: '{name} hat noch nicht geantwortet.'
   invitationViewFor: 'Du siehst die Einladung für {name}. Damit es einfach bleibt, ist keine Anmeldung nötig: Alle mit dem Link oder der ID können sie öffnen und beantworten.'
-  invited: Du bist eingeladen
-  invitedName: '{name}, Du bist eingeladen'
+  invitedBy: '{organizer} hat Dich eingeladen'
+  invitedByName: '{name}, {organizer} hat Dich eingeladen'
   ogImageAlt: Das Vorschaubild für die Veranstaltung.
   qrCode: Check-in-Code
   report: Veranstaltung melden
@@ -1235,9 +1241,7 @@ de:
   timeStart: '{start} · {relative}'
   undo: Rückgängig
 en:
-  aboutTitle: About
   calendarAdd: Add to calendar
-  calendarAddShort: Add
   companionCount: '0 | +1 | +{count}'
   companionCountApproved: '+{count} approved'
   companionCountLower: 'Come without additional guests | Lower to +1 | Lower to +{count}'
@@ -1252,6 +1256,7 @@ en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   errorGuestMissing: This invitation isn't available. If someone sent you a link, ask them for a new one.
+  eventDetails: View event details
   feedbackClosed: The RSVP deadline has passed.
   feedbackDeadline: Please reply before {date}.
   feedbackDeadlineChange: You can change your reply before {date}.
@@ -1283,8 +1288,8 @@ en:
   invitationCanceledOverrideAdmin: You marked {name} as not going.
   invitationPendingAdmin: '{name} has not responded yet.'
   invitationViewFor: "You're viewing the invitation for {name}. To keep it simple, no sign-in is needed: anyone with the link or ID can open and answer it."
-  invited: "You're invited"
-  invitedName: "{name}, you're invited"
+  invitedBy: '{organizer} invited you'
+  invitedByName: '{name}, {organizer} invited you'
   ogImageAlt: The event's preview image.
   qrCode: Check-in code
   report: Report event

@@ -3538,6 +3538,7 @@ export type EventQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
           }>
@@ -17761,6 +17762,13 @@ export const EventDocument = {
                                     selectionSet: {
                                       kind: 'SelectionSet',
                                       selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'feedback',
+                                          },
+                                        },
                                         {
                                           kind: 'Field',
                                           name: { kind: 'Name', value: 'id' },

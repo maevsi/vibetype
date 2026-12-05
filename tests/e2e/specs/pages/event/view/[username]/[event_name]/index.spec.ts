@@ -3,6 +3,7 @@ import { expect } from '@playwright/test'
 import {
   TESTING_ACCOUNT_USERNAME,
   TESTING_EVENT_SLUG,
+  TESTING_GUEST_ROW_ID,
 } from '#src/shared/utils/testing'
 import { appTest } from '#tests/e2e/fixtures/appTest'
 import { getFeatureTest } from '#tests/e2e/fixtures/featureTest'
@@ -46,4 +47,16 @@ featureTest.describe('with participation', () => {
   // one viewport suffices to notice layout changes caused by the flagged content
   featureTest.skip(({ isMobile }) => !isMobile)
   testVisualRegression(PAGE_PATH, false, { test: featureTest })
+})
+
+appTest.describe('invitation', () => {
+  appTest('links to the own invitation', async ({ defaultPage }) => {
+    const { page } = defaultPage
+
+    await defaultPage.goto(PAGE_PATH)
+
+    await expect(
+      page.getByRole('link', { name: /You're invited/ }),
+    ).toHaveAttribute('href', `/guest/view/${TESTING_GUEST_ROW_ID}`)
+  })
 })
