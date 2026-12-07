@@ -267,7 +267,6 @@ defineRouteRules({
 const { $urqlCache, $urqlReset } = useNuxtApp()
 const { t } = useI18n()
 const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
-  'account-management': t('featureFlagAccountManagement'),
   'calendar-google': t('featureFlagCalendarGoogle'),
   'developer-tools': t('featureFlagDeveloperTools'),
   friends: t('featureFlagFriends'),
@@ -429,7 +428,6 @@ de:
   endNow: Diese Sitzung beenden
   fcmToken: FCM-Token
   fcmTokenUndefined: Das FCM-Token ist nicht verfügbar
-  featureFlagAccountManagement: Kontaktbuch und Uploads im eigenen Profil, Kontakte hinzufügen beim Einladen
   featureFlagCalendarGoogle: Option „Zu Google Kalender hinzufügen“ auf Einladungen
   featureFlagDeveloperTools: Eintrag zu dieser Seite in den Einstellungen
   featureFlagFriends: Freundschaften und Statistikkarten im Profil, Freundschaft hinzufügen in Profil und Teilnahme
@@ -476,7 +474,6 @@ en:
   endNow: End this session
   fcmToken: FCM token
   fcmTokenUndefined: The FCM token is not available
-  featureFlagAccountManagement: Contact book and uploads on your profile, adding contacts when inviting
   featureFlagCalendarGoogle: Add to Google Calendar option on invitations
   featureFlagDeveloperTools: Entry to this page in the settings
   featureFlagFriends: Friends and stat cards on profiles, adding friends on profiles and attendances

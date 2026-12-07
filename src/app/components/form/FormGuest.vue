@@ -147,22 +147,20 @@
           </template>
         </div>
       </form.Field>
-      <AppFeature feature="account-management">
-        <div class="flex flex-col items-center">
-          <AppButton
-            :aria-label="t('contactsAdd')"
-            class="px-4 py-2 font-medium whitespace-nowrap"
-            size="none"
-            :to="localePath('contact')"
-            variant="ghost"
-          >
-            {{ t('contactsAdd') }}
-            <template #suffix>
-              <AppIconArrowRight />
-            </template>
-          </AppButton>
-        </div>
-      </AppFeature>
+      <div class="flex flex-col items-center">
+        <AppButton
+          :aria-label="t('contactsAdd')"
+          class="px-4 py-2 font-medium whitespace-nowrap"
+          size="none"
+          :to="localePath('contact')"
+          variant="ghost"
+        >
+          {{ t('contactsAdd') }}
+          <template #suffix>
+            <AppIconArrowRight />
+          </template>
+        </AppButton>
+      </div>
       <div class="flex flex-col items-center">
         <AppButton
           :aria-label="submitLabel"

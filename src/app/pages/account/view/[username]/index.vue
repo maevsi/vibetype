@@ -137,40 +137,53 @@
               {{ t('friendAdd') }}
             </AppButton>
           </AppFeature>
-          <AppFeature v-if="isOwnProfile" feature="account-management">
-            <AppButton
-              :aria-label="t('contactBook')"
-              class="data-[size=large]:gap-4.5 data-[type=secondary]:px-4.5"
-              :to="
-                localePath({
-                  name: 'contact',
-                })
-              "
-              variant="secondary"
+          <div
+            v-if="isOwnProfile"
+            class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4"
+          >
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="contacts-card"
             >
-              <AppIconContacts />
-              <span class="text-headline">
-                {{ t('contactBook') }}
-              </span>
-            </AppButton>
-          </AppFeature>
-          <AppFeature v-if="isOwnProfile" feature="account-management">
-            <AppButton
-              :aria-label="t('uploads')"
-              class="data-[size=large]:gap-4.5 data-[type=secondary]:px-4.5"
-              :to="
-                localePath({
-                  name: 'upload',
-                })
-              "
-              variant="secondary"
+              <div class="mb-3 flex h-16 items-center justify-center">
+                <AppIconContacts class="size-10 text-fg-2" />
+              </div>
+              <AppButton
+                :aria-label="t('contactBook')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="localePath({ name: 'contact' })"
+                variant="ghost"
+              >
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
+                <span class="text-body-small text-link">
+                  {{ t('contactBook') }}
+                </span>
+              </AppButton>
+            </AppCard>
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="files-card"
             >
-              <AppIconFolder />
-              <span class="text-headline">
-                {{ t('uploads') }}
-              </span>
-            </AppButton>
-          </AppFeature>
+              <div class="mb-3 flex h-16 items-center justify-center">
+                <AppIconFolder class="size-10 text-fg-2" />
+              </div>
+              <AppButton
+                :aria-label="t('files')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="localePath({ name: 'upload' })"
+                variant="ghost"
+              >
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
+                <span class="text-body-small text-link">
+                  {{ t('files') }}
+                </span>
+              </AppButton>
+            </AppCard>
+          </div>
           <div v-if="accountDescription" class="flex flex-col gap-2 p-1.5">
             <h2 class="text-title3 text-balance">
               {{ t('about') }}
@@ -464,6 +477,7 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   eventMore: Alle ansehen
   events: Veranstaltungen
+  files: Dateien
   friendAdd: Freundschaftsanfrage senden
   friends: Freundschaften
   imprint: Impressum
@@ -471,7 +485,6 @@ de:
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
   settings: Einstellungen
-  uploads: Dateien
   username: "{'@'}{username}"
 en:
   about: About
@@ -484,6 +497,7 @@ en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   eventMore: See all
   events: Events
+  files: Files
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
@@ -491,6 +505,5 @@ en:
   ogImageAlt: The account's profile picture.
   profile: Profile
   settings: Settings
-  uploads: Files
   username: "{'@'}{username}"
 </i18n>
