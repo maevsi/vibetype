@@ -6,7 +6,7 @@ ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest@sha256:719ff87e1
 
 # <DEPENDENCIES>
 FROM ghcr.io/maevsi/postgraphile:3.5.3@sha256:6709f4ace77e1e2148b477995bdd5a6bde4ae306db815e9e20bfb23edc65f883
-FROM ghcr.io/maevsi/sqitch:13.14@sha256:f8671d20dcb90f1bac07fa708375ea852f218e3225cb3212e259435f0b2ccc1e
+FROM ghcr.io/maevsi/sqitch:15.4@sha256:1ebcf6ffe83fc9b1926127a4434c6f8bd408831e46798828968b1c43f57c59b4
 # </DEPENDENCIES>
 
 FROM ${SKEW_PROTECTION_SOURCE_IMAGE} AS skew-protection-source
