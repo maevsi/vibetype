@@ -83,7 +83,7 @@
               >
                 <div class="relative mb-3 h-16 w-20">
                   <AccountProfilePicture
-                    v-for="(avatar, index) in friendAvatars"
+                    v-for="(avatar, index) in previewStyles"
                     :key="index"
                     account-id="d3d7f2d0-bbf5-46aa-84ba-82ccf3c6af6b"
                     class="absolute size-10 rounded-medium border-2 border-surface-raised"
@@ -145,9 +145,28 @@
               class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
               data-testid="contacts-card"
             >
-              <div class="mb-3 flex h-16 items-center justify-center">
+              <!-- a few of the own contacts make the card recognizable, the icon invites to start without any -->
+              <div
+                v-if="contacts?.length"
+                aria-hidden="true"
+                class="relative mb-3 h-16 w-20"
+              >
+                <ContactAvatar
+                  v-for="(contact, index) in contacts"
+                  :key="contact.rowId"
+                  class="absolute size-10 rounded-medium border-2 border-surface-raised"
+                  :email-address="contact.emailAddresses?.[0]"
+                  :email-address-hash="contact.emailAddressHash"
+                  size="40"
+                  :style="previewStyles[index]"
+                />
+              </div>
+              <div v-else class="mb-3 flex h-16 items-center justify-center">
                 <AppIconContacts class="size-10 text-fg-2" />
               </div>
+              <span v-if="contactCount" class="text-heading-large">
+                {{ contactCount }}
+              </span>
               <AppButton
                 :aria-label="t('contactBook')"
                 class="focus-visible:ring-0"
@@ -166,9 +185,29 @@
               class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
               data-testid="files-card"
             >
-              <div class="mb-3 flex h-16 items-center justify-center">
+              <div
+                v-if="uploads?.length"
+                aria-hidden="true"
+                class="relative mb-3 h-16 w-20"
+              >
+                <img
+                  v-for="(upload, index) in uploads"
+                  :key="upload.rowId"
+                  alt=""
+                  class="absolute size-10 rounded-medium border-2 border-surface-raised object-cover"
+                  height="40"
+                  loading="lazy"
+                  :src="TUSD_FILES_URL + upload.storageKey"
+                  :style="previewStyles[index]"
+                  width="40"
+                />
+              </div>
+              <div v-else class="mb-3 flex h-16 items-center justify-center">
                 <AppIconFolder class="size-10 text-fg-2" />
               </div>
+              <span v-if="uploadCount" class="text-heading-large">
+                {{ uploadCount }}
+              </span>
               <AppButton
                 :aria-label="t('files')"
                 class="focus-visible:ring-0"
@@ -358,6 +397,32 @@ const queryAccount = graphql(`
   }
 `)
 
+const queryAccountPreview = graphql(`
+  query AccountPreview($createdBy: UUID!) {
+    allContacts(
+      condition: { createdBy: $createdBy }
+      first: 3
+      orderBy: [PRIMARY_KEY_ASC]
+    ) {
+      nodes {
+        emailAddresses
+        emailAddressHash
+        id
+        rowId
+      }
+      totalCount
+    }
+    allUploads(condition: { createdBy: $createdBy }, first: 3) {
+      nodes {
+        id
+        rowId
+        storageKey
+      }
+      totalCount
+    }
+  }
+`)
+
 // page
 const store = useStore()
 const route = useRoute()
@@ -377,8 +442,27 @@ const query = useApiQuery({
     username: route.params.username,
   },
 })
-const api = await useApiData([query])
+// only the own contacts and files are readable, so others' profiles skip their previews
+const previewQuery = useApiQuery({
+  pause: computed(() => !isOwnProfile.value || !store.signedInAccountId),
+  query: queryAccountPreview,
+  variables: computed(() => ({ createdBy: store.signedInAccountId ?? '' })),
+})
+const api = await useApiData([query, previewQuery])
 const account = computed(() => query.data.value?.accountByUsername)
+const contacts = computed(() => previewQuery.data.value?.allContacts?.nodes)
+const contactCount = computed(
+  () => previewQuery.data.value?.allContacts?.totalCount,
+)
+// failed uploads have no file to show
+const uploads = computed(() =>
+  previewQuery.data.value?.allUploads?.nodes.filter(
+    (upload) => upload.storageKey,
+  ),
+)
+const uploadCount = computed(
+  () => previewQuery.data.value?.allUploads?.totalCount,
+)
 const accountDisplayName = computed(() => account.value?.displayName?.trim())
 const accountDescription = computed(() => account.value?.description?.trim())
 const accountImprintUrl = computed(() => account.value?.imprintUrl?.trim())
@@ -458,7 +542,7 @@ defineOgImage(
 // template
 const localePath = useLocalePath()
 const isBlockDrawerOpen = ref<boolean>()
-const friendAvatars = [
+const previewStyles = [
   { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
   { left: '28px', top: '5px', transform: 'rotate(5deg)' },
   { left: '0px', top: '24px', transform: 'rotate(12deg)' },
