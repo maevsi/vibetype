@@ -1,3 +1,9 @@
+## [23.0.4](https://github.com/maevsi/vibetype/compare/23.0.3...23.0.4) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update playwright monorepo to v1.65.2 ([9f11daf](https://github.com/maevsi/vibetype/commit/9f11daf54f75292b175ce596ed0df8fd5dd0d79f))
+
 ## [23.0.3](https://github.com/maevsi/vibetype/compare/23.0.2...23.0.3) (2026-12-07)
 
 ### Bug Fixes
