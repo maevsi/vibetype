@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="templateIdTitle" class="flex flex-1 flex-col">
-    <LayoutTopBar>
+    <LayoutTopBar title-hidden>
       <span :id="templateIdTitle">{{ t('titleShort') }}</span>
     </LayoutTopBar>
     <AppStepPanel v-slot="attributes" :is-active="step === 'default'">

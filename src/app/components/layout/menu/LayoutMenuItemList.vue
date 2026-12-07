@@ -19,10 +19,10 @@
   </AppLink>
   <LayoutMenuItem
     v-if="menuTargets.events"
-    :title="t('events')"
+    :title="t('plans')"
     :to="menuTargets.events"
   >
-    <AppIconToday />
+    <AppIconCalendarCheck />
   </LayoutMenuItem>
   <LayoutMenuItem
     v-if="menuTargets.settings"
@@ -33,7 +33,7 @@
   </LayoutMenuItem>
   <LayoutMenuItem
     :title="store.signedInUsername ? t('account') : t('signIn')"
-    :to="menuTargets.account ?? localePath('session-create')"
+    :to="menuTargets.account"
   >
     <AccountProfilePicture
       v-if="store.signedInAccountId"
@@ -60,18 +60,18 @@ de:
   createShort: Erstellen
   dashboard: Dashboard
   discover: Entdecken
-  events: Veranstaltungen
   home: Start
+  plans: Pläne
   settings: Einstellungen
-  signIn: Einloggen
+  signIn: Anmelden
 en:
   account: Account
   create: Create event
   createShort: Create
   dashboard: Dashboard
   discover: Discover
-  events: Events
   home: Home
+  plans: Plans
   settings: Settings
-  signIn: Log in
+  signIn: Sign in
 </i18n>

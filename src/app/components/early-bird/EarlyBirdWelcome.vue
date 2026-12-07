@@ -13,6 +13,9 @@
       <span class="text-body text-fg-2">
         {{ t('description1') }}
       </span>
+      <span v-if="isMember" class="text-body-small text-fg-3">
+        {{ t('member') }}
+      </span>
     </div>
     <ul class="flex flex-col gap-3">
       <li class="flex flex-col gap-1 rounded-medium bg-surface-raised p-4">
@@ -44,6 +47,16 @@
     </ul>
     <template #bottom>
       <AppButton
+        v-if="isMember"
+        :aria-label="t('leave')"
+        class="w-full max-w-md"
+        :to="localePath({ name: 'early-bird-leave' })"
+        variant="secondary-critical"
+      >
+        {{ t('leave') }}
+      </AppButton>
+      <AppButton
+        v-else
         :aria-label="t('button')"
         class="w-full max-w-md"
         @click="emit('next')"
@@ -55,12 +68,36 @@
 </template>
 
 <script setup lang="ts">
+import { graphql } from '~~/gql/generated'
+
 const emit = defineEmits<{
   next: []
 }>()
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const store = useStore()
+
+// api data
+const membershipQuery = useApiQuery({
+  query: graphql(`
+    query EarlyBirdMembership($accountId: UUID!) {
+      achievementByAccountIdAndAchievement(
+        accountId: $accountId
+        achievement: early_bird
+      ) {
+        id
+      }
+    }
+  `),
+  variables: { accountId: store.signedInAccountId ?? '' },
+})
+await useApiData([membershipQuery])
+
+// computations
+const isMember = computed(
+  () => !!membershipQuery.data.value?.achievementByAccountIdAndAchievement,
+)
 </script>
 
 <i18n lang="yaml">
@@ -72,6 +109,8 @@ de:
   description1: Willkommen beim Early-Bird-Programm! Sei einer der Ersten, die unsere App mitgestalten und von exklusiven Vorteilen profitieren!
   description2: Das Programm ist Deine Chance, die Entwicklung unserer App aktiv zu begleiten. Du testest neue Features, gibst Feedback und wirst Teil unserer Vision für die Zukunft.
   description4: Im nächsten Schritt meldest Du Dich mit Deinem Namen und Deiner E-Mail-Adresse an.
+  leave: Programm verlassen
+  member: Du bist bereits dabei.
   title1: Hi, {username}!
   title2: Willkommen im Nest
   title3: Was bringt Dir das Programm?
@@ -84,6 +123,8 @@ en:
   description1: Welcome to the Early Bird program! Be one of the first to help shape our app and benefit from exclusive advantages!
   description2: The program is your chance to play an active role in the development of our app. You will test new features, give feedback and become part of our vision for the future.
   description4: In the next step, you sign up with your name and email address.
+  leave: Leave the program
+  member: You're already part of it.
   title1: Hi, {username}!
   title2: Welcome to the nest
   title3: What's in it for you?

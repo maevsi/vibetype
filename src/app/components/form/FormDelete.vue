@@ -104,6 +104,7 @@ const form = useForm({
 
     emit('success')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 // errors

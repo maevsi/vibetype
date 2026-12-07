@@ -149,9 +149,11 @@ const applyGestureHandling = () => {
     if (isFullscreen.value) previewZoomControl?.addTo(mapLocal)
     else {
       previewZoomControl?.remove()
+      // an animated pan would still run while the map shrinks back into the page, undoing the recentring of `invalidateSize` in the fullscreen watch
       mapLocal.setView(
         [positionInitial.latitude, positionInitial.longitude],
         positionInitial.zoomLevel,
+        { animate: false },
       )
     }
     fullscreenControl
@@ -431,7 +433,7 @@ const initialize = async () => {
     locateControl.addTo(map.value)
   }
 
-  // with one-finger dragging disabled, leaflet leaves `touch-action: pan-x pan-y` on the container, so the page scrolls and pinching still zooms and pans the map
+  // with one-finger dragging disabled, leaflet leaves `touch-action: pan-x pan-y` on the container, so one finger scrolls the page while two zoom and pan the map
   const container = map.value.getContainer()
   container.addEventListener(
     'wheel',
@@ -456,15 +458,15 @@ const initialize = async () => {
   container.addEventListener(
     'touchmove',
     (touchEvent) => {
-      if (
-        !isPreview &&
-        !isFullscreen.value &&
-        touchEvent.touches.length === 1 &&
-        isTouchDevice.value
-      )
-        showHint(t('hintTouch'))
+      if (isPreview || isFullscreen.value) return
+      // `pan-x pan-y` lets the browser scroll the page with two fingers too, which cancels leaflet's pinch midway and moves the map under the fingers, so the map keeps those gestures to itself
+      if (touchEvent.touches.length > 1) {
+        if (touchEvent.cancelable) touchEvent.preventDefault()
+        return
+      }
+      if (isTouchDevice.value) showHint(t('hintTouch'))
     },
-    { passive: true },
+    { passive: false },
   )
   map.value.on('enterfullscreen', () => {
     isFullscreen.value = true

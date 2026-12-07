@@ -18,9 +18,10 @@
           class="text-center text-body-small text-fg-2"
         >
           {{ t('guestLimitReached') }}
-          <AppButton
+          <AppLink
             v-if="event.accountByCreatedBy?.username"
             :aria-label="t('guestLimitRaise')"
+            is-underlined
             :to="
               localePath({
                 name: 'event-edit-username-event_name',
@@ -30,10 +31,9 @@
                 },
               })
             "
-            variant="tertiary"
           >
             {{ t('guestLimitRaise') }}
-          </AppButton>
+          </AppLink>
         </div>
       </div>
       <AppLoaderProgress

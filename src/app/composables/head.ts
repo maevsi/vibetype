@@ -25,7 +25,7 @@ export const useAppLayout = () => {
     // style
     useHeadSafe({
       bodyAttrs: {
-        class: 'bg-surface text-fg-1 max-lg:select-none',
+        class: `bg-surface text-fg-1${isApp ? ' select-none' : ''}`,
       },
     })
 

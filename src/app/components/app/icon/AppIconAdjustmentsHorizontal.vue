@@ -1,6 +1,9 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsPlus v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsAdjustmentsHorizontal
+      v-bind="attributes"
+      :aria-label="t('ariaLabel')"
+    />
   </AppIcon>
 </template>
 
@@ -10,7 +13,7 @@ const { t } = useI18n()
 
 <i18n lang="yaml">
 de:
-  ariaLabel: Plus
+  ariaLabel: Filter
 en:
-  ariaLabel: Plus
+  ariaLabel: Filters
 </i18n>

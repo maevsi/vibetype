@@ -139,6 +139,9 @@ export default defineNuxtConfig({
     '/early-bird/create': {
       robots: false,
     },
+    '/early-bird/leave': {
+      robots: false,
+    },
     '/event/create': {
       robots: false,
     },
@@ -238,6 +241,12 @@ export default defineNuxtConfig({
       redis: {
         url: 'redis://redis:6379',
       },
+      upload: {
+        s3: {
+          endpoint: '', // tusd's `-s3-endpoint`, as uploaded images are read from its bucket for moderation
+          region: 'eu-central-1',
+        },
+      },
       zammad: {
         apiToken: undefined,
         groupId: 1,
@@ -283,8 +292,6 @@ export default defineNuxtConfig({
         '@tiptap/starter-kit',
         '@tiptap/vue-3',
         '@unhead/schema-org/vue',
-        '@uppy/core',
-        '@uppy/tus',
         '@urql/core',
         '@urql/devtools',
         '@urql/exchange-graphcache',
@@ -321,6 +328,7 @@ export default defineNuxtConfig({
         'slugify',
         'tailwind-merge',
         'tailwindcss/colors',
+        'tus-js-client',
         'ua-parser-js',
         'vaul-vue',
         'vue-advanced-cropper',

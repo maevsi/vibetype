@@ -1,36 +1,18 @@
 <template>
   <div class="flex flex-col gap-4">
-    <div
+    <AppTabs
+      v-model="filterModel"
       :aria-label="t('filterLabel')"
-      class="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
-      role="tablist"
-    >
-      <AppButton
-        v-for="option in filterOptions"
-        :key="option.value"
-        :aria-label="option.label"
-        :aria-selected="filter === option.value"
-        :class="
-          cn(
-            'shrink-0 gap-2 rounded-none border-b-2 px-4 py-2 text-body whitespace-nowrap',
-            filter === option.value
-              ? 'border-action-primary text-fg-1'
-              : 'border-transparent text-fg-2',
-          )
-        "
-        role="tab"
-        size="none"
-        :to="{ query: getQuery({ filter: option.value }) }"
-        variant="ghost"
-      >
-        <component
-          :is="option.icon"
-          aria-hidden="true"
-          :class="cn('size-5', option.color)"
-        />
-        {{ option.label }}
-      </AppButton>
-    </div>
+      is-filled
+      :items="
+        filterOptions.map((option) => ({
+          icon: option.icon,
+          iconClass: option.color,
+          label: option.label,
+          value: option.value,
+        }))
+      "
+    />
     <Select v-model="timeModel">
       <SelectTrigger :aria-label="t('timeLabel')" class="w-fit" size="sm">
         <SelectValue />
@@ -50,6 +32,7 @@
       :events
       :has-next-page
       is-grouped-by-day
+      :is-invitation-linked="filter === 'attending'"
       :is-loading="api.isFetching && !events"
       :is-map-visible
       @load-more="loadMore"
@@ -78,7 +61,6 @@
 </template>
 
 <script setup lang="ts">
-import { cn } from '@/utils/shadcn'
 import { graphql } from '~~/gql/generated'
 
 const { t } = useI18n()
@@ -157,13 +139,9 @@ const queryEvents = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }
@@ -247,13 +225,9 @@ const querySaved = graphql(`
             }
           }
           guestCountAccepted
-          guestsByEventId(first: 1) {
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
             nodes {
-              contactByContactId {
-                accountId
-                id
-                rowId
-              }
+              feedback
               id
               rowId
             }
@@ -327,6 +301,12 @@ const filter = computed(() => {
   return filterOptions.value.some((option) => option.value === value)
     ? (value as (typeof filterOptions.value)[number]['value'])
     : filterDefault.value
+})
+const filterModel = computed({
+  get: () => filter.value,
+  set: (value) => {
+    router.push({ query: getQuery({ filter: value }) })
+  },
 })
 const isEventsFilter = computed(() => filter.value !== 'saved')
 const badge = computed(() =>

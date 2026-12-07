@@ -1,4 +1,5 @@
-/* eslint-disable */
+import type { GeoJSON } from 'geojson'
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core'
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
 /** Internal type. DO NOT USE DIRECTLY. */
@@ -7,8 +8,6 @@ export type Incremental<T> =
   | {
       [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never
     }
-import type { GeoJSON } from 'geojson'
-import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core'
 /** An input for mutations affecting `AccountBlock` */
 export type AccountBlockInput = {
   /** The account id of the user who is blocked. */
@@ -86,6 +85,11 @@ export type AccountRegistrationInput = {
   readonly password: string
   readonly timeZone?: string | null | undefined
   readonly username: string
+}
+
+export type AchievementInput = {
+  readonly accountId: string
+  readonly achievement: AchievementType
 }
 
 /** Achievements that can be unlocked by users. */
@@ -262,6 +266,11 @@ export type CreateAccountBlockInput = {
    * An arbitrary string value with no semantic meaning. Will be included in the
    * payload verbatim. May be used to track mutations by the client.
    */
+  readonly clientMutationId?: string | null | undefined
+}
+
+export type CreateAchievementInput = {
+  readonly achievement: AchievementInput
   readonly clientMutationId?: string | null | undefined
 }
 
@@ -527,6 +536,12 @@ export type DeleteAccountBlockByCreatedByAndBlockedAccountIdInput = {
   readonly clientMutationId?: string | null | undefined
   /** The account id of the user who created the account block. */
   readonly createdBy: string
+}
+
+export type DeleteAchievementByAccountIdAndAchievementInput = {
+  readonly accountId: string
+  readonly achievement: AchievementType
+  readonly clientMutationId?: string | null | undefined
 }
 
 /** All input for the `deleteContactByRowId` mutation. */
@@ -1030,6 +1045,14 @@ export type ProfilePictureInput = {
   readonly uploadId: string
 }
 
+/** Represents an update to a `ProfilePicture`. Fields that are set will be updated. */
+export type ProfilePicturePatch = {
+  /** The account's id. */
+  readonly accountId?: string | null | undefined
+  /** The upload's id. */
+  readonly uploadId?: string | null | undefined
+}
+
 /** An input for mutations affecting `Report` */
 export type ReportInput = {
   /** The ID of the user who created the report. */
@@ -1122,6 +1145,32 @@ export type UpdateGuestByRowIdInput = {
   readonly rowId: string
 }
 
+/** All input for the `updateProfilePictureByAccountId` mutation. */
+export type UpdateProfilePictureByAccountIdInput = {
+  /** The account's id. */
+  readonly accountId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  /** An object where the defined keys will be set on the `ProfilePicture` being updated. */
+  readonly profilePicturePatch: ProfilePicturePatch
+}
+
+/** All input for the `updateUploadByRowId` mutation. */
+export type UpdateUploadByRowIdInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  /** The upload's internal id. */
+  readonly rowId: string
+  /** An object where the defined keys will be set on the `Upload` being updated. */
+  readonly uploadPatch: UploadPatch
+}
+
 /** An input for mutations affecting `Upload` */
 export type UploadInput = {
   /** The uploader's account id. */
@@ -1130,6 +1179,14 @@ export type UploadInput = {
   readonly name?: string | null | undefined
   /** The upload's size in bytes. */
   readonly sizeByte: number
+}
+
+/** Represents an update to a `Upload`. Fields that are set will be updated. */
+export type UploadPatch = {
+  /** The uploader's account id. */
+  readonly createdBy?: string | null | undefined
+  /** The name of the uploaded file. Must be non-empty and not exceed 300 characters. */
+  readonly name?: string | null | undefined
 }
 
 export type AccountDeleteMutationVariables = Exact<{
@@ -1310,6 +1367,14 @@ export type AllLegalTermsQuery = {
   } | null
 }
 
+export type EarlyBirdMembershipQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type EarlyBirdMembershipQuery = {
+  readonly achievementByAccountIdAndAchievement: { readonly id: string } | null
+}
+
 export type EventDeleteMutationVariables = Exact<{
   input: EventDeleteInput
 }>
@@ -1416,13 +1481,9 @@ export type EventListMineEventsQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -1505,13 +1566,9 @@ export type EventListMineSavedQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
-            readonly contactByContactId: {
-              readonly accountId: string | null
-              readonly id: string
-              readonly rowId: string
-            } | null
           }>
         }
       } | null
@@ -1590,13 +1647,9 @@ export type EventListQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -1678,13 +1731,9 @@ export type EventSearchQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -1761,20 +1810,23 @@ export type UpdateContactByRowIdMutation = {
   } | null
 }
 
-export type EarlyBirdPrefillQueryVariables = Exact<{
-  accountId: string
+export type EarlyBirdJoinMutationVariables = Exact<{
+  input: CreateAchievementInput
 }>
 
-export type EarlyBirdPrefillQuery = {
-  readonly accountByRowId: {
-    readonly displayName: string | null
-    readonly id: string
+export type EarlyBirdJoinMutation = {
+  readonly createAchievement: {
+    readonly clientMutationId: string | null
   } | null
-  readonly contactByCreatedByAndAccountId: {
-    readonly emailAddresses: ReadonlyArray<string> | null
-    readonly firstName: string | null
-    readonly id: string
-    readonly lastName: string | null
+}
+
+export type EarlyBirdLeaveMutationVariables = Exact<{
+  input: DeleteAchievementByAccountIdAndAchievementInput
+}>
+
+export type EarlyBirdLeaveMutation = {
+  readonly deleteAchievementByAccountIdAndAchievement: {
+    readonly clientMutationId: string | null
   } | null
 }
 
@@ -2159,6 +2211,7 @@ export type UpdateGuestByRowIdCompanionMutation = {
     } | null
   } | null
 }
+
 export type HomeEventListInvitedQueryVariables = Exact<{
   first: number
 }>
@@ -2230,11 +2283,84 @@ export type HomeEventListInvitedQuery = {
           readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
+        }>
+      }
+    }>
+    readonly pageInfo: { readonly hasNextPage: boolean }
+  } | null
+}
+
+export type HomeEventListWeekQueryVariables = Exact<{
+  first: number
+}>
+
+export type HomeEventListWeekQuery = {
+  readonly allEvents: {
+    readonly nodes: ReadonlyArray<{
+      readonly guestCountAccepted: number
+      readonly id: string
+      readonly isInPerson: boolean | null
+      readonly name: string
+      readonly rowId: string
+      readonly slug: string
+      readonly start: string
+      readonly timeZone: string
+      readonly accountByCreatedBy: {
+        readonly id: string
+        readonly rowId: string
+        readonly username: string
+      } | null
+      readonly addressByAddressId: {
+        readonly city: string | null
+        readonly id: string
+        readonly rowId: string
+        readonly location: {
+          readonly latitude: number
+          readonly longitude: number
+        } | null
+      } | null
+      readonly eventCategoryMappingsByEventId: {
+        readonly nodes: ReadonlyArray<{
+          readonly id: string
+          readonly eventCategoryByCategoryId: {
+            readonly id: string
+            readonly name: string
+          } | null
+        }>
+      }
+      readonly eventFavoritesByEventId: {
+        readonly nodes: ReadonlyArray<{
+          readonly createdBy: string
+          readonly id: string
+          readonly rowId: string
+        }>
+      }
+      readonly eventFormatMappingsByEventId: {
+        readonly nodes: ReadonlyArray<{
+          readonly id: string
+          readonly eventFormatByFormatId: {
+            readonly id: string
+            readonly name: string
+          } | null
+        }>
+      }
+      readonly eventUploadsByEventId: {
+        readonly nodes: ReadonlyArray<{
+          readonly id: string
+          readonly isHeaderImage: boolean | null
+          readonly rowId: string
+          readonly uploadByUploadId: {
             readonly id: string
             readonly rowId: string
+            readonly storageKey: string | null
           } | null
+        }>
+      }
+      readonly guestsByEventId: {
+        readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
+          readonly id: string
+          readonly rowId: string
         }>
       }
     }>
@@ -2313,98 +2439,66 @@ export type HomeEventListNearbyQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
   } | null
 }
 
-export type HomeEventListWeekQueryVariables = Exact<{
-  first: number
+export type AllPreferenceEventSizesForResetQueryVariables = Exact<{
+  [key: string]: never
 }>
 
-export type HomeEventListWeekQuery = {
-  readonly allEvents: {
+export type AllPreferenceEventSizesForResetQuery = {
+  readonly allPreferenceEventSizes: {
     readonly nodes: ReadonlyArray<{
-      readonly guestCountAccepted: number
+      readonly eventSize: EventSize
       readonly id: string
-      readonly isInPerson: boolean | null
-      readonly name: string
       readonly rowId: string
-      readonly slug: string
-      readonly start: string
-      readonly timeZone: string
-      readonly accountByCreatedBy: {
-        readonly id: string
-        readonly rowId: string
-        readonly username: string
-      } | null
-      readonly addressByAddressId: {
-        readonly city: string | null
-        readonly id: string
-        readonly rowId: string
-        readonly location: {
-          readonly latitude: number
-          readonly longitude: number
-        } | null
-      } | null
-      readonly eventCategoryMappingsByEventId: {
-        readonly nodes: ReadonlyArray<{
-          readonly id: string
-          readonly eventCategoryByCategoryId: {
-            readonly id: string
-            readonly name: string
-          } | null
-        }>
-      }
-      readonly eventFavoritesByEventId: {
-        readonly nodes: ReadonlyArray<{
-          readonly createdBy: string
-          readonly id: string
-          readonly rowId: string
-        }>
-      }
-      readonly eventFormatMappingsByEventId: {
-        readonly nodes: ReadonlyArray<{
-          readonly id: string
-          readonly eventFormatByFormatId: {
-            readonly id: string
-            readonly name: string
-          } | null
-        }>
-      }
-      readonly eventUploadsByEventId: {
-        readonly nodes: ReadonlyArray<{
-          readonly id: string
-          readonly isHeaderImage: boolean | null
-          readonly rowId: string
-          readonly uploadByUploadId: {
-            readonly id: string
-            readonly rowId: string
-            readonly storageKey: string | null
-          } | null
-        }>
-      }
-      readonly guestsByEventId: {
-        readonly nodes: ReadonlyArray<{
-          readonly id: string
-          readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
-        }>
-      }
     }>
-    readonly pageInfo: { readonly hasNextPage: boolean }
+  } | null
+}
+
+export type DeletePreferenceEventCategoryForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput
+}>
+
+export type DeletePreferenceEventCategoryForResetMutation = {
+  readonly deletePreferenceEventCategoryByAccountIdAndCategoryId: {
+    readonly deletedPreferenceEventCategoryId: string | null
+  } | null
+}
+
+export type DeletePreferenceEventFormatForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventFormatByAccountIdAndFormatIdInput
+}>
+
+export type DeletePreferenceEventFormatForResetMutation = {
+  readonly deletePreferenceEventFormatByAccountIdAndFormatId: {
+    readonly deletedPreferenceEventFormatId: string | null
+  } | null
+}
+
+export type DeletePreferenceEventLocationForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventLocationByRowIdInput
+}>
+
+export type DeletePreferenceEventLocationForResetMutation = {
+  readonly deletePreferenceEventLocationByRowId: {
+    readonly deletedPreferenceEventLocationId: string | null
+  } | null
+}
+
+export type DeletePreferenceEventSizeForResetMutationVariables = Exact<{
+  input: DeletePreferenceEventSizeByAccountIdAndEventSizeInput
+}>
+
+export type DeletePreferenceEventSizeForResetMutation = {
+  readonly deletePreferenceEventSizeByAccountIdAndEventSize: {
+    readonly clientMutationId: string | null
   } | null
 }
 
@@ -2541,6 +2635,17 @@ export type DeletePreferenceEventSizeByAccountIdAndEventSizeMutation = {
   } | null
 }
 
+export type PreferenceStepWelcomeCountQueryVariables = Exact<{
+  [key: string]: never
+}>
+
+export type PreferenceStepWelcomeCountQuery = {
+  readonly allPreferenceEventCategories: { readonly totalCount: number } | null
+  readonly allPreferenceEventFormats: { readonly totalCount: number } | null
+  readonly allPreferenceEventLocations: { readonly totalCount: number } | null
+  readonly allPreferenceEventSizes: { readonly totalCount: number } | null
+}
+
 export type DeleteUploadByRowIdMutationVariables = Exact<{
   input: DeleteUploadByRowIdInput
 }>
@@ -2551,54 +2656,17 @@ export type DeleteUploadByRowIdMutation = {
   } | null
 }
 
-export type AccountUploadQuotaBytesQueryVariables = Exact<{
-  [key: string]: never
+export type UpdateUploadNameMutationVariables = Exact<{
+  input: UpdateUploadByRowIdInput
 }>
 
-export type AccountUploadQuotaBytesQuery = {
-  readonly accountUploadQuotaBytes: number | null
-}
-
-export type AllUploadsQueryVariables = Exact<{
-  after?: string | null | undefined
-  first: number
-  createdBy?: string | null | undefined
-}>
-
-export type AllUploadsQuery = {
-  readonly allUploads: {
-    readonly totalCount: number
-    readonly nodes: ReadonlyArray<{
+export type UpdateUploadNameMutation = {
+  readonly updateUploadByRowId: {
+    readonly upload: {
       readonly id: string
+      readonly name: string | null
       readonly rowId: string
-      readonly sizeByte: number
-      readonly storageKey: string | null
-    }>
-    readonly pageInfo: {
-      readonly hasNextPage: boolean
-      readonly endCursor: string | null
-    }
-  } | null
-}
-
-export type CreateUploadMutationVariables = Exact<{
-  input: CreateUploadInput
-}>
-
-export type CreateUploadMutation = {
-  readonly createUpload: {
-    readonly clientMutationId: string | null
-    readonly upload: { readonly id: string; readonly rowId: string } | null
-  } | null
-}
-
-export type DeleteFailedUploadMutationVariables = Exact<{
-  input: DeleteUploadByRowIdInput
-}>
-
-export type DeleteFailedUploadMutation = {
-  readonly deleteUploadByRowId: {
-    readonly clientMutationId: string | null
+    } | null
   } | null
 }
 
@@ -2695,6 +2763,151 @@ export type JwtUpdateGuestAddGuestMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
 }
 
+export type UserPrefillQueryVariables = Exact<{
+  accountId: string
+}>
+
+export type UserPrefillQuery = {
+  readonly accountEmailAddress: string | null
+  readonly accountByRowId: {
+    readonly displayName: string | null
+    readonly id: string
+  } | null
+  readonly contactByCreatedByAndAccountId: {
+    readonly emailAddresses: ReadonlyArray<string> | null
+    readonly firstName: string | null
+    readonly id: string
+    readonly lastName: string | null
+  } | null
+}
+
+export type ProfilePictureOfAccountQueryVariables = Exact<{
+  id: string
+}>
+
+export type ProfilePictureOfAccountQuery = {
+  readonly accountByRowId: {
+    readonly id: string
+    readonly rowId: string
+    readonly profilePictureByAccountId: {
+      readonly id: string
+      readonly rowId: string
+    } | null
+  } | null
+}
+
+export type CreateProfilePictureMutationVariables = Exact<{
+  input: CreateProfilePictureInput
+}>
+
+export type CreateProfilePictureMutation = {
+  readonly createProfilePicture: {
+    readonly profilePicture: {
+      readonly id: string
+      readonly rowId: string
+      readonly uploadId: string
+    } | null
+  } | null
+}
+
+export type UpdateProfilePictureByAccountIdMutationVariables = Exact<{
+  input: UpdateProfilePictureByAccountIdInput
+}>
+
+export type UpdateProfilePictureByAccountIdMutation = {
+  readonly updateProfilePictureByAccountId: {
+    readonly profilePicture: {
+      readonly id: string
+      readonly rowId: string
+      readonly uploadId: string
+    } | null
+  } | null
+}
+
+export type AccountUploadQuotaBytesQueryVariables = Exact<{
+  [key: string]: never
+}>
+
+export type AccountUploadQuotaBytesQuery = {
+  readonly accountUploadQuotaBytes: number | null
+}
+
+export type AccountUploadUsageBytesQueryVariables = Exact<{
+  [key: string]: never
+}>
+
+export type AccountUploadUsageBytesQuery = {
+  readonly accountUploadUsageBytes: number | null
+}
+
+export type AllUploadsQueryVariables = Exact<{
+  after?: string | null | undefined
+  createdBy?: string | null | undefined
+  first: number
+}>
+
+export type AllUploadsQuery = {
+  readonly allUploads: {
+    readonly totalCount: number
+    readonly nodes: ReadonlyArray<{
+      readonly createdAt: string
+      readonly id: string
+      readonly name: string | null
+      readonly rowId: string
+      readonly sizeByte: number
+      readonly storageKey: string | null
+      readonly eventUploadsByUploadId: {
+        readonly nodes: ReadonlyArray<{
+          readonly id: string
+          readonly isHeaderImage: boolean | null
+          readonly rowId: string
+          readonly eventByEventId: {
+            readonly id: string
+            readonly name: string
+            readonly rowId: string
+            readonly slug: string
+            readonly accountByCreatedBy: {
+              readonly id: string
+              readonly username: string
+            } | null
+          } | null
+        }>
+      }
+      readonly profilePicturesByUploadId: {
+        readonly nodes: ReadonlyArray<{
+          readonly id: string
+          readonly rowId: string
+        }>
+      }
+    }>
+    readonly pageInfo: {
+      readonly endCursor: string | null
+      readonly hasNextPage: boolean
+    }
+  } | null
+}
+
+export type CreateUploadMutationVariables = Exact<{
+  input: CreateUploadInput
+}>
+
+export type CreateUploadMutation = {
+  readonly createUpload: {
+    readonly clientMutationId: string | null
+    readonly upload: { readonly id: string; readonly rowId: string } | null
+  } | null
+}
+
+export type DeleteFailedUploadMutationVariables = Exact<{
+  input: DeleteUploadByRowIdInput
+}>
+
+export type DeleteFailedUploadMutation = {
+  readonly deleteUploadByRowId: {
+    readonly clientMutationId: string | null
+  } | null
+}
+
 export type AccountEditQueryVariables = Exact<{
   accountId?: string | null | undefined
   username: string
@@ -2741,43 +2954,6 @@ export type UpdateAccountByRowIdMutation = {
       readonly imprintUrl: string | null
       readonly isDiscoverable: boolean
       readonly rowId: string
-    } | null
-  } | null
-}
-
-export type AccountProfilePictureQueryVariables = Exact<{
-  username: string
-}>
-
-export type AccountProfilePictureQuery = {
-  readonly accountByUsername: {
-    readonly id: string
-    readonly rowId: string
-    readonly profilePictureByAccountId: {
-      readonly id: string
-      readonly rowId: string
-    } | null
-  } | null
-}
-
-export type CreateProfilePictureMutationVariables = Exact<{
-  input: CreateProfilePictureInput
-}>
-
-export type CreateProfilePictureMutation = {
-  readonly createProfilePicture: {
-    readonly profilePicture: {
-      readonly id: string
-      readonly rowId: string
-      readonly uploadId: string
-      readonly accountByAccountId: {
-        readonly id: string
-        readonly rowId: string
-        readonly profilePictureByAccountId: {
-          readonly id: string
-          readonly rowId: string
-        } | null
-      } | null
     } | null
   } | null
 }
@@ -2880,13 +3056,9 @@ export type AccountQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
-            readonly contactByContactId: {
-              readonly accountId: string | null
-              readonly id: string
-              readonly rowId: string
-            } | null
           }>
         }
       }>
@@ -3148,13 +3320,9 @@ export type DashboardEventRecommendationsQuery = {
     }
     readonly guestsByEventId: {
       readonly nodes: ReadonlyArray<{
+        readonly feedback: InvitationFeedback | null
         readonly id: string
         readonly rowId: string
-        readonly contactByContactId: {
-          readonly accountId: string | null
-          readonly id: string
-          readonly rowId: string
-        } | null
       }>
     }
   } | null
@@ -3540,13 +3708,9 @@ export type EventListAccountQuery = {
         }
         readonly guestsByEventId: {
           readonly nodes: ReadonlyArray<{
+            readonly feedback: InvitationFeedback | null
             readonly id: string
             readonly rowId: string
-            readonly contactByContactId: {
-              readonly accountId: string | null
-              readonly id: string
-              readonly rowId: string
-            } | null
           }>
         }
       }>
@@ -3629,13 +3793,9 @@ export type EventListInvitedQuery = {
       }
       readonly guestsByEventId: {
         readonly nodes: ReadonlyArray<{
+          readonly feedback: InvitationFeedback | null
           readonly id: string
           readonly rowId: string
-          readonly contactByContactId: {
-            readonly accountId: string | null
-            readonly id: string
-            readonly rowId: string
-          } | null
         }>
       }
     }>
@@ -4121,6 +4281,7 @@ export type AllPreferenceEventCategoriesQueryVariables = Exact<{
 
 export type AllPreferenceEventCategoriesQuery = {
   readonly allPreferenceEventCategories: {
+    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       ' $fragmentRefs'?: {
         PreferenceEventCategoryItemFragment: PreferenceEventCategoryItemFragment
@@ -4140,6 +4301,7 @@ export type AllPreferenceEventFormatsQueryVariables = Exact<{
 
 export type AllPreferenceEventFormatsQuery = {
   readonly allPreferenceEventFormats: {
+    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       ' $fragmentRefs'?: {
         PreferenceEventFormatItemFragment: PreferenceEventFormatItemFragment
@@ -4161,6 +4323,7 @@ export type AllPreferenceEventLocationsQueryVariables = Exact<{
 
 export type AllPreferenceEventLocationsQuery = {
   readonly allPreferenceEventLocations: {
+    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       ' $fragmentRefs'?: {
         PreferenceEventLocationItemFragment: PreferenceEventLocationItemFragment
@@ -5645,6 +5808,65 @@ export const AllLegalTermsDocument = {
     },
   ],
 } as unknown as DocumentNode<AllLegalTermsQuery, AllLegalTermsQueryVariables>
+export const EarlyBirdMembershipDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'EarlyBirdMembership' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'achievementByAccountIdAndAchievement',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'achievement' },
+                value: { kind: 'EnumValue', value: 'early_bird' },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EarlyBirdMembershipQuery,
+  EarlyBirdMembershipQueryVariables
+>
 export const EventDeleteDocument = {
   kind: 'Document',
   definitions: [
@@ -6242,6 +6464,20 @@ export const EventListMineEventsDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -6257,33 +6493,7 @@ export const EventListMineEventsDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -6760,6 +6970,23 @@ export const EventListMineSavedDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -6777,33 +7004,7 @@ export const EventListMineSavedDocument = {
                                           kind: 'Field',
                                           name: {
                                             kind: 'Name',
-                                            value: 'contactByContactId',
-                                          },
-                                          selectionSet: {
-                                            kind: 'SelectionSet',
-                                            selections: [
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'accountId',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'id',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'rowId',
-                                                },
-                                              },
-                                            ],
+                                            value: 'feedback',
                                           },
                                         },
                                         {
@@ -7266,6 +7467,20 @@ export const EventListDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -7281,33 +7496,7 @@ export const EventListDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -7731,6 +7920,20 @@ export const EventSearchDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -7746,33 +7949,7 @@ export const EventSearchDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -8286,23 +8463,26 @@ export const UpdateContactByRowIdDocument = {
   UpdateContactByRowIdMutation,
   UpdateContactByRowIdMutationVariables
 >
-export const EarlyBirdPrefillDocument = {
+export const EarlyBirdJoinDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'EarlyBirdPrefill' },
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'EarlyBirdJoin' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
           variable: {
             kind: 'Variable',
-            name: { kind: 'Name', value: 'accountId' },
+            name: { kind: 'Name', value: 'input' },
           },
           type: {
             kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'CreateAchievementInput' },
+            },
           },
         },
       ],
@@ -8311,43 +8491,14 @@ export const EarlyBirdPrefillDocument = {
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'accountByRowId' },
+            name: { kind: 'Name', value: 'createAchievement' },
             arguments: [
               {
                 kind: 'Argument',
-                name: { kind: 'Name', value: 'rowId' },
+                name: { kind: 'Name', value: 'input' },
                 value: {
                   kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-              ],
-            },
-          },
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'accountId' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'createdBy' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'accountId' },
+                  name: { kind: 'Name', value: 'input' },
                 },
               },
             ],
@@ -8356,11 +8507,8 @@ export const EarlyBirdPrefillDocument = {
               selections: [
                 {
                   kind: 'Field',
-                  name: { kind: 'Name', value: 'emailAddresses' },
+                  name: { kind: 'Name', value: 'clientMutationId' },
                 },
-                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
               ],
             },
           },
@@ -8369,8 +8517,71 @@ export const EarlyBirdPrefillDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  EarlyBirdPrefillQuery,
-  EarlyBirdPrefillQueryVariables
+  EarlyBirdJoinMutation,
+  EarlyBirdJoinMutationVariables
+>
+export const EarlyBirdLeaveDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'EarlyBirdLeave' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeleteAchievementByAccountIdAndAchievementInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deleteAchievementByAccountIdAndAchievement',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EarlyBirdLeaveMutation,
+  EarlyBirdLeaveMutationVariables
 >
 export const CreateEventDocument = {
   kind: 'Document',
@@ -10885,6 +11096,20 @@ export const HomeEventListInvitedDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -10898,36 +11123,6 @@ export const HomeEventListInvitedDocument = {
                               selectionSet: {
                                 kind: 'SelectionSet',
                                 selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
-                                  },
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'feedback' },
@@ -10985,6 +11180,447 @@ export const HomeEventListInvitedDocument = {
 } as unknown as DocumentNode<
   HomeEventListInvitedQuery,
   HomeEventListInvitedQueryVariables
+>
+export const HomeEventListWeekDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'HomeEventListWeek' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'first' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allEvents' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'condition' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'hasEnded' },
+                      value: { kind: 'BooleanValue', value: false },
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'first' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderBy' },
+                value: { kind: 'EnumValue', value: 'START_ASC' },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'accountByCreatedBy' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'rowId' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'username' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'addressByAddressId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'city' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'location' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'latitude' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'longitude' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'rowId' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'eventCategoryMappingsByEventId',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'first' },
+                            value: { kind: 'IntValue', value: '1' },
+                          },
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'orderBy' },
+                            value: {
+                              kind: 'EnumValue',
+                              value: 'PRIMARY_KEY_ASC',
+                            },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'eventCategoryByCategoryId',
+                                    },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'name' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'eventFavoritesByEventId',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'first' },
+                            value: { kind: 'IntValue', value: '1' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'createdBy' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'eventFormatMappingsByEventId',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'first' },
+                            value: { kind: 'IntValue', value: '1' },
+                          },
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'orderBy' },
+                            value: {
+                              kind: 'EnumValue',
+                              value: 'PRIMARY_KEY_ASC',
+                            },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'eventFormatByFormatId',
+                                    },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'name' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'eventUploadsByEventId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'isHeaderImage',
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'uploadByUploadId',
+                                    },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'rowId',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'storageKey',
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'guestCountAccepted' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'guestsByEventId' },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'first' },
+                            value: { kind: 'IntValue', value: '1' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'feedback' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'isInPerson' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'start' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'timeZone' },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'hasNextPage' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  HomeEventListWeekQuery,
+  HomeEventListWeekQueryVariables
 >
 export const HomeEventListNearbyDocument = {
   kind: 'Document',
@@ -11380,6 +12016,20 @@ export const HomeEventListNearbyDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -11395,33 +12045,7 @@ export const HomeEventListNearbyDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -11464,61 +12088,19 @@ export const HomeEventListNearbyDocument = {
   HomeEventListNearbyQuery,
   HomeEventListNearbyQueryVariables
 >
-export const HomeEventListWeekDocument = {
+export const AllPreferenceEventSizesForResetDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'query',
-      name: { kind: 'Name', value: 'HomeEventListWeek' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'first' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
-          },
-        },
-      ],
+      name: { kind: 'Name', value: 'AllPreferenceEventSizesForReset' },
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'allEvents' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'condition' },
-                value: {
-                  kind: 'ObjectValue',
-                  fields: [
-                    {
-                      kind: 'ObjectField',
-                      name: { kind: 'Name', value: 'hasEnded' },
-                      value: { kind: 'BooleanValue', value: false },
-                    },
-                  ],
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'first' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'first' },
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'orderBy' },
-                value: { kind: 'EnumValue', value: 'START_ASC' },
-              },
-            ],
+            name: { kind: 'Name', value: 'allPreferenceEventSizes' },
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
@@ -11530,379 +12112,10 @@ export const HomeEventListWeekDocument = {
                     selections: [
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'accountByCreatedBy' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'id' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'rowId' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'username' },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'addressByAddressId' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'city' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'id' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'location' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'latitude' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'longitude' },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'rowId' },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'Field',
-                        name: {
-                          kind: 'Name',
-                          value: 'eventCategoryMappingsByEventId',
-                        },
-                        arguments: [
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'first' },
-                            value: { kind: 'IntValue', value: '1' },
-                          },
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'orderBy' },
-                            value: {
-                              kind: 'EnumValue',
-                              value: 'PRIMARY_KEY_ASC',
-                            },
-                          },
-                        ],
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'nodes' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'eventCategoryByCategoryId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'name' },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                ],
-                              },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'Field',
-                        name: {
-                          kind: 'Name',
-                          value: 'eventFavoritesByEventId',
-                        },
-                        arguments: [
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'first' },
-                            value: { kind: 'IntValue', value: '1' },
-                          },
-                        ],
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'nodes' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'createdBy' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'rowId' },
-                                  },
-                                ],
-                              },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'Field',
-                        name: {
-                          kind: 'Name',
-                          value: 'eventFormatMappingsByEventId',
-                        },
-                        arguments: [
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'first' },
-                            value: { kind: 'IntValue', value: '1' },
-                          },
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'orderBy' },
-                            value: {
-                              kind: 'EnumValue',
-                              value: 'PRIMARY_KEY_ASC',
-                            },
-                          },
-                        ],
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'nodes' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'eventFormatByFormatId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'name' },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                ],
-                              },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'eventUploadsByEventId' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'nodes' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'isHeaderImage',
-                                    },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'rowId' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'uploadByUploadId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'storageKey',
-                                          },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                ],
-                              },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'guestCountAccepted' },
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'guestsByEventId' },
-                        arguments: [
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'first' },
-                            value: { kind: 'IntValue', value: '1' },
-                          },
-                        ],
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'nodes' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'rowId' },
-                                  },
-                                ],
-                              },
-                            },
-                          ],
-                        },
+                        name: { kind: 'Name', value: 'eventSize' },
                       },
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'isInPerson' },
-                      },
-                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'start' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'timeZone' },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'pageInfo' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'hasNextPage' },
-                      },
                     ],
                   },
                 },
@@ -11914,8 +12127,270 @@ export const HomeEventListWeekDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  HomeEventListWeekQuery,
-  HomeEventListWeekQueryVariables
+  AllPreferenceEventSizesForResetQuery,
+  AllPreferenceEventSizesForResetQueryVariables
+>
+export const DeletePreferenceEventCategoryForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventCategoryForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value:
+                  'DeletePreferenceEventCategoryByAccountIdAndCategoryIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventCategoryByAccountIdAndCategoryId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'deletedPreferenceEventCategoryId',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventCategoryForResetMutation,
+  DeletePreferenceEventCategoryForResetMutationVariables
+>
+export const DeletePreferenceEventFormatForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventFormatForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeletePreferenceEventFormatByAccountIdAndFormatIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventFormatByAccountIdAndFormatId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'deletedPreferenceEventFormatId',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventFormatForResetMutation,
+  DeletePreferenceEventFormatForResetMutationVariables
+>
+export const DeletePreferenceEventLocationForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventLocationForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeletePreferenceEventLocationByRowIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventLocationByRowId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'deletedPreferenceEventLocationId',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventLocationForResetMutation,
+  DeletePreferenceEventLocationForResetMutationVariables
+>
+export const DeletePreferenceEventSizeForResetDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeletePreferenceEventSizeForReset' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeletePreferenceEventSizeByAccountIdAndEventSizeInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deletePreferenceEventSizeByAccountIdAndEventSize',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeletePreferenceEventSizeForResetMutation,
+  DeletePreferenceEventSizeForResetMutationVariables
 >
 export const AllEventCategoriesDocument = {
   kind: 'Document',
@@ -12635,6 +13110,64 @@ export const DeletePreferenceEventSizeByAccountIdAndEventSizeDocument = {
   DeletePreferenceEventSizeByAccountIdAndEventSizeMutation,
   DeletePreferenceEventSizeByAccountIdAndEventSizeMutationVariables
 >
+export const PreferenceStepWelcomeCountDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'PreferenceStepWelcomeCount' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventCategories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventFormats' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventLocations' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allPreferenceEventSizes' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PreferenceStepWelcomeCountQuery,
+  PreferenceStepWelcomeCountQueryVariables
+>
 export const DeleteUploadByRowIdDocument = {
   kind: 'Document',
   definitions: [
@@ -12692,160 +13225,13 @@ export const DeleteUploadByRowIdDocument = {
   DeleteUploadByRowIdMutation,
   DeleteUploadByRowIdMutationVariables
 >
-export const AccountUploadQuotaBytesDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'AccountUploadQuotaBytes' },
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountUploadQuotaBytes' },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AccountUploadQuotaBytesQuery,
-  AccountUploadQuotaBytesQueryVariables
->
-export const AllUploadsDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'AllUploads' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'after' },
-          },
-          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Cursor' } },
-        },
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'first' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
-          },
-        },
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'createdBy' },
-          },
-          type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'allUploads' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'after' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'after' },
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'condition' },
-                value: {
-                  kind: 'ObjectValue',
-                  fields: [
-                    {
-                      kind: 'ObjectField',
-                      name: { kind: 'Name', value: 'createdBy' },
-                      value: {
-                        kind: 'Variable',
-                        name: { kind: 'Name', value: 'createdBy' },
-                      },
-                    },
-                  ],
-                },
-              },
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'first' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'first' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'nodes' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'sizeByte' },
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'storageKey' },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'pageInfo' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'hasNextPage' },
-                      },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'endCursor' },
-                      },
-                    ],
-                  },
-                },
-                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<AllUploadsQuery, AllUploadsQueryVariables>
-export const CreateUploadDocument = {
+export const UpdateUploadNameDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'mutation',
-      name: { kind: 'Name', value: 'CreateUpload' },
+      name: { kind: 'Name', value: 'UpdateUploadName' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
@@ -12857,7 +13243,7 @@ export const CreateUploadDocument = {
             kind: 'NonNullType',
             type: {
               kind: 'NamedType',
-              name: { kind: 'Name', value: 'CreateUploadInput' },
+              name: { kind: 'Name', value: 'UpdateUploadByRowIdInput' },
             },
           },
         },
@@ -12867,7 +13253,7 @@ export const CreateUploadDocument = {
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'createUpload' },
+            name: { kind: 'Name', value: 'updateUploadByRowId' },
             arguments: [
               {
                 kind: 'Argument',
@@ -12881,10 +13267,6 @@ export const CreateUploadDocument = {
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'clientMutationId' },
-                },
                 {
                   kind: 'Field',
                   name: { kind: 'Name', value: 'upload' },
@@ -12892,6 +13274,7 @@ export const CreateUploadDocument = {
                     kind: 'SelectionSet',
                     selections: [
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                     ],
                   },
@@ -12904,65 +13287,8 @@ export const CreateUploadDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  CreateUploadMutation,
-  CreateUploadMutationVariables
->
-export const DeleteFailedUploadDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'mutation',
-      name: { kind: 'Name', value: 'DeleteFailedUpload' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'input' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: {
-              kind: 'NamedType',
-              name: { kind: 'Name', value: 'DeleteUploadByRowIdInput' },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'deleteUploadByRowId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'input' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'input' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'clientMutationId' },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  DeleteFailedUploadMutation,
-  DeleteFailedUploadMutationVariables
+  UpdateUploadNameMutation,
+  UpdateUploadNameMutationVariables
 >
 export const AttendanceCreateDocument = {
   kind: 'Document',
@@ -13506,6 +13832,710 @@ export const JwtUpdateGuestAddGuestDocument = {
   JwtUpdateGuestAddGuestMutation,
   JwtUpdateGuestAddGuestMutationVariables
 >
+export const UserPrefillDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'UserPrefill' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'accountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountEmailAddress' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'contactByCreatedByAndAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'accountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'createdBy' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'accountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'emailAddresses' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'firstName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastName' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserPrefillQuery, UserPrefillQueryVariables>
+export const ProfilePictureOfAccountDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'ProfilePictureOfAccount' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'rowId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'profilePictureByAccountId' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ProfilePictureOfAccountQuery,
+  ProfilePictureOfAccountQueryVariables
+>
+export const CreateProfilePictureDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'CreateProfilePicture' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'CreateProfilePictureInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'createProfilePicture' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'profilePicture' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'uploadId' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateProfilePictureMutation,
+  CreateProfilePictureMutationVariables
+>
+export const UpdateProfilePictureByAccountIdDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'UpdateProfilePictureByAccountId' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'UpdateProfilePictureByAccountIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateProfilePictureByAccountId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'profilePicture' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'uploadId' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateProfilePictureByAccountIdMutation,
+  UpdateProfilePictureByAccountIdMutationVariables
+>
+export const AccountUploadQuotaBytesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AccountUploadQuotaBytes' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountUploadQuotaBytes' },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AccountUploadQuotaBytesQuery,
+  AccountUploadQuotaBytesQueryVariables
+>
+export const AccountUploadUsageBytesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AccountUploadUsageBytes' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'accountUploadUsageBytes' },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AccountUploadUsageBytesQuery,
+  AccountUploadUsageBytesQueryVariables
+>
+export const AllUploadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AllUploads' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'after' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Cursor' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'createdBy' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'first' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allUploads' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'after' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'condition' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'createdBy' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'createdBy' },
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'first' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'createdAt' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'eventUploadsByUploadId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'eventByEventId',
+                                    },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'accountByCreatedBy',
+                                          },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'id',
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'username',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'name' },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'rowId',
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'slug' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'isHeaderImage',
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'profilePicturesByUploadId',
+                        },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'sizeByte' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'storageKey' },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'endCursor' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'hasNextPage' },
+                      },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AllUploadsQuery, AllUploadsQueryVariables>
+export const CreateUploadDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'CreateUpload' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'CreateUploadInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'createUpload' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'upload' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateUploadMutation,
+  CreateUploadMutationVariables
+>
+export const DeleteFailedUploadDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'DeleteFailedUpload' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'DeleteUploadByRowIdInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'deleteUploadByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteFailedUploadMutation,
+  DeleteFailedUploadMutationVariables
+>
 export const AccountEditDocument = {
   kind: 'Document',
   definitions: [
@@ -13744,177 +14774,6 @@ export const UpdateAccountByRowIdDocument = {
 } as unknown as DocumentNode<
   UpdateAccountByRowIdMutation,
   UpdateAccountByRowIdMutationVariables
->
-export const AccountProfilePictureDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'AccountProfilePicture' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'username' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: {
-              kind: 'NamedType',
-              name: { kind: 'Name', value: 'String' },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'accountByUsername' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'username' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'username' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'profilePictureByAccountId' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
-                    ],
-                  },
-                },
-                { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AccountProfilePictureQuery,
-  AccountProfilePictureQueryVariables
->
-export const CreateProfilePictureDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'mutation',
-      name: { kind: 'Name', value: 'CreateProfilePicture' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'input' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: {
-              kind: 'NamedType',
-              name: { kind: 'Name', value: 'CreateProfilePictureInput' },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'createProfilePicture' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'input' },
-                value: {
-                  kind: 'Variable',
-                  name: { kind: 'Name', value: 'input' },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'profilePicture' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'accountByAccountId' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'id' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: {
-                                kind: 'Name',
-                                value: 'profilePictureByAccountId',
-                              },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'rowId' },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'rowId' },
-                            },
-                          ],
-                        },
-                      },
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'uploadId' },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  CreateProfilePictureMutation,
-  CreateProfilePictureMutationVariables
 >
 export const AccountEmailAddressVerificationDocument = {
   kind: 'Document',
@@ -14418,6 +15277,23 @@ export const AccountDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -14435,33 +15311,7 @@ export const AccountDocument = {
                                           kind: 'Field',
                                           name: {
                                             kind: 'Name',
-                                            value: 'contactByContactId',
-                                          },
-                                          selectionSet: {
-                                            kind: 'SelectionSet',
-                                            selections: [
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'accountId',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'id',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'rowId',
-                                                },
-                                              },
-                                            ],
+                                            value: 'feedback',
                                           },
                                         },
                                         {
@@ -15803,6 +16653,20 @@ export const DashboardEventRecommendationsDocument = {
                   arguments: [
                     {
                       kind: 'Argument',
+                      name: { kind: 'Name', value: 'condition' },
+                      value: {
+                        kind: 'ObjectValue',
+                        fields: [
+                          {
+                            kind: 'ObjectField',
+                            name: { kind: 'Name', value: 'isOwn' },
+                            value: { kind: 'BooleanValue', value: true },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      kind: 'Argument',
                       name: { kind: 'Name', value: 'first' },
                       value: { kind: 'IntValue', value: '1' },
                     },
@@ -15818,27 +16682,7 @@ export const DashboardEventRecommendationsDocument = {
                           selections: [
                             {
                               kind: 'Field',
-                              name: {
-                                kind: 'Name',
-                                value: 'contactByContactId',
-                              },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'accountId' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'rowId' },
-                                  },
-                                ],
-                              },
+                              name: { kind: 'Name', value: 'feedback' },
                             },
                             {
                               kind: 'Field',
@@ -17433,6 +18277,23 @@ export const EventDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -18013,6 +18874,23 @@ export const EventListAccountDocument = {
                               arguments: [
                                 {
                                   kind: 'Argument',
+                                  name: { kind: 'Name', value: 'condition' },
+                                  value: {
+                                    kind: 'ObjectValue',
+                                    fields: [
+                                      {
+                                        kind: 'ObjectField',
+                                        name: { kind: 'Name', value: 'isOwn' },
+                                        value: {
+                                          kind: 'BooleanValue',
+                                          value: true,
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                {
+                                  kind: 'Argument',
                                   name: { kind: 'Name', value: 'first' },
                                   value: { kind: 'IntValue', value: '1' },
                                 },
@@ -18030,33 +18908,7 @@ export const EventListAccountDocument = {
                                           kind: 'Field',
                                           name: {
                                             kind: 'Name',
-                                            value: 'contactByContactId',
-                                          },
-                                          selectionSet: {
-                                            kind: 'SelectionSet',
-                                            selections: [
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'accountId',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'id',
-                                                },
-                                              },
-                                              {
-                                                kind: 'Field',
-                                                name: {
-                                                  kind: 'Name',
-                                                  value: 'rowId',
-                                                },
-                                              },
-                                            ],
+                                            value: 'feedback',
                                           },
                                         },
                                         {
@@ -18551,6 +19403,20 @@ export const EventListInvitedDocument = {
                         arguments: [
                           {
                             kind: 'Argument',
+                            name: { kind: 'Name', value: 'condition' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'isOwn' },
+                                  value: { kind: 'BooleanValue', value: true },
+                                },
+                              ],
+                            },
+                          },
+                          {
+                            kind: 'Argument',
                             name: { kind: 'Name', value: 'first' },
                             value: { kind: 'IntValue', value: '1' },
                           },
@@ -18566,33 +19432,7 @@ export const EventListInvitedDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: {
-                                      kind: 'Name',
-                                      value: 'contactByContactId',
-                                    },
-                                    selectionSet: {
-                                      kind: 'SelectionSet',
-                                      selections: [
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'accountId',
-                                          },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
-                                        },
-                                        {
-                                          kind: 'Field',
-                                          name: {
-                                            kind: 'Name',
-                                            value: 'rowId',
-                                          },
-                                        },
-                                      ],
-                                    },
+                                    name: { kind: 'Name', value: 'feedback' },
                                   },
                                   {
                                     kind: 'Field',
@@ -20600,6 +21440,7 @@ export const AllPreferenceEventCategoriesDocument = {
                     ],
                   },
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },
@@ -20658,6 +21499,7 @@ export const AllPreferenceEventFormatsDocument = {
                     ],
                   },
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },
@@ -20716,6 +21558,7 @@ export const AllPreferenceEventLocationsDocument = {
                     ],
                   },
                 },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },

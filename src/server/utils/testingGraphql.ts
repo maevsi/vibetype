@@ -498,6 +498,8 @@ export const getTestingGraphqlResult = async ({
       }
     case 'AccountUploadQuotaBytes':
       return { data: { accountUploadQuotaBytes: 10485760 } }
+    case 'AccountUploadUsageBytes':
+      return { data: { accountUploadUsageBytes: 0 } }
     case 'AllContactsEmailAddresses':
       return {
         data: {
@@ -677,6 +679,7 @@ export const getTestingGraphqlResult = async ({
         data: {
           allPreferenceEventLocations: {
             nodes: [],
+            totalCount: 0,
             __typename: 'PreferenceEventLocationConnection',
           },
         },
@@ -791,6 +794,19 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
+    case 'CreateContact':
+      return {
+        data: {
+          createContact: {
+            contact: {
+              id: CONTACT.id,
+              rowId: CONTACT.rowId,
+              __typename: 'Contact',
+            },
+            __typename: 'CreateContactPayload',
+          },
+        },
+      }
     case 'ContactByRowId':
       return {
         data: {
@@ -878,6 +894,33 @@ export const getTestingGraphqlResult = async ({
           },
           allPreferenceEventSizes: {
             totalCount: 1,
+            __typename: 'PreferenceEventSizeConnection',
+          },
+        },
+      }
+    case 'EarlyBirdMembership':
+      return {
+        data: {
+          achievementByAccountIdAndAchievement: null,
+        },
+      }
+    case 'PreferenceStepWelcomeCount':
+      return {
+        data: {
+          allPreferenceEventCategories: {
+            totalCount: 0,
+            __typename: 'PreferenceEventCategoryConnection',
+          },
+          allPreferenceEventFormats: {
+            totalCount: 0,
+            __typename: 'PreferenceEventFormatConnection',
+          },
+          allPreferenceEventLocations: {
+            totalCount: 0,
+            __typename: 'PreferenceEventLocationConnection',
+          },
+          allPreferenceEventSizes: {
+            totalCount: 0,
             __typename: 'PreferenceEventSizeConnection',
           },
         },
@@ -1096,6 +1139,40 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'EventListMineEvents':
+      return {
+        data: {
+          allEvents: {
+            nodes: [
+              {
+                ...EVENT_LIST_ITEM,
+                accountByCreatedBy: ACCOUNT,
+                addressByAddressId: null,
+                end: EVENT.end,
+                guestCountAccepted: 0,
+                guestsByEventId: {
+                  nodes: [
+                    {
+                      feedback: 'accepted',
+                      id: GUEST_ID,
+                      rowId: TESTING_GUEST_ROW_ID,
+                      __typename: 'Guest',
+                    },
+                  ],
+                  __typename: 'GuestConnection',
+                },
+                isInPerson: EVENT.isInPerson,
+              },
+            ],
+            pageInfo: {
+              endCursor: null,
+              hasNextPage: false,
+              __typename: 'PageInfo',
+            },
+            __typename: 'EventConnection',
+          },
+        },
+      }
     case 'GuestEvent':
       return {
         data: {
@@ -1128,7 +1205,6 @@ export const getTestingGraphqlResult = async ({
                 guestsByEventId: {
                   nodes: [
                     {
-                      contactByContactId: null,
                       feedback: null,
                       id: GUEST_ID,
                       rowId: TESTING_GUEST_ROW_ID,
@@ -1224,9 +1300,10 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
-    case 'EarlyBirdPrefill':
+    case 'UserPrefill':
       return {
         data: {
+          accountEmailAddress: null,
           accountByRowId: ACCOUNT,
           contactByCreatedByAndAccountId: {
             emailAddresses: null,

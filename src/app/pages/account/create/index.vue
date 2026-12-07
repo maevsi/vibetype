@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="templateIdTitle" class="flex flex-1 flex-col">
-    <LayoutTopBar>
+    <LayoutTopBar title-hidden>
       <span :id="templateIdTitle">{{ t('titleShort') }}</span>
       <template v-if="previous" #back>
         <AppButton
@@ -64,11 +64,9 @@
             <label for="agree-to-terms">
               <span class="text-body-small text-fg-2">
                 {{ t('agreePrefix') }}
-                <NuxtLinkLocale
-                  class="font-semibold text-link underline"
-                  to="docs-legal-terms"
-                  >{{ t('termsOfUse') }}</NuxtLinkLocale
-                >
+                <AppLink is-underlined :to="localePath('docs-legal-terms')">{{
+                  t('termsOfUse')
+                }}</AppLink>
               </span>
             </label>
           </div>
@@ -81,22 +79,24 @@
           </p>
           <p class="text-body-small text-fg-2">
             {{ t('privacyNoticePrefix') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              to="docs-legal-privacy"
-              >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-              t('privacyNoticeSuffix')
-            }}
+            <AppLink is-underlined :to="localePath('docs-legal-privacy')">{{
+              t('privacyPolicy')
+            }}</AppLink>{{ t('privacyNoticeSuffix') }}
           </p>
           <AppButton :aria-label="t('continue')" class="w-full" type="submit">
             {{ t('continue') }}
           </AppButton>
           <p class="text-center text-body text-fg-2">
             {{ t('alreadyHaveAccount') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              :to="{ name: 'session-create', query: { to: route.query.to } }"
-              >{{ t('signInLink') }}</NuxtLinkLocale
+            <AppLink
+              is-underlined
+              :to="
+                localePath({
+                  name: 'session-create',
+                  query: { to: route.query.to },
+                })
+              "
+              >{{ t('signInLink') }}</AppLink
             >
           </p>
         </form>
@@ -119,15 +119,6 @@
             }
           "
         />
-        <p class="text-body-small text-fg-2">
-          {{ t('privacyNoticePrefix') }}
-          <NuxtLinkLocale
-            class="font-semibold text-link underline"
-            to="docs-legal-privacy"
-            >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-            t('privacyNoticeSuffix')
-          }}
-        </p>
       </LayoutPage>
     </AppStepPanel>
 
@@ -186,15 +177,6 @@
           >
             {{ t('continue') }}
           </AppButton>
-          <p class="text-body-small text-fg-2">
-            {{ t('privacyNoticePrefix') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              to="docs-legal-privacy"
-              >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-              t('privacyNoticeSuffix')
-            }}
-          </p>
         </form>
       </LayoutPage>
     </AppStepPanel>
@@ -220,15 +202,6 @@
           >
             {{ t('confirmAge') }}
           </AppButton>
-          <p class="text-body-small text-fg-2">
-            {{ t('privacyNoticePrefix') }}
-            <NuxtLinkLocale
-              class="font-semibold text-link underline"
-              to="docs-legal-privacy"
-              >{{ t('privacyPolicy') }}</NuxtLinkLocale>{{
-              t('privacyNoticeSuffix')
-            }}
-          </p>
         </div>
       </LayoutPage>
     </AppStepPanel>
@@ -251,13 +224,13 @@
         <p class="text-body-small text-fg-2">
           {{ t('verificationDescription') }}
         </p>
-        <NuxtLinkLocale
-          class="flex items-center justify-center gap-2 text-body text-fg-2"
-          to="support-contact"
+        <AppLink
+          class="flex items-center justify-center gap-2 text-body"
+          :to="localePath('support-contact')"
         >
           <IHeroiconsQuestionMarkCircle class="size-5" />
           {{ t('support') }}
-        </NuxtLinkLocale>
+        </AppLink>
       </div>
     </FormAuthStepSuccess>
 
@@ -285,6 +258,7 @@ import {
 } from '~/composables/useValidation'
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 
 // api data
@@ -538,7 +512,7 @@ de:
   titleAge: Alter bestätigen
   titleEmail: Registriere Dich mit Deiner E-Mail
   titlePassword: Erstelle Dein Passwort
-  titleShort: Registrieren
+  titleShort: Konto erstellen
   titleUsername: Wähle Deinen Nutzernamen
   titleVerification: Überprüfe Dein Postfach
   usernameAlreadyTaken: Dieser Nutzername ist bereits vergeben
@@ -578,7 +552,7 @@ en:
   titleAge: Confirm your age
   titleEmail: Sign up using your email
   titlePassword: Create your password
-  titleShort: Sign up
+  titleShort: Create account
   titleUsername: Choose your username
   titleVerification: Check your inbox for a verification link
   usernameAlreadyTaken: This username is already taken

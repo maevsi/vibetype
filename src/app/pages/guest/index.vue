@@ -26,6 +26,7 @@
             invitedQuery.data.value?.allEvents?.pageInfo.hasNextPage
           "
           is-grouped-by-day
+          is-invitation-linked
           :is-loading="api.isFetching"
           @load-more="loadMore"
         />
@@ -110,13 +111,9 @@ const queryInvited = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }

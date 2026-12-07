@@ -59,30 +59,32 @@
 
       <EventPosterHunt />
 
+      <FeedbackPromptCard />
+
       <!-- Footer -->
       <div class="flex flex-col gap-4">
-        <AppButton
+        <AppLink
           v-if="!isApp"
           :aria-label="t('more')"
+          class="self-center"
           to="https://vibetype.de"
-          variant="tertiary"
         >
           {{ t('more') }}
-        </AppButton>
+        </AppLink>
         <nav
           :aria-label="t('legal')"
-          class="flex flex-wrap justify-center gap-x-4 text-caption"
+          class="flex flex-wrap justify-center gap-x-5 text-caption *:inline-flex *:min-h-11 *:items-center *:text-link *:hover:text-link-hover"
         >
-          <NuxtLinkLocale class="text-link underline" to="docs-legal-terms">
+          <NuxtLinkLocale to="docs-legal-terms">
             {{ t('terms') }}
           </NuxtLinkLocale>
-          <NuxtLinkLocale class="text-link underline" to="docs-legal-imprint">
+          <NuxtLinkLocale to="docs-legal-imprint">
             {{ t('imprint') }}
           </NuxtLinkLocale>
-          <NuxtLinkLocale class="text-link underline" to="docs-legal-privacy">
+          <NuxtLinkLocale to="docs-legal-privacy">
             {{ t('privacy') }}
           </NuxtLinkLocale>
-          <NuxtLinkLocale class="text-link underline" to="session-edit-privacy">
+          <NuxtLinkLocale to="session-edit-privacy">
             {{ t('privacySettings') }}
           </NuxtLinkLocale>
         </nav>

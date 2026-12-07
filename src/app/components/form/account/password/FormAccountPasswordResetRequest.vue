@@ -1,8 +1,5 @@
 <template>
-  <form
-    class="flex w-full max-w-md flex-col self-center px-3 pt-6 lg:px-6"
-    @submit.prevent="handleSubmit"
-  >
+  <form class="flex w-full flex-col gap-4" @submit.prevent="handleSubmit">
     <form.Field v-slot="{ field }" name="emailAddress">
       <AppInput
         :aria-invalid="!!emailError"
@@ -17,27 +14,24 @@
           <IHeroiconsEnvelope />
         </template>
       </AppInput>
-      <p v-if="emailError" class="mt-1 text-caption text-error">
+      <p v-if="emailError" class="text-caption text-error">
         {{ emailError }}
       </p>
     </form.Field>
     <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
     <AppButton
       :aria-label="t('send')"
-      class="mt-4 w-full"
+      class="w-full"
       :loading="api.isFetching"
       type="submit"
     >
       {{ t('send') }}
     </AppButton>
-    <p class="mt-6 text-center text-body text-fg-2">
+    <p class="text-center text-body text-fg-2">
       {{ t('rememberPassword') }}
-      <NuxtLinkLocale
-        class="font-semibold text-link underline"
-        to="session-create"
-      >
+      <AppLink is-underlined :to="localePath('session-create')">
         {{ t('signIn') }}
-      </NuxtLinkLocale>
+      </AppLink>
     </p>
   </form>
 </template>
@@ -56,6 +50,7 @@ const emit = defineEmits<{
 const modelError = defineModel<Error>('error')
 
 const { locale, t } = useI18n()
+const localePath = useLocalePath()
 
 // api data
 const passwordResetRequestMutation = useMutation(
@@ -73,6 +68,9 @@ const api = await useApiData([passwordResetRequestMutation])
 useApiErrorModel({
   errorModel: modelError,
   errors: () => api.value.errors,
+  postgresErrorMap: {
+    postgresVTRLE: t('postgresVTRLE'),
+  },
 })
 
 // validation
@@ -153,6 +151,7 @@ const form = useForm({
 
     emit('success', value.emailAddress)
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 const handleSubmit = () => {
@@ -167,6 +166,7 @@ const handleSubmit = () => {
 <i18n lang="yaml">
 de:
   emailAddress: E-Mail-Adresse
+  postgresVTRLE: Für diese E-Mail-Adresse wurden gerade schon mehrere Links angefordert. Warte eine Viertelstunde und versuche es dann nochmal.
   rememberPassword: 'Erinnerst Du Dich an Dein Passwort? '
   send: Link zum Zurücksetzen senden
   signIn: Anmelden
@@ -174,6 +174,7 @@ de:
   validationEmailRequired: E-Mail-Adresse erforderlich
 en:
   emailAddress: Email address
+  postgresVTRLE: Several links were requested for this email address just now. Wait a quarter of an hour, then try again.
   rememberPassword: 'Remember your password? '
   send: Send reset link
   signIn: Sign in

@@ -18,6 +18,8 @@ authenticatedTest(
 
     await defaultPage.goto(PAGE_PATH)
     await PAGE_READY({ page })
+    // a full load refetches every query once the offline cache is attached (`getRefetchBeforeHydrationExchange`), and a refetch answering after the check-in would write back the guest without their attendance
+    await page.waitForLoadState('networkidle')
 
     const [requestCreate] = await Promise.all([
       page.waitForRequest(
@@ -32,7 +34,7 @@ authenticatedTest(
       attendance: { guestId: TESTING_GUEST_ROW_ID },
     })
     await expect(page.getByText('Jane Doe is checked in')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Here · 1' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Here · 1' })).toBeVisible()
 
     const [requestUpdate] = await Promise.all([
       page.waitForRequest(

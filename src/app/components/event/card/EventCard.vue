@@ -168,15 +168,7 @@
         :aria-label="event.name"
         class="block focus-visible:outline-0"
         size="none"
-        :to="
-          localePath({
-            name: 'event-view-username-event_name',
-            params: {
-              username: event.accountByCreatedBy.username,
-              event_name: event.slug,
-            },
-          })
-        "
+        :to="linkPath"
         variant="ghost"
       >
         <span class="absolute inset-0 z-10" />
@@ -228,6 +220,7 @@
 import type { DeepReadonly } from 'vue'
 
 import { cn } from '@/utils/shadcn'
+import type { InvitationFeedback } from '~~/gql/generated/graphql'
 
 // compiler
 export type EventCardBadge = 'draft' | 'going' | 'hosting' | 'saved'
@@ -265,11 +258,7 @@ export type EventCardProps = {
     guestCountAccepted?: number
     guestsByEventId?: {
       nodes: {
-        contactByContactId?: {
-          accountId?: string | null
-          id: string
-          rowId: string
-        } | null
+        feedback?: InvitationFeedback | null
         id: string
         rowId: string
       }[]
@@ -285,6 +274,8 @@ export type EventCardProps = {
   // replaces the badge derived from the viewer's relation to the event
   badge?: EventCardBadge
   distanceKilometers?: number
+  // opens the viewer's invitation instead of the event, where they can reply
+  isInvitationLinked?: boolean
   // 0..1, only set when the recommendation score is a match
   matchScore?: number
   // TODO: turn javascript usage into attribute based styles
@@ -294,6 +285,7 @@ const {
   badge = undefined,
   distanceKilometers = undefined,
   event,
+  isInvitationLinked = false,
   matchScore = undefined,
   variant = undefined,
 } = defineProps<EventCardProps>()
@@ -334,20 +326,26 @@ const isCreator = computed(
     event.accountByCreatedBy.rowId === store.signedInAccountId,
 )
 const isDraft = false
-const isGuest = computed(() =>
-  event.guestsByEventId?.nodes[0]
-    ? event.guestsByEventId.nodes[0].contactByContactId &&
-      store.signedInAccountId
-      ? event.guestsByEventId.nodes[0].contactByContactId.accountId &&
-        event.guestsByEventId.nodes[0].contactByContactId.accountId ===
-          store.signedInAccountId
-      : store.jwtPayload &&
-          'guests' in store.jwtPayload &&
-          Array.isArray(store.jwtPayload.guests)
-        ? store.jwtPayload.guests.includes(event.guestsByEventId.nodes[0].rowId)
-        : undefined
-    : undefined,
+const isGoing = computed(
+  () => event.guestsByEventId?.nodes[0]?.feedback === 'accepted',
 )
+const linkPath = computed(() => {
+  if (isInvitationLinked && event.guestsByEventId?.nodes[0])
+    return localePath({
+      name: 'guest-view-id',
+      params: { id: event.guestsByEventId.nodes[0].rowId },
+    })
+
+  if (!event.accountByCreatedBy) return
+
+  return localePath({
+    name: 'event-view-username-event_name',
+    params: {
+      username: event.accountByCreatedBy.username,
+      event_name: event.slug,
+    },
+  })
+})
 const badgeKind = computed<EventCardBadge | undefined>(
   () =>
     badge ??
@@ -355,7 +353,7 @@ const badgeKind = computed<EventCardBadge | undefined>(
       ? 'draft'
       : isCreator.value
         ? 'hosting'
-        : isGuest.value
+        : isGoing.value
           ? 'going'
           : undefined),
 )

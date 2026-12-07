@@ -23,7 +23,7 @@
         </h2>
         <AppLink
           v-if="isInvitedMore"
-          class="text-body-small text-link hover:text-link-hover"
+          class="text-body-small hover:text-link-hover"
           :to="localePath('guest')"
         >
           {{ t('seeAll') }}
@@ -32,8 +32,11 @@
       <p v-if="countAwaitingReply" class="text-body-small text-fg-2">
         {{ t('invitationsAwaitingReply', countAwaitingReply) }}
       </p>
-      <EventList :events="eventsInvited" />
-      <div class="flex flex-col gap-3 rounded-medium bg-surface-raised p-4">
+      <EventList :events="eventsInvited" is-invitation-linked />
+      <!-- twice the heading's gap, so the card reads as following the list instead of being one more item in it -->
+      <div
+        class="mt-2 flex flex-col gap-3 rounded-medium bg-surface-raised p-4"
+      >
         <div class="flex gap-3">
           <AppIconBookmark
             aria-hidden="true"
@@ -78,7 +81,7 @@
         </AppFeature>
         <AppLink
           v-if="isWeekMore"
-          class="text-body-small text-link hover:text-link-hover"
+          class="text-body-small hover:text-link-hover"
           :to="localePath('discover')"
         >
           {{ t('seeAll') }}
@@ -89,7 +92,7 @@
         {{ t('nearbyEmpty') }}
       </p>
       <div
-        class="flex items-center justify-between gap-3 rounded-medium bg-surface-raised p-4"
+        class="mt-2 flex items-center justify-between gap-3 rounded-medium bg-surface-raised p-4"
       >
         <div class="flex flex-col gap-1">
           <p class="text-headline">
@@ -187,13 +190,8 @@ const queryHomeEventListInvited = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
             feedback
             id
             rowId
@@ -273,13 +271,9 @@ const queryHomeEventListWeek = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }
@@ -364,13 +358,9 @@ const queryHomeEventListNearby = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }
@@ -483,7 +473,7 @@ de:
   fallbackWeb: App holen
   invitationsAwaitingReply: Eine Einladung wartet auf Deine Antwort | {count} Einladungen warten auf Deine Antwort
   invitationsKeepAction: Konto erstellen
-  invitationsKeepDescription: Sie sind bisher nur auf diesem Gerät gespeichert. Mit einem Konto hast Du sie überall dabei.
+  invitationsKeepDescription: Sie sind vorerst nur auf diesem Gerät gespeichert. Mit einem Konto siehst Du sie auf all Deinen Geräten.
   invitationsKeepTitle: Behalte Deine Einladungen
   invitationsTitle: Deine Einladungen
   nearbyAction: In meiner Nähe
@@ -504,7 +494,7 @@ en:
   fallbackWeb: Get the app
   invitationsAwaitingReply: 1 invitation awaits your reply | {count} invitations await your reply
   invitationsKeepAction: Create account
-  invitationsKeepDescription: So far they are only saved on this device. With an account, they go wherever you go.
+  invitationsKeepDescription: They're only saved on this device for now. Create an account to see them on all your devices.
   invitationsKeepTitle: Keep your invitations
   invitationsTitle: Your invitations
   nearbyAction: Near me

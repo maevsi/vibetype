@@ -9,9 +9,10 @@ export const useMenuTargets = () => {
     const username = store.signedInUsername
 
     return {
+      // signed out, the account tab leads to signing in
       account: username
         ? localePath({ name: 'account-view-username', params: { username } })
-        : undefined,
+        : localePath('session-create'),
       discover: localePath('discover'),
       events: username
         ? localePath({ name: 'event-view-username', params: { username } })
