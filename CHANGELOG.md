@@ -1,3 +1,9 @@
+## [23.0.2](https://github.com/maevsi/vibetype/compare/23.0.1...23.0.2) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/maevsi/sqitch docker tag to v15 ([#3107](https://github.com/maevsi/vibetype/issues/3107)) ([a8e7e79](https://github.com/maevsi/vibetype/commit/a8e7e796a105c1a56c0d01bc45b0d450cf683a29))
+
 ## [23.0.1](https://github.com/maevsi/vibetype/compare/23.0.0...23.0.1) (2026-12-05)
 
 ### Bug Fixes
