@@ -66,7 +66,7 @@
             </h1>
             <span
               v-if="accountDisplayName"
-              class="-mt-2 text-center text-body text-fg-2"
+              class="-mt-3 text-center text-body text-fg-2"
             >
               {{ t('username', { username: route.params.username }) }}
             </span>
