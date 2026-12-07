@@ -1,3 +1,9 @@
+## [23.0.3](https://github.com/maevsi/vibetype/compare/23.0.2...23.0.3) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update dependency @dargmuesli/nuxt-vio to v23.1.11 ([e3d76f4](https://github.com/maevsi/vibetype/commit/e3d76f471434ea062895f2b06bf818c24cc983d4))
+
 ## [23.0.2](https://github.com/maevsi/vibetype/compare/23.0.1...23.0.2) (2026-12-07)
 
 ### Bug Fixes
