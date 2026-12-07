@@ -197,8 +197,8 @@ importers:
         specifier: 10.0.2
         version: 10.0.2(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)))(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0))
       '@dargmuesli/nuxt-vio':
-        specifier: 23.1.10
-        version: 23.1.10(8d22c5518fd973939f821e7ad3c6d28c)
+        specifier: 23.1.11
+        version: 23.1.11(8d22c5518fd973939f821e7ad3c6d28c)
       '@fontsource-variable/raleway':
         specifier: 5.3.0
         version: 5.3.0
@@ -1094,8 +1094,8 @@ packages:
     resolution: {integrity: sha512-ZGpjJMflJ4n0tY5l1I01PEuxVdKG0POmVzyu0iJ9shdK7WsaQy5TIOn27W1M/mR5bFmzUo0qE2LEKiS5+nK8CQ==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
-  '@dargmuesli/nuxt-vio@23.1.10':
-    resolution: {integrity: sha512-f/S7DKeUs2nk2guqcAPt/8hPCXo5Z146pLKA/Je5bnOn9GKX9Y2Y4bpVo5bha+vcIbZwPCDsuPu01FKNZR/BQQ==}
+  '@dargmuesli/nuxt-vio@23.1.11':
+    resolution: {integrity: sha512-YDiRrgjgA0NHCzcbnWcW6oLUZ7RlwVSm+pe7S012OBNB/l307YobPjOVEf4qQ1+h7VXbDj1jUZliCKSLZs0KVg==}
     engines: {node: ^26.0.0}
     peerDependencies:
       nuxt: ^4.6.0
@@ -13114,7 +13114,7 @@ snapshots:
       - unplugin
       - webpack
 
-  '@dargmuesli/nuxt-vio@23.1.10(8d22c5518fd973939f821e7ad3c6d28c)':
+  '@dargmuesli/nuxt-vio@23.1.11(8d22c5518fd973939f821e7ad3c6d28c)':
     dependencies:
       '@dargmuesli/nuxt-cookie-control': 10.0.1(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0)))(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(svgo@4.1.0))
       '@eslint/compat': 2.1.1(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))
