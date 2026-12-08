@@ -1,3 +1,9 @@
+## [24.0.2](https://github.com/maevsi/vibetype/compare/24.0.1...24.0.2) (2026-12-08)
+
+### Performance Improvements
+
+* **urql:** rely on graphcache persisting server results ([#3124](https://github.com/maevsi/vibetype/issues/3124)) ([92554c5](https://github.com/maevsi/vibetype/commit/92554c542fc15b91f653cd2c9ecbddfdcf2bb738))
+
 ## [24.0.1](https://github.com/maevsi/vibetype/compare/24.0.0...24.0.1) (2026-12-08)
 
 ### Bug Fixes
