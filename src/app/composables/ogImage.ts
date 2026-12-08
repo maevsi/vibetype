@@ -4,7 +4,10 @@ export const defineEventOgImage = ({
 }: {
   alt: string
   event?: {
-    accountByCreatedBy?: { username: string } | null
+    accountByCreatedBy?: {
+      displayName?: string | null
+      username: string
+    } | null
     addressByAddressId?: { name: string } | null
     description?: string | null
     eventUploadsByEventId?: Parameters<
@@ -12,11 +15,10 @@ export const defineEventOgImage = ({
     >[0]['eventUploadsByEventId']
     name: string
     start?: string | null
+    timeZone: string
   } | null
 }) => {
   const { locale } = useI18n({ useScope: 'global' })
-  const timeZone = useTimeZone()
-  const TUSD_FILES_URL = useTusdFilesUrl()
   const headerImageStorageKey = event
     ? getEventHeaderImageStorageKey(event)
     : undefined
@@ -25,6 +27,7 @@ export const defineEventOgImage = ({
     'Event.takumi',
     event
       ? {
+          displayName: event.accountByCreatedBy?.displayName || undefined,
           description: event.description
             ? getStringTruncated({
                 string: getTextFromHtml(event.description),
@@ -33,12 +36,13 @@ export const defineEventOgImage = ({
               })
             : undefined,
           image: headerImageStorageKey
-            ? TUSD_FILES_URL + headerImageStorageKey
+            ? // same-origin, as the renderer's request to the public tusd url can be refused on its way out of the server
+              `/api/service/tusd/files/${headerImageStorageKey}`
             : `/assets/static/images/event/${getHeroImageName(event.name)}.jpg`,
           locale: locale.value,
           location: event.addressByAddressId?.name,
           start: event.start || undefined,
-          timeZone,
+          timeZone: event.timeZone,
           title: event.name,
           username: event.accountByCreatedBy?.username,
         }

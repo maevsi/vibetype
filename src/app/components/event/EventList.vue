@@ -1,6 +1,18 @@
 <template>
   <div v-if="events?.length" class="flex flex-col items-center gap-4">
-    <AppMap v-if="isMapShown" :events />
+    <AppMap v-if="isMapVisible" :events>
+      <!-- without it, the pressed map button would show an empty map with no hint why -->
+      <div
+        v-if="!isLocationAny"
+        class="absolute inset-0 flex items-center justify-center p-4"
+      >
+        <p
+          class="max-w-xs rounded-large bg-surface/90 px-4 py-3 text-center text-body-small text-fg-1 shadow-sm"
+        >
+          {{ t('mapEmpty') }}
+        </p>
+      </div>
+    </AppMap>
     <div v-if="isGroupedByDay" class="flex w-full flex-col gap-8">
       <section
         v-for="eventGroup in eventGroups"
@@ -16,6 +28,7 @@
               :badge
               :distance-kilometers="getDistanceKilometersEvent(event)"
               :event
+              :is-invitation-linked
             />
           </li>
         </ul>
@@ -27,6 +40,7 @@
           :badge
           :distance-kilometers="getDistanceKilometersEvent(event)"
           :event
+          :is-invitation-linked
         />
       </li>
     </ul>
@@ -68,6 +82,7 @@ type EventListEvent = DeepReadonly<EventCardProps['event'] & AppMapEvent>
 const {
   badge = undefined,
   isGroupedByDay = false,
+  isInvitationLinked = false,
   isLoading = false,
   isMapVisible = false,
   events = undefined,
@@ -75,6 +90,7 @@ const {
 } = defineProps<{
   badge?: EventCardBadge
   isGroupedByDay?: boolean
+  isInvitationLinked?: boolean
   isLoading?: boolean
   isMapVisible?: boolean
   events?: readonly EventListEvent[]
@@ -86,9 +102,8 @@ const emit = defineEmits<{
 }>()
 
 // map
-const isMapShown = computed(
-  () =>
-    isMapVisible && events?.some((event) => event.addressByAddressId?.location),
+const isLocationAny = computed(() =>
+  events?.some((event) => event.addressByAddressId?.location),
 )
 
 // distance
@@ -116,14 +131,7 @@ const getDistanceKilometersEvent = (event: EventListEvent) => {
 // grouping
 const { locale, t } = useI18n()
 const now = useNow()
-// The server may not know the viewer's time zone, so the first render uses the
-// one the server rendered with and only switches to the browser's once mounted,
-// as day headings that differ between the two would fail to hydrate
-const timeZoneViewer = useTimeZone()
-const timeZone = useState(STATE_KEY_TIME_ZONE, () => timeZoneViewer || 'UTC')
-onMounted(() => {
-  if (timeZoneViewer) timeZone.value = timeZoneViewer
-})
+const timeZone = useTimeZoneHydrated()
 const eventGroups = computed(() => {
   if (!isGroupedByDay || !events) return []
 
@@ -134,6 +142,7 @@ const eventGroups = computed(() => {
 
   return groupByDay({
     getDate: (event) => event.start,
+    getTimeZone: (event) => event.timeZone,
     items: events,
     now: now.value,
     timeZone: timeZone.value,
@@ -166,10 +175,12 @@ const eventGroups = computed(() => {
 
 <i18n lang="yaml">
 de:
+  mapEmpty: Keine dieser Veranstaltungen hat eine Adresse auf der Karte. Online-Veranstaltungen erscheinen hier nicht.
   noEvents: Keine Veranstaltungen gefunden
   today: Heute
   tomorrow: Morgen
 en:
+  mapEmpty: None of these events has an address on the map. Online events don't appear here.
   noEvents: No events found
   today: Today
   tomorrow: Tomorrow

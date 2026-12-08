@@ -15,12 +15,12 @@ const PAGE_CONTENT_WIDTH_MAXIMUM = 672 // tailwind's `max-w-2xl`
 const ROUTES_SIGNED_OUT = [
   { isMenuRoute: true, isTitleInContent: true, path: '/' },
   { isMenuRoute: true, isTitleInContent: true, path: '/discover' },
+  { isMenuRoute: true, path: '/session/create' },
   { isMenuRoute: true, path: '/session/edit' },
   { isMenuRoute: false, path: '/account/create' },
   { isMenuRoute: false, path: '/docs/legal/attributions' },
   { isMenuRoute: false, isTitleInContent: true, path: '/docs/legal/imprint' },
   { isMenuRoute: false, isTitleInContent: true, path: EVENT_VIEW_PATH },
-  { isMenuRoute: false, path: '/session/create' },
   { isMenuRoute: false, path: '/session/edit/language' },
   { isMenuRoute: false, path: '/support/contact' },
 ]

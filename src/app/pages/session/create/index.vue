@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="templateIdTitle" class="flex flex-1 flex-col">
-    <LayoutTopBar>
+    <LayoutTopBar title-hidden>
       <span :id="templateIdTitle">{{ title }}</span>
     </LayoutTopBar>
     <AppAlert v-if="verified" class="rounded-none" variant="success">
@@ -151,16 +151,16 @@ de:
   errorTitle: Anmeldefehler
   goodToSeeYou: Schön, Dich zu sehen!
   subtitle: Melde Dich einfach mit Deinen Zugangsdaten an.
-  title: Einloggen
+  title: Anmelden
   welcomeBack: Willkommen zurück!
 en:
-  accountRequired: Log in to continue.
+  accountRequired: Sign in to continue.
   accountVerified: Email address verified.
-  backToLogin: Back to Login
+  backToLogin: Back to sign-in
   contactSupport: Contact support
-  errorTitle: Login Error
+  errorTitle: Sign-in error
   goodToSeeYou: Good to see you!
   subtitle: "Let's pick up where the vibe left off. Just type in your credentials."
-  title: Log in
+  title: Sign in
   welcomeBack: Welcome back!
 </i18n>

@@ -12,17 +12,28 @@
         {{ title }}
       </LayoutTopBar>
       <LayoutPage>
-        <FormContact
-          :contact
-          :contact-group-ids
-          @submit-success="store.navigateBack(redirectPath)"
-        />
-        <ContactGuestEventList
-          :events="guestEvents"
-          :total-count="
-            api.data.contactByRowId?.guestsByContactId.totalCount ?? 0
-          "
-        />
+        <div class="flex flex-col gap-4">
+          <AppTabs
+            v-model="tab"
+            :aria-label="t('tabsLabel')"
+            is-filled
+            :items="tabItems"
+          />
+          <!-- `v-show` keeps unsaved form input while the other tab is open -->
+          <FormContact
+            v-show="tab === 'contact'"
+            :contact
+            :contact-group-ids
+            @submit-success="store.navigateBack(redirectPath)"
+          />
+          <ContactGuestEventList
+            v-show="tab === 'invitations'"
+            :events="guestEvents"
+            :total-count="
+              api.data.contactByRowId?.guestsByContactId.totalCount ?? 0
+            "
+          />
+        </div>
       </LayoutPage>
     </div>
   </Loader>
@@ -46,6 +57,11 @@ const redirectPath = getRedirectPath(
   localePath('contact'),
 )
 const title = t('title')
+const tab = ref<'contact' | 'invitations'>('contact')
+const tabItems = computed(() => [
+  { label: t('tabContact'), value: 'contact' },
+  { label: t('tabInvitations'), value: 'invitations' },
+])
 
 // api data
 const contactQuery = useApiQuery({
@@ -69,6 +85,7 @@ const contactQuery = useApiQuery({
               name
               slug
               start
+              timeZone
             }
             id
           }
@@ -107,8 +124,14 @@ useHeadDefault({ title })
 <i18n lang="yaml">
 de:
   errorContactMissing: Dieser Kontakt existiert nicht mehr. Er wurde möglicherweise gelöscht. Alle Deine Kontakte findest Du in Deinem Kontaktbuch.
+  tabContact: Kontakt
+  tabInvitations: Einladungen
+  tabsLabel: Bereiche der Seite
   title: Kontakt bearbeiten
 en:
   errorContactMissing: This contact doesn't exist anymore. It may have been deleted. You can find all your contacts in your contact book.
+  tabContact: Contact
+  tabInvitations: Invitations
+  tabsLabel: Page sections
   title: Edit contact
 </i18n>

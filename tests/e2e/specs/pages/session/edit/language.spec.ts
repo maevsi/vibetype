@@ -21,6 +21,23 @@ authenticatedTest.describe('language', () => {
       await expect(defaultPage.page.getByRole('alert')).toHaveCount(0)
     },
   )
+
+  authenticatedTest(
+    'switches the locale from the settings sheet without leaving the settings',
+    async ({ defaultPage }) => {
+      const { page } = defaultPage
+
+      await defaultPage.goto('/session/edit')
+      await page.getByRole('button', { name: 'Language English' }).click()
+      await page.getByRole('radio', { name: 'Deutsch' }).click()
+
+      await expect(page).toHaveURL(/\/de\/session\/edit$/)
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: 'Sprache Deutsch' }),
+      ).toBeVisible()
+    },
+  )
 })
 
 testVisualRegression('/session/edit/language')

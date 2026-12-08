@@ -32,21 +32,46 @@
         <AppIconClipboard aria-hidden="true" />
       </AppButton>
       <AppButton
-        v-if="mapsUrl"
+        v-if="mapsGeoUrl"
         :aria-label="t('mapsOpen')"
         class="size-10 shrink-0 justify-center text-fg-2"
         is-external
         size="none"
-        :to="mapsUrl"
+        :to="mapsGeoUrl"
         variant="ghost"
       >
         <AppIconChevronRight aria-hidden="true" />
       </AppButton>
+      <AppButton
+        v-else-if="mapsServices.length"
+        :aria-label="t('mapsOpen')"
+        class="size-10 shrink-0 justify-center text-fg-2"
+        size="none"
+        variant="ghost"
+        @click="isMapsOpen = true"
+      >
+        <AppIconChevronRight aria-hidden="true" />
+      </AppButton>
     </div>
+    <AppDrawer v-model="isMapsOpen">
+      <template #title>{{ t('mapsOpen') }}</template>
+      <div class="flex flex-col">
+        <AppMenuItem
+          v-for="service in mapsServices"
+          :key="service.url"
+          :title="service.title"
+          @click="openMaps(service.url)"
+        >
+          <AppIconMap />
+        </AppMenuItem>
+      </div>
+    </AppDrawer>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useMounted } from '@vueuse/core'
+
 import type { AddressFields } from '#shared/utils/address'
 
 const { address = undefined, event } = defineProps<{
@@ -70,14 +95,35 @@ const lines = computed(() =>
 const text = computed(() =>
   [address?.name, getAddressText(address)].filter(Boolean).join(', '),
 )
-const { isAndroid, isIos } = usePlatform()
-const mapsUrl = computed(() =>
-  getMapsUrl({
-    location: address?.location,
-    platform: isAndroid ? 'android' : isIos ? 'ios' : undefined,
-    text: text.value,
-  }),
+const { isAndroid } = usePlatform()
+// Android lets the user pick a maps app for `geo:` links, which iOS and most
+// desktop browsers can't open, so those get a choice of maps services instead.
+// A mobile browser is only known once mounted, as a prerendered page can't know
+// the user agent and the hydrated link must match the server's.
+const isMounted = useMounted()
+const mapsGeoUrl = computed(() =>
+  isAndroid || (isMounted.value && getBrowserPlatform(navigator) === 'android')
+    ? getMapsGeoUrl({ location: address?.location, text: text.value })
+    : undefined,
 )
+const mapsServices = computed(() => {
+  const urls = getMapsUrls({ location: address?.location, text: text.value })
+
+  return urls
+    ? [
+        { title: 'Apple Maps', url: urls.apple },
+        { title: 'Google Maps', url: urls.google },
+        { title: 'OpenStreetMap', url: urls.openStreetMap },
+      ]
+    : []
+})
+const isMapsOpen = ref(false)
+// the user picked a known maps service, so the confirmation for leaving to an
+// untrusted site would only ask a second time
+const openMaps = (url: string) => {
+  isMapsOpen.value = false
+  navigateTo(url, { external: true, open: { target: '_blank' } })
+}
 const positionInitial = computed(() =>
   address?.location
     ? {

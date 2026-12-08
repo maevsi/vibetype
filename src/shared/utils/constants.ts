@@ -25,6 +25,8 @@ export const EVENT_STREAM_DEDUPE_TTL_SECONDS =
   60 * 60 * 24 /* redelivery window */
 export const ITEMS_PER_PAGE = 10
 export const ITEMS_PER_PAGE_LARGE = 100
+// lists that render only once complete load in pages this large, so the server, which fetches the first page only, renders most of them complete instead of as a loader
+export const ITEMS_PER_PAGE_COMPLETE = 1000
 export const JWT_ALGORITHM = 'ES256'
 export type LOCALE_CODES = 'de' | 'en'
 export const MAEVSI_EMAIL_RATE_LIMIT_PER_DAY = 150
@@ -41,6 +43,7 @@ export const REGEX_UUID =
 export const SEO_META_TWITTER_SITE = '@maev_si'
 // the target outlives the tab, as the verification link of a registration opens in a new one
 export const SIGN_IN_TARGET_STORAGE_KEY = 'sign-in-target'
+export const STATE_KEY_BOTTOM_BAR_COUNT = 'layoutBottomBarCount'
 export const STATE_KEY_EVENT_IMPORTED = 'eventImported'
 export const STATE_KEY_NOW = 'dateTimeNow'
 export const STATE_KEY_POSTER_PICKED = 'posterPicked'

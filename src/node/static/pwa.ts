@@ -104,7 +104,8 @@ export const getPwaManifest = ({
       de: deLocaleMessages.nuxtSiteConfig.name,
       en: enLocaleMessages.nuxtSiteConfig.name,
     },
-    prefer_related_applications: false,
+    // users should install the store apps, which wrap the web app with native integrations
+    prefer_related_applications: true,
     protocol_handlers: [
       {
         protocol: 'web+vibetype',
@@ -122,14 +123,14 @@ export const getPwaManifest = ({
     screenshots: [
       {
         src: '/assets/static/screenshots/narrow/root.png',
-        sizes: '432x768',
+        sizes: '786x1704',
         type: 'image/png',
         form_factor: 'narrow',
         label: messages.pwa.screenshotLabelRoot,
       },
       {
         src: '/assets/static/screenshots/narrow/events.png',
-        sizes: '432x768',
+        sizes: '786x1704',
         type: 'image/png',
         form_factor: 'narrow',
         label: messages.pwa.screenshotLabelEvents,

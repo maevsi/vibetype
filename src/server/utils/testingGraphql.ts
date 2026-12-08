@@ -48,6 +48,7 @@ const EVENT = {
   rowId: TESTING_EVENT_ROW_ID,
   slug: TESTING_EVENT_SLUG,
   start: '2030-06-15T18:00:00+00:00',
+  timeZone: 'Europe/Berlin',
   url: 'https://example.com/community-meetup',
   visibility: 'public',
   __typename: 'Event',
@@ -99,6 +100,7 @@ const EVENT_LIST_ITEM = {
   rowId: EVENT.rowId,
   slug: EVENT.slug,
   start: EVENT.start,
+  timeZone: EVENT.timeZone,
   __typename: 'Event',
 }
 const EVENT_RECOMMENDATIONS = [
@@ -214,6 +216,7 @@ const EVENT_VIEW = {
   rowId: EVENT.rowId,
   slug: EVENT.slug,
   start: EVENT.start,
+  timeZone: EVENT.timeZone,
   url: EVENT.url,
   visibility: EVENT.visibility,
   __typename: 'Event',
@@ -405,6 +408,7 @@ export const getTestingGraphqlResult = async ({
             },
             id: ACCOUNT.id,
             imprintUrl: null,
+            isDiscoverable: false,
             profilePictureByAccountId: null,
             rowId: ACCOUNT.rowId,
             __typename: 'Account',
@@ -454,6 +458,7 @@ export const getTestingGraphqlResult = async ({
             ...ACCOUNT,
             description: TESTING_ACCOUNT_DESCRIPTION,
             imprintUrl: null,
+            isDiscoverable: false,
             profilePictureByAccountId: null,
           },
           allContacts: {
@@ -493,6 +498,8 @@ export const getTestingGraphqlResult = async ({
       }
     case 'AccountUploadQuotaBytes':
       return { data: { accountUploadQuotaBytes: 10485760 } }
+    case 'AccountUploadUsageBytes':
+      return { data: { accountUploadUsageBytes: 0 } }
     case 'AllContactsEmailAddresses':
       return {
         data: {
@@ -672,6 +679,7 @@ export const getTestingGraphqlResult = async ({
         data: {
           allPreferenceEventLocations: {
             nodes: [],
+            totalCount: 0,
             __typename: 'PreferenceEventLocationConnection',
           },
         },
@@ -737,6 +745,68 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'AttendanceCreate':
+      return {
+        data: {
+          createAttendance: {
+            attendance: {
+              guestByGuestId: {
+                attendanceByGuestId: {
+                  checkedOut: false,
+                  createdAt: '2025-01-01T00:00:00.000Z',
+                  id: getNodeId('Attendance', TESTING_ATTENDANCE_ROW_ID),
+                  rowId: TESTING_ATTENDANCE_ROW_ID,
+                  updatedAt: null,
+                  __typename: 'Attendance',
+                },
+                id: GUEST_ID,
+                rowId: TESTING_GUEST_ROW_ID,
+                __typename: 'Guest',
+              },
+              id: getNodeId('Attendance', TESTING_ATTENDANCE_ROW_ID),
+              rowId: TESTING_ATTENDANCE_ROW_ID,
+              __typename: 'Attendance',
+            },
+            __typename: 'CreateAttendancePayload',
+          },
+        },
+      }
+    case 'AttendanceUpdate': {
+      const { attendancePatch } = z
+        .object({
+          attendancePatch: z.object({ checkedOut: z.boolean() }),
+        })
+        .parse(variables)
+
+      return {
+        data: {
+          updateAttendanceByRowId: {
+            attendance: {
+              checkedOut: attendancePatch.checkedOut,
+              createdAt: '2025-01-01T00:00:00.000Z',
+              id: getNodeId('Attendance', TESTING_ATTENDANCE_ROW_ID),
+              rowId: TESTING_ATTENDANCE_ROW_ID,
+              updatedAt: '2025-01-01T00:00:00.000Z',
+              __typename: 'Attendance',
+            },
+            __typename: 'UpdateAttendancePayload',
+          },
+        },
+      }
+    }
+    case 'CreateContact':
+      return {
+        data: {
+          createContact: {
+            contact: {
+              id: CONTACT.id,
+              rowId: CONTACT.rowId,
+              __typename: 'Contact',
+            },
+            __typename: 'CreateContactPayload',
+          },
+        },
+      }
     case 'ContactByRowId':
       return {
         data: {
@@ -799,6 +869,7 @@ export const getTestingGraphqlResult = async ({
                 rowId: EVENT.rowId,
                 slug: EVENT.slug,
                 start: EVENT.start,
+                timeZone: EVENT.timeZone,
                 __typename: 'Event',
               },
             ],
@@ -827,6 +898,33 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'EarlyBirdMembership':
+      return {
+        data: {
+          achievementByAccountIdAndAchievement: null,
+        },
+      }
+    case 'PreferenceStepWelcomeCount':
+      return {
+        data: {
+          allPreferenceEventCategories: {
+            totalCount: 0,
+            __typename: 'PreferenceEventCategoryConnection',
+          },
+          allPreferenceEventFormats: {
+            totalCount: 0,
+            __typename: 'PreferenceEventFormatConnection',
+          },
+          allPreferenceEventLocations: {
+            totalCount: 0,
+            __typename: 'PreferenceEventLocationConnection',
+          },
+          allPreferenceEventSizes: {
+            totalCount: 0,
+            __typename: 'PreferenceEventSizeConnection',
+          },
+        },
+      }
     case 'Event':
       return {
         data: {
@@ -846,6 +944,31 @@ export const getTestingGraphqlResult = async ({
             eventsByCreatedBy: {
               nodes: [
                 {
+                  guestsByEventId: {
+                    nodes: [
+                      {
+                        attendanceByGuestId: null,
+                        companionCount: 1,
+                        contactByContactId: {
+                          accountByAccountId: null,
+                          emailAddresses: [],
+                          firstName: CONTACT.firstName,
+                          id: CONTACT.id,
+                          lastName: CONTACT.lastName,
+                          nickname: CONTACT.nickname,
+                          phoneNumber: null,
+                          __typename: 'Contact',
+                        },
+                        feedback: 'accepted',
+                        feedbackOverride: null,
+                        feedbackReason: null,
+                        id: GUEST_ID,
+                        rowId: TESTING_GUEST_ROW_ID,
+                        __typename: 'Guest',
+                      },
+                    ],
+                    __typename: 'GuestConnection',
+                  },
                   id: EVENT.id,
                   name: EVENT.name,
                   rowId: EVENT.rowId,
@@ -923,6 +1046,7 @@ export const getTestingGraphqlResult = async ({
                   rowId: EVENT.rowId,
                   slug: EVENT.slug,
                   start: EVENT.start,
+                  timeZone: EVENT.timeZone,
                   url: EVENT.url,
                   visibility: EVENT.visibility,
                   __typename: 'Event',
@@ -974,6 +1098,7 @@ export const getTestingGraphqlResult = async ({
                   rowId: EVENT.rowId,
                   slug: EVENT.slug,
                   start: EVENT.start,
+                  timeZone: EVENT.timeZone,
                   __typename: 'Event',
                 },
               ],
@@ -1014,6 +1139,40 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'EventListMineEvents':
+      return {
+        data: {
+          allEvents: {
+            nodes: [
+              {
+                ...EVENT_LIST_ITEM,
+                accountByCreatedBy: ACCOUNT,
+                addressByAddressId: null,
+                end: EVENT.end,
+                guestCountAccepted: 0,
+                guestsByEventId: {
+                  nodes: [
+                    {
+                      feedback: 'accepted',
+                      id: GUEST_ID,
+                      rowId: TESTING_GUEST_ROW_ID,
+                      __typename: 'Guest',
+                    },
+                  ],
+                  __typename: 'GuestConnection',
+                },
+                isInPerson: EVENT.isInPerson,
+              },
+            ],
+            pageInfo: {
+              endCursor: null,
+              hasNextPage: false,
+              __typename: 'PageInfo',
+            },
+            __typename: 'EventConnection',
+          },
+        },
+      }
     case 'GuestEvent':
       return {
         data: {
@@ -1032,6 +1191,51 @@ export const getTestingGraphqlResult = async ({
             id: GUEST_ID,
             rowId: TESTING_GUEST_ROW_ID,
             __typename: 'Guest',
+          },
+        },
+      }
+    case 'HomeEventListInvited':
+      return {
+        data: {
+          allEvents: {
+            nodes: [
+              {
+                ...EVENT_RECOMMENDATIONS[0],
+                guestCountAccepted: 0,
+                guestsByEventId: {
+                  nodes: [
+                    {
+                      feedback: null,
+                      id: GUEST_ID,
+                      rowId: TESTING_GUEST_ROW_ID,
+                      __typename: 'Guest',
+                    },
+                  ],
+                  __typename: 'GuestConnection',
+                },
+                isInPerson: EVENT.isInPerson,
+              },
+            ],
+            pageInfo: { hasNextPage: false, __typename: 'PageInfo' },
+            __typename: 'EventConnection',
+          },
+        },
+      }
+    case 'HomeEventListWeek':
+      return {
+        data: {
+          allEvents: {
+            nodes: [
+              {
+                ...EVENT_LIST_ITEM,
+                accountByCreatedBy: ACCOUNT,
+                addressByAddressId: null,
+                guestCountAccepted: 0,
+                isInPerson: EVENT.isInPerson,
+              },
+            ],
+            pageInfo: { hasNextPage: false, __typename: 'PageInfo' },
+            __typename: 'EventConnection',
           },
         },
       }
@@ -1096,9 +1300,10 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
-    case 'EarlyBirdPrefill':
+    case 'UserPrefill':
       return {
         data: {
+          accountEmailAddress: null,
           accountByRowId: ACCOUNT,
           contactByCreatedByAndAccountId: {
             emailAddresses: null,
@@ -1130,6 +1335,7 @@ export const getTestingGraphqlResult = async ({
               description: z.string().nullish(),
               displayName: z.string().nullish(),
               imprintUrl: z.string().nullish(),
+              isDiscoverable: z.boolean().nullish(),
             }),
           }),
         })
@@ -1149,6 +1355,7 @@ export const getTestingGraphqlResult = async ({
                   : ACCOUNT.displayName,
               id: ACCOUNT.id,
               imprintUrl: input.accountPatch.imprintUrl ?? null,
+              isDiscoverable: input.accountPatch.isDiscoverable ?? false,
               rowId: ACCOUNT.rowId,
               __typename: 'Account',
             },

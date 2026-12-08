@@ -14,13 +14,18 @@ export const useAppLayout = () => {
         },
       ],
     })
+  } else {
+    // Safari on iOS offers the store app in its own bar above the page, which the web app manifest's `prefer_related_applications` cannot do there
+    useHeadSafe({
+      meta: [{ content: 'app-id=6473071992', name: 'apple-itunes-app' }],
+    })
   }
 
   if (import.meta.server) {
     // style
     useHeadSafe({
       bodyAttrs: {
-        class: 'bg-surface text-fg-1 max-lg:select-none',
+        class: `bg-surface text-fg-1${isApp ? ' select-none' : ''}`,
       },
     })
 

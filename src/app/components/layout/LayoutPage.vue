@@ -15,3 +15,9 @@
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+const slots = useSlots()
+
+useBottomBar(() => !!slots.bottom)
+</script>

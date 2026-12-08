@@ -21,9 +21,10 @@
           {{ event.name }}
         </AppLink>
         <span v-else>{{ event.name }}</span>
-        <AppTime
+        <EventTime
           class="text-body-small text-muted-foreground"
           :datetime="event.start"
+          :time-zone="event.timeZone"
         />
       </li>
     </ul>
@@ -38,6 +39,7 @@ const { events, totalCount } = defineProps<{
     name: string
     slug: string
     start: string
+    timeZone: string
   }[]
   totalCount: number
 }>()

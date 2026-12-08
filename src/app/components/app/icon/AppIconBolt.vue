@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsPlus v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsBolt v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 
@@ -10,7 +10,7 @@ const { t } = useI18n()
 
 <i18n lang="yaml">
 de:
-  ariaLabel: Plus
+  ariaLabel: Blitz
 en:
-  ariaLabel: Plus
+  ariaLabel: Lightning bolt
 </i18n>

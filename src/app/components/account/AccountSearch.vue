@@ -1,5 +1,19 @@
 <template>
   <div class="flex flex-col gap-4">
+    <p v-if="!isSignedIn" class="text-caption text-fg-2">
+      <i18n-t keypath="signedOutHint">
+        <template #link>
+          <AppLink is-underlined :to="localePath('session-create')">
+            {{ t('signedOutHintLink') }}
+          </AppLink>
+        </template>
+      </i18n-t>
+    </p>
+    <LoaderError
+      v-if="errorMessages.length"
+      :messages="errorMessages"
+      @retry="retry"
+    />
     <div v-if="accounts?.length" class="flex flex-col gap-2">
       <AccountCard v-for="account in accounts" :key="account.rowId" :account />
     </div>
@@ -11,7 +25,7 @@
       <template #icon><AppIconMagnifyingGlass /></template>
     </AppEmptyState>
     <AppEmptyState
-      v-else-if="!api.isFetching"
+      v-else-if="!api.isFetching && !errorMessages.length"
       :description="t('noMatchDescription')"
       :title="t('noMatchTitle', { query: searchQueryDebouncedTrimmed })"
     />
@@ -63,9 +77,15 @@ const accountSearchQuery = useApiQuery({
 })
 const api = await useApiData([accountSearchQuery])
 const accounts = computed(() => api.value.data.accountSearch?.nodes)
+const errorMessages = computed(() => getCombinedErrorMessages(api.value.errors))
+const retry = () =>
+  accountSearchQuery.executeQuery({ requestPolicy: 'network-only' })
 
 // template
 const { t } = useI18n()
+const localePath = useLocalePath()
+const authentication = useAuthentication()
+const isSignedIn = computed(() => authentication.value.isSignedIn)
 useInfiniteScroll({
   loadMore: () => {
     after.value = api.value.data.accountSearch?.pageInfo.endCursor
@@ -82,9 +102,13 @@ de:
   emptyTitle: Personen finden
   noMatchDescription: Prüfe die Schreibweise und lass das {'@'} weg.
   noMatchTitle: Niemand passt zu „{query}“
+  signedOutHint: Ohne Anmeldung findest Du nur Personen, die sich auffindbar gemacht haben. {link}, um alle zu finden.
+  signedOutHintLink: Melde Dich an
 en:
   emptyDescription: Search by username to find friends and organizers.
   emptyTitle: Find people
   noMatchDescription: Check the spelling and leave out the {'@'}.
   noMatchTitle: 'No one matches "{query}"'
+  signedOutHint: Signed out, you only find people who made themselves findable. {link} to find everyone.
+  signedOutHintLink: Sign in
 </i18n>

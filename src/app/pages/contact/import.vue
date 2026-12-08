@@ -158,7 +158,7 @@ const contactsQuery = useApiQuery({
   variables: computed<AllContactsEmailAddressesQueryVariables>(() => ({
     after: after.value,
     createdBy: store.signedInAccountId,
-    first: ITEMS_PER_PAGE_LARGE,
+    first: ITEMS_PER_PAGE_COMPLETE,
   })),
 })
 const updateContactByRowIdMutation = useMutation(
@@ -431,7 +431,7 @@ const importSelected = async () => {
 
   if (indexesGroupsFailed.length) return
 
-  await navigateTo(localePath('contact'), { replace: true })
+  await store.navigateBack(localePath('contact'))
 }
 const onFileChange = async ([file]: File[]) => {
   if (!file) return

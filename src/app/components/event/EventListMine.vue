@@ -1,37 +1,18 @@
 <template>
   <div class="flex flex-col gap-4">
-    <div
+    <AppTabs
+      v-model="filterModel"
       :aria-label="t('filterLabel')"
-      class="flex gap-1 overflow-x-auto border-b border-line"
-      role="tablist"
-    >
-      <AppButton
-        v-for="option in filterOptions"
-        :key="option.value"
-        :aria-label="option.label"
-        :aria-selected="filter === option.value"
-        :class="
-          cn(
-            '-mb-px gap-2 rounded-none border-b-2 px-4 py-2 text-body whitespace-nowrap',
-            filter === option.value
-              ? 'border-action-primary text-fg-1'
-              : 'border-transparent text-fg-2',
-            'isFlagged' in option && 'feature-preview',
-          )
-        "
-        role="tab"
-        size="none"
-        :to="{ query: getQuery({ filter: option.value }) }"
-        variant="ghost"
-      >
-        <component
-          :is="option.icon"
-          aria-hidden="true"
-          :class="cn('size-5', option.color)"
-        />
-        {{ option.label }}
-      </AppButton>
-    </div>
+      is-filled
+      :items="
+        filterOptions.map((option) => ({
+          icon: option.icon,
+          iconClass: option.color,
+          label: option.label,
+          value: option.value,
+        }))
+      "
+    />
     <Select v-model="timeModel">
       <SelectTrigger :aria-label="t('timeLabel')" class="w-fit" size="sm">
         <SelectValue />
@@ -51,7 +32,8 @@
       :events
       :has-next-page
       is-grouped-by-day
-      :is-loading="!isWithoutData && api.isFetching && !events"
+      :is-invitation-linked="filter === 'attending'"
+      :is-loading="api.isFetching && !events"
       :is-map-visible
       @load-more="loadMore"
     >
@@ -79,7 +61,6 @@
 </template>
 
 <script setup lang="ts">
-import { cn } from '@/utils/shadcn'
 import { graphql } from '~~/gql/generated'
 
 const { t } = useI18n()
@@ -158,13 +139,9 @@ const queryEvents = graphql(`
           }
         }
         guestCountAccepted
-        guestsByEventId(first: 1) {
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
           nodes {
-            contactByContactId {
-              accountId
-              id
-              rowId
-            }
+            feedback
             id
             rowId
           }
@@ -175,6 +152,7 @@ const queryEvents = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         endCursor
@@ -247,13 +225,9 @@ const querySaved = graphql(`
             }
           }
           guestCountAccepted
-          guestsByEventId(first: 1) {
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
             nodes {
-              contactByContactId {
-                accountId
-                id
-                rowId
-              }
+              feedback
               id
               rowId
             }
@@ -264,6 +238,7 @@ const querySaved = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         id
       }
@@ -272,11 +247,6 @@ const querySaved = graphql(`
 `)
 
 // data
-const { isFeatureEnabled } = useFeatureFlags()
-const isDraftsEnabled = isFeatureEnabled('event-drafts')
-// `AppFeature` would show an unflagged tile with a striped overlay in
-// development, which a tile in a grid cannot carry, so the flags decide here
-// and a flagged tile carries the stripes itself
 const filterOptions = computed(() => [
   {
     color: 'text-green-600',
@@ -296,17 +266,12 @@ const filterOptions = computed(() => [
     label: t('hosting'),
     value: 'hosting',
   } as const,
-  ...(isDraftsEnabled.value
-    ? [
-        {
-          color: 'text-warning',
-          icon: resolveComponent('AppIconEdit'),
-          isFlagged: true,
-          label: t('drafts'),
-          value: 'drafts',
-        } as const,
-      ]
-    : []),
+  {
+    color: 'text-warning',
+    icon: resolveComponent('AppIconEdit'),
+    label: t('drafts'),
+    value: 'drafts',
+  } as const,
 ])
 const timeOptions = [
   { label: t('upcoming'), value: 'upcoming' },
@@ -316,19 +281,34 @@ const route = useRoute()
 const store = useStore()
 const now = useNow()
 
+// upcoming only, as the page opens on upcoming events, where past ones would leave the tab empty
+const attendingAnyApi = useApiQuery({
+  query: queryEvents,
+  variables: computed(() => ({
+    condition: { hasEnded: false, isAttending: true },
+    first: 1,
+  })),
+})
+// awaited before the other queries, as their variables depend on the default tab
+await useApiData([attendingAnyApi])
+const filterDefault = computed(() =>
+  attendingAnyApi.data.value?.allEvents?.nodes.length ? 'attending' : 'saved',
+)
+
 // the filter and the time live in the URL, so a reload or a shared link keeps them
 const filter = computed(() => {
   const value = route.query.filter
   return filterOptions.value.some((option) => option.value === value)
     ? (value as (typeof filterOptions.value)[number]['value'])
-    : 'hosting'
+    : filterDefault.value
 })
-// drafts have no data until the schema has them, so they show the empty state
-// without a query
-const isWithoutData = computed(() => filter.value === 'drafts')
-const isEventsFilter = computed(
-  () => filter.value === 'attending' || filter.value === 'hosting',
-)
+const filterModel = computed({
+  get: () => filter.value,
+  set: (value) => {
+    router.push({ query: getQuery({ filter: value }) })
+  },
+})
+const isEventsFilter = computed(() => filter.value !== 'saved')
 const badge = computed(() =>
   filter.value === 'attending'
     ? 'going'
@@ -350,7 +330,7 @@ const getQuery = (override: { filter?: string; time?: string }) => {
   return {
     ...route.query,
     // the defaults stay out of the URL
-    filter: next.filter === 'hosting' ? undefined : next.filter,
+    filter: next.filter === filterDefault.value ? undefined : next.filter,
     time: next.time === 'upcoming' ? undefined : next.time,
   }
 }
@@ -454,7 +434,10 @@ const eventsApi = useApiQuery({
     condition: {
       ...(filter.value === 'attending'
         ? { isAttending: true }
-        : { createdBy: store.signedInAccountId ?? '' }),
+        : {
+            createdBy: store.signedInAccountId ?? '',
+            isDraft: filter.value === 'drafts',
+          }),
       hasEnded: time.value === 'past',
       ...(search ? { search } : {}),
     },
@@ -524,18 +507,14 @@ const savedEvents = computed(() => {
     )
 })
 const events = computed(() =>
-  isWithoutData.value
-    ? []
-    : filter.value === 'saved'
-      ? savedEvents.value?.slice(0, savedVisibleCount.value)
-      : eventsApi.data.value?.allEvents?.nodes,
+  filter.value === 'saved'
+    ? savedEvents.value?.slice(0, savedVisibleCount.value)
+    : eventsApi.data.value?.allEvents?.nodes,
 )
 const hasNextPage = computed(() =>
-  isWithoutData.value
-    ? false
-    : filter.value === 'saved'
-      ? (savedEvents.value?.length ?? 0) > savedVisibleCount.value
-      : eventsApi.data.value?.allEvents?.pageInfo.hasNextPage,
+  filter.value === 'saved'
+    ? (savedEvents.value?.length ?? 0) > savedVisibleCount.value
+    : eventsApi.data.value?.allEvents?.pageInfo.hasNextPage,
 )
 
 // methods

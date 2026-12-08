@@ -110,7 +110,6 @@
     <div class="flex shrink-0 items-center gap-4 text-fg-1">
       <AppButton
         :aria-label="shareLabel"
-        class="hidden md:block"
         :disabled="isDraft"
         size="none"
         variant="ghost"
@@ -158,16 +157,6 @@
           </AppDropdownItem>
           <AppDropdownSeparator />
         </template>
-        <AppDropdownItem
-          class="md:hidden"
-          :disabled="isDraft"
-          @select="share(guest)"
-        >
-          <AppIconShare />
-          <span>
-            {{ shareLabel }}
-          </span>
-        </AppDropdownItem>
         <AppDropdownItem @select="copyLink(guest)">
           <AppIconLink />
           <span>
@@ -290,7 +279,12 @@ import type {
 const { event, guest } = defineProps<{
   event: Pick<
     EventItemFragment,
-    'accountByCreatedBy' | 'name' | 'publishedAt' | 'slug' | 'start'
+    | 'accountByCreatedBy'
+    | 'name'
+    | 'publishedAt'
+    | 'slug'
+    | 'start'
+    | 'timeZone'
   > &
     Pick<Event, 'invitationText'>
   guest: Pick<
@@ -308,7 +302,6 @@ const { event, guest } = defineProps<{
 const alertErrorDetails = useAlertErrorDetails()
 const { defaultLocale, locale, t } = useI18n()
 const localePath = useLocalePath()
-const timeZone = useTimeZone()
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
@@ -500,7 +493,7 @@ const getShareText = (guest: Pick<GuestItemFragment, 'rowId'>) =>
           start: new Date(event.start).toLocaleString(locale.value, {
             dateStyle: 'medium',
             timeStyle: 'short',
-            timeZone,
+            timeZone: event.timeZone,
           }),
         },
       })

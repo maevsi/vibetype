@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="form.handleSubmit">
+  <form class="flex flex-col gap-5" @submit.prevent="form.handleSubmit">
     <form.Field v-slot="{ field }" name="reason">
       <Field>
         <AppRadioGroup
@@ -18,6 +18,30 @@
             </span>
           </template>
         </AppRadioGroup>
+        <FieldError
+          v-if="isFieldInvalid(field)"
+          :errors="field.state.meta.errors"
+        />
+      </Field>
+    </form.Field>
+    <form.Field v-if="isReasonOther" v-slot="{ field }" name="reasonOther">
+      <Field>
+        <FieldLabel :for="field.name">
+          {{ t('reasonOther') }}
+        </FieldLabel>
+        <Textarea
+          :id="field.name"
+          :aria-invalid="isFieldInvalid(field)"
+          :model-value="field.state.value"
+          :name="field.name"
+          :placeholder="t('reasonOtherPlaceholder')"
+          required
+          rows="4"
+          @blur="field.handleBlur"
+          @input="
+            field.handleChange(($event.target as HTMLTextAreaElement).value)
+          "
+        />
         <FieldError
           v-if="isFieldInvalid(field)"
           :errors="field.state.meta.errors"
@@ -49,17 +73,24 @@ const emit = defineEmits<{
 const modelError = defineModel<Error>('error')
 
 // template
+const REASON_OTHER = 'other'
 const reasons = [
   { label: t('drawerRadioSexual'), value: 'sexual' },
   { label: t('drawerRadioNudity'), value: 'nudity' },
   { label: t('drawerRadioViolence'), value: 'violence' },
   { label: t('drawerRadioDrugs'), value: 'drugs' },
-  { label: t('drawerRadioOther'), value: 'other' },
+  { label: t('drawerRadioOther'), value: REASON_OTHER },
 ]
 // form
-const formSchema = z.object({
-  reason: z.string().min(1).max(2000),
-})
+const formSchema = z
+  .object({
+    reason: z.string().min(1),
+    reasonOther: z.string().trim().max(2000),
+  })
+  .refine(({ reason, reasonOther }) => reason !== REASON_OTHER || reasonOther, {
+    error: t('reasonOtherRequired'),
+    path: ['reasonOther'],
+  })
 
 // api data
 const createReportMutation = useMutation(
@@ -79,6 +110,7 @@ defineExpose({
 const form = useForm({
   defaultValues: {
     reason: '',
+    reasonOther: '',
   },
   validators: {
     onSubmit: formSchema,
@@ -88,7 +120,10 @@ const form = useForm({
       input: {
         report: {
           targetEventId: event.rowId,
-          reason: value.reason,
+          reason:
+            value.reason === REASON_OTHER
+              ? value.reasonOther.trim()
+              : value.reason,
           createdBy: accountId,
         },
       },
@@ -105,7 +140,12 @@ const form = useForm({
 
     emit('submitSuccess')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
+
+const isReasonOther = form.useStore(
+  (state) => state.values.reason === REASON_OTHER,
+)
 
 useFormLeaveConfirmation(form)
 </script>
@@ -119,6 +159,9 @@ de:
   drawerRadioSexual: Sexueller Inhalt
   drawerRadioViolence: Gewalt
   errorCreate: Es gab ein Problem beim Speichern Deiner Meldung
+  reasonOther: Grund
+  reasonOtherPlaceholder: Die Veranstaltung ist ein Betrugsversuch.
+  reasonOtherRequired: Bitte nenne den Grund für Deine Meldung.
 en:
   drawerDescription: Why are you reporting this event?
   drawerRadioDrugs: Drugs
@@ -127,4 +170,7 @@ en:
   drawerRadioSexual: Sexual actions
   drawerRadioViolence: Violence
   errorCreate: There was an issue saving your report
+  reasonOther: Reason
+  reasonOtherPlaceholder: The event is a scam.
+  reasonOtherRequired: Please name the reason for your report.
 </i18n>

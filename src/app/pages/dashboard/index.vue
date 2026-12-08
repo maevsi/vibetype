@@ -5,28 +5,33 @@
       :error="{ message: t('recommendationError'), status: 500 }"
     /> -->
     <LayoutTopBar>
-      <span class="inline-flex items-center gap-2">
-        <AppIconLogo aria-hidden="true" class="size-8" />
-        <AppIconLogoText aria-hidden="true" class="h-4.5" />
+      <!-- a block, as an inline box would sit on the heading's tall line instead of centered next to the actions -->
+      <span class="flex items-center gap-2" data-slot="logo">
+        <AppIconLogo aria-hidden="true" class="size-8 shrink-0" />
+        <AppIconLogoText aria-hidden="true" class="h-4.5 max-sm:hidden" />
         <span class="sr-only">{{ title }}</span>
       </span>
       <template #actions>
         <AppButton
           :aria-label="t('hunt')"
-          class="px-4 py-2 text-body-small font-semibold"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
           size="none"
           :to="localePath('event-ingest-image')"
         >
-          <AppIconCamera class="size-4" />
-          {{ t('hunt') }}
+          <AppIconCamera class="size-4 shrink-0 max-[400px]:hidden" />
+          <span class="truncate">{{ t('hunt') }}</span>
         </AppButton>
         <AppButton
-          :aria-label="t('feedbackAction')"
-          size="icon"
-          :to="localePath('support-contact')"
+          :aria-label="t('feedback')"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
+          size="none"
           variant="secondary"
+          @click="isFeedbackDrawerOpen = true"
         >
-          <AppIconChatBubbleBottomCenterText />
+          <AppIconChatBubbleBottomCenterText
+            class="size-4 shrink-0 max-[400px]:hidden"
+          />
+          <span class="truncate">{{ t('feedback') }}</span>
         </AppButton>
         <AppFeature feature="notifications">
           <AppButton
@@ -40,6 +45,7 @@
         </AppFeature>
       </template>
     </LayoutTopBar>
+    <FeedbackDrawer v-model="isFeedbackDrawerOpen" />
     <LayoutPage>
       <AppLoaderPlaceholder
         v-if="!authentication.isSignedIn || isLoading"
@@ -67,7 +73,7 @@
               </h2>
               <AppLink
                 v-if="eventUpcoming && menuTargets.events"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="menuTargets.events"
               >
                 {{ t('seeAll') }}
@@ -88,7 +94,7 @@
                 :aria-label="t('upcomingCreate')"
                 :to="localePath('event-create')"
               >
-                <AppIconAdd />
+                <AppIconPlus />
                 {{ t('upcomingCreate') }}
               </AppButton>
               <AppButton
@@ -139,73 +145,7 @@
             variant="recommendation"
           />
         </section>
-        <section
-          :aria-labelledby="templateIdPosterHunt"
-          class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
-        >
-          <div class="flex flex-col gap-1 px-2 pt-2">
-            <h2 :id="templateIdPosterHunt" class="text-headline">
-              {{ t('posterHuntTitle') }}
-            </h2>
-            <p class="text-body-small text-fg-2">
-              {{ t('posterHuntDescription') }}
-            </p>
-          </div>
-          <div class="grid auto-cols-fr grid-flow-col gap-2">
-            <AppButton
-              v-if="isCameraAvailable"
-              :aria-label="t('posterHuntPhoto')"
-              class="h-15 flex-col justify-center gap-1 rounded-small p-2 text-caption"
-              size="none"
-              @click="pickFromCamera"
-            >
-              <AppIconCamera />
-              {{ t('posterHuntPhoto') }}
-            </AppButton>
-            <AppButton
-              :aria-label="t('posterHuntImage')"
-              class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
-              size="none"
-              variant="ghost"
-              @click="pickFromLibrary"
-            >
-              <AppIconArrowUpTray />
-              {{ t('posterHuntImage') }}
-            </AppButton>
-            <AppButton
-              :aria-label="t('posterHuntLink')"
-              class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
-              size="none"
-              :to="localePath('event-ingest-url')"
-              variant="ghost"
-            >
-              <AppIconLink />
-              {{ t('posterHuntLink') }}
-            </AppButton>
-          </div>
-        </section>
-        <section
-          :aria-labelledby="templateIdFeedback"
-          class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
-        >
-          <div class="flex flex-col gap-1 px-2 pt-2">
-            <h2 :id="templateIdFeedback" class="text-headline">
-              {{ t('feedbackTitle') }}
-            </h2>
-            <p class="text-body-small text-fg-2">
-              {{ t('feedbackDescription') }}
-            </p>
-          </div>
-          <AppButton
-            :aria-label="t('feedbackAction')"
-            class="w-full"
-            :to="localePath('support-contact')"
-            variant="secondary"
-          >
-            <AppIconChatBubbleBottomCenterText />
-            {{ t('feedbackAction') }}
-          </AppButton>
-        </section>
+        <EventPosterHunt />
         <section
           v-if="!eventTopPick || eventRecommendationsOther.length"
           :aria-labelledby="templateIdRecommendation"
@@ -257,6 +197,7 @@
           </AppEmptyState>
         </section>
         <ReuseUpcoming v-if="!eventUpcoming" />
+        <FeedbackPromptCard />
       </div>
     </LayoutPage>
   </div>
@@ -321,13 +262,9 @@ const eventQuery = graphql(`
           }
         }
       }
-      guestsByEventId(first: 1) {
+      guestsByEventId(condition: { isOwn: true }, first: 1) {
         nodes {
-          contactByContactId {
-            accountId
-            id
-            rowId
-          }
+          feedback
           id
           rowId
         }
@@ -337,6 +274,7 @@ const eventQuery = graphql(`
       rowId
       slug
       start
+      timeZone
     }
   }
 `)
@@ -432,6 +370,7 @@ const eventUpcomingQuery = graphql(`
         rowId
         slug
         start
+        timeZone
       }
     }
   }
@@ -503,21 +442,11 @@ const { t } = useI18n()
 const title = t('title')
 useHeadDefault({ title })
 
-// poster hunt
-const posterPicked = usePosterPicked()
-const { isCameraAvailable, pickFromCamera, pickFromLibrary } = usePosterPicker(
-  async (file, { isCaptured }) => {
-    posterPicked.value = { file, isCaptured }
-    await navigateTo(localePath('event-ingest-image'))
-  },
-)
-
 // template
 const [DefineUpcoming, ReuseUpcoming] = createReusableTemplate()
 const localePath = useLocalePath()
 const menuTargets = useMenuTargets()
-const templateIdFeedback = useId()
-const templateIdPosterHunt = useId()
+const isFeedbackDrawerOpen = ref(false)
 const templateIdPreference = useId()
 const templateIdRecommendation = useId()
 const templateIdTopPick = useId()
@@ -527,16 +456,9 @@ const templateIdUpcoming = useId()
 <i18n lang="yaml">
 de:
   discover: Veranstaltungen entdecken
-  feedbackAction: Feedback geben
-  feedbackDescription: Was gefällt Dir, was fehlt Dir? Wir lesen jede Nachricht.
-  feedbackTitle: Hilf uns, @.upper:{'globalSiteName'} besser zu machen
+  feedback: Feedback
   hunt: Plakatjagd
   notifications: Benachrichtigungen
-  posterHuntDescription: Du hast eine Veranstaltung außerhalb von @.upper:{'globalSiteName'} entdeckt? Schick sie uns und sammle Punkte.
-  posterHuntImage: Bild hochladen
-  posterHuntLink: Link angeben
-  posterHuntPhoto: Foto aufnehmen
-  posterHuntTitle: Plakatjagd
   preferenceAction: KI einrichten
   preferenceDescription: Sag uns in einer Minute direkt hier, was Dir gefällt, und Du bekommst Veranstaltungen, die zu Dir passen. Nichts zu installieren.
   preferenceTitle: Stell Deinen Vibe ein
@@ -553,16 +475,9 @@ de:
   upcomingTitle: Deine nächste Veranstaltung
 en:
   discover: Discover new events
-  feedbackAction: Give feedback
-  feedbackDescription: What do you like, what's missing? We read every message.
-  feedbackTitle: Help us improve @.upper:{'globalSiteName'}
+  feedback: Feedback
   hunt: Poster hunt
   notifications: Notifications
-  posterHuntDescription: Spotted an event outside of @.upper:{'globalSiteName'}? Send it to us and earn points.
-  posterHuntImage: Upload image
-  posterHuntLink: Provide link
-  posterHuntPhoto: Take photo
-  posterHuntTitle: Poster hunting
   preferenceAction: Set up AI
   preferenceDescription: Tell us what you like right here in a minute and get events that fit you. Nothing to install.
   preferenceTitle: Set up your vibe

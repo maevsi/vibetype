@@ -18,7 +18,6 @@
         class="focus-visible:ring-0"
         :disabled
         :is-external
-        is-external-icon-disabled
         size="none"
         :to
         variant="ghost"

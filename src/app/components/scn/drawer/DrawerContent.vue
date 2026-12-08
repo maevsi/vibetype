@@ -4,18 +4,23 @@ import type { HtmlHTMLAttributes } from 'vue'
 import { cn } from '@/utils/shadcn'
 import { useForwardPropsEmits } from 'reka-ui'
 import { DrawerContent, DrawerPortal } from 'vaul-vue'
+import { reactiveOmit } from '@vueuse/core'
 import DrawerOverlay from './DrawerOverlay.vue'
 
 const props = defineProps<
-  DialogContentProps & { class?: HtmlHTMLAttributes['class'] }
+  DialogContentProps & {
+    class?: HtmlHTMLAttributes['class']
+    to?: HTMLElement | string
+  }
 >()
 const emits = defineEmits<DialogContentEmits>()
 
-const forwarded = useForwardPropsEmits(props, emits)
+const delegatedProps = reactiveOmit(props, 'to')
+const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
 
 <template>
-  <DrawerPortal>
+  <DrawerPortal :to>
     <DrawerOverlay />
     <DrawerContent
       v-bind="forwarded"

@@ -58,7 +58,7 @@ authenticatedTest.describe('event edit', () => {
       const { page } = defaultPage
 
       await defaultPage.goto(PAGE_PATH)
-      await page.getByRole('button', { name: 'Advanced' }).click()
+      await page.getByRole('button', { name: 'More options' }).click()
 
       const slugCheck = page.waitForResponse((response) =>
         response.url().includes('EventByCreatedByAndSlug'),

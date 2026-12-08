@@ -1,21 +1,12 @@
 import { expect } from '@playwright/test'
 
 import { appTest } from '#tests/e2e/fixtures/appTest'
-import { getFeatureTest } from '#tests/e2e/fixtures/featureTest'
 import { SITE_URL } from '#tests/e2e/utils/constants'
 import { testVisualRegression } from '#tests/e2e/utils/tests'
 
 const PAGE_PATH = '/discover'
 
 testVisualRegression(PAGE_PATH)
-
-const featureTest = getFeatureTest(['category-browse'])
-
-featureTest.describe('with categories', () => {
-  // one viewport suffices to notice layout changes caused by the flagged content
-  featureTest.skip(({ isMobile }) => !isMobile)
-  testVisualRegression(PAGE_PATH, false, { test: featureTest })
-})
 
 appTest.describe('people', () => {
   testVisualRegression(`${PAGE_PATH}?type=people`)

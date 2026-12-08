@@ -208,6 +208,7 @@ const form = useForm({
 
     emit('next')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 const isSubmitting = form.useStore((state) => state.isSubmitting)
 

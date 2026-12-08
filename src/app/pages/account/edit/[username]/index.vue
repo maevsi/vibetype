@@ -21,15 +21,7 @@
               class="group absolute inset-0 rounded-medium"
               :title="t('replace')"
               type="button"
-              @click="
-                navigateTo(
-                  localePath({
-                    name: 'account-edit-username-picture',
-                    params: { username: account.username },
-                    query: { redirect: route.fullPath },
-                  }),
-                )
-              "
+              @click="isUploadPickerOpen = true"
             >
               <span
                 class="absolute right-2 bottom-2 flex size-10 items-center justify-center rounded-full bg-action-primary text-on-action-primary group-hover:bg-action-primary-hover"
@@ -51,6 +43,13 @@
           <span class="text-body text-fg-2">{{
             t('usernameHandle', { username: account.username })
           }}</span>
+          <UploadPicker
+            v-model="isUploadPickerOpen"
+            :aspect-ratio="1"
+            :hint="t('pickerHint')"
+            :title="t('pickerTitle')"
+            @select="onProfilePictureSelect"
+          />
           <AccountProfilePictureRemoveDrawer
             v-if="account?.profilePictureByAccountId?.rowId"
             v-model:open="isProfilePictureRemoveDrawerOpen"
@@ -60,7 +59,7 @@
         <form class="flex flex-col gap-4" @submit.prevent="save">
           <Field>
             <FieldLabel for="displayName">
-              <span class="text-headline">{{ t('displayName') }}</span>
+              {{ t('displayName') }}
             </FieldLabel>
             <Input
               id="displayName"
@@ -87,7 +86,7 @@
           </Field>
           <Field>
             <FieldLabel for="description">
-              <span class="text-headline">{{ t('about') }}</span>
+              {{ t('about') }}
             </FieldLabel>
             <Textarea
               id="description"
@@ -97,24 +96,51 @@
               :placeholder="t('aboutPlaceholder')"
             />
           </Field>
-          <Field>
-            <FieldLabel for="imprintUrl">
-              <span class="text-headline">{{ t('imprint') }}</span>
-            </FieldLabel>
-            <Input
-              id="imprintUrl"
-              v-model="imprintUrl"
-              :aria-invalid="isImprintUrlInvalid || undefined"
-              :maxlength="VALIDATION_URL_LENGTH_MAXIMUM"
-              name="imprintUrl"
-              :placeholder="t('globalPlaceholderUrl')"
-              type="url"
+          <AppFieldReveal
+            focus-id="imprintUrl"
+            :is-filled="!!imprintUrl"
+            :label="t('imprintAdd')"
+            @remove="imprintUrl = ''"
+          >
+            <template #default="{ remove }">
+              <Field>
+                <FieldLabel for="imprintUrl">{{ t('imprint') }}</FieldLabel>
+                <div class="flex items-center gap-2">
+                  <Input
+                    id="imprintUrl"
+                    v-model="imprintUrl"
+                    :aria-invalid="isImprintUrlInvalid || undefined"
+                    :maxlength="VALIDATION_URL_LENGTH_MAXIMUM"
+                    name="imprintUrl"
+                    :placeholder="t('globalPlaceholderUrl')"
+                    type="url"
+                  />
+                  <AppFieldRemove :label="t('imprintRemove')" @click="remove" />
+                </div>
+                <FieldError
+                  v-if="isImprintUrlInvalid"
+                  :errors="[{ message: t('imprintInvalid') }]"
+                />
+              </Field>
+            </template>
+          </AppFieldReveal>
+          <div
+            class="flex items-start gap-4 rounded-medium bg-surface-raised p-4"
+          >
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <label class="text-body font-semibold" :for="templateIdSwitch">
+                {{ t('discoverableTitle') }}
+              </label>
+              <p :id="templateIdDescription" class="text-caption text-fg-2">
+                {{ t('discoverableDescription') }}
+              </p>
+            </div>
+            <Switch
+              :id="templateIdSwitch"
+              v-model="isDiscoverable"
+              :aria-describedby="templateIdDescription"
             />
-            <FieldError
-              v-if="isImprintUrlInvalid"
-              :errors="[{ message: t('imprintInvalid') }]"
-            />
-          </Field>
+          </div>
           <AppButton
             :aria-label="t('save')"
             :disabled="!isDirty || isImprintUrlInvalid"
@@ -188,6 +214,7 @@ const query = useApiQuery({
         displayName
         id
         imprintUrl
+        isDiscoverable
         profilePictureByAccountId {
           id
           rowId
@@ -222,6 +249,19 @@ const executeUrqlRequest = useExecuteUrqlRequest()
 const account = computed(() => api.value.data.accountByUsername)
 
 // profile picture
+const isUploadPickerOpen = ref(false)
+const { setProfilePicture } = useProfilePictureSet()
+const onProfilePictureSelect = async ({ rowId }: { rowId: string }) => {
+  const result = await executeUrqlRequest({
+    errorMessageI18n: t('errorProfilePictureSet'),
+    request: setProfilePicture(rowId),
+  })
+
+  if (!result) return
+
+  query.executeQuery({ requestPolicy: 'network-only' })
+  toast.success(t('profilePictureSaved'))
+}
 const isProfilePictureRemoveDrawerOpen = ref(false)
 const openProfilePictureRemoveDrawer = () => {
   isProfilePictureRemoveDrawerOpen.value = true
@@ -240,6 +280,7 @@ const updateAccountByRowIdMutation = useMutation(
           displayName
           id
           imprintUrl
+          isDiscoverable
           rowId
         }
       }
@@ -256,11 +297,13 @@ const contactNameSuggestion = computed(() => {
 const displayName = ref(account.value?.displayName?.trim() ?? '')
 const description = ref(account.value?.description?.trim() ?? '')
 const imprintUrl = ref(account.value?.imprintUrl?.trim() ?? '')
+const isDiscoverable = ref(account.value?.isDiscoverable ?? false)
 const isDirty = computed(
   () =>
     displayName.value.trim() !== (account.value?.displayName?.trim() ?? '') ||
     description.value.trim() !== (account.value?.description?.trim() ?? '') ||
-    imprintUrl.value.trim() !== (account.value?.imprintUrl?.trim() ?? ''),
+    imprintUrl.value.trim() !== (account.value?.imprintUrl?.trim() ?? '') ||
+    isDiscoverable.value !== (account.value?.isDiscoverable ?? false),
 )
 const isImprintUrlInvalid = computed(
   () =>
@@ -282,6 +325,7 @@ const save = async () => {
           displayName: displayName.value.trim() || null,
           // the database rejects an empty string, so clearing the field stores no imprint
           imprintUrl: imprintUrl.value.trim() || null,
+          isDiscoverable: isDiscoverable.value,
         },
       },
     }),
@@ -298,6 +342,8 @@ const openDeleteDrawer = () => {
 
 // template
 const localePath = useLocalePath()
+const templateIdDescription = useId()
+const templateIdSwitch = useId()
 </script>
 
 <i18n lang="yaml">
@@ -308,11 +354,19 @@ de:
   displayName: Anzeigename
   displayNamePlaceholder: Wie sollen andere dich nennen?
   displayNameUseContact: „{name}“ verwenden
+  discoverableDescription: Lässt Besuchende ohne Anmeldung Dein Profil in der Personensuche finden und Suchmaschinen es aufführen. Angemeldete finden Dich immer über Deinen Nutzernamen.
+  discoverableTitle: Ohne Anmeldung auffindbar
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
+  errorProfilePictureSet: Beim Speichern des Profilbildes ist ein Problem aufgetreten
   errorUpdate: Beim Speichern des Profils ist ein Problem aufgetreten
   imprint: Impressum
+  imprintAdd: Impressum hinzufügen
   imprintInvalid: Gib einen Link an, der mit https:// beginnt und keine Leerzeichen enthält.
+  imprintRemove: Impressum entfernen
+  pickerHint: Wähle ein Bild aus Deinen Dateien oder lade ein neues hoch. Ist es nicht quadratisch, schneidest Du es danach zu.
+  pickerTitle: Wähle ein Profilbild
   profilePicture: Profilbild
+  profilePictureSaved: Profilbild gespeichert
   remove: Profilbild entfernen
   replace: Profilbild ändern
   resetPassword: Passwort zurücksetzen
@@ -327,11 +381,19 @@ en:
   displayName: Display name
   displayNamePlaceholder: What should others call you?
   displayNameUseContact: Use “{name}”
+  discoverableDescription: Lets signed-out visitors find your profile in the people search and search engines list it. Signed-in people can always find you by your username.
+  discoverableTitle: Findable without signing in
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
+  errorProfilePictureSet: There was a problem saving the profile picture
   errorUpdate: There was a problem saving the profile
   imprint: Imprint
+  imprintAdd: Add imprint
   imprintInvalid: Enter a link that starts with https:// and contains no spaces.
+  imprintRemove: Remove imprint
+  pickerHint: Choose an image from your files or upload a new one. If it isn't square, you then crop it.
+  pickerTitle: Select a profile picture
   profilePicture: Profile picture
+  profilePictureSaved: Profile picture saved
   remove: Remove profile picture
   replace: Change profile picture
   resetPassword: Reset Password

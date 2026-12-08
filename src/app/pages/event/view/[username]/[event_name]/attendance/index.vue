@@ -4,57 +4,147 @@
       v-if="event && route.params.username === store.signedInUsername"
       class="flex flex-1 flex-col"
     >
-      <LayoutTopBar>{{ t('title') }}</LayoutTopBar>
+      <LayoutTopBar>
+        <span class="block truncate">{{ t('title') }}</span>
+        <span class="block truncate text-body-small text-fg-2">
+          {{ event.name }}
+        </span>
+      </LayoutTopBar>
       <LayoutPage>
-        <div class="flex flex-col gap-4">
-          <AppStepList
-            :active="t('qrCodeScan')"
-            :steps="[t('qrCodeScan'), t('nfcWrite')]"
-          />
-          <AppSeparator />
-          <div class="flex flex-col items-center justify-center gap-4">
-            <AppButton :aria-label="t('qrCodeScan')" @click="qrCodeScan">
-              {{ t('qrCodeScan') }}
-              <template #prefix>
-                <AppIconQrCode />
+        <div class="flex flex-col gap-6">
+          <section
+            :aria-label="t('headcountTitle')"
+            class="flex flex-col gap-3"
+          >
+            <i18n-t
+              class="m-0 flex items-baseline gap-2 text-title3 text-fg-2"
+              keypath="headcount"
+              tag="p"
+            >
+              <template #here>
+                <span
+                  class="text-[56px] leading-none font-extrabold tracking-tight text-fg-1 tabular-nums"
+                >
+                  {{ summary.here.length }}
+                </span>
               </template>
-            </AppButton>
-            <p v-if="!guestId" class="text-body-small text-fg-2">
-              {{ t('qrHint') }}
-            </p>
-            <AppAttendanceGuestDynamic v-if="guestId" :guest-id />
-            <div v-if="guestId" class="flex flex-col items-center gap-2">
-              <AppButton
-                :aria-label="t('nfcWrite')"
-                class="text-on-action-primary"
-                :disabled="isNfcError"
-                @click="onClick"
-              >
-                {{ t('nfcWrite') }}
-                <template #prefix>
-                  <AppIconUserTag />
-                </template>
-              </AppButton>
-              <AppAlert v-if="isNfcError" variant="error">
-                {{ isNfcWritableErrorMessage }}
-              </AppAlert>
+              <template #total>{{ summary.total }}</template>
+            </i18n-t>
+            <div
+              :aria-label="t('headcountTitle')"
+              :aria-valuemax="summary.total"
+              aria-valuemin="0"
+              :aria-valuenow="summary.here.length"
+              class="h-2 overflow-hidden rounded-full bg-surface-raised"
+              role="progressbar"
+            >
+              <div
+                class="h-full rounded-full bg-action-primary transition-[width] duration-300"
+                :style="{ width: `${progress}%` }"
+              />
             </div>
+            <p
+              v-if="summary.companionCount"
+              class="m-0 text-body-small text-fg-2"
+            >
+              {{
+                t(
+                  'companionCount',
+                  { count: summary.companionCount },
+                  summary.companionCount,
+                )
+              }}
+            </p>
+          </section>
+          <div class="flex flex-col gap-3">
+            <AppInputSearch v-model="search" :placeholder="t('search')" />
+            <AppTabs
+              v-if="!search"
+              v-model="list"
+              :aria-label="t('listLabel')"
+              is-filled
+              :items="tabs.map((tab) => ({ label: tab.label, value: tab.id }))"
+            />
           </div>
+          <AppCard
+            v-if="guestsShown.length"
+            class="flex flex-col items-stretch divide-y-2 divide-surface p-0"
+          >
+            <div
+              v-for="guest in guestsShown"
+              :key="guest.rowId"
+              class="flex min-h-16 items-center gap-3 py-2 pr-3 pl-4"
+            >
+              <span
+                aria-hidden="true"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-body-small text-fg-2"
+              >
+                {{ getInitials(guest.name) }}
+              </span>
+              <div class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate">{{ guest.name }}</span>
+                <span class="text-body-small text-fg-2">
+                  {{ getGuestDetail(guest) }}
+                </span>
+              </div>
+              <span
+                v-if="guest.hereSince"
+                class="flex shrink-0 items-center gap-1 text-body-small text-link"
+              >
+                <AppIconCheckCircleSolid aria-hidden="true" class="size-5" />
+                <span class="sr-only">{{ t('here') }}</span>
+                <AppTime
+                  :datetime="guest.hereSince"
+                  :options="{ timeStyle: 'short' }"
+                />
+              </span>
+              <AppButton
+                v-else
+                :aria-label="t('checkInName', { name: guest.name })"
+                class="shrink-0 data-[variant=secondary]:bg-surface"
+                :loading="pending.includes(guest.rowId)"
+                size="small"
+                variant="secondary"
+                @click="onCheckIn(guest)"
+              >
+                {{ t('checkIn') }}
+              </AppButton>
+            </div>
+          </AppCard>
+          <p v-else class="m-0 text-center text-fg-2">
+            {{ emptyText }}
+          </p>
         </div>
+        <template #bottom>
+          <AppButton
+            :aria-label="t('scan')"
+            class="w-full max-w-2xl"
+            :to="
+              localePath({
+                name: 'event-view-username-event_name-attendance-scan',
+                params: route.params,
+              })
+            "
+          >
+            {{ t('scan') }}
+            <template #prefix>
+              <AppIconQrCode />
+            </template>
+          </AppButton>
+        </template>
       </LayoutPage>
     </div>
     <AppError v-else :error="{ status: 403 }" />
   </Loader>
 </template>
 
-<script lang="ts">
-import { graphql } from '~~/gql/generated'
-import { useMutation } from '@urql/vue'
-</script>
-
 <script setup lang="ts">
+import type { AttendanceGuest } from '~/utils/attendance'
+import { InvitationFeedback } from '~~/gql/generated/graphcache'
+
 const { t } = useI18n()
 const store = useStore()
+const localePath = useLocalePath()
 
 // validation
 await useSignInRequired()
@@ -71,21 +161,7 @@ if (
 
 // api data
 const queryEventAttendance = useApiQuery({
-  query: graphql(`
-    query EventAttendance($slug: String!, $username: String!) {
-      accountByUsername(username: $username) {
-        eventsByCreatedBy(condition: { slug: $slug }) {
-          nodes {
-            id
-            name
-            rowId
-            slug
-          }
-        }
-        id
-      }
-    }
-  `),
+  query: eventAttendanceQuery,
   variables: {
     slug: route.params.event_name,
     username: route.params.username,
@@ -94,6 +170,7 @@ const queryEventAttendance = useApiQuery({
 const api = await useApiData([queryEventAttendance])
 const account = computed(() => api.value.data.accountByUsername)
 const event = computed(() => account.value?.eventsByCreatedBy.nodes[0])
+const { checkIn, checkOut, guests, summary } = useEventAttendance(event)
 
 // page
 useAppErrorWatch(() => {
@@ -124,281 +201,147 @@ const title = computed(() => {
 })
 useHeadDefault({ title })
 
-// qr code
-const qrCodeScan = () =>
-  navigateTo(
-    localePath({
-      name: 'event-view-username-event_name-attendance-scan',
-      params: route.params,
-    }),
-  )
-const guestId = computed(() =>
-  typeof route.query.guest === 'string' ? route.query.guest : undefined,
+// headcount
+const progress = computed(() =>
+  summary.value.total
+    ? Math.round((summary.value.here.length / summary.value.total) * 100)
+    : 0,
 )
-const executeUrqlRequest = useExecuteUrqlRequest()
-const createAttendanceMutation = useMutation(
-  graphql(`
-    mutation AttendanceCreate($input: CreateAttendanceInput!) {
-      createAttendance(input: $input) {
-        attendance {
-          guestByGuestId {
-            attendanceByGuestId {
-              checkedOut
-              id
-              rowId
-              updatedAt
-            }
-            id
-            rowId
-          }
-          id
-          rowId
-        }
-      }
-    }
-  `),
-)
-const tagSerialNumberUpdateMutation = useMutation(
-  graphql(`
-    mutation AttendanceTagSerialNumberUpdate(
-      $id: UUID!
-      $attendancePatch: AttendancePatch!
-    ) {
-      updateAttendanceByRowId(
-        input: { rowId: $id, attendancePatch: $attendancePatch }
-      ) {
-        attendance {
-          id
-          rowId
-          tagSerialNumber
-        }
-      }
-    }
-  `),
-)
-const { siteUrlTyped: siteUrl } = useSiteUrl()
-const localePath = useLocalePath()
-const onClick = async () => {
-  if (!guestId.value) return
 
-  const result = await executeUrqlRequest({
-    errorMessageI18n: t('errorAttendanceCreate'),
-    request: createAttendanceMutation.executeMutation({
-      input: {
-        attendance: {
-          guestId: guestId.value,
-        },
-      },
-    }),
-  })
-  const attendanceId = result?.data?.createAttendance?.attendance?.rowId
-  if (!attendanceId) return
-
-  const writeUrl = `https://${siteUrl.host}${localePath({
-    name: 'attendance-view-id',
-    params: { id: attendanceId },
-  })}`
-
-  if (isNfcApp()) {
-    // the app loads this page again with the answer, which needs the attendance to store the serial number for
-    const returnUrl = new URL(window.location.href)
-    returnUrl.searchParams.set('attendance', attendanceId)
-    window.location.href = nfcAppUrl({
-      returnUrl: returnUrl.toString(),
-      writeUrl,
-    })
-    return
+// guests
+const search = ref('')
+const list = ref('expected')
+const tabs = computed(() => [
+  {
+    id: 'expected' as const,
+    label: t('expected', { count: summary.value.expected.length }),
+  },
+  {
+    id: 'here' as const,
+    label: t('hereCount', { count: summary.value.here.length }),
+  },
+])
+// a search covers every guest, as the one at the door may have declined or already be inside
+const guestsShown = computed(() => {
+  if (search.value) {
+    return getAttendanceGuestsSorted([
+      ...summary.value.here,
+      ...summary.value.expected,
+      ...guestsDeclined.value,
+    ]).filter((guest) => isSearchTextMatch(guest.searchText, search.value))
   }
 
-  const tag = await writeTag({
-    records: [{ recordType: 'url', data: writeUrl }],
-  })
-  if (!tag?.serialNumber) return
-
-  await tagSerialNumberSave({
-    attendanceId,
-    serialNumber: tag.serialNumber,
-  })
-}
-
-const tagSerialNumberSave = ({
-  attendanceId,
-  serialNumber,
-}: {
-  attendanceId: string
-  serialNumber: string
-}) =>
-  executeUrqlRequest({
-    errorMessageI18n: t('errorTagSerialNumberSave'),
-    request: tagSerialNumberUpdateMutation.executeMutation({
-      id: attendanceId,
-      attendancePatch: { tagSerialNumber: serialNumber },
-    }),
-  })
-
-// nfc
-const { isAndroid } = usePlatform()
-// browsers other than Chrome lack Web NFC, which the Android app makes up for with a screen of its own
-const isNfcApp = () => !('NDEFReader' in window) && !!isAndroid
-const isNfcWritableErrorMessage = ref<string>()
-const checkWriteTag = async () => {
-  if (isNfcApp()) return
-
-  if (!('NDEFReader' in window)) {
-    return Promise.reject(
-      Error(
-        t('errorNfcNotSupported', {
-          hintUpdateOrChrome: t('hintUpdateOrChrome'),
-        }) as string,
-      ),
+  if (list.value === 'here')
+    // the latest arrival first, as that is who someone looks for right after scanning
+    return [...summary.value.here].sort((a, b) =>
+      (b.hereSince ?? '').localeCompare(a.hereSince ?? ''),
     )
-  }
 
-  if (!navigator.permissions) {
-    return Promise.reject(
-      Error(
-        t('errorNavigatorPermissionsNotSupported', {
-          hintUpdateOrChrome: t('hintUpdateOrChrome'),
-        }) as string,
-      ),
-    )
-  } else {
-    const nfcPermissionStatus = await navigator.permissions.query({
-      name: 'nfc' as PermissionName,
-    })
-
-    if (nfcPermissionStatus.state === 'granted') {
-      return Promise.resolve()
-    } else {
-      return Promise.reject(Error(nfcPermissionStatus.state))
-    }
-  }
-}
-onMounted(() => {
-  checkWriteTag().catch((err: Error) => {
-    isNfcWritableErrorMessage.value = err.message
-  })
+  return getAttendanceGuestsSorted(summary.value.expected)
 })
-const writeTag = async (data: NDEFMessageSource) => {
-  const controller = new AbortController()
+const guestsDeclined = computed(() =>
+  guests.value.filter(
+    (guest) => !guest.isHere && guest.feedback === InvitationFeedback.Canceled,
+  ),
+)
+const getAttendanceGuestsSorted = (guestList: AttendanceGuest[]) =>
+  [...guestList].sort((a, b) => a.name.localeCompare(b.name))
+const emptyText = computed(() => {
+  if (search.value) return t('emptySearch')
+
+  return list.value === 'here' ? t('emptyHere') : t('emptyExpected')
+})
+const getInitials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('')
+const getGuestDetail = (guest: AttendanceGuest) => {
+  const reply =
+    guest.feedback === InvitationFeedback.Accepted
+      ? t('feedbackAccepted')
+      : guest.feedback === InvitationFeedback.Canceled
+        ? t('feedbackCanceled')
+        : t('feedbackNone')
+
+  return guest.companionCount
+    ? t('detailCompanions', { count: guest.companionCount, reply })
+    : reply
+}
+
+// check-in
+const pending = ref<string[]>([])
+const onCheckIn = async (guest: AttendanceGuest) => {
+  pending.value.push(guest.rowId)
 
   try {
-    const reader = new NDEFReader()
-    // reading the tag first keeps its serial number, which tells this tag apart from a copy of its link later
-    const serialNumber = await nfcTagSerialNumberRead({
-      reader,
-      signal: controller.signal,
+    const attendanceRowId = await checkIn(guest, t('errorCheckIn'))
+    if (!attendanceRowId) return
+
+    toast.success(t('checkedIn', { name: guest.name }), {
+      action: {
+        label: t('undo'),
+        onClick: () => checkOut(attendanceRowId, t('errorCheckOut')),
+      },
     })
-    await reader.write(data)
-    toast.success(t('successWrite'))
-    return { serialNumber }
-  } catch (error) {
-    if (error instanceof DOMException) {
-      const errorMessage = nfcErrorMessage({
-        message: error.message,
-        name: error.name,
-      })
-      toast.warning(t('globalError'), {
-        description: errorMessage,
-      })
-      console.log(errorMessage)
-    } else {
-      alert(`Unexpected error: ${error}`)
-    }
   } finally {
-    controller.abort()
+    pending.value = pending.value.filter((rowId) => rowId !== guest.rowId)
   }
 }
-const nfcErrorMessage = ({
-  message,
-  name,
-}: {
-  message: string
-  name: string
-}): string => {
-  switch (name) {
-    case 'AbortError':
-      return t('errorNfcAbort', { hintTryAgain: t('hintTryAgain') })
-    case 'NetworkError':
-      return t('errorNfcNetwork', { hintTryAgain: t('hintTryAgain') })
-    case 'NotAllowedError':
-      return t('errorNfcNotAllowed', {
-        hintBrowserSettings: t('hintBrowserSettings'),
-      })
-    case 'NotReadableError':
-      return t('errorNfcNotReadable')
-    case 'NotSupportedError':
-      return t('errorNfcNotSupported')
-    default:
-      return message
-  }
-}
-// the answer of the app's NFC screen, see `isNfcApp`
-onMounted(async () => {
-  const { attendance, nfcError, nfcSerialNumber, ...query } = route.query
-  if (typeof attendance !== 'string') return
-
-  await navigateTo({ query }, { replace: true })
-
-  if (typeof nfcError === 'string') {
-    toast.warning(t('globalError'), {
-      description: nfcErrorMessage({ message: nfcError, name: nfcError }),
-    })
-    return
-  }
-  if (typeof nfcSerialNumber !== 'string') return
-
-  toast.success(t('successWrite'))
-  await tagSerialNumberSave({
-    attendanceId: attendance,
-    serialNumber: nfcSerialNumber,
-  })
-})
-const isNfcError = computed(() => {
-  return !!(
-    isNfcWritableErrorMessage.value &&
-    isNfcWritableErrorMessage.value !== 'prompt'
-  )
-})
 </script>
 
 <i18n lang="yaml">
 de:
-  errorAttendanceCreate: Beim Erstellen der Anwesenheit ist ein Fehler aufgetreten.
+  checkedIn: '{name} ist eingecheckt'
+  checkIn: Einchecken
+  checkInName: Einchecken von {name}
+  companionCount: Inklusive {count} Begleitperson | Inklusive {count} Begleitpersonen
+  detailCompanions: '{reply} · +{count}'
+  emptyExpected: Alle sind da.
+  emptyHere: Noch ist niemand da.
+  emptySearch: Kein Gast passt zu Deiner Suche.
+  errorCheckIn: Der Gast konnte nicht eingecheckt werden.
+  errorCheckOut: Der Gast konnte nicht ausgecheckt werden.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
-  errorNavigatorPermissionsNotSupported: Navigator-Berechtigungen werden nicht unterstützt! {hintUpdateOrChrome}
-  errorNfcAbort: Der NFC-Scan wurde unterbrochen! {hintTryAgain}
-  errorNfcNetwork: Die NFC-Übertragung wurde unterbrochen! {hintTryAgain}
-  errorNfcNotAllowed: Berechtigung zum NFC-Zugriff fehlt! {hintBrowserSettings}
-  errorNfcNotReadable: Zugriff auf den NFC-Adapter nicht möglich. Wird er von einem anderen Programm verwendet?
-  errorNfcNotSupported: Es wurde kein kompatibler NFC-Adapter gefunden. {hintUpdateOrChrome}
   errorPermissionDenied: Nur wer diese Veranstaltung organisiert, kann diese Seite öffnen. Wenn es Deine Veranstaltung ist, melde Dich mit dem Konto an, mit dem Du sie erstellt hast.
-  errorTagSerialNumberSave: Die Seriennummer des Tags konnte nicht gespeichert werden.
-  hintBrowserSettings: Sieh in Deinen Browser-Einstellungen nach.
-  hintUpdateOrChrome: Versuche Deinen Browser zu aktualisieren oder Google Chrome zu verwenden.
-  hintTryAgain: Versuch es noch einmal.
-  nfcWrite: NFC-Tag schreiben
-  qrCodeScan: Check-in-Code scannen
-  qrHint: Lass Dir von Gästen den QR-Code auf ihrer Einladungsseite zeigen
-  successWrite: Tag beschrieben
+  expected: Erwartet · {count}
+  feedbackAccepted: Kommt
+  feedbackCanceled: Abgesagt
+  feedbackNone: Noch keine Antwort
+  headcount: '{here} von {total} da'
+  headcountTitle: Anwesende Gäste
+  here: Da seit
+  hereCount: Da · {count}
+  listLabel: Gästeliste
+  scan: Ticket scannen
+  search: Gast finden
   title: Check-in
+  undo: Rückgängig
 en:
-  errorAttendanceCreate: Failed to create attendance.
+  checkedIn: '{name} is checked in'
+  checkIn: Check in
+  checkInName: Check in {name}
+  companionCount: Including {count} companion | Including {count} companions
+  detailCompanions: '{reply} · +{count}'
+  emptyExpected: Everyone is here.
+  emptyHere: Nobody is here yet.
+  emptySearch: No guest matches your search.
+  errorCheckIn: Failed to check the guest in.
+  errorCheckOut: Failed to check the guest out.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
-  errorNavigatorPermissionsNotSupported: Navigator permissions are not supported! {hintUpdateOrChrome}
-  errorNfcAbort: The NFC scan was interrupted! {hintTryAgain}
-  errorNfcNetwork: The NFC transmission was interrupted! {hintTryAgain}
-  errorNfcNotAllowed: Need NFC access permission! {hintBrowserSettings}
-  errorNfcNotReadable: Could not access NFC adapter. Is it in use by another program right now?
-  errorNfcNotSupported: No compatible NFC adapter was found. {hintUpdateOrChrome}
   errorPermissionDenied: Only the organizer of this event can open this page. If it's your event, sign in with the account that created it.
-  errorTagSerialNumberSave: Failed to save the tag's serial number.
-  hintBrowserSettings: Check your browser settings.
-  hintTryAgain: Try again.
-  hintUpdateOrChrome: Try updating your browser or use Google Chrome.
-  nfcWrite: Write to NFC tag
-  qrCodeScan: Scan check in code
-  qrHint: Ask guests to show you the QR code on their invitation page
-  successWrite: Tag written
+  expected: Expected · {count}
+  feedbackAccepted: Going
+  feedbackCanceled: Declined
+  feedbackNone: No reply yet
+  headcount: '{here} of {total} here'
+  headcountTitle: Guests here
+  here: Here since
+  hereCount: Here · {count}
+  listLabel: Guest list
+  scan: Scan ticket
+  search: Find a guest
   title: Check in
+  undo: Undo
 </i18n>

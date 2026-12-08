@@ -76,7 +76,7 @@ appTest.describe('authentication', () => {
 
     await expect(defaultPage.page).toHaveURL(/\/dashboard$/)
     await expect(
-      defaultPage.page.getByRole('link', { name: /Events$/ }),
+      defaultPage.page.getByRole('link', { name: /Plans$/ }),
     ).toBeVisible()
     await expect(
       defaultPage.page.getByRole('button', { name: 'Back', exact: true }),
@@ -84,15 +84,13 @@ appTest.describe('authentication', () => {
   })
 
   appTest(
-    'returns from the sign-in page with the back button',
+    'returns from the sign-in page through the menu',
     async ({ defaultPage }) => {
       await goto({ defaultPage, path: '/discover' })
-      await defaultPage.page.getByRole('link', { name: 'Log in' }).click()
+      await defaultPage.page.getByRole('link', { name: 'Sign in' }).click()
       await expect(defaultPage.page).toHaveURL(/\/session\/create$/)
 
-      await defaultPage.page
-        .getByRole('button', { name: 'Back', exact: true })
-        .click()
+      await defaultPage.page.getByRole('link', { name: 'Discover' }).click()
       await expect(defaultPage.page).toHaveURL(/\/discover$/)
     },
   )
@@ -117,9 +115,15 @@ appTest.describe('authentication', () => {
     await goto({ defaultPage, path: '/session/create' })
     await signIn({ page: defaultPage.page, password: 'incorrect-password' })
 
+    const { page } = defaultPage
+
+    await expect(page.getByRole('alert')).toHaveText(
+      'Your email address, username or password is wrong.',
+    )
+    await expect(page.getByPlaceholder('Enter password')).toHaveValue('')
     await expect(
-      defaultPage.page.getByRole('button', { name: 'Back to Login' }),
-    ).toBeVisible()
+      page.getByRole('button', { name: 'Back to sign-in' }),
+    ).toBeHidden()
   })
 
   appTest('registers an account', async ({ defaultPage }) => {
@@ -132,6 +136,9 @@ appTest.describe('authentication', () => {
     await page.getByRole('button', { name: 'Continue' }).click()
 
     await page.getByRole('button', { name: 'Pick a date' }).click()
+    await expect(
+      page.getByRole('combobox', { name: 'Select year' }),
+    ).toContainText(String(new Date().getFullYear() - 20))
     await page.getByRole('combobox', { name: 'Select year' }).click()
     await page.getByRole('option', { name: '1990' }).click()
     // the trigger also reads "November 15, 1990" on the 15th, so match the calendar cell's weekday prefix

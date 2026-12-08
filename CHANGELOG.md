@@ -1,3 +1,500 @@
+## [23.0.5](https://github.com/maevsi/vibetype/compare/23.0.4...23.0.5) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([270f60f](https://github.com/maevsi/vibetype/commit/270f60f03a2408b01c4c4267703a6a7d03a26319))
+
+## [23.0.4](https://github.com/maevsi/vibetype/compare/23.0.3...23.0.4) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update playwright monorepo to v1.65.2 ([9f11daf](https://github.com/maevsi/vibetype/commit/9f11daf54f75292b175ce596ed0df8fd5dd0d79f))
+
+## [23.0.3](https://github.com/maevsi/vibetype/compare/23.0.2...23.0.3) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update dependency @dargmuesli/nuxt-vio to v23.1.11 ([e3d76f4](https://github.com/maevsi/vibetype/commit/e3d76f471434ea062895f2b06bf818c24cc983d4))
+
+## [23.0.2](https://github.com/maevsi/vibetype/compare/23.0.1...23.0.2) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/maevsi/sqitch docker tag to v15 ([#3107](https://github.com/maevsi/vibetype/issues/3107)) ([a8e7e79](https://github.com/maevsi/vibetype/commit/a8e7e796a105c1a56c0d01bc45b0d450cf683a29))
+
+## [23.0.1](https://github.com/maevsi/vibetype/compare/23.0.0...23.0.1) (2026-12-05)
+
+### Bug Fixes
+
+* **drawer:** follow links instead of undoing their navigation ([#3104](https://github.com/maevsi/vibetype/issues/3104)) ([0d0a0d7](https://github.com/maevsi/vibetype/commit/0d0a0d77d587bf350dd4b01738981249037f0368))
+
+## [23.0.0](https://github.com/maevsi/vibetype/compare/22.5.0...23.0.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* **early-bird:** allow to leave the program (#3096)
+
+### Features
+
+* **early-bird:** allow to leave the program ([#3096](https://github.com/maevsi/vibetype/issues/3096)) ([912d344](https://github.com/maevsi/vibetype/commit/912d344a843e20bcf70845158cabab7b43e5d2ad))
+
+## [23.0.0-beta.2](https://github.com/maevsi/vibetype/compare/23.0.0-beta.1...23.0.0-beta.2) (2026-12-04)
+
+### Features
+
+* **achievement:** show the early bird achievement ([#3095](https://github.com/maevsi/vibetype/issues/3095)) ([a8934cc](https://github.com/maevsi/vibetype/commit/a8934ccb8d935fd9f1f8eae7804e1ca946acb905))
+* **preference:** allow to reset recommendation preferences ([#3097](https://github.com/maevsi/vibetype/issues/3097)) ([cb7bc47](https://github.com/maevsi/vibetype/commit/cb7bc471388bb3108a48c611a6d6ee0aec48536b))
+* **upload:** moderate uploaded images ([#3101](https://github.com/maevsi/vibetype/issues/3101)) ([ff3985d](https://github.com/maevsi/vibetype/commit/ff3985de78d8e642b4bd6c5dbf93ee79b90d68fc))
+
+### Bug Fixes
+
+* **upload:** repair downloads, crops and drawers of the file manager ([#3099](https://github.com/maevsi/vibetype/issues/3099)) ([03dccca](https://github.com/maevsi/vibetype/commit/03dccca40d1a4cd7da8d8527ee877f457a3e3faf))
+
+## [23.0.0-beta.1](https://github.com/maevsi/vibetype/compare/22.2.0...23.0.0-beta.1) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **early-bird:** allow to leave the program (#3096)
+
+### Features
+
+* **contact:** split edit page into contact and invitations tabs ([#3098](https://github.com/maevsi/vibetype/issues/3098)) ([7b8f948](https://github.com/maevsi/vibetype/commit/7b8f9483df2dd64a078caf19f0dba9d6afeb76d3))
+* **early-bird:** allow to leave the program ([#3096](https://github.com/maevsi/vibetype/issues/3096)) ([912d344](https://github.com/maevsi/vibetype/commit/912d344a843e20bcf70845158cabab7b43e5d2ad))
+
+## [22.5.0](https://github.com/maevsi/vibetype/compare/22.4.0...22.5.0) (2026-12-04)
+
+### Features
+
+* **upload:** moderate uploaded images ([#3101](https://github.com/maevsi/vibetype/issues/3101)) ([ff3985d](https://github.com/maevsi/vibetype/commit/ff3985de78d8e642b4bd6c5dbf93ee79b90d68fc))
+
+## [22.4.0](https://github.com/maevsi/vibetype/compare/22.3.0...22.4.0) (2026-12-04)
+
+### Features
+
+* **achievement:** show the early bird achievement ([#3095](https://github.com/maevsi/vibetype/issues/3095)) ([a8934cc](https://github.com/maevsi/vibetype/commit/a8934ccb8d935fd9f1f8eae7804e1ca946acb905))
+* **preference:** allow to reset recommendation preferences ([#3097](https://github.com/maevsi/vibetype/issues/3097)) ([cb7bc47](https://github.com/maevsi/vibetype/commit/cb7bc471388bb3108a48c611a6d6ee0aec48536b))
+
+### Bug Fixes
+
+* **upload:** repair downloads, crops and drawers of the file manager ([#3099](https://github.com/maevsi/vibetype/issues/3099)) ([03dccca](https://github.com/maevsi/vibetype/commit/03dccca40d1a4cd7da8d8527ee877f457a3e3faf))
+
+## [22.3.0](https://github.com/maevsi/vibetype/compare/22.2.0...22.3.0) (2026-12-04)
+
+### Features
+
+* **contact:** split edit page into contact and invitations tabs ([#3098](https://github.com/maevsi/vibetype/issues/3098)) ([7b8f948](https://github.com/maevsi/vibetype/commit/7b8f9483df2dd64a078caf19f0dba9d6afeb76d3))
+
+## [22.2.0](https://github.com/maevsi/vibetype/compare/22.1.0...22.2.0) (2026-12-04)
+
+### Features
+
+* **report:** add a text input for the other reason ([#3092](https://github.com/maevsi/vibetype/issues/3092)) ([a0baa82](https://github.com/maevsi/vibetype/commit/a0baa82eeb88b17f58bcb63b087f231723435b0e))
+
+### Bug Fixes
+
+* **contact:** keep search in query ([#3088](https://github.com/maevsi/vibetype/issues/3088)) ([ea85191](https://github.com/maevsi/vibetype/commit/ea851911cef012986ce7ad4055256ee1a9692dbb))
+
+## [22.1.0](https://github.com/maevsi/vibetype/compare/22.0.0...22.1.0) (2026-12-04)
+
+### Features
+
+* **navigation:** rename events to plans ([#3087](https://github.com/maevsi/vibetype/issues/3087)) ([66fd9a0](https://github.com/maevsi/vibetype/commit/66fd9a0a9e1c0bf289bc51e643d719f44740daee))
+
+## [22.0.0](https://github.com/maevsi/vibetype/compare/21.9.0...22.0.0) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **support:** prefill the account's email address (#3086)
+* **upload:** replace the image gallery with a file manager (#3074)
+* **guest:** select the viewer's own guest (#3053)
+
+### Features
+
+* **discover:** fade out the category pills at the end ([#3083](https://github.com/maevsi/vibetype/issues/3083)) ([62c4e25](https://github.com/maevsi/vibetype/commit/62c4e257afccfac0154669ce4e26a554c76af756))
+* **event:** spread the event list tabs to full width ([#3084](https://github.com/maevsi/vibetype/issues/3084)) ([abe9821](https://github.com/maevsi/vibetype/commit/abe9821cdd1df58cf5ebf3bcf2e51ca0f2dba984))
+* **support:** prefill the account's email address ([#3086](https://github.com/maevsi/vibetype/issues/3086)) ([9912a3b](https://github.com/maevsi/vibetype/commit/9912a3bbc0f1bf85a6b6d40f66fe27f06f6f6db6))
+* **upload:** replace the image gallery with a file manager ([#3074](https://github.com/maevsi/vibetype/issues/3074)) ([4c2bceb](https://github.com/maevsi/vibetype/commit/4c2bcebbc4574c292b9cf7d77ddb920aa8db734f))
+
+### Bug Fixes
+
+* **guest:** select the viewer's own guest ([#3053](https://github.com/maevsi/vibetype/issues/3053)) ([7d4face](https://github.com/maevsi/vibetype/commit/7d4face16b058cd0ecf34c1e01a1ffe5eae6387c))
+* **session:** style sign out like the other settings items ([#3085](https://github.com/maevsi/vibetype/issues/3085)) ([3af1adf](https://github.com/maevsi/vibetype/commit/3af1adfc3127b9110571a6d75a9e5a2eaf86786a))
+
+## [22.0.0-beta.2](https://github.com/maevsi/vibetype/compare/22.0.0-beta.1...22.0.0-beta.2) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **upload:** replace the image gallery with a file manager (#3074)
+
+### Features
+
+* **upload:** replace the image gallery with a file manager ([#3074](https://github.com/maevsi/vibetype/issues/3074)) ([4c2bceb](https://github.com/maevsi/vibetype/commit/4c2bcebbc4574c292b9cf7d77ddb920aa8db734f))
+
+## [22.0.0-beta.1](https://github.com/maevsi/vibetype/compare/21.3.3-beta.1...22.0.0-beta.1) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* **guest:** select the viewer's own guest (#3053)
+
+### Bug Fixes
+
+* **guest:** select the viewer's own guest ([#3053](https://github.com/maevsi/vibetype/issues/3053)) ([7d4face](https://github.com/maevsi/vibetype/commit/7d4face16b058cd0ecf34c1e01a1ffe5eae6387c))
+
+## [21.3.3-beta.1](https://github.com/maevsi/vibetype/compare/21.3.2...21.3.3-beta.1) (2026-12-04)
+
+## [21.9.0](https://github.com/maevsi/vibetype/compare/21.8.0...21.9.0) (2026-12-04)
+
+### Features
+
+* **event:** split the event form into event and invitation tabs ([#3080](https://github.com/maevsi/vibetype/issues/3080)) ([7c63cbb](https://github.com/maevsi/vibetype/commit/7c63cbb09c5633fc8017589ede24c74b7a8bf43e))
+* **tabs:** share one underline tab style across the app ([#3078](https://github.com/maevsi/vibetype/issues/3078)) ([9ae0f8c](https://github.com/maevsi/vibetype/commit/9ae0f8c49bb3668e650cff2cce2f0d9d08323daf))
+
+## [21.8.0](https://github.com/maevsi/vibetype/compare/21.7.0...21.8.0) (2026-12-04)
+
+### Features
+
+* **dashboard:** move the feedback card to the end ([#3077](https://github.com/maevsi/vibetype/issues/3077)) ([cf54fdc](https://github.com/maevsi/vibetype/commit/cf54fdc72e5b34e1ce418f4d43d76823731a2515))
+* **event:** place the feedback deadline before the time zone ([#3079](https://github.com/maevsi/vibetype/issues/3079)) ([4fb712e](https://github.com/maevsi/vibetype/commit/4fb712eda6ec399126a4a9f0fea6ee10174bb373))
+* **guest:** move invited contacts out of the contact picker list ([#3076](https://github.com/maevsi/vibetype/issues/3076)) ([5a97fad](https://github.com/maevsi/vibetype/commit/5a97fad1e847ea72b3392676d6e57b725efb04f4))
+* **guest:** show the share button on every screen size ([#3075](https://github.com/maevsi/vibetype/issues/3075)) ([6e68af2](https://github.com/maevsi/vibetype/commit/6e68af2cad8ee816ddaf9d37ea9d7fc2257fc953))
+
+## [21.7.0](https://github.com/maevsi/vibetype/compare/21.6.0...21.7.0) (2026-12-04)
+
+### Features
+
+* **event:** let iOS and desktop pick the maps app ([#3072](https://github.com/maevsi/vibetype/issues/3072)) ([79c95e2](https://github.com/maevsi/vibetype/commit/79c95e28e8577ac5f91e112fd7f95d32cd0e8208))
+* **settings:** move signing out from the profile into the settings ([#3073](https://github.com/maevsi/vibetype/issues/3073)) ([3e45676](https://github.com/maevsi/vibetype/commit/3e45676f84f684656c5edff81aa73eb4b0ce65e6))
+
+### Bug Fixes
+
+* **preference:** lead the finished setup to the recommendations ([#3071](https://github.com/maevsi/vibetype/issues/3071)) ([1f46a0d](https://github.com/maevsi/vibetype/commit/1f46a0d85b2e4572df7f89a5b2e0788a4af7eaf1))
+
+## [21.6.0](https://github.com/maevsi/vibetype/compare/21.5.0...21.6.0) (2026-12-04)
+
+### Features
+
+* **feedback:** label the feedback entry and sort feedback by kind ([#3065](https://github.com/maevsi/vibetype/issues/3065)) ([b41f7ca](https://github.com/maevsi/vibetype/commit/b41f7ca29cd8c4a19564f884fc0a8d56798b5ba9))
+
+## [21.5.0](https://github.com/maevsi/vibetype/compare/21.4.0...21.5.0) (2026-12-04)
+
+### Features
+
+* **discover:** filter categories from one row and a sheet ([#3064](https://github.com/maevsi/vibetype/issues/3064)) ([3a3144e](https://github.com/maevsi/vibetype/commit/3a3144e414d052f16a6cb863e55871c4b3acd9b6))
+* **event:** let signed-out visitors start an event and keep it on the device ([#3066](https://github.com/maevsi/vibetype/issues/3066)) ([2afe4ee](https://github.com/maevsi/vibetype/commit/2afe4ee01137dde951ad552bfd70b13cef04741f))
+* **navigation:** keep the menu on the sign-in page for signed-out visitors ([#3068](https://github.com/maevsi/vibetype/issues/3068)) ([94de15c](https://github.com/maevsi/vibetype/commit/94de15cadc488c7e25453ba5fe231eb6fee5aed9))
+* **session:** redesign the developer information page ([#3061](https://github.com/maevsi/vibetype/issues/3061)) ([a429438](https://github.com/maevsi/vibetype/commit/a4294383ee3834f6bd28cd39862f308d86659b2a))
+* **settings:** choose language and color scheme in sheets ([#3070](https://github.com/maevsi/vibetype/issues/3070)) ([8cc1bf0](https://github.com/maevsi/vibetype/commit/8cc1bf064837dc02b2aabf8f529debfbe2275a12))
+* **support:** let the description fill the screen on phones ([#3063](https://github.com/maevsi/vibetype/issues/3063)) ([061c537](https://github.com/maevsi/vibetype/commit/061c53719e0a01fbaa3cb7e819a8c2849f343a44))
+
+### Bug Fixes
+
+* **early-bird:** drop the consent checkbox ([#3067](https://github.com/maevsi/vibetype/issues/3067)) ([f4ab79b](https://github.com/maevsi/vibetype/commit/f4ab79be3b948ba23631f056224671131cb8bb83))
+* **home:** space the prompt cards apart from the event lists ([#3062](https://github.com/maevsi/vibetype/issues/3062)) ([136f262](https://github.com/maevsi/vibetype/commit/136f262bdd90d5fec3fe7e4cc2219e632e2a68f7))
+* **link:** align links with the link concept ([#3069](https://github.com/maevsi/vibetype/issues/3069)) ([8babdce](https://github.com/maevsi/vibetype/commit/8babdce5beed00b10b65af0b5908b35676b248f6))
+
+## [21.4.0](https://github.com/maevsi/vibetype/compare/21.3.5...21.4.0) (2026-12-04)
+
+### Features
+
+* **support:** prefill name and email address ([#3060](https://github.com/maevsi/vibetype/issues/3060)) ([ebda036](https://github.com/maevsi/vibetype/commit/ebda036888b4a37803bd1a44ee32256d751b684c))
+
+## [21.3.5](https://github.com/maevsi/vibetype/compare/21.3.4...21.3.5) (2026-12-04)
+
+### Bug Fixes
+
+* **legal:** drop redundant privacy notices and consent checkboxes ([#3058](https://github.com/maevsi/vibetype/issues/3058)) ([25dc171](https://github.com/maevsi/vibetype/commit/25dc1717b42cad2c50644ae763a3b611d831cca4))
+
+## [21.3.4](https://github.com/maevsi/vibetype/compare/21.3.3...21.3.4) (2026-12-04)
+
+### Bug Fixes
+
+* **auth:** align forms, hide duplicate titles, and unify sign-in wording ([#3055](https://github.com/maevsi/vibetype/issues/3055)) ([be39487](https://github.com/maevsi/vibetype/commit/be3948789b6b1c20c1fc80c93a038c151b2e002f))
+
+## [21.3.3](https://github.com/maevsi/vibetype/compare/21.3.2...21.3.3) (2026-12-04)
+
+### Bug Fixes
+
+* **account:** explain rate limited sign-ins and password reset requests ([#3052](https://github.com/maevsi/vibetype/issues/3052)) ([6d2ade5](https://github.com/maevsi/vibetype/commit/6d2ade5c013ffbfac4bf1ef7bf3e5ec1ca30aa30))
+* **event:** open invitations from the attended events ([#3047](https://github.com/maevsi/vibetype/issues/3047)) ([07e0061](https://github.com/maevsi/vibetype/commit/07e00617d73f39308f6b8711ce7329f3d9294a35))
+
+## [21.3.2](https://github.com/maevsi/vibetype/compare/21.3.1...21.3.2) (2026-12-03)
+
+### Bug Fixes
+
+* **session:** tell wrong credentials apart from failures on sign-in ([#3050](https://github.com/maevsi/vibetype/issues/3050)) ([3b78085](https://github.com/maevsi/vibetype/commit/3b78085e309aa308d33f4f1474abaf9be0b6b107))
+
+## [21.3.1](https://github.com/maevsi/vibetype/compare/21.3.0...21.3.1) (2026-12-03)
+
+### Bug Fixes
+
+* **home:** polish the start page links and the invitation box ([#3049](https://github.com/maevsi/vibetype/issues/3049)) ([6e4b482](https://github.com/maevsi/vibetype/commit/6e4b4826b7e570ddc6f2c61ff098f63ec1fbeb86))
+* **navigation:** hide the focus ring of the page heading after navigation ([#3051](https://github.com/maevsi/vibetype/issues/3051)) ([fab189d](https://github.com/maevsi/vibetype/commit/fab189d332c1c6ee5c12b9578dbd091c6182be31))
+
+## [21.3.0](https://github.com/maevsi/vibetype/compare/21.2.2...21.3.0) (2026-12-03)
+
+### Features
+
+* **form:** unify required and optional fields ([#3045](https://github.com/maevsi/vibetype/issues/3045)) ([5aa1af0](https://github.com/maevsi/vibetype/commit/5aa1af0cb0749b0f1e31c64fb8c2e331ebc3c158))
+
+## [21.2.2](https://github.com/maevsi/vibetype/compare/21.2.1...21.2.2) (2026-12-03)
+
+### Bug Fixes
+
+* **deps:** update comark to v0.10.0 ([#3046](https://github.com/maevsi/vibetype/issues/3046)) ([496cfe7](https://github.com/maevsi/vibetype/commit/496cfe7db06f427b994388441c69cdf873538937))
+
+## [21.2.1](https://github.com/maevsi/vibetype/compare/21.2.0...21.2.1) (2026-12-03)
+
+### Bug Fixes
+
+* **authentication:** forward cookies from server-side requests ([#3041](https://github.com/maevsi/vibetype/issues/3041)) ([589d19b](https://github.com/maevsi/vibetype/commit/589d19bb2925015033adb8bf00e63044fd746eac))
+
+## [21.2.0](https://github.com/maevsi/vibetype/compare/21.1.6...21.2.0) (2026-12-03)
+
+### Features
+
+* **guest:** open invitations from the invitation lists ([#3042](https://github.com/maevsi/vibetype/issues/3042)) ([789f688](https://github.com/maevsi/vibetype/commit/789f68812ab2d15fa2a83a77087cd7bcceb5ea06))
+
+### Bug Fixes
+
+* **account:** open the birth date picker 20 years back ([#3039](https://github.com/maevsi/vibetype/issues/3039)) ([66ca8b1](https://github.com/maevsi/vibetype/commit/66ca8b1070a4e56bb03cc2f04f269eef69552e59))
+
+## [21.1.6](https://github.com/maevsi/vibetype/compare/21.1.5...21.1.6) (2026-12-03)
+
+### Bug Fixes
+
+* **layout:** give the start page's legal links room to tap ([#3040](https://github.com/maevsi/vibetype/issues/3040)) ([08750e4](https://github.com/maevsi/vibetype/commit/08750e496e80fa18dd03231c0543883eafa59ed5))
+* **preference:** hide the setup prompt once preferences are saved ([#3038](https://github.com/maevsi/vibetype/issues/3038)) ([e236e0f](https://github.com/maevsi/vibetype/commit/e236e0f772080c2ed458ae72cf95bb7343212893))
+
+## [21.1.5](https://github.com/maevsi/vibetype/compare/21.1.4...21.1.5) (2026-12-03)
+
+### Bug Fixes
+
+* **contact:** return from adding or importing without a history entry ([#3037](https://github.com/maevsi/vibetype/issues/3037)) ([56ac2ba](https://github.com/maevsi/vibetype/commit/56ac2ba138aff6a5a56b18c3e05518423d3b87d3))
+* **layout:** disable text selection only in the app ([#3036](https://github.com/maevsi/vibetype/issues/3036)) ([0405fcc](https://github.com/maevsi/vibetype/commit/0405fcc9acdd18a34d829022afddf0b2db805524))
+* **map:** keep two-finger gestures from scrolling the page ([#3035](https://github.com/maevsi/vibetype/issues/3035)) ([4e6593e](https://github.com/maevsi/vibetype/commit/4e6593ef70b79bcf2e27e093e9bde3a55747e6d7))
+
+## [21.1.4](https://github.com/maevsi/vibetype/compare/21.1.3...21.1.4) (2026-12-02)
+
+### Bug Fixes
+
+* **guest:** match the prompt cards to the reply sheet's rows ([#3034](https://github.com/maevsi/vibetype/issues/3034)) ([e330709](https://github.com/maevsi/vibetype/commit/e330709ba9f3681742abe63ab566f9850ee28e82))
+
+## [21.1.3](https://github.com/maevsi/vibetype/compare/21.1.2...21.1.3) (2026-12-02)
+
+### Bug Fixes
+
+* **link:** skip the leaving prompt for trusted domains ([#3033](https://github.com/maevsi/vibetype/issues/3033)) ([cde0f6a](https://github.com/maevsi/vibetype/commit/cde0f6aa2d070235565e98df80e4381fc525666d))
+
+## [21.1.2](https://github.com/maevsi/vibetype/compare/21.1.1...21.1.2) (2026-12-02)
+
+### Bug Fixes
+
+* **event:** explain an empty map instead of hiding it ([#3031](https://github.com/maevsi/vibetype/issues/3031)) ([a3ca201](https://github.com/maevsi/vibetype/commit/a3ca20134c706769451c56ee100d7a95fa3c47de))
+* **map:** keep the preview centred after fullscreen ([#3032](https://github.com/maevsi/vibetype/issues/3032)) ([45f32c2](https://github.com/maevsi/vibetype/commit/45f32c21efdc08b3aa273eb4603f2c9075dd515b))
+
+## [21.1.1](https://github.com/maevsi/vibetype/compare/21.1.0...21.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **event:** center the dashboard logo next to its actions ([#3030](https://github.com/maevsi/vibetype/issues/3030)) ([923d981](https://github.com/maevsi/vibetype/commit/923d981821197b51c425d8c3711670f7e815d524))
+
+## [21.1.0](https://github.com/maevsi/vibetype/compare/21.0.0...21.1.0) (2026-12-02)
+
+### Features
+
+* **event:** open my events on going or saved instead of hosting ([#3029](https://github.com/maevsi/vibetype/issues/3029)) ([f4352ff](https://github.com/maevsi/vibetype/commit/f4352ffe4aa5fae8c5d3135a320f9cdcf4bde880))
+* **event:** show invitations and upcoming events on the signed-out home page ([#3022](https://github.com/maevsi/vibetype/issues/3022)) ([6593574](https://github.com/maevsi/vibetype/commit/6593574dd3440819814c24fd969f05a5d1cf6f93))
+
+## [21.0.0](https://github.com/maevsi/vibetype/compare/20.8.0...21.0.0) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** show times in the event's time zone (#3020)
+* **account:** let accounts opt in to being discoverable (#3011)
+
+### Features
+
+* **account:** let accounts opt in to being discoverable ([#3011](https://github.com/maevsi/vibetype/issues/3011)) ([4efa8e7](https://github.com/maevsi/vibetype/commit/4efa8e7a968859612f09a0a118cc30956508fc9e))
+* **event:** show times in the event's time zone ([#3020](https://github.com/maevsi/vibetype/issues/3020)) ([a5fb5d4](https://github.com/maevsi/vibetype/commit/a5fb5d4c14030dffb14b4550d956d9514b148fd4))
+
+### Bug Fixes
+
+* **event:** keep tabs and the dashboard header intact on small screens ([#3028](https://github.com/maevsi/vibetype/issues/3028)) ([c9bd249](https://github.com/maevsi/vibetype/commit/c9bd249854734b1ad1e5c59bd321cd5b30908736))
+* **pwa:** refresh once for both a new release and its service worker ([#3027](https://github.com/maevsi/vibetype/issues/3027)) ([c95b5c9](https://github.com/maevsi/vibetype/commit/c95b5c9bad62b363b86803ffc55e542ee2e5d30d))
+
+## [21.0.0-beta.3](https://github.com/maevsi/vibetype/compare/21.0.0-beta.2...21.0.0-beta.3) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** show times in the event's time zone (#3020)
+
+### Features
+
+* **event:** show times in the event's time zone ([#3020](https://github.com/maevsi/vibetype/issues/3020)) ([a5fb5d4](https://github.com/maevsi/vibetype/commit/a5fb5d4c14030dffb14b4550d956d9514b148fd4))
+
+## [21.0.0-beta.2](https://github.com/maevsi/vibetype/compare/21.0.0-beta.1...21.0.0-beta.2) (2026-12-02)
+
+### Features
+
+* **guest:** change a reply through the sheet's title ([#3013](https://github.com/maevsi/vibetype/issues/3013)) ([5266112](https://github.com/maevsi/vibetype/commit/52661120918425f95e6b8d459c6c1109ec9f0e58))
+
+### Bug Fixes
+
+* **guest:** say before for feedback deadline ([#3015](https://github.com/maevsi/vibetype/issues/3015)) ([819e404](https://github.com/maevsi/vibetype/commit/819e4048bbfa44946819c42c7f6c5bf4db12e059))
+
+## [21.0.0-beta.1](https://github.com/maevsi/vibetype/compare/20.2.0...21.0.0-beta.1) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+* **account:** let accounts opt in to being discoverable (#3011)
+
+### Features
+
+* **account:** let accounts opt in to being discoverable ([#3011](https://github.com/maevsi/vibetype/issues/3011)) ([4efa8e7](https://github.com/maevsi/vibetype/commit/4efa8e7a968859612f09a0a118cc30956508fc9e))
+
+## [20.8.0](https://github.com/maevsi/vibetype/compare/20.7.0...20.8.0) (2026-12-02)
+
+### Features
+
+* **guest:** choose upcoming or past invitations from a select ([#3025](https://github.com/maevsi/vibetype/issues/3025)) ([1a72d65](https://github.com/maevsi/vibetype/commit/1a72d651f758285ff5cadf9e268b1cb47ae4b3ab))
+* **map:** open the platform's maps app from mobile browsers ([#3026](https://github.com/maevsi/vibetype/issues/3026)) ([ba64268](https://github.com/maevsi/vibetype/commit/ba64268f7c59e97140c0c25048869dd5782337dc))
+
+## [20.7.0](https://github.com/maevsi/vibetype/compare/20.6.0...20.7.0) (2026-12-02)
+
+### Features
+
+* **guest:** drop the ticket share button ([#3024](https://github.com/maevsi/vibetype/issues/3024)) ([b0b6778](https://github.com/maevsi/vibetype/commit/b0b6778f9866440662104b29dac68d1968c25d4e))
+
+## [20.6.0](https://github.com/maevsi/vibetype/compare/20.5.0...20.6.0) (2026-12-02)
+
+### Features
+
+* **app:** offer a qr code on the install page ([#3021](https://github.com/maevsi/vibetype/issues/3021)) ([e70e8b8](https://github.com/maevsi/vibetype/commit/e70e8b841b9d7a8dd1b119ae34f788807a02c43b))
+
+## [20.5.0](https://github.com/maevsi/vibetype/compare/20.4.0...20.5.0) (2026-12-02)
+
+### Features
+
+* **guest:** simplify the reply sheet ([#3017](https://github.com/maevsi/vibetype/issues/3017)) ([ed08c88](https://github.com/maevsi/vibetype/commit/ed08c884ed3c1663ae8336074b6303a37b234cf6))
+
+### Bug Fixes
+
+* **index:** rework landing page links ([#3018](https://github.com/maevsi/vibetype/issues/3018)) ([d564cbe](https://github.com/maevsi/vibetype/commit/d564cbeb4b432342efa5e54f32e6e98d57018641))
+
+## [20.4.0](https://github.com/maevsi/vibetype/compare/20.3.1...20.4.0) (2026-12-02)
+
+### Features
+
+* **account:** explain the signed-out people search ([#3019](https://github.com/maevsi/vibetype/issues/3019)) ([c54258c](https://github.com/maevsi/vibetype/commit/c54258caaff16e3d547dc98df9ba02b0300c6c11))
+
+## [20.3.1](https://github.com/maevsi/vibetype/compare/20.3.0...20.3.1) (2026-12-02)
+
+### Bug Fixes
+
+* **guest:** say before for feedback deadline ([#3015](https://github.com/maevsi/vibetype/issues/3015)) ([819e404](https://github.com/maevsi/vibetype/commit/819e4048bbfa44946819c42c7f6c5bf4db12e059))
+
+## [20.3.0](https://github.com/maevsi/vibetype/compare/20.2.0...20.3.0) (2026-12-02)
+
+### Features
+
+* **guest:** change a reply through the sheet's title ([#3013](https://github.com/maevsi/vibetype/issues/3013)) ([5266112](https://github.com/maevsi/vibetype/commit/52661120918425f95e6b8d459c6c1109ec9f0e58))
+
+## [20.2.0](https://github.com/maevsi/vibetype/compare/20.1.0...20.2.0) (2026-12-02)
+
+### Features
+
+* **guest:** confirm replies in a sheet ([#3007](https://github.com/maevsi/vibetype/issues/3007)) ([9f375e8](https://github.com/maevsi/vibetype/commit/9f375e823fe508e6fa8715e52f89e710d5ff43a7))
+* **ios:** offer store app in safari ([#3010](https://github.com/maevsi/vibetype/issues/3010)) ([f45eefb](https://github.com/maevsi/vibetype/commit/f45eefbf87d9fc112ded4abab01ac8c694486a1b))
+* **toast:** show as status capsule at the top ([#3006](https://github.com/maevsi/vibetype/issues/3006)) ([fe878d1](https://github.com/maevsi/vibetype/commit/fe878d1063a4200053c9ba0e1a4b8a928a82e7ae))
+
+### Bug Fixes
+
+* **account:** show search errors instead of no results ([#3008](https://github.com/maevsi/vibetype/issues/3008)) ([bfaeb09](https://github.com/maevsi/vibetype/commit/bfaeb09079fcfb49b3270a47d23b6872b0207a2e))
+* **ical:** end events without end after one hour ([#3003](https://github.com/maevsi/vibetype/issues/3003)) ([05cbed1](https://github.com/maevsi/vibetype/commit/05cbed115b44ca13adda1f7c6d9aa2fed88a38b9))
+* **map:** close fullscreen on back navigation ([#3005](https://github.com/maevsi/vibetype/issues/3005)) ([9ae4525](https://github.com/maevsi/vibetype/commit/9ae4525bed79856d747c5fa6dcefe2068c240847))
+* **pwa:** prefer store apps ([#3009](https://github.com/maevsi/vibetype/issues/3009)) ([e8796ee](https://github.com/maevsi/vibetype/commit/e8796ee6d93df7a8cbb3140dc463b765df80e18a))
+* **pwa:** suppress install prompts ([#3004](https://github.com/maevsi/vibetype/issues/3004)) ([b1c2b3c](https://github.com/maevsi/vibetype/commit/b1c2b3c3c89a8d21006f55a3fb277eea7fdfdf1c))
+
+## [20.1.0](https://github.com/maevsi/vibetype/compare/20.0.4...20.1.0) (2026-12-01)
+
+### Features
+
+* **guest:** offer the app outside it to keep an invitation ([#2998](https://github.com/maevsi/vibetype/issues/2998)) ([f2fbd84](https://github.com/maevsi/vibetype/commit/f2fbd84afcecafca11a9489f2ad89b822b9764b0))
+
+### Bug Fixes
+
+* **app:** link to the app store instead of testflight ([#2996](https://github.com/maevsi/vibetype/issues/2996)) ([7f83e96](https://github.com/maevsi/vibetype/commit/7f83e961e9e92896c8e168c4ff3182490908694c))
+* **deps:** override ws for engine.io-client ([#3001](https://github.com/maevsi/vibetype/issues/3001)) ([6f577f9](https://github.com/maevsi/vibetype/commit/6f577f970ee037ea5b4ab62849d8a25fcf38f3f6))
+* **guest:** offer the app only in mobile browsers ([#2999](https://github.com/maevsi/vibetype/issues/2999)) ([f10e5f3](https://github.com/maevsi/vibetype/commit/f10e5f35383d24657388bfcc918e902cf0c08106))
+* **og-image:** name the organizer by display name ([#2997](https://github.com/maevsi/vibetype/issues/2997)) ([ac21cfc](https://github.com/maevsi/vibetype/commit/ac21cfc59df119ffb887b9d06b246007eb4f3a63))
+* **og-image:** title the account by display name ([#3000](https://github.com/maevsi/vibetype/issues/3000)) ([8d9ef0f](https://github.com/maevsi/vibetype/commit/8d9ef0fcdbf010a3fa2002b225e11923dddd696b))
+
+## [20.0.4](https://github.com/maevsi/vibetype/compare/20.0.3...20.0.4) (2026-12-01)
+
+### Bug Fixes
+
+* **list:** render complete lists on the server ([#2995](https://github.com/maevsi/vibetype/issues/2995)) ([4baddac](https://github.com/maevsi/vibetype/commit/4baddaca2cb5a2de2e60d16dec245394ad09ebff))
+
+## [20.0.3](https://github.com/maevsi/vibetype/compare/20.0.2...20.0.3) (2026-12-01)
+
+### Bug Fixes
+
+* **og-image:** load the event header image from the same origin ([#2994](https://github.com/maevsi/vibetype/issues/2994)) ([c0adfe7](https://github.com/maevsi/vibetype/commit/c0adfe762aad2dec18ae81604e6c44e27f410db1))
+
+## [20.0.2](https://github.com/maevsi/vibetype/compare/20.0.1...20.0.2) (2026-12-01)
+
+### Bug Fixes
+
+* **i18n:** keep the chosen language when going back ([#2993](https://github.com/maevsi/vibetype/issues/2993)) ([fea2cd7](https://github.com/maevsi/vibetype/commit/fea2cd740db43836b1ce8c30b746110e6cc94241))
+
+## [20.0.1](https://github.com/maevsi/vibetype/compare/20.0.0...20.0.1) (2026-12-01)
+
+### Bug Fixes
+
+* **attendance:** leave the scanner without reopening it on back ([8a50953](https://github.com/maevsi/vibetype/commit/8a5095323bb0a40f74f2efc337f74fc145aa005b))
+* **prose:** enlarge long-form text for reading ([#2991](https://github.com/maevsi/vibetype/issues/2991)) ([950d87f](https://github.com/maevsi/vibetype/commit/950d87ff9d9d8bba7f99ed992b1e72814bd7f870))
+* **pwa:** keep the install card clear of bottom bars ([17f0d21](https://github.com/maevsi/vibetype/commit/17f0d21f3cf3fc34c7e3fa05728e4b4e036a0542))
+
+## [20.0.0](https://github.com/maevsi/vibetype/compare/19.5.0...20.0.0) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** browse events by category (#2973)
+* **event:** list drafts (#2971)
+
+### Features
+
+* **attendance:** redesign the check-in ([#2989](https://github.com/maevsi/vibetype/issues/2989)) ([f5e91e2](https://github.com/maevsi/vibetype/commit/f5e91e2c2a81257f544b57e4edb9bbdf4ab68e74))
+* **event:** browse events by category ([#2973](https://github.com/maevsi/vibetype/issues/2973)) ([5406cb7](https://github.com/maevsi/vibetype/commit/5406cb73300442cdf9f037dc46c194088dea6aab))
+* **event:** list drafts ([#2971](https://github.com/maevsi/vibetype/issues/2971)) ([15413f8](https://github.com/maevsi/vibetype/commit/15413f8655994422a2a0a5aeecf3a41177806696))
+
+## [20.0.0-beta.2](https://github.com/maevsi/vibetype/compare/20.0.0-beta.1...20.0.0-beta.2) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** browse events by category (#2973)
+
+### Features
+
+* **event:** browse events by category ([#2973](https://github.com/maevsi/vibetype/issues/2973)) ([5406cb7](https://github.com/maevsi/vibetype/commit/5406cb73300442cdf9f037dc46c194088dea6aab))
+
+## [20.0.0-beta.1](https://github.com/maevsi/vibetype/compare/19.1.0...20.0.0-beta.1) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **event:** list drafts (#2971)
+
+### Features
+
+* **event:** list drafts ([#2971](https://github.com/maevsi/vibetype/issues/2971)) ([15413f8](https://github.com/maevsi/vibetype/commit/15413f8655994422a2a0a5aeecf3a41177806696))
+* **guest:** show invitations without a feature flag ([#2972](https://github.com/maevsi/vibetype/issues/2972)) ([55f369d](https://github.com/maevsi/vibetype/commit/55f369db82f83df73cac4d7c868e1dfb500270a5))
+
+## [19.5.0](https://github.com/maevsi/vibetype/compare/19.4.0...19.5.0) (2026-12-01)
+
+### Features
+
+* **guest:** redesign the invitation page ([#2986](https://github.com/maevsi/vibetype/issues/2986)) ([3b97334](https://github.com/maevsi/vibetype/commit/3b973348d0436740d97cd475615999c3e61fcec9))
+
 ## [19.4.0](https://github.com/maevsi/vibetype/compare/19.3.0...19.4.0) (2026-12-01)
 
 ### Features

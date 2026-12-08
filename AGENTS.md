@@ -46,7 +46,8 @@ Detail and rationale live in [CONTRIBUTING.md](CONTRIBUTING.md): read the named 
 - the `Dockerfile` holds the whole build pipeline in stages
 
 ## i18n
-- a url that names a locale keeps it, for everyone, signed in or not
+- a url that names a locale keeps it on load, for everyone, signed in or not
+- an in-app navigation keeps the current locale unless it changes to the stored language (`src/app/middleware/locale.global.ts`), so set the i18n cookie before navigating to another locale
 - a url that names none (the root, or a link marked with the `language=auto` query) resolves to the account's language, then the stored i18n cookie, the browser language, the default locale
 - links sent to a specific person carry that person's locale prefix or `language=auto`, as an English url cannot be told apart from one that names no locale
 
@@ -54,6 +55,7 @@ Detail and rationale live in [CONTRIBUTING.md](CONTRIBUTING.md): read the named 
 - generic components without domain logic: `src/app/components/app/`, `App` prefix; migrate one that lives elsewhere instead of extending it in place
 - domain components stay in their domain folder and compose `App` components
 - write `App` components like the shadcn-vue ones in `src/app/components/scn/`: CONTRIBUTING.md, "Components"
+- form fields: no required or optional markers, rare ones revealed, defaults under "More options": CONTRIBUTING.md, "Forms"
 - apply the type scale utilities from `src/app/assets/css/vibetype.css` on the element itself, no wrapper component
 - add or update `scn/` components with the shadcn-vue CLI, as Nuxt registers each name their `index.ts` exports
 

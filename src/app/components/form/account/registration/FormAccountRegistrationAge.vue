@@ -107,13 +107,17 @@ const form = useForm({
   onSubmit: async ({ value }) => {
     emit('success', value.birthDate)
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 // calendar
 const dateFormatter = new DateFormatter(locale.value, {
   dateStyle: 'long',
 })
-const placeholder = ref()
+// opens on a typical age instead of today, which no registration can pick
+const placeholder = shallowRef(
+  today(getLocalTimeZone()).subtract({ years: 20 }),
+)
 </script>
 
 <i18n lang="yaml">

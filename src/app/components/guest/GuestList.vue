@@ -18,9 +18,10 @@
           class="text-center text-body-small text-fg-2"
         >
           {{ t('guestLimitReached') }}
-          <AppButton
+          <AppLink
             v-if="event.accountByCreatedBy?.username"
             :aria-label="t('guestLimitRaise')"
+            is-underlined
             :to="
               localePath({
                 name: 'event-edit-username-event_name',
@@ -30,10 +31,9 @@
                 },
               })
             "
-            variant="tertiary"
           >
             {{ t('guestLimitRaise') }}
-          </AppButton>
+          </AppLink>
         </div>
       </div>
       <AppLoaderProgress
@@ -193,6 +193,7 @@ const { event } = defineProps<{
     | 'rowId'
     | 'slug'
     | 'start'
+    | 'timeZone'
   > &
     Pick<Event, 'guestCount' | 'invitationText'>
 }>()
@@ -265,7 +266,7 @@ const guestsQuery = useApiQuery({
   variables: computed<AllGuestsQueryVariables>(() => ({
     after: after.value,
     eventId: event.rowId,
-    first: ITEMS_PER_PAGE_LARGE,
+    first: ITEMS_PER_PAGE_COMPLETE,
   })),
 })
 const api = await useApiData([guestsQuery])

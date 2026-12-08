@@ -22,19 +22,6 @@
               >
                 <AppIconSettings class="size-5" />
               </AppButton>
-              <AppDropdown>
-                <AppDropdownItem variant="destructive" @select="signOutToRoot">
-                  {{ t('logout') }}
-                </AppDropdownItem>
-                <template #trigger>
-                  <span
-                    class="flex size-11 items-center justify-center rounded-full bg-surface hover:bg-line"
-                  >
-                    <span class="sr-only">{{ t('more') }}</span>
-                    <AppIconMoreVertical />
-                  </span>
-                </template>
-              </AppDropdown>
             </div>
             <template v-else>
               <div
@@ -203,7 +190,7 @@
               </h2>
               <AppLink
                 v-if="account.eventsByCreatedBy.totalCount > 3"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="
                   localePath({
                     name: 'event-view-username',
@@ -224,10 +211,22 @@
               class="flex justify-between rounded-large bg-surface-raised px-6 py-2"
             >
               <div
-                v-if="hasMeetTheTeamAchievement"
+                v-if="hasEarlyBirdAchievement || hasMeetTheTeamAchievement"
                 class="flex gap-2 text-center"
               >
-                <div class="flex flex-1 flex-col items-center gap-2 py-2">
+                <div
+                  v-if="hasEarlyBirdAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
+                  <AppIconEarlyBird class="text-fg-2" />
+                  <span class="text-caption font-bold">
+                    {{ t('achievementEarlyBird') }}
+                  </span>
+                </div>
+                <div
+                  v-if="hasMeetTheTeamAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
                   <AppIconHandshake class="text-fg-2" />
                   <span class="text-caption font-bold">
                     {{ t('achievementMeetTheTeam') }}
@@ -274,6 +273,7 @@ const queryAccount = graphql(`
       }
       description
       displayName
+      isDiscoverable
       profilePictureByAccountId {
         id
         rowId
@@ -322,13 +322,9 @@ const queryAccount = graphql(`
               }
             }
           }
-          guestsByEventId(first: 1) {
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
             nodes {
-              contactByContactId {
-                accountId
-                id
-                rowId
-              }
+              feedback
               id
               rowId
             }
@@ -338,6 +334,7 @@ const queryAccount = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         totalCount
       }
@@ -375,11 +372,18 @@ const accountImprintUrl = computed(() => account.value?.imprintUrl?.trim())
 const achievements = computed(
   () => account.value?.achievementsByAccountId.nodes,
 )
+const hasEarlyBirdAchievement = computed(() =>
+  Boolean(
+    achievements.value?.some(
+      (achievement) => achievement.achievement === AchievementType.EarlyBird,
+    ),
+  ),
+)
 const hasMeetTheTeamAchievement = computed(() =>
   Boolean(
-    achievements.value?.filter(
+    achievements.value?.some(
       (achievement) => achievement.achievement === AchievementType.MeetTheTeam,
-    ).length,
+    ),
   ),
 )
 const events = computed(() =>
@@ -393,6 +397,7 @@ const hasProfileContent = computed(() =>
     accountDescription.value ||
     accountImprintUrl.value ||
     events.value?.length ||
+    hasEarlyBirdAchievement.value ||
     hasMeetTheTeamAchievement.value,
   ),
 )
@@ -410,8 +415,11 @@ useHeadDefault({
   description: accountDescription,
   ogType: 'profile',
   profileUsername: route.params.username,
+  // the profile stays reachable by its URL, but search engines only list the accounts that opted in
   robots: computed(() =>
-    hasProfileContent.value ? undefined : { noindex: true },
+    hasProfileContent.value && account.value?.isDiscoverable
+      ? undefined
+      : { noindex: true },
   ),
   title,
 })
@@ -425,6 +433,7 @@ defineOgImage(
   'Person.takumi',
   {
     description: accountDescription,
+    displayName: accountDisplayName,
     image: accountProfilePictureUrl,
     username: route.params.username,
   },
@@ -436,7 +445,6 @@ defineOgImage(
 // template
 const localePath = useLocalePath()
 const isBlockDrawerOpen = ref<boolean>()
-const signOutToRoot = useSignOutToRoot()
 const friendAvatars = [
   { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
   { left: '28px', top: '5px', transform: 'rotate(5deg)' },
@@ -447,6 +455,7 @@ const friendAvatars = [
 <i18n lang="yaml">
 de:
   about: Über
+  achievementEarlyBird: Early Bird
   achievementMeetTheTeam: Triff das Team
   achievements: Errungenschaften
   achievementsNone: Noch keine freigeschaltet
@@ -458,16 +467,15 @@ de:
   friendAdd: Freundschaftsanfrage senden
   friends: Freundschaften
   imprint: Impressum
-  logout: Abmelden
-  more: Mehr
   myProfile: Mein Profil
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
   settings: Einstellungen
-  uploads: Meine Dateien
+  uploads: Dateien
   username: "{'@'}{username}"
 en:
   about: About
+  achievementEarlyBird: Early bird
   achievementMeetTheTeam: Meet the team
   achievements: Achievements
   achievementsNone: None unlocked yet
@@ -479,12 +487,10 @@ en:
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
-  logout: Log Out
-  more: More
   myProfile: My Profile
   ogImageAlt: The account's profile picture.
   profile: Profile
   settings: Settings
-  uploads: Uploads
+  uploads: Files
   username: "{'@'}{username}"
 </i18n>

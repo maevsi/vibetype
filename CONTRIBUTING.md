@@ -48,6 +48,23 @@ Components in `src/app/components/app/` follow the shadcn-vue components in `src
 1. Use `defineModel` for two-way bindings.
 1. Express variants as `data-variant` and `data-size` attributes styled with `data-[variant=…]:` utilities instead of conditional class lists.
 
+### Forms
+
+Every field takes one of four presence levels, decided by asking these questions in order, where the first "yes" wins:
+
+1. Is the field needed at all? If not, remove it.
+1. Can the form not be saved without it? Then it is required: always visible, its label unmarked, its control carrying `required`.
+1. Does it work without anyone touching it, and do most people never change it? Then it goes into the form's one `AppFieldMore` disclosure, whose summary slot names the values inside.
+1. Do most people leave it empty, and does empty mean something clear, like "no end"? Then `AppFieldReveal` shows an "Add …" button in its place, and `AppFieldRemove` takes it back.
+1. Otherwise it stays visible.
+
+Further rules:
+
+- No label marks a field as required or optional: required fields are the ones the form cannot do without, and the presence levels keep rare optional ones out of the way.
+- Fields of which at least one is needed share a `FieldSet` that shows their error once.
+- Labels take no typography of their own, and placeholders show an example, never the field's name, except in the single-purpose sign-in steps.
+- The submit button stays enabled, and `useForm`'s `onSubmitInvalid` is `focusFieldInvalid`, which moves focus to the first invalid field.
+
 ### Vue
 
 To allow you and other developers to quickly navigate through Vue Single-File Components many `pages` and `components` in this repository share a common structure in `script setup` that's inspired by [Vue's Options API](https://vueschool.io/articles/vuejs-tutorials/options-api-vs-composition-api/).

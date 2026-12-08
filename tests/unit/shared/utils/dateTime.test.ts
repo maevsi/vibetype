@@ -4,6 +4,7 @@ import {
   getDuration,
   getEmailDateTimeFormatter,
   groupByDay,
+  hasSameUtcOffset,
 } from '#src/shared/utils/dateTime'
 
 describe('getDuration', () => {
@@ -217,5 +218,20 @@ describe('groupByDay', () => {
         relativeDay: 'today',
       },
     ])
+  })
+})
+
+describe('hasSameUtcOffset', () => {
+  test('compares offsets at the given moment, not zone names', () => {
+    const summer = new Date('2026-07-15T18:00:00Z')
+    const winter = new Date('2026-01-15T18:00:00Z')
+
+    expect(hasSameUtcOffset('Europe/Berlin', 'Europe/Paris', summer)).toBe(true)
+    expect(hasSameUtcOffset('Europe/Berlin', 'Europe/London', summer)).toBe(
+      false,
+    )
+    expect(hasSameUtcOffset('Europe/London', 'UTC', summer)).toBe(false)
+    expect(hasSameUtcOffset('Europe/London', 'UTC', winter)).toBe(true)
+    expect(hasSameUtcOffset('Europe/Berlin', 'Not/AZone', summer)).toBe(false)
   })
 })

@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="templateIdTitle" class="flex flex-1 flex-col">
-    <LayoutTopBar>
+    <LayoutTopBar title-hidden>
       <span :id="templateIdTitle">{{ t('titleShort') }}</span>
     </LayoutTopBar>
     <AppStepPanel v-slot="attributes" :is-active="step === 'default'">
@@ -89,15 +89,15 @@ const templateIdTitle = useId()
 de:
   instructionsSuccessDescription: Du kannst Dich jetzt mit Deinem neuen Passwort anmelden.
   instructionsSuccessHeading: Passwort erfolgreich zurückgesetzt
-  signIn: Einloggen
+  signIn: Anmelden
   subtitle: Mindestens 8 Zeichen, die nicht leicht zu erraten sind.
   title: Neues Passwort festlegen
   titleShort: Passwort zurücksetzen
   tryAgain: Erneut versuchen
 en:
-  instructionsSuccessDescription: You can now log in using your new password.
+  instructionsSuccessDescription: You can now sign in using your new password.
   instructionsSuccessHeading: Password reset successful
-  signIn: Log in
+  signIn: Sign in
   subtitle: At least 8 characters that aren't easy to guess.
   title: Set your new password
   titleShort: Reset password

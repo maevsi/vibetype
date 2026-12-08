@@ -1,4 +1,3 @@
-import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core'
 import {
   CombinedError,
   createClient,
@@ -15,12 +14,10 @@ import { requestPolicyExchange } from '@urql/exchange-request-policy'
 import { devtoolsExchange } from '@urql/devtools'
 import type { AnyVariables, UseQueryArgs, UseQueryState } from '@urql/vue'
 import { useClientHandle, useQuery } from '@urql/vue'
-import type { DocumentNode } from 'graphql'
 import type { useRuntimeConfig } from 'nuxt/app'
 import { ref, toValue } from 'vue'
 
-import type { FragmentType } from '~~/gql/generated'
-import type { GraphCacheConfig, Maybe } from '~~/gql/generated/graphcache'
+import type { GraphCacheConfig } from '~~/gql/generated/graphcache'
 import schema from '~~/gql/generated/introspection'
 import {
   allPreferenceEventCategoriesQuery,
@@ -35,6 +32,7 @@ import {
   getPreferenceEventLocationItem,
 } from '~~/shared/utils/preference/eventLocation'
 import { getFetchRetryingRateLimit } from '~~/shared/utils/networking'
+import { cacheListAppend, cacheListRemove } from '~~/shared/utils/urqlCacheList'
 import { removeRelayPaginationPagesStale } from '~~/shared/utils/urqlPagination'
 import {
   getRefetchBeforeHydrationExchange,
@@ -103,17 +101,16 @@ export const useApiQuery = <S, V extends AnyVariables = AnyVariables>(
   return response
 }
 
-type RelayConnection<T> = {
-  nodes: T[]
-  // ... TODO: add other pagination fields on demand
-}
-
-type QueryData<T> = {
-  [listKey: string]: RelayConnection<T>
-}
+const UPLOAD_USAGE_QUERY_FIELDS = [
+  'accountByRowId',
+  'accountByUsername',
+  'accountUploadUsageBytes',
+  'allEvents',
+  'allUploads',
+  'eventByCreatedByAndSlug',
+] as const
 
 const QUERY_FIELDS_PAGINATED = [
-  'allAccounts',
   'allContactGroups',
   'allContacts',
   'allEvents',
@@ -153,7 +150,7 @@ const invalidateCache = (
 const invalidateAccountBlockDependents = (cache: Cache) =>
   [
     'accountBlockAccounts',
-    'allAccounts',
+    'accountSearch',
     'allContacts',
     'allEvents',
     'allGuests',
@@ -165,84 +162,6 @@ const invalidateContactGroupMemberDependents = (cache: Cache) =>
   ['allContacts', 'contactByRowId'].forEach((name) =>
     invalidateCache(cache, name),
   )
-
-const cacheListAppend = <
-  Fragment,
-  FragmentRaw,
-  Query extends QueryData<FragmentRaw>,
-  Result,
->({
-  cache,
-  getItemCreated,
-  listKey,
-  query,
-  result,
-}: {
-  cache: Cache
-  getItemCreated: (result: Result) => Maybe<Fragment> | undefined
-  listKey: keyof Query & string
-  query: DocumentNode
-  result: Result
-}) => {
-  const newNode = getItemCreated(result)
-  if (!newNode) return
-
-  cache.updateQuery<Query>({ query }, (data) => {
-    if (!data?.[listKey]) return data
-
-    return {
-      ...data,
-      [listKey]: {
-        ...data[listKey],
-        nodes: [newNode, ...data[listKey].nodes],
-      },
-    }
-  })
-}
-
-const cacheListRemove = <
-  T extends { id: string } | { nodeId: string } | undefined | null,
-  ListQuery extends QueryData<FragmentType<DocumentTypeDecoration<T, unknown>>>,
-  MutationResult,
->({
-  cache,
-  getItemDeletedId,
-  getItemOfList,
-  listKey,
-  query,
-  result,
-}: {
-  cache: Cache
-  getItemDeletedId: (result: MutationResult) => Maybe<string> | undefined
-  getItemOfList: (
-    fragment?: FragmentType<DocumentTypeDecoration<T, unknown>>,
-  ) => { id: string } | { nodeId: string } | undefined | null
-  listKey: keyof ListQuery & string
-  query: DocumentNode
-  result: MutationResult
-}) => {
-  const deletedId = getItemDeletedId(result)
-  if (!deletedId) return
-
-  cache.updateQuery<ListQuery>({ query }, (data) => {
-    if (!data?.[listKey]) return data
-
-    return {
-      ...data,
-      [listKey]: {
-        ...data[listKey],
-        nodes: data[listKey].nodes.filter((el) => {
-          const unwrapped = getItemOfList(el)
-          if (!unwrapped) return true
-          if ('id' in unwrapped && unwrapped.id === deletedId) return false
-          if ('nodeId' in unwrapped && unwrapped.nodeId === deletedId)
-            return false
-          return true
-        }),
-      },
-    }
-  })
-}
 
 export const getUrqlClient = async ({
   clientOptions,
@@ -287,6 +206,11 @@ export const getUrqlClient = async ({
           invalidateCache(cache, 'accountByUsername'),
 
         // create
+        // the early bird achievement doubles as the program membership
+        createAchievement: (_result, _args, cache, _info) =>
+          ['accountByUsername', 'achievementByAccountIdAndAchievement'].forEach(
+            (name) => invalidateCache(cache, name),
+          ),
         createAccountBlock: (_result, _args, cache, _info) =>
           invalidateAccountBlockDependents(cache),
         createContact: (_result, _args, cache, _info) =>
@@ -524,16 +448,37 @@ export const getUrqlClient = async ({
             query: allPreferenceEventLocationsQuery,
             result,
           }),
+        deleteAchievementByAccountIdAndAchievement: (
+          _result,
+          _args,
+          cache,
+          _info,
+        ) =>
+          ['accountByUsername', 'achievementByAccountIdAndAchievement'].forEach(
+            (name) => invalidateCache(cache, name),
+          ),
         deletePreferenceEventSizeByAccountIdAndEventSize: (
           _result,
           _args,
           cache,
           _info,
         ) => invalidateCache(cache, 'allPreferenceEventSizes'),
+        createProfilePicture: (_result, _args, cache, _info) =>
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
         deleteProfilePictureByRowId: (_result, args, cache, _info) =>
           invalidateCache(cache, 'ProfilePicture', args),
+        // the database deletes the upload's profile picture and event covers with it
         deleteUploadByRowId: (_result, _args, cache, _info) =>
-          invalidateCache(cache, 'allUploads'),
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
+        // the badges of the previous and the new profile picture's uploads change too
+        updateProfilePictureByAccountId: (_result, _args, cache, _info) =>
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
       },
     },
   }
