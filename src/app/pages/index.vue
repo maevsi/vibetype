@@ -177,13 +177,13 @@ onMounted(async () => {
 
 // template
 const toProfile = () => {
-  if (!store.jwtPayload) return
+  if (!store.signedInUsername) return
 
   return navigateTo(
     localePath({
       name: 'account-view-username',
       params: {
-        username: store.jwtPayload.username,
+        username: store.signedInUsername,
       },
       // // TODO: highlight achievement
       // query: {
