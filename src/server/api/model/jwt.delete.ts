@@ -1,5 +1,5 @@
-export default defineEventHandler(async () => {
-  const { setJwtCookie } = await useJsonWebToken()
+export default defineEventHandler(async (event) => {
+  const { setJwtCookie } = await useJsonWebToken(event)
 
   setJwtCookie({ expires: 0 })
 })

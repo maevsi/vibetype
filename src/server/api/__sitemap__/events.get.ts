@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 import type { SitemapUrl } from '#sitemap/types'
 
 import { graphql } from '~~/gql/generated'
@@ -31,7 +31,9 @@ const toSitemapUrl = (loc: string): SitemapUrl => ({
 // anonymous requester (no cookie is forwarded here) may see, i.e. public
 // events only. `visibility` is still checked defensively so a backend change
 // can't silently leak private event URLs into the sitemap.
-const fetchEventSitemapUrls = async (event: H3Event): Promise<SitemapUrl[]> => {
+const fetchEventSitemapUrls = async (
+  event: RequestEvent,
+): Promise<SitemapUrl[]> => {
   const urls: SitemapUrl[] = []
   let after: string | null | undefined
 

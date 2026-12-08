@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 import type { SitemapUrl } from '#sitemap/types'
 
 import { graphql } from '~~/gql/generated'
@@ -26,7 +26,7 @@ const toSitemapUrl = (loc: string): SitemapUrl => ({
 // empty search returns exactly the accounts that opted in to being
 // discoverable, which are the only ones the sitemap may list.
 const fetchAccountSitemapUrls = async (
-  event: H3Event,
+  event: RequestEvent,
 ): Promise<SitemapUrl[]> => {
   const urls: SitemapUrl[] = []
   let after: string | null | undefined

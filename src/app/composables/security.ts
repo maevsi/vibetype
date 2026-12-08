@@ -63,8 +63,8 @@ export const useCsrfRequestFetch = createUseFetch((currentOptions) => {
       ? {
           onResponse: ({ response }: { response: Response }) => {
             const setCookies = response.headers.getSetCookie()
-            if (setCookies.length)
-              requestEvent.node.res.appendHeader('set-cookie', setCookies)
+            for (const setCookie of setCookies)
+              requestEvent.res.headers.append('set-cookie', setCookie)
           },
         }
       : {}),

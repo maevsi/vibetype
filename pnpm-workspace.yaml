@@ -16,3 +16,5 @@ overrides:
 packages:
   - src
   - tests
+patchedDependencies:
+  nuxt@4.7.1: patches/nuxt@4.7.1.patch

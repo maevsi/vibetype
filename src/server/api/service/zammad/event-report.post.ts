@@ -1,4 +1,3 @@
-import type { H3Event } from 'h3'
 import { z } from 'zod'
 
 const pathSegment = z
@@ -14,13 +13,9 @@ const eventReportPostBodySchema = z.object({
   reason: z.string().min(1).max(2_000),
 })
 
-type EventReportPostEvent = H3Event<{
-  body: z.input<typeof eventReportPostBodySchema>
-}>
-
 // a client that skips this call leaves its report unnoticed; the ticket should come from the database's report insert once the notification rewrite lands
-export default defineEventHandler(async (event: EventReportPostEvent) => {
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+export default defineEventHandler(async (event) => {
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
   const jwtPayload = await verifyJwt<Jwt>(getJwtFromCookie())
 
   if (!(jwtPayload?.role === `${SITE_NAME}_account`))

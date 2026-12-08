@@ -1,5 +1,5 @@
 export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hookOnce('close', () => {
+  nitroApp.hooks.hook('close', () => {
     transporter.close()
   })
 })

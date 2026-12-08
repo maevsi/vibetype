@@ -1,41 +1,33 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 import type { ZodType, infer as Infer } from 'zod'
 
 export const getBodySafe = async <T extends ZodType>({
   event,
   schema,
 }: {
-  event: H3Event
+  event: RequestEvent
   schema: T
-}) => getSafe({ event, schema, validator: readValidatedBody })
+}) => await readValidatedBody(event, getValidator(schema))
 
 export const getQuerySafe = async <T extends ZodType>({
   event,
   schema,
 }: {
-  event: H3Event
+  event: RequestEvent
   schema: T
-}) => getSafe({ event, schema, validator: getValidatedQuery })
+}) => await getValidatedQuery(event, getValidator(schema))
 
-const getSafe = async <T extends ZodType>({
-  event,
-  schema,
-  validator,
-}: {
-  event: H3Event
-  schema: T
-  validator: typeof getValidatedQuery | typeof readValidatedBody
-}) => {
-  const validationResult = await validator(event, (data) =>
-    schema.safeParse(data),
-  )
-  if (!validationResult.success)
-    throw createAppError({
-      message: validationResult.error.issues
-        .map((issue) => issue.message)
-        .join(', '),
-      status: 400,
-      statusText: 'Validation Error',
-    })
-  return validationResult.data as Infer<T>
-}
+const getValidator =
+  <T extends ZodType>(schema: T) =>
+  (data: unknown) => {
+    const validationResult = schema.safeParse(data)
+    if (!validationResult.success)
+      throw createAppError({
+        message: validationResult.error.issues
+          .map((issue) => issue.message)
+          .join(', '),
+        status: 400,
+        statusText: 'Validation Error',
+      })
+    return validationResult.data as Infer<T>
+  }

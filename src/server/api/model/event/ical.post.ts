@@ -46,10 +46,11 @@ export default defineEventHandler(async (h3Event) => {
   const eventAuthorUsername = body.event.accountByCreatedBy.username
   const guest = body.guest
 
-  setResponseHeaders(h3Event, {
-    'Content-Type': 'text/calendar',
-    'Content-Disposition': `attachment; filename="${eventAuthorUsername}_${event.slug}.ics"`,
-  })
+  h3Event.res.headers.set('Content-Type', 'text/calendar')
+  h3Event.res.headers.set(
+    'Content-Disposition',
+    `attachment; filename="${eventAuthorUsername}_${event.slug}.ics"`,
+  )
 
   return getIcalString({
     event,

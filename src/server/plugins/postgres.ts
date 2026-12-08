@@ -1,5 +1,5 @@
 export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hookOnce('close', async () => {
+  nitroApp.hooks.hook('close', async () => {
     sql.end({ timeout: 5 })
   })
 })

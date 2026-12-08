@@ -1,5 +1,15 @@
-export default defineEventHandler(async (event) => {
-  const { operationName, variables } = await readBody(event)
+import { z } from 'zod'
 
-  return await getTestingGraphqlResult({ operationName, variables })
+const bodySchema = z.object({
+  operationName: z.unknown(),
+  variables: z.unknown(),
+})
+
+export default defineEventHandler(async (event) => {
+  const { operationName, variables } = await getBodySafe({
+    event,
+    schema: bodySchema,
+  })
+
+  return await getTestingGraphqlResult({ event, operationName, variables })
 })

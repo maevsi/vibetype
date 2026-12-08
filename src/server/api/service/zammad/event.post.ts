@@ -1,4 +1,3 @@
-import type { H3Event } from 'h3'
 import sharp from 'sharp'
 import { z } from 'zod'
 
@@ -29,13 +28,9 @@ const eventSubmissionPostBodySchema = z.object({
   url: text,
 })
 
-type EventSubmissionPostEvent = H3Event<{
-  body: z.input<typeof eventSubmissionPostBodySchema>
-}>
-
 /** Hands an event that someone found but does not organize to the team, so it is not created under their account. */
-export default defineEventHandler(async (event: EventSubmissionPostEvent) => {
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+export default defineEventHandler(async (event) => {
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
   const jwtPayload = await verifyJwt<Jwt>(getJwtFromCookie())
 
   if (!(jwtPayload?.role === `${SITE_NAME}_account`))

@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 import { z } from 'zod'
 
 import { graphql } from '~~/gql/generated'
@@ -61,7 +61,7 @@ const getJwt = async ({
   event,
   body,
 }: {
-  event: H3Event
+  event: RequestEvent
   body: z.infer<typeof jwtUpdateBodySchema>
 }) => {
   if ('id' in body) {
@@ -146,10 +146,7 @@ const getJwt = async ({
   }
 }
 
-// typing the event lets `$fetch` check the request body against the schema // TODO: switch to `defineValidatedHandler` from `nuxt/server` once available (https://github.com/nuxt/nuxt/issues/36475)
-type JwtPutEvent = H3Event<{ body: z.input<typeof jwtUpdateBodySchema> }>
-
-export default defineEventHandler(async (event: JwtPutEvent) => {
+export default defineEventHandler(async (event) => {
   const body = await getBodySafe({ event, schema: jwtUpdateBodySchema })
 
   const jwt = await getJwt({ event, body })
@@ -161,7 +158,7 @@ export default defineEventHandler(async (event: JwtPutEvent) => {
     })
   }
 
-  const { setJwtCookie, verifyJwt } = await useJsonWebToken()
+  const { setJwtCookie, verifyJwt } = await useJsonWebToken(event)
   const jwtPayload = await verifyJwt<Jwt>(jwt)
   setJwtCookie({
     value: jwt,

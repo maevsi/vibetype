@@ -65,7 +65,7 @@ HEALTHCHECK --start-period=300s CMD wget -O /dev/null http://127.0.0.1:3000/api/
 FROM base-image AS prepare
 
 COPY ./pnpm-lock.yaml ./pnpm-workspace.yaml ./package.json ./
-# COPY ./patches ./patches
+COPY ./patches ./patches
 
 # glibc builds of native dependencies are for the e2e stage, which runs these `node_modules` on Ubuntu
 # TODO: evaluate dropping libc arguments by running e2e tests separately

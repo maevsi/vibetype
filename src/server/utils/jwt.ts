@@ -1,5 +1,6 @@
-export const useJsonWebToken = async () => {
-  const event = useEvent()
+import type { RequestEvent } from 'nuxt/server'
+
+export const useJsonWebToken = async (event: RequestEvent) => {
   const { siteUrlTyped: siteUrl } = useSiteUrl()
   const jwtPublicKey = await useJwtPublicKey()
 

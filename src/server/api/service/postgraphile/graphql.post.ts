@@ -1,5 +1,9 @@
+import { getProxyRequestHeaders } from 'nitro/h3'
+import type { H3Event } from 'nitro/h3'
+import { $fetch } from 'ofetch'
+
 export default defineEventHandler(async (event) => {
-  const { getJwtFromCookie } = await useJsonWebToken()
+  const { getJwtFromCookie } = await useJsonWebToken(event)
 
   const baseURL = useServiceHrefPostgraphile()
   const jwt = getJwtFromCookie()
@@ -8,18 +12,24 @@ export default defineEventHandler(async (event) => {
   const authorization =
     getRequestHeader(event, 'authorization') ??
     (jwt ? `Bearer ${jwt}` : undefined)
-  const body = await readRawBody(event)
+  const body = (await event.req.text()) || undefined
 
   // Errors PostGraphile answers with a status of their own, such as rejected text, carry their GraphQL errors in the body, which a thrown fetch error would replace with a generic one
-  const graphql = await event.$fetch('/graphql', {
+  const graphql = await $fetch('/graphql', {
     baseURL,
     body,
+    // forwards the request's headers, as Nitro v2's `event.$fetch` did
     headers: {
+      ...getProxyRequestHeaders(event as H3Event, {
+        filterHeaders: ['content-length'],
+      }),
       ...(authorization ? { authorization } : {}),
     },
     ignoreResponseError: true,
     method: 'POST',
-    onResponse: ({ response }) => setResponseStatus(event, response.status),
+    onResponse: ({ response }) => {
+      event.res.status = response.status
+    },
   })
 
   // nitro's router answers a handler result of `undefined` with 204, which the client takes for a response without data

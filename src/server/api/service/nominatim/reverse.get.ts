@@ -20,7 +20,7 @@ const reverse = defineCachedFunction(
 )
 
 export default defineEventHandler(async (event) => {
-  await assertNominatimAccess()
+  await assertNominatimAccess(event)
 
   const query = await getQuerySafe({ event, schema: querySchema })
 

@@ -1,11 +1,11 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 
 export const useIsTesting = ({
   event,
   isCookieEnabled = true,
 }:
   | {
-      event?: H3Event
+      event?: RequestEvent
       isCookieEnabled?: boolean
     }
   | undefined = {}) => {
@@ -19,7 +19,7 @@ export const getIsTesting = ({
   isCookieEnabled,
   runtimeConfig,
 }: {
-  event?: H3Event
+  event?: RequestEvent
   isCookieEnabled?: boolean
   runtimeConfig: ReturnType<typeof useRuntimeConfig>
 }) => {
