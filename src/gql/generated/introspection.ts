@@ -11694,6 +11694,38 @@ export default {
       },
       {
         kind: 'OBJECT',
+        name: 'JwtUpdateGuestRemovePayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
+        kind: 'OBJECT',
         name: 'JwtUpdatePayload',
         fields: [
           {
@@ -14270,6 +14302,26 @@ export default {
             type: {
               kind: 'OBJECT',
               name: 'UpdateAccountPayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'jwtUpdateGuestRemove',
+            type: {
+              kind: 'OBJECT',
+              name: 'JwtUpdateGuestRemovePayload',
               ofType: null,
             },
             args: [

@@ -63,9 +63,13 @@
               <li
                 v-for="guestId in store.jwtPayload.guests"
                 :key="guestId"
-                class="rounded-medium bg-surface-raised px-4 py-3"
+                class="flex items-center gap-2 rounded-medium bg-surface-raised py-3 pr-2 pl-4"
               >
-                <GuestCode :guest-id />
+                <GuestCode class="min-w-0 flex-1" :guest-id />
+                <AppFieldRemove
+                  :label="t('codeRemove')"
+                  @click="guestCodeRemove(guestId)"
+                />
               </li>
             </ul>
             <p v-else class="text-body-small text-fg-2">
@@ -264,7 +268,7 @@ defineRouteRules({
   robots: false,
 })
 
-const { $urqlCache, $urqlReset } = useNuxtApp()
+const { $csrfFetch, $urqlCache, $urqlReset } = useNuxtApp()
 const { t } = useI18n()
 const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
   'calendar-google': t('featureFlagCalendarGoogle'),
@@ -305,6 +309,24 @@ const apiClientCacheClear = async () => {
     error: () => t('apiClientCacheClearError'),
     success: () => t('apiClientCacheClearSuccess'),
   })
+}
+const guestCodeRemove = async (guestId: string) => {
+  try {
+    const { jwtPayload } = await $csrfFetch('/api/model/jwt', {
+      body: { removedGuestId: guestId },
+      method: 'PUT',
+    })
+    if (!jwtPayload) throw new Error('JWT update failed: no JWT returned')
+
+    store.jwtSet(jwtPayload)
+    // the removed code no longer grants access, so the cache must drop its event
+    await $urqlReset()
+  } catch (error) {
+    alertError({
+      error: error instanceof Error ? error : undefined,
+      messageI18n: t('codeRemoveError'),
+    })
+  }
 }
 const sendNotification = async () => {
   const serviceWorkerRegistration = await navigator.serviceWorker.ready
@@ -421,6 +443,8 @@ de:
   apiClientCacheErrorUndefined: Es ist kein API client Cache definiert
   appIs: Läuft als App
   appPlatform: App-Plattform
+  codeRemove: Einladungscode aus dieser Sitzung entfernen
+  codeRemoveError: Der Einladungscode konnte nicht entfernt werden
   codes: Einladungscodes
   codesEnteredNone: Dieser Sitzung sind keine Einladungscodes zugeordnet.
   copy: Kopieren
@@ -467,6 +491,8 @@ en:
   apiClientCacheErrorUndefined: The API client cache is undefined
   appIs: Running as app
   appPlatform: App platform
+  codeRemove: Remove invitation code from this session
+  codeRemoveError: The invitation code could not be removed
   codes: Invitation codes
   codesEnteredNone: There are no invitation codes assigned to this session.
   copy: Copy
