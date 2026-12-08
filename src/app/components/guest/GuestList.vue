@@ -42,6 +42,60 @@
         :total="api.data.allGuests?.totalCount ?? 0"
       />
       <template v-else-if="event && guests.length">
+        <div class="flex flex-col gap-3 rounded-xl bg-surface-raised p-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-headline font-semibold">
+              {{
+                t('summaryInvited', {
+                  invited: guestsInvitedCount,
+                  total: guests.length,
+                })
+              }}
+            </span>
+            <span v-if="!guestsUninvitedCount" class="text-fg-2">
+              {{ t('summaryEveryone') }}
+            </span>
+          </div>
+          <div
+            :aria-label="summaryLabel"
+            class="flex h-2 gap-0.5 overflow-hidden rounded-full bg-line"
+            role="img"
+          >
+            <div
+              v-if="guestsAcceptedCount"
+              class="bg-action-primary"
+              :style="{ width: getSummaryWidth(guestsAcceptedCount) }"
+            />
+            <div
+              v-if="guestsWaitingCount"
+              class="bg-info"
+              :style="{ width: getSummaryWidth(guestsWaitingCount) }"
+            />
+            <div
+              v-if="guestsCanceledCount"
+              class="bg-error"
+              :style="{ width: getSummaryWidth(guestsCanceledCount) }"
+            />
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-body-small text-fg-2">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="size-2 rounded-full bg-action-primary" />
+              {{ t('summaryAccepted', { count: guestsAcceptedCount }) }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="size-2 rounded-full bg-info" />
+              {{ t('summaryWaiting', { count: guestsWaitingCount }) }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="size-2 rounded-full bg-error" />
+              {{ t('summaryCanceled', { count: guestsCanceledCount }) }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="size-2 rounded-full border border-fg-2" />
+              {{ t('summaryUninvited', { count: guestsUninvitedCount }) }}
+            </span>
+          </div>
+        </div>
         <div class="flex items-center gap-2">
           <div class="min-w-0 flex-1">
             <AppInputSearch v-model="searchString" class="h-12" />
@@ -57,18 +111,18 @@
           </AppButton>
         </div>
         <div
-          :aria-label="t('feedbackFilter')"
+          :aria-label="t('statusFilter')"
           class="flex flex-wrap gap-2"
           role="group"
         >
           <AppButton
-            v-for="filter in feedbackFilters"
+            v-for="filter in statusFilters"
             :key="filter.value"
             :aria-label="`${filter.label} ${filter.count}`"
-            :aria-pressed="feedbackFilter === filter.value"
+            :aria-pressed="statusFilter === filter.value"
             size="small"
-            :variant="feedbackFilter === filter.value ? 'primary' : 'secondary'"
-            @click="feedbackFilter = filter.value"
+            :variant="statusFilter === filter.value ? 'primary' : 'secondary'"
+            @click="statusFilter = filter.value"
           >
             {{ filter.label }}
             <span class="tabular-nums opacity-70">{{ filter.count }}</span>
@@ -180,7 +234,7 @@ import {
   getContactSortKey,
   isSearchTextMatch,
 } from '~~/shared/utils/contact'
-import { getGuestFeedback, getGuestItem } from '~~/shared/utils/guest'
+import { getGuestItem, getGuestStatus } from '~~/shared/utils/guest'
 
 const { event } = defineProps<{
   event: Pick<
@@ -206,19 +260,20 @@ const { t } = useI18n()
 
 // data
 const after = ref<string | null>()
-// the filter lives in the URL as `?feedback`, so returning from a contact edit,
+// the filter lives in the URL as `?status`, so returning from a contact edit,
 // a reload, or a shared link keeps it; unknown values fall back to all
-const FEEDBACK_FILTER_VALUES: string[] = [
+const STATUS_FILTER_VALUES: string[] = [
+  'uninvited',
+  'invited',
   InvitationFeedback.Accepted,
   InvitationFeedback.Canceled,
-  'none',
 ]
-const feedbackFilter = computed({
+const statusFilter = computed({
   get: () => {
-    const value = route.query.feedback
+    const value = route.query.status
 
     return (
-      FEEDBACK_FILTER_VALUES.find(
+      STATUS_FILTER_VALUES.find(
         (filter) =>
           typeof value === 'string' &&
           filter.toLowerCase() === value.toLowerCase(),
@@ -226,12 +281,12 @@ const feedbackFilter = computed({
     )
   },
   set: (value: string) => {
-    const { feedback: _feedback, ...queryRest } = route.query
+    const { status: _status, ...queryRest } = route.query
     router.replace({
       query:
         value === 'all'
           ? queryRest
-          : { ...queryRest, feedback: value.toLowerCase() },
+          : { ...queryRest, status: value.toLowerCase() },
     })
   },
 })
@@ -274,7 +329,7 @@ const api = await useApiData([guestsQuery])
 // methods
 const showAll = () => {
   searchString.value = ''
-  feedbackFilter.value = 'all'
+  statusFilter.value = 'all'
 }
 const add = () => {
   guestsQuery.pause()
@@ -285,14 +340,10 @@ const onDrawerGuestClose = () => {
   after.value = undefined
   guestsQuery.resume()
 }
-const isFeedbackFilterMatch = (
-  guest: Pick<GuestItemFragment, 'feedback' | 'feedbackOverride'>,
+const isStatusFilterMatch = (
+  guest: Pick<GuestItemFragment, 'feedback' | 'feedbackOverride' | 'invitedAt'>,
   filter: string,
-) =>
-  filter === 'all' ||
-  (filter === 'none'
-    ? getGuestFeedback(guest) === null
-    : getGuestFeedback(guest) === filter)
+) => filter === 'all' || getGuestStatus(guest) === filter
 const select = (guestRowId: string, isSelected?: boolean) => {
   guestRowIdsSelected.value = isSelected
     ? [...guestRowIdsSelected.value, guestRowId]
@@ -337,33 +388,57 @@ const guestsSearched = computed(() =>
         .map(({ guest }) => guest)
     : guests.value,
 )
-const feedbackFilters = computed(() =>
+const statusFilters = computed(() =>
   [
-    { label: t('feedbackFilterAll'), value: 'all' },
-    { label: t('feedbackFilterAccepted'), value: InvitationFeedback.Accepted },
-    { label: t('feedbackFilterCanceled'), value: InvitationFeedback.Canceled },
-    { label: t('feedbackFilterNone'), value: 'none' },
+    { label: t('statusFilterAll'), value: 'all' },
+    { label: t('statusFilterUninvited'), value: 'uninvited' },
+    { label: t('statusFilterInvited'), value: 'invited' },
+    { label: t('statusFilterAccepted'), value: InvitationFeedback.Accepted },
+    { label: t('statusFilterCanceled'), value: InvitationFeedback.Canceled },
   ].map((filter) => ({
     ...filter,
     count: guestsSearched.value.filter((guest) =>
-      isFeedbackFilterMatch(guest, filter.value),
+      isStatusFilterMatch(guest, filter.value),
     ).length,
   })),
 )
 const guestsFiltered = computed(() =>
   guestsSearched.value.filter((guest) =>
-    isFeedbackFilterMatch(guest, feedbackFilter.value),
+    isStatusFilterMatch(guest, statusFilter.value),
   ),
 )
 const { limit, sentinel } = useRenderLimit([
   searchStringDebounced,
-  feedbackFilter,
+  statusFilter,
 ])
 const guestsRendered = computed(() =>
   guestsFiltered.value.slice(0, limit.value),
 )
 const isGuestLimitReached = computed(() =>
   event.guestCountMaximum ? event.guestCount >= event.guestCountMaximum : false,
+)
+const getGuestStatusCount = (status: ReturnType<typeof getGuestStatus>) =>
+  guests.value.filter((guest) => getGuestStatus(guest) === status).length
+const guestsAcceptedCount = computed(() =>
+  getGuestStatusCount(InvitationFeedback.Accepted),
+)
+const guestsCanceledCount = computed(() =>
+  getGuestStatusCount(InvitationFeedback.Canceled),
+)
+const guestsUninvitedCount = computed(() => getGuestStatusCount('uninvited'))
+const guestsWaitingCount = computed(() => getGuestStatusCount('invited'))
+const guestsInvitedCount = computed(
+  () => guests.value.length - guestsUninvitedCount.value,
+)
+const getSummaryWidth = (count: number) =>
+  `${(count / guests.value.length) * 100}%`
+const summaryLabel = computed(() =>
+  [
+    t('summaryAccepted', { count: guestsAcceptedCount.value }),
+    t('summaryWaiting', { count: guestsWaitingCount.value }),
+    t('summaryCanceled', { count: guestsCanceledCount.value }),
+    t('summaryUninvited', { count: guestsUninvitedCount.value }),
+  ].join(', '),
 )
 const guestsRequestingCount = computed(
   () =>
@@ -400,40 +475,54 @@ de:
   companionRequestsPending: 'Eine Anfrage für weitere Gäste wartet auf Deine Antwort. | {count} Anfragen für weitere Gäste warten auf Deine Antwort.'
   contactSelect: Kontakt auswählen
   contactSelectDescription: Durchsuche Dein Kontaktbuch und wähle die Personen aus, die Du einladen möchtest.
-  feedbackFilter: Nach Rückmeldung filtern
-  feedbackFilterAccepted: Zugesagt
-  feedbackFilterAll: Alle
-  feedbackFilterCanceled: Abgesagt
-  feedbackFilterNone: Keine Rückmeldung
   guestAdd: Gäste hinzufügen
   guestLimitRaise: Limit erhöhen
   guestLimitReached: Alle Plätze sind belegt. Erhöhe das Limit in den Veranstaltungseinstellungen, um mehr Personen einzuladen.
   guestNoneDescription: Lade Personen aus Deinem Kontaktbuch, per Nutzername oder per E-Mail-Adresse ein. Alle Gäste bekommen einen persönlichen Einladungslink.
-  guestNoneFilteredDescription: Versuche es mit einem anderen Namen oder einer anderen Rückmeldung.
+  guestNoneFilteredDescription: Versuche es mit einem anderen Namen oder einem anderen Status.
   guestNoneFilteredTitle: Keine passenden Gäste
   guestNoneTitle: Noch keine Gäste
   guestSelectAll: Alle angezeigten auswählen ({count})
   guestShowAll: Alle Gäste anzeigen
   guestsUsed: 'Belegte Plätze: {amountCurrent} / {amountMaximum}'
   hintInviteSelf: 'Tipp: Lade Dich zuerst selbst ein, um zu sehen, was Deine Gäste bekommen.'
+  statusFilter: Nach Status filtern
+  statusFilterAccepted: Zugesagt
+  statusFilterAll: Alle
+  statusFilterCanceled: Abgesagt
+  statusFilterInvited: Ausstehend
+  statusFilterUninvited: Einzuladen
+  summaryAccepted: '{count} zugesagt'
+  summaryCanceled: '{count} abgesagt'
+  summaryEveryone: Alle sind eingeladen
+  summaryInvited: '{invited} von {total} eingeladen'
+  summaryUninvited: '{count} nicht eingeladen'
+  summaryWaiting: '{count} ausstehend'
 en:
   companionRequestsPending: 'One request for additional guests is waiting for your answer. | {count} requests for additional guests are waiting for your answer.'
   contactSelect: Select Contact
   contactSelectDescription: Search your contact book and select the people you want to invite.
-  feedbackFilter: Filter by response
-  feedbackFilterAccepted: Accepted
-  feedbackFilterAll: All
-  feedbackFilterCanceled: Declined
-  feedbackFilterNone: No response
   guestAdd: Add guests
   guestLimitRaise: Raise limit
   guestLimitReached: All seats are taken. Raise the limit in the event settings to invite more people.
   guestNoneDescription: Invite people from your contact book, by username, or by email address. Each guest gets a personal invitation link.
-  guestNoneFilteredDescription: Try another name or response filter.
+  guestNoneFilteredDescription: Try another name or status filter.
   guestNoneFilteredTitle: No guests match
   guestNoneTitle: No guests yet
   guestSelectAll: Select all shown ({count})
   guestShowAll: Show all guests
   guestsUsed: 'Seats taken: {amountCurrent} / {amountMaximum}'
   hintInviteSelf: 'Tip: invite yourself first to see what your guests will get.'
+  statusFilter: Filter by status
+  statusFilterAccepted: Accepted
+  statusFilterAll: All
+  statusFilterCanceled: Declined
+  statusFilterInvited: Waiting
+  statusFilterUninvited: To invite
+  summaryAccepted: '{count} accepted'
+  summaryCanceled: '{count} declined'
+  summaryEveryone: Everyone is invited
+  summaryInvited: '{invited} of {total} invited'
+  summaryUninvited: '{count} not invited'
+  summaryWaiting: '{count} waiting'
 </i18n>
