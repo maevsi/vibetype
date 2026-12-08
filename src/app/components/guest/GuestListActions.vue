@@ -7,6 +7,19 @@
     </span>
     <div class="flex flex-wrap gap-2">
       <AppButton
+        :aria-label="t('guestMarkInvited')"
+        :disabled="isPending"
+        :loading="pending === 'invited'"
+        size="small"
+        variant="secondary"
+        @click="setInvited"
+      >
+        {{ t('guestMarkInvited') }}
+        <template #prefix>
+          <AppIconPaperAirplane />
+        </template>
+      </AppButton>
+      <AppButton
         :aria-label="t('guestFeedbackAccept')"
         :disabled="isPending"
         :loading="pending === InvitationFeedback.Accepted"
@@ -68,7 +81,7 @@ import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import type { GuestItemFragment } from '~~/gql/generated/graphql'
 
 const { guests } = defineProps<{
-  guests: Pick<GuestItemFragment, 'rowId'>[]
+  guests: Pick<GuestItemFragment, 'invitedAt' | 'rowId'>[]
 }>()
 
 const { t } = useI18n()
@@ -76,7 +89,7 @@ const { t } = useI18n()
 // data
 const deleteError = ref<Error>()
 const isDeleteDrawerOpen = ref(false)
-const pending = ref<'delete' | InvitationFeedback>()
+const pending = ref<'delete' | 'invited' | InvitationFeedback>()
 
 // api data
 const deleteGuestByRowIdMutation = useMutation(
@@ -108,6 +121,21 @@ const updateGuestByRowIdMutation = useMutation(
           }
           feedbackOverride
           id
+          rowId
+        }
+      }
+    }
+  `),
+)
+const updateGuestInvitedAtByRowIdMutation = useMutation(
+  graphql(`
+    mutation UpdateGuestByRowIdInvitedAtMultiple(
+      $input: UpdateGuestByRowIdInput!
+    ) {
+      updateGuestByRowId(input: $input) {
+        guest {
+          id
+          invitedAt
           rowId
         }
       }
@@ -178,6 +206,27 @@ const setFeedback = async (feedbackOverride: InvitationFeedback) => {
     total,
   })
 }
+const setInvited = async () => {
+  pending.value = 'invited'
+  const total = guests.length
+  const invitedAt = new Date().toISOString()
+  const failureCount = await countFailures(
+    guests
+      .filter((guest) => guest.invitedAt === null)
+      .map((guest) =>
+        updateGuestInvitedAtByRowIdMutation.executeMutation({
+          input: { guestPatch: { invitedAt }, rowId: guest.rowId },
+        }),
+      ),
+  )
+  pending.value = undefined
+
+  report({
+    failureCount,
+    success: t('guestMarkInvitedSuccess', total),
+    total,
+  })
+}
 </script>
 
 <i18n lang="yaml">
@@ -188,6 +237,8 @@ de:
   guestFeedbackAccept: Als zugesagt markieren
   guestFeedbackCancel: Als abgesagt markieren
   guestFeedbackSuccess: 'Der Rückmeldestatus wurde aktualisiert. | Der Rückmeldestatus von {count} Gästen wurde aktualisiert.'
+  guestMarkInvited: Als eingeladen markieren
+  guestMarkInvitedSuccess: 'Der Gast ist als eingeladen markiert. | {count} Gäste sind als eingeladen markiert.'
   keepGuests: Nein, behalten
   selected: '{count} ausgewählt'
 en:
@@ -197,6 +248,8 @@ en:
   guestFeedbackAccept: Mark as accepted
   guestFeedbackCancel: Mark as declined
   guestFeedbackSuccess: 'The feedback status was updated. | The feedback status of {count} guests was updated.'
+  guestMarkInvited: Mark as invited
+  guestMarkInvitedSuccess: 'The guest is marked as invited. | {count} guests are marked as invited.'
   keepGuests: No, keep them
   selected: '{count} selected'
 </i18n>

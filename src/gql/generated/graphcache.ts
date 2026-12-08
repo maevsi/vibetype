@@ -5024,6 +5024,8 @@ export type Guest = Node & {
   readonly feedbackReason?: Maybe<Scalars['String']['output']>
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
   readonly id: Scalars['ID']['output']
+  /** Timestamp of when the organizer marked the guest as invited, as the organizer passes invitations on from their own device and the platform cannot tell whether they did. `NULL` while the guest is not marked as invited. Only the event's organizer can set it. */
+  readonly invitedAt?: Maybe<Scalars['Datetime']['output']>
   /** The guest's internal id. */
   readonly rowId: Scalars['UUID']['output']
   /** Timestamp of when the guest was last updated. */
@@ -5131,6 +5133,8 @@ export type GuestPatch = {
   readonly feedbackOverride?: InputMaybe<InvitationFeedback>
   /** The guest's optional reason for their feedback, e.g. why they declined. Only the guest can set it. */
   readonly feedbackReason?: InputMaybe<Scalars['String']['input']>
+  /** Timestamp of when the organizer marked the guest as invited, as the organizer passes invitations on from their own device and the platform cannot tell whether they did. `NULL` while the guest is not marked as invited. Only the event's organizer can set it. */
+  readonly invitedAt?: InputMaybe<Scalars['Datetime']['input']>
 }
 
 /** Possible answers to an invitation: accepted, canceled. */
@@ -13615,6 +13619,11 @@ export type GraphCacheResolvers = {
       Record<string, never>,
       Scalars['ID']['output'] | string
     >
+    invitedAt?: GraphCacheResolver<
+      WithTypename<Guest>,
+      Record<string, never>,
+      Scalars['Datetime']['output'] | string
+    >
     rowId?: GraphCacheResolver<
       WithTypename<Guest>,
       Record<string, never>,
@@ -19701,6 +19710,10 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >
     id?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<Guest>>,
+      Record<string, never>
+    >
+    invitedAt?: GraphCacheUpdateResolver<
       Maybe<WithTypename<Guest>>,
       Record<string, never>
     >

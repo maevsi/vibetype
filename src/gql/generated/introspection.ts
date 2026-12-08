@@ -11379,6 +11379,14 @@ export default {
             args: [],
           },
           {
+            name: 'invitedAt',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
             name: 'rowId',
             type: {
               kind: 'NON_NULL',
