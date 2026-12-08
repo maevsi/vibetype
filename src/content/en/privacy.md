@@ -489,7 +489,7 @@
             Only with your consent in the category "Session replay and profiling" do we additionally use Sentry's session replay and browser profiling.
             If an error occurs, the session is then recorded, with texts and inputs masked by default, and 10 % of the sessions are profiled.
             Sessions without errors are not recorded.
-            The legal basis is Art. 6 para. 1 lit. f GDPR. We have a legitimate interest in showing locations and in providing geographical information.
+            The legal basis for this is your consent pursuant to Art. 6 para. 1 lit. a GDPR and § 25 para. 1 TDDDG.
 
             The data is stored in the EU (Frankfurt).
             As Sentry is a company of the USA, access from there cannot be ruled out.

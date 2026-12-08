@@ -489,7 +489,7 @@
             Nur mit Deiner Einwilligung in der Kategorie „Sitzungsaufzeichnung und Profiling“ nutzen wir zusätzlich die Sitzungsaufzeichnung und das Browser-Profiling von Sentry.
             Tritt dann ein Fehler auf, wird die Sitzung aufgezeichnet, wobei Texte und Eingaben standardmäßig maskiert sind, und 10 % der Sitzungen werden profiliert.
             Sitzungen ohne Fehler werden nicht aufgezeichnet.
-            Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Wir haben ein berechtigtes Interesse daran, Standorte zu zeigen und geografische Informationen bereitzustellen.
+            Rechtsgrundlage hierfür ist Deine Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG.
 
             Die Daten werden in der EU (Frankfurt) gespeichert.
             Da Sentry ein Unternehmen der USA ist, kann ein Zugriff von dort nicht ausgeschlossen werden.
