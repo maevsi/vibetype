@@ -47,7 +47,7 @@ export const useZammad = () => {
   }: {
     attachments?: { data: string; filename: string; 'mime-type': string }[]
     body: string
-    customerEmailAddress: string
+    customerEmailAddress?: string
     title: string
   }) => {
     const response = await $fetch(new URL('/api/v1/tickets', url).toString(), {
@@ -56,10 +56,12 @@ export const useZammad = () => {
           attachments,
           body,
           internal: false,
+          // with a customer sender, zammad shows the ticket's customer as the author instead of the api user
+          sender: 'Customer',
           subject: title,
-          type: 'note',
+          type: 'web',
         },
-        customer_id: `guess:${customerEmailAddress}`,
+        customer_id: `guess:${customerEmailAddress || 'noreply@vibetype.app'}`,
         group_id: runtimeConfig.vibetype.zammad.groupId,
         title,
       },

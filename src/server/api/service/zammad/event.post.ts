@@ -105,7 +105,6 @@ export default defineEventHandler(async (event: EventSubmissionPostEvent) => {
       '',
       `Submitted by: ${jwtPayload.username} (${jwtPayload.sub})`,
     ].join('\n'),
-    customerEmailAddress: 'anonymous@vibetype.app',
     title: `Event Submission: ${body.name.substring(0, 100)}`,
   })
 })

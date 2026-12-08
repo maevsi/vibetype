@@ -43,7 +43,6 @@ export default defineEventHandler(async (event: EventReportPostEvent) => {
       '',
       `Reported by: ${jwtPayload.username} (${jwtPayload.sub})`,
     ].join('\n'),
-    customerEmailAddress: 'anonymous@vibetype.app',
     title: `Content Report: Event "${body.eventName}"`,
   })
 })
