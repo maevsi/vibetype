@@ -78,12 +78,16 @@ const form = useForm({
     onSubmitAsync: formSchema,
   },
   onSubmit: async ({ value }) => {
+    form.reset(value)
     emit('submit', {
       captcha: value.captcha,
       password: value.password,
     })
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
+
+useFormLeaveConfirmation(form)
 
 // zxcvbn is loaded on demand (see passwordStrength.ts), so the meter can only be updated once
 // the score for the current input resolves; driven from the same input event as validation
@@ -105,7 +109,7 @@ const handleSubmit = async () => {
 
 <i18n lang="yaml">
 de:
-  accountDeletionNotice: Du wirst deinen Account jederzeit löschen können.
+  accountDeletionNotice: Du wirst Deinen Account jederzeit löschen können.
   password: Passwort
   passwordMinLength: Mindestens 8 Zeichen erforderlich
   passwordMismatch: Die Passwörter stimmen nicht überein

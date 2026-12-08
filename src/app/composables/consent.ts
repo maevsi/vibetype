@@ -8,7 +8,7 @@ export const useIsCookieConsented = (cookieId: string) => {
   )
 }
 
-const CONSENT_PURPOSE_IDS = [GTAG_COOKIE_ID, SENTRY_COOKIE_ID]
+export const CONSENT_PURPOSE_IDS = [GTAG_COOKIE_ID, SENTRY_COOKIE_ID]
 
 /**
  * Stores the privacy choices through the state of `useCookieControl`.

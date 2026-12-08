@@ -2,7 +2,7 @@
   <AppImage
     :alt="t('profilePictureAlt', { username: account?.username })"
     :aspect
-    :class="['object-cover', classProps]"
+    :class="classProps"
     :height
     :src="profilePictureUrl || blankProfilePicture"
     :width

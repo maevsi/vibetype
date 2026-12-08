@@ -51,11 +51,22 @@ export const useCsrfCookieHeader = () => {
 export const useCsrfRequestFetch = createUseFetch((currentOptions) => {
   const { csrf } = useCsrf()
   const cookie = import.meta.server ? useCsrfCookieHeader() : undefined
+  const requestEvent = import.meta.server ? useRequestEvent() : undefined
   return {
     headers: {
       ...toValue(currentOptions.headers),
       [CSRF_HEADER_NAME]: csrf,
       ...(cookie ? { cookie } : {}),
     },
+    // a server-side request's cookies would otherwise stay in its internal response, so e.g. the session token renewed on each page load never reaches the browser, which signs the visitor out once the token from the sign-in expires
+    ...(requestEvent
+      ? {
+          onResponse: ({ response }: { response: Response }) => {
+            const setCookies = response.headers.getSetCookie()
+            if (setCookies.length)
+              requestEvent.node.res.appendHeader('set-cookie', setCookies)
+          },
+        }
+      : {}),
   }
 })

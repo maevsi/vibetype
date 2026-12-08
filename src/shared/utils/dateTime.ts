@@ -134,6 +134,38 @@ export const getEmailDateTimeFormatter = (
   }
 }
 
+/**
+ * Tells whether two IANA time zones have the same UTC offset at the given moment, so that e.g. `Europe/Berlin` and `Europe/Paris` count as equal while their names differ.
+ *
+ * An unknown time zone name counts as different.
+ *
+ * @param {string} timeZoneA - An IANA time zone name.
+ * @param {string} timeZoneB - An IANA time zone name.
+ * @param {Date} date - The moment the offsets are compared at, as offsets change with daylight saving time.
+ *
+ * @example
+ * hasSameUtcOffset('Europe/Berlin', 'Europe/Paris', new Date('2026-07-15T18:00:00Z'))
+ * // → true
+ */
+export const hasSameUtcOffset = (
+  timeZoneA: string,
+  timeZoneB: string,
+  date: Date,
+) => {
+  const getOffset = (timeZone: string) =>
+    Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+      .formatToParts(date)
+      .find((part) => part.type === 'timeZoneName')?.value
+
+  try {
+    return getOffset(timeZoneA) === getOffset(timeZoneB)
+  } catch (error) {
+    if (error instanceof RangeError) return false
+
+    throw error
+  }
+}
+
 // the calendar day in the given time zone as midnight UTC, so that days can be
 // compared and counted without daylight saving time shifting them
 const getDay = (date: Date, timeZone?: string) => {
@@ -155,10 +187,11 @@ const getDay = (date: Date, timeZone?: string) => {
  * The items keep their order, so a day that recurs later in the list starts a new group instead of joining the earlier one.
  *
  * @param {(item: T) => string} getDate - Returns an item's date as an ISO string.
+ * @param {(item: T) => string | undefined} [getTimeZone] - Returns the IANA time zone the item's day is in, e.g. the event's own; defaults to `timeZone`.
  * @param {readonly T[]} items - The items to group, in display order.
- * @param {Date} now - The moment that "today" and "tomorrow" refer to.
- * @param {string} [timeZone] - An IANA time zone name; defaults to the runtime's time zone.
- * @returns The groups, each with its calendar day as midnight UTC, so that it is to be formatted in UTC.
+ * @param {Date} now - The moment that "today", "tomorrow" and the coming week refer to.
+ * @param {string} [timeZone] - An IANA time zone name that "today" refers to; defaults to the runtime's time zone.
+ * @returns The groups, each with its calendar day as midnight UTC, so that it is to be formatted in UTC, and whether that day is today, tomorrow or one of the five days after.
  *
  * @example
  * groupByDay({ getDate: (event) => event.start, items: events, now, timeZone: 'Europe/Berlin' })
@@ -166,25 +199,29 @@ const getDay = (date: Date, timeZone?: string) => {
  */
 export const groupByDay = <T>({
   getDate,
+  getTimeZone,
   items,
   now,
   timeZone,
 }: {
   getDate: (item: T) => string
+  getTimeZone?: (item: T) => string | undefined
   items: readonly T[]
   now: Date
   timeZone?: string
 }) => {
+  const dayMilliseconds = 24 * 60 * 60 * 1000
   const today = getDay(now, timeZone)
-  const tomorrow = today + 24 * 60 * 60 * 1000
+  const tomorrow = today + dayMilliseconds
+  const weekEnd = today + 7 * dayMilliseconds
   const groups: {
     day: Date
     items: T[]
-    relativeDay?: 'today' | 'tomorrow'
+    relativeDay?: 'today' | 'tomorrow' | 'week'
   }[] = []
 
   for (const item of items) {
-    const day = getDay(new Date(getDate(item)), timeZone)
+    const day = getDay(new Date(getDate(item)), getTimeZone?.(item) ?? timeZone)
     const groupLast = groups.at(-1)
 
     if (groupLast?.day.getTime() === day) {
@@ -196,7 +233,13 @@ export const groupByDay = <T>({
       day: new Date(day),
       items: [item],
       relativeDay:
-        day === today ? 'today' : day === tomorrow ? 'tomorrow' : undefined,
+        day === today
+          ? 'today'
+          : day === tomorrow
+            ? 'tomorrow'
+            : day > tomorrow && day < weekEnd
+              ? 'week'
+              : undefined,
     })
   }
 

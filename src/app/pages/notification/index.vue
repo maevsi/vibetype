@@ -5,6 +5,7 @@
       <div class="flex flex-col gap-8">
         <AppFeature feature="notifications">
           <div class="flex flex-col gap-8">
+            <NotificationPromptCard v-if="store.signedInAccountId" />
             <section
               v-if="store.signedInAccountId && store.signedInUsername"
               class="flex flex-col gap-4"
@@ -34,7 +35,7 @@
                   :message="t('locationChangedMessage')"
                 >
                   <template #icon>
-                    <AppIconMapPinSolid />
+                    <AppIconMap />
                   </template>
                 </NotificationGeneral>
                 <NotificationGeneral

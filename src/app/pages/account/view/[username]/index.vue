@@ -2,7 +2,7 @@
   <Loader :api is-page>
     <AppError
       v-if="!account"
-      :error="{ message: 'Account data missing', status: 404 }"
+      :error="{ data: { vibetype: t('errorAccountMissing') }, status: 404 }"
     />
     <template v-else>
       <!-- the username below is the page's heading -->
@@ -14,39 +14,14 @@
           >
             <div v-if="isOwnProfile" class="absolute top-4 right-4 flex gap-2">
               <AppButton
-                :aria-label="t('edit')"
+                :aria-label="t('settings')"
                 class="size-11 justify-center rounded-full bg-surface hover:bg-line"
                 size="none"
-                :to="
-                  localePath({
-                    name: 'account-edit-username',
-                    params: {
-                      username: route.params.username,
-                    },
-                  })
-                "
+                :to="localePath({ name: 'session-edit' })"
                 variant="ghost"
               >
-                <AppIconEdit class="size-5" />
+                <AppIconSettings class="size-5" />
               </AppButton>
-              <AppDropdown>
-                <AppDropdownItem
-                  @select="navigateTo(localePath({ name: 'session-edit' }))"
-                >
-                  {{ t('settings') }}
-                </AppDropdownItem>
-                <AppDropdownItem variant="destructive" @select="signOutToRoot">
-                  {{ t('logout') }}
-                </AppDropdownItem>
-                <template #trigger>
-                  <span
-                    class="flex size-11 items-center justify-center rounded-full bg-surface hover:bg-line"
-                  >
-                    <span class="sr-only">{{ t('more') }}</span>
-                    <AppIconMoreVertical />
-                  </span>
-                </template>
-              </AppDropdown>
             </div>
             <template v-else>
               <div
@@ -84,8 +59,17 @@
               width="128"
             />
             <h1 class="text-center text-heading-medium text-balance">
-              {{ t('username', { username: route.params.username }) }}
+              {{
+                accountDisplayName ||
+                t('username', { username: route.params.username })
+              }}
             </h1>
+            <span
+              v-if="accountDisplayName"
+              class="-mt-3 text-center text-body text-fg-2"
+            >
+              {{ t('username', { username: route.params.username }) }}
+            </span>
           </div>
           <!-- the stat cards only fill the row once friends exist, before that the event list below covers the same -->
           <AppFeature feature="friends">
@@ -99,7 +83,7 @@
               >
                 <div class="relative mb-3 h-16 w-20">
                   <AccountProfilePicture
-                    v-for="(avatar, index) in friendAvatars"
+                    v-for="(avatar, index) in previewStyles"
                     :key="index"
                     account-id="d3d7f2d0-bbf5-46aa-84ba-82ccf3c6af6b"
                     class="absolute size-10 rounded-medium border-2 border-surface-raised"
@@ -153,40 +137,92 @@
               {{ t('friendAdd') }}
             </AppButton>
           </AppFeature>
-          <AppFeature v-if="isOwnProfile" feature="account-management">
-            <AppButton
-              :aria-label="t('contactBook')"
-              class="data-[size=large]:gap-4.5 data-[type=secondary]:px-4.5"
-              :to="
-                localePath({
-                  name: 'contact',
-                })
-              "
-              variant="secondary"
+          <div
+            v-if="isOwnProfile"
+            class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4"
+          >
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="contacts-card"
             >
-              <AppIconContacts />
-              <span class="text-headline">
-                {{ t('contactBook') }}
+              <!-- a few of the own contacts make the card recognizable, the icon invites to start without any -->
+              <div
+                v-if="contacts?.length"
+                aria-hidden="true"
+                class="relative mb-3 h-16 w-20"
+              >
+                <ContactAvatar
+                  v-for="(contact, index) in contacts"
+                  :key="contact.rowId"
+                  class="absolute size-10 rounded-medium border-2 border-surface-raised"
+                  :email-address="contact.emailAddresses?.[0]"
+                  :email-address-hash="contact.emailAddressHash"
+                  size="40"
+                  :style="previewStyles[index]"
+                />
+              </div>
+              <div v-else class="mb-3 flex h-16 items-center justify-center">
+                <AppIconContacts class="size-10 text-fg-2" />
+              </div>
+              <span v-if="contactCount" class="text-heading-large">
+                {{ contactCount }}
               </span>
-            </AppButton>
-          </AppFeature>
-          <AppFeature v-if="isOwnProfile" feature="account-management">
-            <AppButton
-              :aria-label="t('uploads')"
-              class="data-[size=large]:gap-4.5 data-[type=secondary]:px-4.5"
-              :to="
-                localePath({
-                  name: 'upload',
-                })
-              "
-              variant="secondary"
+              <AppButton
+                :aria-label="t('contactBook')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="localePath({ name: 'contact' })"
+                variant="ghost"
+              >
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
+                <span class="text-body-small text-link">
+                  {{ t('contactBook') }}
+                </span>
+              </AppButton>
+            </AppCard>
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="files-card"
             >
-              <AppIconFolder />
-              <span class="text-headline">
-                {{ t('uploads') }}
+              <div
+                v-if="uploads?.length"
+                aria-hidden="true"
+                class="relative mb-3 h-16 w-20"
+              >
+                <img
+                  v-for="(upload, index) in uploads"
+                  :key="upload.rowId"
+                  alt=""
+                  class="absolute size-10 rounded-medium border-2 border-surface-raised object-cover"
+                  height="40"
+                  loading="lazy"
+                  :src="TUSD_FILES_URL + upload.storageKey"
+                  :style="previewStyles[index]"
+                  width="40"
+                />
+              </div>
+              <div v-else class="mb-3 flex h-16 items-center justify-center">
+                <AppIconFolder class="size-10 text-fg-2" />
+              </div>
+              <span v-if="uploadCount" class="text-heading-large">
+                {{ uploadCount }}
               </span>
-            </AppButton>
-          </AppFeature>
+              <AppButton
+                :aria-label="t('files')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="localePath({ name: 'upload' })"
+                variant="ghost"
+              >
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
+                <span class="text-body-small text-link">
+                  {{ t('files') }}
+                </span>
+              </AppButton>
+            </AppCard>
+          </div>
           <div v-if="accountDescription" class="flex flex-col gap-2 p-1.5">
             <h2 class="text-title3 text-balance">
               {{ t('about') }}
@@ -206,7 +242,7 @@
               </h2>
               <AppLink
                 v-if="account.eventsByCreatedBy.totalCount > 3"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="
                   localePath({
                     name: 'event-view-username',
@@ -227,10 +263,22 @@
               class="flex justify-between rounded-large bg-surface-raised px-6 py-2"
             >
               <div
-                v-if="hasMeetTheTeamAchievement"
+                v-if="hasEarlyBirdAchievement || hasMeetTheTeamAchievement"
                 class="flex gap-2 text-center"
               >
-                <div class="flex flex-1 flex-col items-center gap-2 py-2">
+                <div
+                  v-if="hasEarlyBirdAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
+                  <AppIconEarlyBird class="text-fg-2" />
+                  <span class="text-caption font-bold">
+                    {{ t('achievementEarlyBird') }}
+                  </span>
+                </div>
+                <div
+                  v-if="hasMeetTheTeamAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
                   <AppIconHandshake class="text-fg-2" />
                   <span class="text-caption font-bold">
                     {{ t('achievementMeetTheTeam') }}
@@ -276,6 +324,8 @@ const queryAccount = graphql(`
         }
       }
       description
+      displayName
+      isDiscoverable
       profilePictureByAccountId {
         id
         rowId
@@ -312,13 +362,21 @@ const queryAccount = graphql(`
               id
             }
           }
-          guestsByEventId(first: 1) {
+          eventUploadsByEventId {
             nodes {
-              contactByContactId {
-                accountId
+              id
+              isHeaderImage
+              rowId
+              uploadByUploadId {
                 id
                 rowId
+                storageKey
               }
+            }
+          }
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
+            nodes {
+              feedback
               id
               rowId
             }
@@ -328,12 +386,39 @@ const queryAccount = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         totalCount
       }
       id
       imprintUrl
       rowId
+    }
+  }
+`)
+
+const queryAccountPreview = graphql(`
+  query AccountPreview($createdBy: UUID!) {
+    allContacts(
+      condition: { createdBy: $createdBy }
+      first: 3
+      orderBy: [PRIMARY_KEY_ASC]
+    ) {
+      nodes {
+        emailAddresses
+        emailAddressHash
+        id
+        rowId
+      }
+      totalCount
+    }
+    allUploads(condition: { createdBy: $createdBy }, first: 3) {
+      nodes {
+        id
+        rowId
+        storageKey
+      }
+      totalCount
     }
   }
 `)
@@ -357,18 +442,45 @@ const query = useApiQuery({
     username: route.params.username,
   },
 })
-const api = await useApiData([query])
+// only the own contacts and files are readable, so others' profiles skip their previews
+const previewQuery = useApiQuery({
+  pause: computed(() => !isOwnProfile.value || !store.signedInAccountId),
+  query: queryAccountPreview,
+  variables: computed(() => ({ createdBy: store.signedInAccountId ?? '' })),
+})
+const api = await useApiData([query, previewQuery])
 const account = computed(() => query.data.value?.accountByUsername)
+const contacts = computed(() => previewQuery.data.value?.allContacts?.nodes)
+const contactCount = computed(
+  () => previewQuery.data.value?.allContacts?.totalCount,
+)
+// failed uploads have no file to show
+const uploads = computed(() =>
+  previewQuery.data.value?.allUploads?.nodes.filter(
+    (upload) => upload.storageKey,
+  ),
+)
+const uploadCount = computed(
+  () => previewQuery.data.value?.allUploads?.totalCount,
+)
+const accountDisplayName = computed(() => account.value?.displayName?.trim())
 const accountDescription = computed(() => account.value?.description?.trim())
 const accountImprintUrl = computed(() => account.value?.imprintUrl?.trim())
 const achievements = computed(
   () => account.value?.achievementsByAccountId.nodes,
 )
+const hasEarlyBirdAchievement = computed(() =>
+  Boolean(
+    achievements.value?.some(
+      (achievement) => achievement.achievement === AchievementType.EarlyBird,
+    ),
+  ),
+)
 const hasMeetTheTeamAchievement = computed(() =>
   Boolean(
-    achievements.value?.filter(
+    achievements.value?.some(
       (achievement) => achievement.achievement === AchievementType.MeetTheTeam,
-    ).length,
+    ),
   ),
 )
 const events = computed(() =>
@@ -382,6 +494,7 @@ const hasProfileContent = computed(() =>
     accountDescription.value ||
     accountImprintUrl.value ||
     events.value?.length ||
+    hasEarlyBirdAchievement.value ||
     hasMeetTheTeamAchievement.value,
   ),
 )
@@ -399,21 +512,25 @@ useHeadDefault({
   description: accountDescription,
   ogType: 'profile',
   profileUsername: route.params.username,
+  // the profile stays reachable by its URL, but search engines only list the accounts that opted in
   robots: computed(() =>
-    hasProfileContent.value ? undefined : { noindex: true },
+    hasProfileContent.value && account.value?.isDiscoverable
+      ? undefined
+      : { noindex: true },
   ),
   title,
 })
 definePerson({
   description: accountDescription,
   image: accountProfilePictureUrl,
-  name: route.params.username,
+  name: accountDisplayName.value || route.params.username,
   url: `https://${siteUrl.host}${route.fullPath}`,
 })
 defineOgImage(
   'Person.takumi',
   {
     description: accountDescription,
+    displayName: accountDisplayName,
     image: accountProfilePictureUrl,
     username: route.params.username,
   },
@@ -425,8 +542,7 @@ defineOgImage(
 // template
 const localePath = useLocalePath()
 const isBlockDrawerOpen = ref<boolean>()
-const signOutToRoot = useSignOutToRoot()
-const friendAvatars = [
+const previewStyles = [
   { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
   { left: '28px', top: '5px', transform: 'rotate(5deg)' },
   { left: '0px', top: '24px', transform: 'rotate(12deg)' },
@@ -436,44 +552,42 @@ const friendAvatars = [
 <i18n lang="yaml">
 de:
   about: Über
+  achievementEarlyBird: Early Bird
   achievementMeetTheTeam: Triff das Team
   achievements: Errungenschaften
   achievementsNone: Noch keine freigeschaltet
   blockAccount: Konto blockieren
   contactBook: Kontaktbuch
-  edit: Profil bearbeiten
+  errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   eventMore: Alle ansehen
-  events: Events
+  events: Veranstaltungen
+  files: Dateien
   friendAdd: Freundschaftsanfrage senden
-  friends: Freunde
+  friends: Freundschaften
   imprint: Impressum
-  logout: Abmelden
-  more: Mehr
   myProfile: Mein Profil
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
   settings: Einstellungen
-  uploads: Meine Dateien
   username: "{'@'}{username}"
 en:
   about: About
+  achievementEarlyBird: Early bird
   achievementMeetTheTeam: Meet the team
   achievements: Achievements
   achievementsNone: None unlocked yet
   blockAccount: Block Account
   contactBook: Contact Book
-  edit: Edit profile
+  errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   eventMore: See all
   events: Events
+  files: Files
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
-  logout: Log Out
-  more: More
   myProfile: My Profile
   ogImageAlt: The account's profile picture.
   profile: Profile
   settings: Settings
-  uploads: Uploads
   username: "{'@'}{username}"
 </i18n>

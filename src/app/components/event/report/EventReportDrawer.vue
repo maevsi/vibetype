@@ -1,5 +1,5 @@
 <template>
-  <AppDrawer v-model:open="isOpen" @animation-end="onAnimationEnd">
+  <AppDrawer v-model="isOpen" @animation-end="onAnimationEnd">
     <AppStepPanel v-slot="attributes" :is-active="step === 'default'">
       <EventReportForm
         :id="templateIdForm"
@@ -145,7 +145,10 @@ const { t } = useI18n()
 
 const { accountId, event } = defineProps<{
   accountId: string
-  event: Pick<EventItemFragment, 'accountByCreatedBy' | 'createdBy' | 'rowId'>
+  event: Pick<
+    EventItemFragment,
+    'accountByCreatedBy' | 'createdBy' | 'name' | 'rowId' | 'slug'
+  >
 }>()
 
 // template
@@ -212,13 +215,13 @@ de:
   buttonBlockConfirmation: Zurück zum Dashboard
   buttonReportCancel: Abbrechen
   buttonReportConfirmationClose: Schließen
-  buttonReportConfirmationBlock: Veranstalter blockieren
+  buttonReportConfirmationBlock: Veranstaltende blockieren
   buttonReportSubmit: Meldung einreichen
-  contentBlockConfirmation: Der Benutzer {'@'}{username} wurde blockiert.
-  contentReportConfirmation: Vielen Dank für die Meldung. Wir werden sie prüfen und dich über unsere Entscheidung benachrichtigen. Du kannst nun den Organisator {'@'}{username} blockieren oder zur Event-Seite zurückkehren.
-  errorBlock: Der Benutzer konnte nicht blockiert werden
-  titleBlockConfirmation: Benutzer blockiert
-  titleReport: Event melden
+  contentBlockConfirmation: "{'@'}{username} wurde blockiert."
+  contentReportConfirmation: Danke, dass Du hilfst, @.upper:{'globalSiteName'} sicher zu halten. Wir prüfen Deine Meldung und sagen Dir Bescheid, wie wir entscheiden. Du kannst {'@'}{username} jetzt auch blockieren.
+  errorBlock: Das Konto konnte nicht blockiert werden
+  titleBlockConfirmation: Konto blockiert
+  titleReport: Veranstaltung melden
   titleReportConfirmation: Meldung erhalten
 en:
   buttonBlockConfirmation: Back to Dashboard
@@ -227,7 +230,7 @@ en:
   buttonReportConfirmationBlock: Block organizer
   buttonReportSubmit: Report
   contentBlockConfirmation: The user {'@'}{username} has been blocked.
-  contentReportConfirmation: Thank you for your report. We will review it and notify you about our decision. You can block the organizer {'@'}{username} now or return to the event.
+  contentReportConfirmation: Thank you for helping keep @.upper:{'globalSiteName'} a safe place. We'll review your report and let you know what we decide. You can also block {'@'}{username} now.
   errorBlock: The user could not be blocked
   titleBlockConfirmation: User blocked
   titleReport: Report event

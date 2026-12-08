@@ -27,6 +27,12 @@ export const useApiData = async <
         query.error.value ? [query.error.value] : [],
       ),
       isFetching: queries.some((query) => query.fetching.value),
+      // mutations are left out, as repeating one could apply it twice
+      retry: () =>
+        queries.forEach((query) => {
+          if ('executeQuery' in query && query.error.value)
+            query.executeQuery({ requestPolicy: 'network-only' })
+        }),
     }),
   )
 
@@ -81,9 +87,14 @@ export const useExecuteUrqlRequest = () => {
       progress.idArray.splice(progress.idArray.indexOf(progress.id), 1)
 
     if (result.error) {
+      const isModerated = result.error.graphQLErrors.some(
+        (graphqlError: AppGraphQLError) =>
+          getGraphQLErrorCode(graphqlError) === MODERATION_ERROR_CODE,
+      )
+
       alertError({
         error: result.error,
-        messageI18n: errorMessageI18n,
+        messageI18n: isModerated ? t('globalErrorModerated') : errorMessageI18n,
       })
       return
     }

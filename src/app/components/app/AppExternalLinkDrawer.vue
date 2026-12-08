@@ -4,20 +4,16 @@
     <p class="break-all">{{ t('description') }}</p>
     <p class="mt-2 break-all opacity-60">{{ url }}</p>
     <template #footer>
-      <AppButton
-        :aria-label="t('cancel')"
-        variant="secondary"
-        @click="onCancel"
-      >
-        {{ t('cancel') }}
-        <template #prefix>
-          <AppIconXMark />
-        </template>
-      </AppButton>
       <AppButton :aria-label="t('continue')" @click="onSubmit">
         {{ t('continue') }}
         <template #prefix>
           <AppIconCheckCircleSolid />
+        </template>
+      </AppButton>
+      <AppButton :aria-label="t('cancel')" variant="tertiary" @click="onCancel">
+        {{ t('cancel') }}
+        <template #prefix>
+          <AppIconXMark />
         </template>
       </AppButton>
     </template>
@@ -46,11 +42,11 @@ const onSubmit = () => {
 de:
   cancel: Abbrechen
   continue: Fortfahren
-  description: Du verlässt vibetype und wirst zu folgender Adresse weitergeleitet.
-  header: Du verlässt vibetype
+  description: Prüfe zu Deiner Sicherheit, wohin dieser Link führt, bevor Du weitergehst.
+  header: Du verlässt @.upper:{'globalSiteName'}
 en:
   cancel: Cancel
   continue: Continue
-  description: You are leaving vibetype and will be redirected to the following address.
-  header: You are leaving vibetype
+  description: For your safety, check where this link leads before you continue.
+  header: You're leaving @.upper:{'globalSiteName'}
 </i18n>

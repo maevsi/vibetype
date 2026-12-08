@@ -45,16 +45,25 @@
         <span
           class="font-extrabold tracking-tight"
           :style="[
-            getOgImageLineClamp(1),
+            getOgImageLineClamp(2),
             {
               fontSize: `${getOgImageTitleSize({
                 max: 88,
-                text: `@${username}`,
+                text: displayName || `@${username}`,
                 width: 640,
               })}px`,
               lineHeight: 1.1,
             },
           ]"
+        >
+          <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -->
+          <span v-if="!displayName" class="text-[#ff3167]">@</span
+          >{{ displayName || username }}
+        </span>
+        <span
+          v-if="displayName"
+          class="text-[36px] font-semibold text-white/80"
+          :style="getOgImageLineClamp(1)"
         >
           <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -->
           <span class="text-[#ff3167]">@</span>{{ username }}
@@ -74,10 +83,12 @@
 <script setup lang="ts">
 const {
   description = undefined,
+  displayName = undefined,
   image = undefined,
   username,
 } = defineProps<{
   description?: string
+  displayName?: string
   image?: string
   username: string
 }>()

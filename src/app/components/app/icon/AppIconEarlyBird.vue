@@ -1,9 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IVibetypeColoredEarlyBird
-      v-bind="attributes"
-      :aria-label="t('ariaLabel')"
-    />
+    <IVibetypeEarlyBird v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 

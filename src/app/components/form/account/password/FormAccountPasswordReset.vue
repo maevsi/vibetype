@@ -1,8 +1,5 @@
 <template>
-  <form
-    class="flex w-full max-w-md flex-col self-center px-3 pt-6 lg:px-6"
-    @submit.prevent="handleSubmit"
-  >
+  <form class="flex w-full flex-col gap-4" @submit.prevent="handleSubmit">
     <FormAuthPasswordPair
       :password-error="passwordPairValidation.password.error.value"
       :password-placeholder="t('passwordNew')"
@@ -15,7 +12,12 @@
       @update:password-value="passwordPairValidation.handlePasswordInput"
       @update:repetition-value="passwordPairValidation.handleRepetitionInput"
     />
-    <AppButton :aria-label="t('save')" class="mt-4 w-full" type="submit">
+    <AppButton
+      :aria-label="t('save')"
+      class="w-full"
+      :loading="api.isFetching"
+      type="submit"
+    >
       {{ t('save') }}
     </AppButton>
   </form>
@@ -102,6 +104,7 @@ const form = useForm({
 
     emit('success')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 const handleSubmit = async () => {
@@ -120,8 +123,8 @@ de:
   passwordMismatch: Passwörter stimmen nicht überein
   passwordNew: Neues Passwort eingeben
   passwordTooWeak: Dieses Passwort ist zu leicht zu erraten. Versuche es länger oder weniger vorhersehbar zu machen.
-  postgres22023: Das Passwort ist zu kurz! Überlege dir ein längeres.
-  postgresP0002: Unbekannter Zurücksetzungslink! Hast du dein Passwort vielleicht schon zurückgesetzt?
+  postgres22023: Das Passwort ist zu kurz! Überlege Dir ein längeres.
+  postgresP0002: Unbekannter Zurücksetzungslink! Hast Du Dein Passwort vielleicht schon zurückgesetzt?
   postgres55000: Der Zurücksetzungslink ist abgelaufen!
   save: Neues Passwort speichern
 en:

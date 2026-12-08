@@ -1,17 +1,26 @@
 import { graphql } from '~~/gql/generated'
 
-// Events without an explicit `end` are assumed to last this long from `start`
-// when deciding whether they've ended, matching typical event durations.
-const EVENT_END_GRACE_PERIOD_MS = 12 * 60 * 60 * 1000
+// like the server's publication rule: a missing `publishedAt` is a draft, a future one is scheduled
+export const getEventPublicationState = (
+  event: { publishedAt?: string | null },
+  now: Date = new Date(),
+): 'draft' | 'published' | 'scheduled' =>
+  !event.publishedAt
+    ? 'draft'
+    : new Date(event.publishedAt) > now
+      ? 'scheduled'
+      : 'published'
 
-export const eventHasEnded = (
+// like the server's `has_ended`, an event without an end ends at its start, following RFC 5545
+export const getEventState = (
   event: { end?: string | null; start: string },
   now: Date,
-): boolean =>
-  event.end
-    ? now >= new Date(event.end)
-    : now >=
-      new Date(new Date(event.start).getTime() + EVENT_END_GRACE_PERIOD_MS)
+): 'ended' | 'ongoing' | 'upcoming' =>
+  now < new Date(event.start)
+    ? 'upcoming'
+    : now >= new Date(event.end ?? event.start)
+      ? 'ended'
+      : 'ongoing'
 
 // Shared field-shape contract for `Event` data drilled through many
 // components (see `Pick<EventItemFragment, ...>` usages). Not spread into
@@ -46,16 +55,42 @@ export const EventItem = graphql(`
         id
       }
     }
+    eventUploadsByEventId {
+      nodes {
+        id
+        isHeaderImage
+        rowId
+        uploadByUploadId {
+          id
+          rowId
+          storageKey
+        }
+      }
+    }
+    feedbackDeadline
     guestCountMaximum
     id
     isArchived
     isInPerson
     isRemote
     name
+    publishedAt
     rowId
     slug
     start
+    timeZone
     url
     visibility
   }
 `)
+
+export const getEventHeaderImageStorageKey = (event: {
+  eventUploadsByEventId?: {
+    nodes: readonly {
+      isHeaderImage?: boolean | null
+      uploadByUploadId?: { storageKey?: string | null } | null
+    }[]
+  } | null
+}) =>
+  event.eventUploadsByEventId?.nodes.find((node) => node.isHeaderImage)
+    ?.uploadByUploadId?.storageKey

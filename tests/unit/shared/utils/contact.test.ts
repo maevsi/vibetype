@@ -2,17 +2,21 @@ import { describe, expect, test } from 'vitest'
 
 import {
   getContactCreationCandidate,
+  getContactSearchText,
+  getContactSortKey,
   getContactsSorted,
+  isSearchTextMatch,
+  normalizeSearchText,
 } from '#src/shared/utils/contact'
 
 const CONTACTS = [
   {
     accountByAccountId: { id: 'id', rowId: 'accountRowId', username: 'Ada' },
-    emailAddress: null,
+    emailAddresses: null,
   },
   {
     accountByAccountId: null,
-    emailAddress: 'Grace@example.com',
+    emailAddresses: ['ada@example.com', 'Grace@example.com'],
   },
 ]
 
@@ -66,21 +70,21 @@ describe('getContactsSorted', () => {
   // The server can only order contacts by their primary key, so a contact without a name has to find its place through whatever else identifies it.
   const contactNamed = {
     accountByAccountId: null,
-    emailAddress: null,
+    emailAddresses: null,
     firstName: 'Mia',
     lastName: 'Meyer',
     nickname: null,
   }
   const contactWithUsername = {
     accountByAccountId: { id: 'id', rowId: 'accountRowId', username: 'abcdee' },
-    emailAddress: null,
+    emailAddresses: null,
     firstName: null,
     lastName: null,
     nickname: null,
   }
   const contactWithEmailAddress = {
     accountByAccountId: null,
-    emailAddress: 'zoe@example.com',
+    emailAddresses: ['zoe@example.com'],
     firstName: null,
     lastName: null,
     nickname: null,
@@ -99,10 +103,74 @@ describe('getContactsSorted', () => {
     expect(contactsSorted).toContain(contactWithUsername)
   })
 
+  test('names a contact without a name or email address by its phone number', () => {
+    expect(
+      getContactSortKey({
+        accountByAccountId: null,
+        emailAddresses: null,
+        firstName: null,
+        lastName: null,
+        phoneNumber: '+4915112345678',
+      }),
+    ).toBe('+49 1511 2345678')
+  })
+
   test('leaves the given array untouched', () => {
     const contacts = [contactWithEmailAddress, contactNamed]
     getContactsSorted(contacts)
 
     expect(contacts[0]).toBe(contactWithEmailAddress)
+  })
+})
+
+describe('search', () => {
+  const contact = {
+    accountByAccountId: { id: 'id', rowId: 'rowId', username: 'jt42' },
+    emailAddresses: ['jonas@example.com'],
+    firstName: 'Jonas',
+    lastName: 'Álvarez Thelemann',
+    nickname: 'JT',
+  }
+  const searchText = getContactSearchText(contact)
+
+  test('normalizes case, accents and surrounding whitespace', () => {
+    expect(normalizeSearchText('  Álvarez ')).toBe('alvarez')
+  })
+
+  test('finds the first name although a nickname is set', () => {
+    expect(isSearchTextMatch(searchText, 'jonas')).toBe(true)
+  })
+
+  test('finds the username although a first name exists', () => {
+    expect(isSearchTextMatch(searchText, 'jt42')).toBe(true)
+  })
+
+  test('folds accents in both directions', () => {
+    expect(isSearchTextMatch(searchText, 'alvarez')).toBe(true)
+    expect(isSearchTextMatch(searchText, 'ÁLVAREZ')).toBe(true)
+  })
+
+  test('matches words in any order', () => {
+    expect(isSearchTextMatch(searchText, 'thelemann jonas')).toBe(true)
+  })
+
+  test('requires every word to match', () => {
+    expect(isSearchTextMatch(searchText, 'jonas nobody')).toBe(false)
+  })
+
+  test('does not match unrelated text', () => {
+    expect(isSearchTextMatch(searchText, 'zzz')).toBe(false)
+  })
+
+  test('skips missing properties', () => {
+    expect(
+      getContactSearchText({
+        accountByAccountId: null,
+        emailAddresses: ['a@b.c'],
+        firstName: null,
+        lastName: null,
+        nickname: null,
+      }),
+    ).toBe('a@b.c')
   })
 })

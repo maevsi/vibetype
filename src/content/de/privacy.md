@@ -280,6 +280,18 @@
             </address>
 
             als unser Ticketsystem zur Bearbeitung von Kontaktanfragen. Weitere Details: https://zammad.com/de/unternehmen/datenschutz.</li>
+            <li>
+
+            **Eingesendete Veranstaltungen**
+
+            Findest Du bei der Plakatjagd eine Veranstaltung, die Du nicht selbst veranstaltest, kannst Du sie uns schicken, statt sie selbst zu erstellen.
+            Wir erhalten dann die daraus gelesenen Angaben, das Foto des Plakats oder den Link, Deinen Benutzernamen und, falls Du ihn angibst, einen Kontakt der Veranstaltenden.
+            Wir speichern das in unserem oben beschriebenen Ticketsystem Zammad und nutzen es, um Deine Einsendung zu prüfen, Dir Punkte dafür gutzuschreiben und die Veranstaltenden zu Vibetype einzuladen.
+            Entscheidest Du Dich, beim Einsenden eines gerade aufgenommenen Fotos Deinen Standort anzuhängen, erhalten wir zusätzlich dessen Koordinaten und ihre Genauigkeit.
+            Wir nutzen sie ausschließlich, um das Plakat zu finden.
+
+            Die Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, da wir ein berechtigtes Interesse daran haben, Einsendungen zu belohnen und Veranstaltungen und ihre Veranstaltenden zu Vibetype zu bringen.
+            Wir löschen das Foto des Plakats und den Kontakt der Veranstaltenden spätestens 3 Monate nach Erhalt, es sei denn, die Veranstaltenden registrieren sich, und bewahren den Nachweis Deiner angenommenen Einsendung zur Gutschrift von Punkten auf, solange Dein Konto besteht.</li>
             </ol>
 
         1. **Fragebögen/Formulare**
@@ -326,7 +338,7 @@
 
             Weitere Details: https://d1.awsstatic.com/legal/privacypolicy/AWS_Privacy_Notice_German_2023-08-11.pdf.
 
-    1. **Analyse- und Trackingtools**
+    1. **Analysetools**
 
         1. **Google Analytics**
 
@@ -366,7 +378,7 @@
 
             Wir nutzen den Basic Consent Mode so, dass wir nur nach Zustimmung die vollen Funktionalitäten der Google-Dienste nutzen und ohne deine Zustimmung keine eingeschränkte Datenerhebung betreiben.
 
-            Die Verarbeitung nach Zustimmung dient der Verbesserung unserer Website sowie der Analyse von Conversion-Ereignissen in anonymisierter Form. So können wir die Performance unserer Marketing-Maßnahmen besser einschätzen.
+            Die Verarbeitung nach Zustimmung dient ausschließlich der Analyse und Verbesserung der Nutzung unserer Website und App. Wir nutzen diese Daten weder für Werbung noch für die Messung von Werbung, verknüpfen sie nicht mit Daten aus Apps oder Websites anderer Unternehmen und haben Google Signals, Werbefunktionen sowie die Datenfreigabe für Google-Produkte und -Dienste deaktiviert.
 
             Die Verarbeitung erfolgt in unserem berechtigten Interesse, bestimmte Funktionen der auf der Webseite eingesetzten einwilligungsbedürftigen Google-Dienste besser steuern und verwenden zu können. Rechtsgrundlage der Verarbeitung ist Art. 6 Abs. 1 S. 1 lit. f DSGVO.
 
@@ -390,7 +402,7 @@
 
             Sentry erhebt und speichert Daten, die aus anonymisierten Nutzungsprofilen erstellt werden, um die technische Stabilität unserer Website durch Überwachung der Systemstabilität und Ermittlung von Codefehlern zu verbessern. Nach Angaben des Dienstes werden die Daten der Nutzer, wie z. B. Angaben zum Gerät oder Fehlerzeitpunkt, anonym erhoben und nicht personenbezogen genutzt sowie anschließend gelöscht.
 
-            Sentry kann Cookies setzen, um die Aktivität auf unserer Website zu verfolgen und bestimmte Informationen zu speichern. Diese Cookies helfen uns, den Service zu betreiben, deine Präferenzen zu speichern und unsere Website sicher zu halten.
+            Sentry kann Cookies setzen, um die Aktivität auf unserer Website zu erfassen und bestimmte Informationen zu speichern. Diese Cookies helfen uns, den Service zu betreiben, deine Präferenzen zu speichern und unsere Website sicher zu halten.
 
             Rechtsgrundlage für die Verarbeitung ist Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG, soweit diese Einwilligung den Zugriff auf Informationen im Endgerät des/der Nutzer\*in oder die Speicherung von Cookies im Sinne des TDDDG umfasst.
 
@@ -943,10 +955,14 @@
             OpenAI verwendet über die API übermittelte Daten nicht zum Training seiner Modelle.
             OpenAI speichert sie bis zu 30 Tage, um Missbrauch zu erkennen, und löscht sie danach.
 
-            Rechtsgrundlage für die Verarbeitung ist Art. 6 Abs. 1 lit. f DSGVO.
-            Wir haben ein berechtigtes Interesse daran, Dir das Erstellen von Veranstaltungen aus Plakaten zu erleichtern.
+            Für die Plakatjagd übermitteln wir nichts an OpenAI, bevor Du es bei ihrer ersten Nutzung erlaubst.
+            Rechtsgrundlage für die Plakatjagd ist daher Deine Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.
+            Du kannst sie jederzeit in den Datenschutz-Einstellungen widerrufen.
 
             Bei der Datenübertragung in die USA greifen die Standardvertragsklauseln (SCC) der EU-Kommission.
+
+            Wenn Du eine Veranstaltung oder Dein Profil speicherst, übermittelt unser Server außerdem Name, Beschreibung und Anzeigenamen an OpenAI, das sie auf unzulässige Inhalte prüft, damit solche Inhalte nicht veröffentlicht werden.
+            Rechtsgrundlage für diese Prüfung ist Art. 6 Abs. 1 lit. f DSGVO, da wir ein berechtigtes Interesse daran haben, unzulässige Inhalte von unserer Plattform fernzuhalten.
 
             Nähere Informationen: https://openai.com/de-DE/policies/privacy-policy/.
 

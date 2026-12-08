@@ -105,6 +105,25 @@ END:VCALENDAR`,
   )
 })
 
+test('ends an event without an end one hour after its start', () => {
+  const ical = getIcalString({
+    event: {
+      accountByCreatedBy: { username: 'authorUsername' },
+      description: null,
+      end: null,
+      name: 'name',
+      rowId: '1',
+      slug: 'slug',
+      start: '2024-10-15T14:00:00.000Z',
+      visibility: EventVisibility.Private,
+    },
+    siteUrl: 'https://app.test',
+  })
+
+  expect(ical).toContain('DTSTART:20241015T140000Z')
+  expect(ical).toContain('DTEND:20241015T150000Z')
+})
+
 test('adds the location of in-person events', () => {
   const ical = getIcalString({
     event: {

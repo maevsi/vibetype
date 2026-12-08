@@ -1,3 +1,5 @@
+import { $fetch } from 'ofetch'
+
 const getZammadConfig = () => {
   const runtimeConfigZammad = useRuntimeConfig().vibetype.zammad
 
@@ -38,23 +40,28 @@ export const useZammad = () => {
   const { apiToken, url } = zammadConfig
 
   const createTicket = async ({
+    attachments,
     body,
     customerEmailAddress,
     title,
   }: {
+    attachments?: { data: string; filename: string; 'mime-type': string }[]
     body: string
-    customerEmailAddress: string
+    customerEmailAddress?: string
     title: string
   }) => {
     const response = await $fetch(new URL('/api/v1/tickets', url).toString(), {
       body: {
         article: {
+          attachments,
           body,
           internal: false,
+          // with a customer sender, zammad shows the ticket's customer as the author instead of the api user
+          sender: 'Customer',
           subject: title,
-          type: 'note',
+          type: 'web',
         },
-        customer_id: `guess:${customerEmailAddress}`,
+        customer_id: `guess:${customerEmailAddress || 'noreply@vibetype.app'}`,
         group_id: runtimeConfig.vibetype.zammad.groupId,
         title,
       },

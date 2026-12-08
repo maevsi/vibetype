@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
 
   await createTicket({
     body: `Description: ${body.itemDescription}\n\nName: ${body.userName || ''}\nEmail: ${body.userEmailAddress || ''}`,
-    customerEmailAddress: body.userEmailAddress || 'anonymous@vibetype.app',
+    customerEmailAddress: body.userEmailAddress,
     title: `Bug Report: ${body.itemDescription.substring(0, 100)}`,
   })
 })

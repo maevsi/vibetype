@@ -1,12 +1,12 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # check=skip=SecretsUsedInArgOrEnv
 
 # the image whose skew protection storage seeds this build
-ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest
+ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest@sha256:143e99e8db685fbcd2d88de3d0e5a3998df7d65f7d77aafb532e37583bbe2941
 
 # <DEPENDENCIES>
-FROM ghcr.io/maevsi/postgraphile:3.1.0
-FROM ghcr.io/maevsi/sqitch:13.4
+FROM ghcr.io/maevsi/postgraphile:3.9.3@sha256:58887c738fa45606484979530c42a86d275625bf3f4a9c06304960ac2bb6f76f
+FROM ghcr.io/maevsi/sqitch:15.4@sha256:acec7296302c74fcfe5886ab825c79d6b6a9ebd92ce87a6a26aa66f5119f3cfc
 # </DEPENDENCIES>
 
 FROM ${SKEW_PROTECTION_SOURCE_IMAGE} AS skew-protection-source
@@ -14,7 +14,7 @@ FROM ${SKEW_PROTECTION_SOURCE_IMAGE} AS skew-protection-source
 #############
 # Create base image.
 
-FROM node:26.13.1-alpine AS base-image
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS base-image
 
 # The `CI` environment variable must be set for pnpm to run in headless mode
 ENV CI=true
@@ -25,9 +25,10 @@ RUN --mount=type=cache,id=apk-cache,target=/var/cache/apk \
     apk update \
     && apk add \
       git \
+      tini \
     && apk add --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing \
       mkcert \
-    && npm i -g corepack && corepack enable
+    && npm i -g pnpm
 
 
 #############
@@ -50,7 +51,8 @@ VOLUME /srv/app/node_modules
 
 USER node
 
-ENTRYPOINT ["/srv/app/docker-entrypoint.sh"]
+# tini forwards stop signals, which the pnpm wrapper on PID 1 does not pass on.
+ENTRYPOINT ["/sbin/tini", "--", "/srv/app/docker-entrypoint.sh"]
 CMD ["pnpm", "run", "--dir", "src", "dev", "--host", "0.0.0.0"]
 EXPOSE 3000
 
@@ -138,7 +140,7 @@ RUN pnpm -r run test
 ########################
 # Nuxt: test (e2e, base-image)
 
-FROM mcr.microsoft.com/playwright:v1.65.1 AS test-e2e-base-image
+FROM mcr.microsoft.com/playwright:v1.65.2 AS test-e2e-base-image
 
 # The `CI` environment variable must be set for pnpm to run in headless mode
 ENV CI=true
@@ -149,9 +151,7 @@ ENV MKCERT_VERSION="1.4.4-1ubuntu3.2"
 
 WORKDIR /srv/app/
 
-# The playwright image no longer ships corepack; `--force` overwrites the
-# yarn shims it does still ship, which collide with corepack's own stubs
-RUN npm i -g corepack --force && corepack enable \
+RUN npm i -g pnpm \
     && apt-get update && apt-get install --no-install-recommends -y \
       mkcert="${MKCERT_VERSION}"
 
@@ -276,10 +276,11 @@ RUN --mount=type=cache,id=apk-cache,target=/var/cache/apk \
 
 USER node
 
-# Install package manager as `node` user.
-RUN corepack prepare
+# Download the pinned pnpm version as `node` user, as the global one only switches to it on first use.
+RUN pnpm --version
 
-ENTRYPOINT ["/srv/app/docker-entrypoint.sh"]
+# tini forwards stop signals, which the pnpm wrapper on PID 1 does not pass on.
+ENTRYPOINT ["/sbin/tini", "--", "/srv/app/docker-entrypoint.sh"]
 CMD ["pnpm", "run", "start:node"]
 HEALTHCHECK --interval=10s CMD wget -O /dev/null http://127.0.0.1:3000/api/service/vibetype/healthcheck || exit 1
 EXPOSE 3000

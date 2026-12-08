@@ -7,14 +7,14 @@
     </span>
     <div class="flex flex-wrap gap-2">
       <AppButton
-        :aria-label="t('guestSend')"
-        :disabled="!guestsSendable.length || isPending"
-        :loading="pending === 'send'"
+        :aria-label="t('guestMarkInvited')"
+        :disabled="isPending"
+        :loading="pending === 'invited'"
         size="small"
         variant="secondary"
-        @click="send"
+        @click="setInvited"
       >
-        {{ t('guestSend') }}
+        {{ t('guestMarkInvited') }}
         <template #prefix>
           <AppIconPaperAirplane />
         </template>
@@ -79,34 +79,31 @@ import { useMutation } from '@urql/vue'
 import { graphql } from '~~/gql/generated'
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import type { GuestItemFragment } from '~~/gql/generated/graphql'
-import { getContactItem } from '~~/shared/utils/contact'
 
 const { guests } = defineProps<{
-  guests: Pick<GuestItemFragment, 'contactByContactId' | 'rowId'>[]
+  guests: Pick<GuestItemFragment, 'invitedAt' | 'rowId'>[]
 }>()
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 // data
 const deleteError = ref<Error>()
 const isDeleteDrawerOpen = ref(false)
-const pending = ref<'delete' | 'send' | InvitationFeedback>()
+const pending = ref<'delete' | 'invited' | InvitationFeedback>()
 
 // api data
 const deleteGuestByRowIdMutation = useMutation(
   graphql(`
     mutation DeleteGuestByRowId($input: DeleteGuestByRowIdInput!) {
       deleteGuestByRowId(input: $input) {
-        clientMutationId
-      }
-    }
-  `),
-)
-const inviteMutation = useMutation(
-  graphql(`
-    mutation Invite($input: InviteInput!) {
-      invite(input: $input) {
-        clientMutationId
+        guest {
+          eventByEventId {
+            guestCount
+            id
+          }
+          id
+          rowId
+        }
       }
     }
   `),
@@ -116,8 +113,29 @@ const updateGuestByRowIdMutation = useMutation(
     mutation UpdateGuestByRowIdFeedback($input: UpdateGuestByRowIdInput!) {
       updateGuestByRowId(input: $input) {
         guest {
-          feedback
+          companionCount
+          companionCountRequested
+          eventByEventId {
+            guestCount
+            id
+          }
+          feedbackOverride
           id
+          rowId
+        }
+      }
+    }
+  `),
+)
+const updateGuestInvitedAtByRowIdMutation = useMutation(
+  graphql(`
+    mutation UpdateGuestByRowIdInvitedAtMultiple(
+      $input: UpdateGuestByRowIdInput!
+    ) {
+      updateGuestByRowId(input: $input) {
+        guest {
+          id
+          invitedAt
           rowId
         }
       }
@@ -126,12 +144,6 @@ const updateGuestByRowIdMutation = useMutation(
 )
 
 // computations
-const guestsSendable = computed(() =>
-  guests.filter((guest) => {
-    const contact = getContactItem(guest.contactByContactId)
-    return contact?.accountId || contact?.emailAddress
-  }),
-)
 const isPending = computed(() => pending.value !== undefined)
 
 // methods
@@ -176,35 +188,13 @@ const report = ({
 
   toast.success(success)
 }
-const send = async () => {
-  pending.value = 'send'
-  const guestsToSend = guestsSendable.value
-  const skippedCount = guests.length - guestsToSend.length
-  const failureCount = await countFailures(
-    guestsToSend.map((guest) =>
-      inviteMutation.executeMutation({
-        input: { guestId: guest.rowId, language: locale.value },
-      }),
-    ),
-  )
-  pending.value = undefined
-
-  report({
-    failureCount,
-    success: [
-      t('sendSuccess', guestsToSend.length),
-      ...(skippedCount ? [t('sendSkipped', skippedCount)] : []),
-    ].join(' '),
-    total: guestsToSend.length,
-  })
-}
-const setFeedback = async (feedback: InvitationFeedback) => {
-  pending.value = feedback
+const setFeedback = async (feedbackOverride: InvitationFeedback) => {
+  pending.value = feedbackOverride
   const total = guests.length
   const failureCount = await countFailures(
     guests.map((guest) =>
       updateGuestByRowIdMutation.executeMutation({
-        input: { guestPatch: { feedback }, rowId: guest.rowId },
+        input: { guestPatch: { feedbackOverride }, rowId: guest.rowId },
       }),
     ),
   )
@@ -216,21 +206,41 @@ const setFeedback = async (feedback: InvitationFeedback) => {
     total,
   })
 }
+const setInvited = async () => {
+  pending.value = 'invited'
+  const total = guests.length
+  const invitedAt = new Date().toISOString()
+  const failureCount = await countFailures(
+    guests
+      .filter((guest) => guest.invitedAt === null)
+      .map((guest) =>
+        updateGuestInvitedAtByRowIdMutation.executeMutation({
+          input: { guestPatch: { invitedAt }, rowId: guest.rowId },
+        }),
+      ),
+  )
+  pending.value = undefined
+
+  report({
+    failureCount,
+    success: t('guestMarkInvitedSuccess', total),
+    total,
+  })
+}
 </script>
 
 <i18n lang="yaml">
 de:
   failure: 'Bei {count} von {total} Gästen ist das fehlgeschlagen.'
   guestDelete: Gäste löschen
-  guestDeleteQuestion: 'Möchtest du den ausgewählten Gast wirklich löschen? | Möchtest du die {count} ausgewählten Gäste wirklich löschen?'
+  guestDeleteQuestion: 'Möchtest Du den ausgewählten Gast wirklich löschen? | Möchtest Du die {count} ausgewählten Gäste wirklich löschen?'
   guestFeedbackAccept: Als zugesagt markieren
   guestFeedbackCancel: Als abgesagt markieren
   guestFeedbackSuccess: 'Der Rückmeldestatus wurde aktualisiert. | Der Rückmeldestatus von {count} Gästen wurde aktualisiert.'
-  guestSend: Einladungen versenden
+  guestMarkInvited: Als eingeladen markieren
+  guestMarkInvitedSuccess: 'Der Gast ist als eingeladen markiert. | {count} Gäste sind als eingeladen markiert.'
   keepGuests: Nein, behalten
   selected: '{count} ausgewählt'
-  sendSkipped: 'Ein Gast ohne E-Mail-Adresse wurde übersprungen. | {count} Gäste ohne E-Mail-Adresse wurden übersprungen.'
-  sendSuccess: 'Die Einladung wurde versandt. | {count} Einladungen wurden versandt.'
 en:
   failure: 'This failed for {count} of {total} guests.'
   guestDelete: Delete guests
@@ -238,9 +248,8 @@ en:
   guestFeedbackAccept: Mark as accepted
   guestFeedbackCancel: Mark as declined
   guestFeedbackSuccess: 'The feedback status was updated. | The feedback status of {count} guests was updated.'
-  guestSend: Send invitations
+  guestMarkInvited: Mark as invited
+  guestMarkInvitedSuccess: 'The guest is marked as invited. | {count} guests are marked as invited.'
   keepGuests: No, keep them
   selected: '{count} selected'
-  sendSkipped: 'One guest without an email address was skipped. | {count} guests without an email address were skipped.'
-  sendSuccess: 'The invitation was sent. | {count} invitations were sent.'
 </i18n>

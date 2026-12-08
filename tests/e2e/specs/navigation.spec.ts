@@ -18,7 +18,7 @@ appTest.describe('sign-in gate', () => {
     '/event/view/someone/some-event/attendance',
     '/event/view/someone/some-event/guest',
     '/early-bird/create',
-    '/event/create',
+    '/early-bird/leave',
     '/preference/create',
     '/upload',
   ]) {
@@ -29,7 +29,7 @@ appTest.describe('sign-in gate', () => {
         new RegExp(`/session/create\\?to=${path}$`),
       )
       await expect(
-        defaultPage.page.getByText('Log in to continue'),
+        defaultPage.page.getByText('Sign in to continue'),
       ).toBeVisible()
     })
   }
@@ -40,8 +40,8 @@ appTest.describe('sign-in gate', () => {
       const { page } = defaultPage
 
       await defaultPage.goto('/session/edit')
-      await page.getByRole('link', { name: 'Color scheme' }).click()
-      await expect(page).toHaveURL(/\/session\/edit\/color-scheme$/)
+      await page.getByRole('link', { name: 'Privacy settings' }).click()
+      await expect(page).toHaveURL(/\/session\/edit\/privacy$/)
 
       await page.getByRole('button', BACK).click()
       await expect(page).toHaveURL(/\/session\/edit$/)
@@ -55,21 +55,21 @@ appTest.describe('back button', () => {
     async ({ defaultPage }) => {
       const { page } = defaultPage
 
-      await defaultPage.goto('/event')
+      await defaultPage.goto('/discover')
       await page.getByRole('link', { name: 'Settings' }).click()
       await expect(page).toHaveURL(/\/session\/edit$/)
-      await page.getByRole('link', { name: 'Color scheme' }).click()
-      await expect(page).toHaveURL(/\/session\/edit\/color-scheme$/)
+      await page.getByRole('link', { name: 'Privacy settings' }).click()
+      await expect(page).toHaveURL(/\/session\/edit\/privacy$/)
 
       await page.goBack()
       await expect(page).toHaveURL(/\/session\/edit$/)
-      await page.getByRole('link', { name: 'Color scheme' }).click()
-      await expect(page).toHaveURL(/\/session\/edit\/color-scheme$/)
+      await page.getByRole('link', { name: 'Privacy settings' }).click()
+      await expect(page).toHaveURL(/\/session\/edit\/privacy$/)
       await page.getByRole('button', BACK).click()
       await expect(page).toHaveURL(/\/session\/edit$/)
 
       await page.goBack()
-      await expect(page).toHaveURL(/\/event$/)
+      await expect(page).toHaveURL(/\/discover$/)
     },
   )
 
@@ -85,7 +85,7 @@ appTest.describe('back button', () => {
 
 appTest.describe('settings', () => {
   appTest('is linked once when signed out', async ({ defaultPage }) => {
-    await defaultPage.goto('/event')
+    await defaultPage.goto('/discover')
 
     await expect(
       defaultPage.page.getByRole('link', { name: 'Settings' }),
@@ -95,17 +95,15 @@ appTest.describe('settings', () => {
   authenticatedTest(
     'is linked from the profile only when signed in',
     async ({ defaultPage }) => {
-      await defaultPage.goto('/event')
+      await defaultPage.goto('/discover')
 
       await expect(
         defaultPage.page.getByRole('link', { name: 'Settings' }),
       ).toHaveCount(0)
       await defaultPage.goto(`/account/view/${TESTING_ACCOUNT_USERNAME}`)
 
-      await defaultPage.page.getByRole('button', { name: 'More' }).click()
-
       await expect(
-        defaultPage.page.getByRole('menuitem', { name: 'Settings' }),
+        defaultPage.page.getByRole('link', { name: 'Settings' }),
       ).toHaveCount(1)
     },
   )
@@ -119,20 +117,81 @@ authenticatedTest(
     await defaultPage.goto('/event/create')
     await page.getByLabel('Name', { exact: true }).fill('Unsaved')
 
-    page.once('dialog', (dialog) => dialog.dismiss())
+    const drawer = page.getByRole('dialog', { name: 'Discard changes' })
+
     await page.getByRole('button', BACK).click()
+    await drawer.getByRole('button', { name: 'Go back' }).click()
+    await expect(drawer).toBeHidden()
     await expect(page).toHaveURL(/\/event\/create$/)
 
-    page.once('dialog', (dialog) => dialog.accept())
+    await page.getByRole('button', BACK).click()
+    await drawer.getByRole('button', { exact: true, name: 'Discard' }).click()
+    await expect(page).not.toHaveURL(/\/event\/create$/)
+  },
+)
+
+authenticatedTest(
+  'asks before discarding unsaved contact changes',
+  async ({ defaultPage }) => {
+    const { page } = defaultPage
+
+    await defaultPage.goto('/contact/create')
+    await page.getByLabel('First name', { exact: true }).fill('Unsaved')
+
+    const drawer = page.getByRole('dialog', { name: 'Discard changes' })
+
+    await page.getByRole('button', BACK).click()
+    await drawer.getByRole('button', { name: 'Go back' }).click()
+    await expect(drawer).toBeHidden()
+    await expect(page).toHaveURL(/\/contact\/create$/)
+
+    await page.getByRole('button', BACK).click()
+    await drawer.getByRole('button', { exact: true, name: 'Discard' }).click()
+    await expect(page).not.toHaveURL(/\/contact\/create$/)
+  },
+)
+
+authenticatedTest(
+  'leaves without asking once changes are undone',
+  async ({ defaultPage }) => {
+    const { page } = defaultPage
+
+    await defaultPage.goto('/event/create')
+    await page.getByLabel('Name', { exact: true }).fill('Unsaved')
+    await page.getByLabel('Name', { exact: true }).fill('')
+    const description = page.locator(
+      '[contenteditable][aria-label="Description"]',
+    )
+    await description.fill('Unsaved')
+    await description.clear()
+    // the editor reports its value debounced
+    await page.waitForTimeout(1500)
+
     await page.getByRole('button', BACK).click()
     await expect(page).not.toHaveURL(/\/event\/create$/)
+  },
+)
+
+authenticatedTest(
+  'follows a link in a drawer and skips the drawer going back',
+  async ({ defaultPage }) => {
+    const { page } = defaultPage
+    const drawer = page.getByRole('dialog', { name: 'Feedback' })
+
+    await defaultPage.goto('/dashboard')
+    await page.getByRole('button', { name: 'Give feedback' }).click()
+    await drawer.getByRole('link', { name: 'Share an idea' }).click()
+    await expect(page).toHaveURL(/\/support\/idea$/)
+
+    await page.goBack()
+    await expect(page).toHaveURL(/\/dashboard$/)
+    await expect(drawer).toBeHidden()
   },
 )
 
 appTest.describe('unfinished pages', () => {
   for (const [path, feature] of [
     ['/attendance', 'participation'],
-    ['/guest', 'invitations'],
     ['/notification', 'notifications'],
   ] as const) {
     getFeatureTest([feature])(

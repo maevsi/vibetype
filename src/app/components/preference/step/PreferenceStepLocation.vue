@@ -1,7 +1,11 @@
 <template>
   <LayoutPage :hidden>
     <div class="flex flex-col gap-4">
-      <AppStepProgress class="justify-start" :count="4" :index="4" />
+      <AppStepProgress
+        class="justify-start"
+        :count="stepCount"
+        :index="stepIndex"
+      />
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
@@ -46,8 +50,10 @@ import {
   useAllPreferenceEventLocationsQuery,
 } from '~~/shared/utils/preference/eventLocation'
 
-const { hidden } = defineProps<{
+const { hidden, stepCount, stepIndex } = defineProps<{
   hidden: boolean
+  stepCount: number
+  stepIndex: number
 }>()
 
 const emit = defineEmits<{
@@ -250,10 +256,10 @@ useApiErrorModel({
 <i18n lang="yaml">
 de:
   button: Weiter
-  description: "@.upper:{'globalSiteName'} schlägt dir gelegentlich auch Events außerhalb dieses Gebiets vor, wenn sie für dich relevant sind."
+  description: "@.upper:{'globalSiteName'} schlägt Dir gelegentlich auch Veranstaltungen außerhalb dieses Gebiets vor, wenn sie für Dich relevant sind."
   radius: 'Umkreis: {radius}'
-  title: Wo sollen wir nach Events für dich suchen?
-  # title: Finde lokale Events, die zu deinem Vibe passen.
+  title: Wo sollen wir nach Veranstaltungen für Dich suchen?
+  # title: Finde lokale Veranstaltungen, die zu deinem Vibe passen.
 en:
   button: Next
   description: "@.upper:{'globalSiteName'} suggests events outside of this area from time to time too when they're relevant for you."

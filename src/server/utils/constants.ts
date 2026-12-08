@@ -54,7 +54,10 @@ export const GET_CSP = ({
       ],
       'manifest-src': ["'self'"],
       // 'prefetch-src': ["'self'"],
-      'require-trusted-types-for': "'script'", // csp-evaluator
+      // Nuxt's error badge and vite-plugin-checker's overlay set `innerHTML` without a policy, so in development the console would fill with violations from tooling only
+      ...(process.env.NODE_ENV === 'development'
+        ? {}
+        : { 'require-trusted-types-for': "'script'" }), // csp-evaluator
       'script-src': [
         "'wasm-unsafe-eval'", // vue-qrcode-reader
       ],

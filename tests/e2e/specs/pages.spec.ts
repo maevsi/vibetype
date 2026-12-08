@@ -24,7 +24,6 @@ const EVENT_VIEW_PATH = `/event/view/${TESTING_ACCOUNT_USERNAME}/${TESTING_EVENT
 // the data behind these paths is served by `src/server/utils/testingGraphql.ts`
 const PAGE_PATHS_DYNAMIC: Record<string, string> = {
   '/account/edit/[username]': ACCOUNT_EDIT_PATH,
-  '/account/edit/[username]/picture': `${ACCOUNT_EDIT_PATH}/picture`,
   '/account/view/[username]': ACCOUNT_VIEW_PATH,
   '/account/view/[username]/block': `${ACCOUNT_VIEW_PATH}/block`,
   '/attendance/view/[id]': `/attendance/view/${TESTING_ATTENDANCE_ROW_ID}`,
@@ -63,7 +62,6 @@ const PAGE_STATUSES: Record<string, number> = {
   '/account/password/reset': 400, // requires a reset code
   '/account/verify': 400, // requires a verification code
   '/attendance': 404, // behind the `participation` feature flag
-  '/guest': 404, // behind the `invitations` feature flag
   '/notification': 404, // behind the `notifications` feature flag
   '/🫖': 418,
 }
@@ -147,7 +145,9 @@ for (const [name, test] of [
             .toMatch(
               PAGE_PATHS_TITLE_SITE_NAME.includes(path)
                 ? /^Vibetype$/
-                : /^(?!Vibetype · ).+ · Vibetype$/,
+                : path === EVENT_VIEW_PATH
+                  ? /^.+ on Vibetype$/
+                  : /^(?!Vibetype · ).+ · Vibetype$/,
             )
         })
       }

@@ -1,18 +1,21 @@
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="form.handleSubmit">
-    <FieldGroup>
+  <form
+    class="flex flex-col gap-4 max-sm:flex-1"
+    @submit.prevent="form.handleSubmit"
+  >
+    <FieldGroup class="max-sm:flex-1">
       <form.Field v-slot="{ field }" name="itemDescription">
-        <Field :data-invalid="isFieldInvalid(field)">
+        <Field class="max-sm:flex-1" :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('itemDescription') }}
-            </span>
+            {{ t('itemDescription') }}
           </FieldLabel>
           <Textarea
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
+            class="max-sm:flex-1"
             :model-value="field.state.value"
             :name="field.name"
+            required
             rows="8"
             @blur="field.handleBlur"
             @input="
@@ -26,39 +29,48 @@
         </Field>
       </form.Field>
       <form.Field v-slot="{ field }" name="userName">
-        <Field :data-invalid="isFieldInvalid(field)">
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userName') }}
-            </span>
-          </FieldLabel>
-          <AppInput
-            :id="field.name"
-            :aria-invalid="isFieldInvalid(field)"
-            :model-value="field.state.value"
-            :name="field.name"
-            type="text"
-            @blur="field.handleBlur"
-            @update:model-value="field.handleChange"
-          />
-          <FieldError
-            v-if="isFieldInvalid(field)"
-            :errors="field.state.meta.errors"
-          />
-        </Field>
+        <AppFieldReveal
+          :focus-id="field.name"
+          :is-filled="!!field.state.value"
+          :label="t('userNameAdd')"
+          @remove="field.handleChange('')"
+        >
+          <template #default="{ remove }">
+            <Field :data-invalid="isFieldInvalid(field)">
+              <FieldLabel :for="field.name">
+                {{ t('userName') }}
+              </FieldLabel>
+              <div class="flex items-center gap-2">
+                <AppInput
+                  :id="field.name"
+                  :aria-invalid="isFieldInvalid(field)"
+                  :model-value="field.state.value"
+                  :name="field.name"
+                  type="text"
+                  @blur="field.handleBlur"
+                  @update:model-value="field.handleChange"
+                />
+                <AppFieldRemove :label="t('userNameRemove')" @click="remove" />
+              </div>
+              <FieldError
+                v-if="isFieldInvalid(field)"
+                :errors="field.state.meta.errors"
+              />
+            </Field>
+          </template>
+        </AppFieldReveal>
       </form.Field>
       <form.Field v-slot="{ field }" name="userEmailAddress">
         <Field :data-invalid="isFieldInvalid(field)">
           <FieldLabel :for="field.name">
-            <span class="text-body">
-              {{ t('userEmailAddress') }}
-            </span>
+            {{ t('userEmailAddress') }}
           </FieldLabel>
           <AppInput
             :id="field.name"
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="email"
             @blur="field.handleBlur"
             @update:model-value="field.handleChange"
@@ -67,42 +79,6 @@
             v-if="isFieldInvalid(field)"
             :errors="field.state.meta.errors"
           />
-        </Field>
-      </form.Field>
-      <form.Field v-slot="{ field }" name="userConsent">
-        <Field :data-invalid="isFieldInvalid(field)" orientation="horizontal">
-          <AppCheckbox
-            :id="field.name"
-            class="mt-1"
-            :model-value="field.state.value"
-            required
-            @update:model-value="
-              (checked) => {
-                field.handleChange(checked === true)
-                field.handleBlur()
-              }
-            "
-          />
-          <div class="flex flex-col gap-1">
-            <FieldLabel :for="field.name">
-              <span class="text-body">
-                <i18n-t keypath="userConsent">
-                  <template #privacyPolicy>
-                    <AppLink
-                      is-underlined
-                      :to="localePath('docs-legal-privacy')"
-                    >
-                      {{ t('userConsentPrivacyPolicy') }}
-                    </AppLink>
-                  </template>
-                </i18n-t>
-              </span>
-            </FieldLabel>
-            <FieldError
-              v-if="isFieldInvalid(field)"
-              :errors="field.state.meta.errors"
-            />
-          </div>
         </Field>
       </form.Field>
       <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
@@ -119,15 +95,18 @@ const emit = defineEmits<{
   success: []
 }>()
 
+// prefill
+const prefill = await useUserPrefill()
+
 // form
 const modelError = defineModel<Error>('error')
+const isSubmitting = defineModel<boolean>('isSubmitting')
 
 const captchaIsUsed = ref<boolean>()
 
 const formSchema = z.object({
   captcha: SCHEMA_CAPTCHA,
   itemDescription: SCHEMA_ITEM_DESCRIPTION_REQUIRED,
-  userConsent: SCHEMA_CONSENT_REQUIRED,
   userEmailAddress: SCHEMA_EMAIL_ADDRESS_REQUIRED,
   userName: SCHEMA_USER_NAME_OPTIONAL,
 })
@@ -137,14 +116,15 @@ const form = useForm({
   defaultValues: {
     captcha: '',
     itemDescription: '',
-    userConsent: false,
-    userEmailAddress: '',
-    userName: '',
+    userEmailAddress: prefill.userEmailAddress,
+    userName: prefill.userName,
   },
   validators: {
     onSubmit: formSchema,
   },
   onSubmit: async ({ value }) => {
+    isSubmitting.value = true
+
     try {
       await $csrfFetch('/api/service/zammad/contact', {
         body: {
@@ -156,31 +136,35 @@ const form = useForm({
         },
         method: 'POST',
       })
+      form.reset(value)
       emit('success')
     } catch (error) {
       modelError.value = error as Error
     } finally {
+      isSubmitting.value = false
       captchaIsUsed.value = true
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
+
+useFormLeaveConfirmation(form)
 
 // template
 const { t } = useI18n()
-const localePath = useLocalePath()
 </script>
 
 <i18n lang="yaml">
 de:
   itemDescription: Nachricht
-  userConsent: 'Ich stimme zu, dass meine Angaben aus diesem Formular gemäß der {privacyPolicy} zur Beantwortung meiner Anfrage verarbeitet werden. Meine Einwilligung zur Datenverarbeitung kann ich jederzeit über dieses Formular widerrufen.'
-  userConsentPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
   userName: Name
+  userNameAdd: Deinen Namen hinzufügen
+  userNameRemove: Deinen Namen entfernen
 en:
   itemDescription: Message
-  userConsent: 'I agree that the information I provide in this form may be processed in accordance with the {privacyPolicy} for the purpose of responding to my inquiry. I can withdraw my consent at any time using this form.'
-  userConsentPrivacyPolicy: privacy policy
   userEmailAddress: Email address
   userName: Name
+  userNameAdd: Add your name
+  userNameRemove: Remove your name
 </i18n>

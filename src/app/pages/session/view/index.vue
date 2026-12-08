@@ -2,369 +2,258 @@
   <div class="flex flex-1 flex-col">
     <LayoutTopBar>{{ title }}</LayoutTopBar>
     <LayoutPage>
-      <div class="flex flex-col gap-8">
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('notification') }}</h2>
-          <div class="flex flex-col gap-4 lg:flex-row">
-            <div class="flex flex-1 flex-col gap-4">
-              <AppCard class="flex flex-col gap-2">
-                <h3>{{ t('notificationPermission') }}</h3>
-                <dl class="flex flex-col gap-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <dt>{{ t('notificationPermissionState') }}</dt>
-                    <dd class="flex items-center gap-2">
-                      <AppIconQuestionMarkCircle
-                        v-if="permissionState === undefined"
-                      />
-                      <AppIconCheckCircle
-                        v-else-if="permissionState === 'granted'"
-                        class="text-link"
-                      />
-                      <AppIconQuestionMarkCircle
-                        v-else-if="permissionState === 'prompt'"
-                        class="text-info"
-                      />
-                      <AppIconXCircle
-                        v-else-if="permissionState === 'denied'"
-                        class="text-error"
-                      />
-                      <AppIconBugAnt v-else class="text-error" />
-                      <span>
-                        {{ permissionStateLabel }}
-                      </span>
-                    </dd>
-                  </div>
-                </dl>
-              </AppCard>
-              <AppCard class="flex flex-col gap-2">
-                <h3>{{ t('notificationSupport') }}</h3>
-                <dl class="flex flex-col gap-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <dt>{{ t('supportPermissions') }}</dt>
-                    <dd class="flex items-center gap-2">
-                      <AppIconQuestionMarkCircle
-                        v-if="isNavigatorHavingPermissions === undefined"
-                      />
-                      <AppIconCheckCircle
-                        v-else-if="isNavigatorHavingPermissions"
-                        class="text-link"
-                      />
-                      <AppIconXCircle v-else class="text-error" />
-                      <span>{{
-                        isNavigatorHavingPermissions === undefined
-                          ? t('stateUnknown')
-                          : isNavigatorHavingPermissions
-                            ? t('stateYes')
-                            : t('stateNo')
-                      }}</span>
-                    </dd>
-                  </div>
-                  <div class="flex items-center justify-between gap-2">
-                    <dt>{{ t('supportServiceWorkers') }}</dt>
-                    <dd class="flex items-center gap-2">
-                      <AppIconQuestionMarkCircle
-                        v-if="isNavigatorHavingServiceWorker === undefined"
-                      />
-                      <AppIconCheckCircle
-                        v-else-if="isNavigatorHavingServiceWorker"
-                        class="text-link"
-                      />
-                      <AppIconXCircle v-else class="text-error" />
-                      <span>{{
-                        isNavigatorHavingServiceWorker === undefined
-                          ? t('stateUnknown')
-                          : isNavigatorHavingServiceWorker
-                            ? t('stateYes')
-                            : t('stateNo')
-                      }}</span>
-                    </dd>
-                  </div>
-                  <div class="flex items-center justify-between gap-2">
-                    <dt>{{ t('supportNotification') }}</dt>
-                    <dd class="flex items-center gap-2">
-                      <AppIconQuestionMarkCircle
-                        v-if="isWindowHavingNotification === undefined"
-                      />
-                      <AppIconCheckCircle
-                        v-else-if="isWindowHavingNotification"
-                        class="text-link"
-                      />
-                      <AppIconXCircle v-else class="text-error" />
-                      <span>{{
-                        isWindowHavingNotification === undefined
-                          ? t('stateUnknown')
-                          : isWindowHavingNotification
-                            ? t('stateYes')
-                            : t('stateNo')
-                      }}</span>
-                    </dd>
-                  </div>
-                  <div
-                    v-if="isIos"
-                    class="flex items-center justify-between gap-2"
-                  >
-                    <dt>{{ t('supportIosPush') }}</dt>
-                    <dd class="flex items-center gap-2">
-                      <AppIconQuestionMarkCircle
-                        v-if="isIosHavingPushCapability === undefined"
-                      />
-                      <AppIconCheckCircle
-                        v-else-if="isIosHavingPushCapability"
-                        class="text-link"
-                      />
-                      <AppIconXCircle v-else class="text-error" />
-                      <span>{{
-                        isIosHavingPushCapability === undefined
-                          ? t('stateUnknown')
-                          : isIosHavingPushCapability
-                            ? t('stateYes')
-                            : t('stateNo')
-                      }}</span>
-                    </dd>
-                  </div>
-                </dl>
-              </AppCard>
-            </div>
-            <div class="flex flex-1 flex-col gap-2">
-              <AppButton
-                :aria-label="t('notificationPermit')"
-                :disabled="!isNotificationPermissionRequestPossible"
-                variant="secondary"
-                @click="requestNotificationPermission(notificationStore)"
+      <DefineRow v-slot="{ $slots, label, state }">
+        <div class="flex min-h-12 items-center justify-between gap-4 py-2">
+          <dt class="min-w-0 text-body">{{ label }}</dt>
+          <dd
+            class="flex shrink-0 items-center gap-2 text-body-small text-fg-2"
+          >
+            <component :is="$slots.default" v-if="$slots.default" />
+            <template v-else>
+              <AppIconCheckCircle
+                v-if="state === true"
+                aria-hidden="true"
+                class="size-5 text-link"
+              />
+              <AppIconXCircle
+                v-else-if="state === false"
+                aria-hidden="true"
+                class="size-5 text-error"
+              />
+              <AppIconQuestionMarkCircle
+                v-else
+                aria-hidden="true"
+                class="size-5"
+              />
+              {{
+                state === undefined
+                  ? t('stateUnknown')
+                  : state
+                    ? t('stateYes')
+                    : t('stateNo')
+              }}
+            </template>
+          </dd>
+        </div>
+      </DefineRow>
+      <div class="flex flex-col gap-4">
+        <section
+          :aria-labelledby="templateIdSession"
+          class="flex flex-col gap-2"
+        >
+          <h2 :id="templateIdSession" class="text-headline">
+            {{ t('session') }}
+          </h2>
+          <dl class="flex flex-col divide-y divide-line">
+            <ReuseRow :label="t('sessionExpiry')">
+              <AppTime
+                v-if="store.jwtPayload?.exp"
+                :datetime="store.jwtPayload.exp * 1000"
+                :options="{ weekday: 'short' }"
+              />
+              <template v-else>{{ t('stateUnknown') }}</template>
+            </ReuseRow>
+          </dl>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-body-small text-fg-2">{{ t('codes') }}</h3>
+            <ul
+              v-if="store.jwtPayload?.guests?.length"
+              class="flex flex-col gap-2"
+            >
+              <li
+                v-for="guestId in store.jwtPayload.guests"
+                :key="guestId"
+                class="flex items-center gap-2 rounded-medium bg-surface-raised py-3 pr-2 pl-4"
               >
-                {{ t('notificationPermit') }}
-                <template #prefix>
-                  <AppIconShieldCheck />
-                </template>
-              </AppButton>
-              <AppButton
-                v-if="isAndroid"
-                :aria-label="t('notificationAppSettings')"
-                variant="secondary"
-                @click="openNotificationSettings"
-              >
-                {{ t('notificationAppSettings') }}
-                <template #prefix>
-                  <AppIconSettings />
-                </template>
-              </AppButton>
-              <AppButton
-                :aria-label="t('notificationSend')"
-                variant="secondary"
-                @click="sendNotification"
-              >
-                {{ t('notificationSend') }}
-                <template #prefix>
-                  <AppIconBellAlert />
-                </template>
-              </AppButton>
-              <AppButton
-                :aria-label="t('showFcmToken')"
-                :loading="isFcmTokenLoading"
-                variant="secondary"
-                @click="showFcmToken"
-              >
-                {{ t('showFcmToken') }}
-                <template #prefix>
-                  <AppIconClipboard />
-                </template>
-              </AppButton>
-            </div>
+                <GuestCode class="min-w-0 flex-1" :guest-id />
+                <AppFieldRemove
+                  :label="t('codeRemove')"
+                  @click="guestCodeRemove(guestId)"
+                />
+              </li>
+            </ul>
+            <p v-else class="text-body-small text-fg-2">
+              {{ t('codesEnteredNone') }}
+            </p>
+          </div>
+          <AppMenuItem
+            :disabled="!store.jwtPayload"
+            :title="t('endNow')"
+            variant="critical"
+            @click="jwtDelete"
+          >
+            <AppIconOutlineLogout />
+          </AppMenuItem>
+        </section>
+        <section
+          :aria-labelledby="templateIdNotification"
+          class="flex flex-col gap-2"
+        >
+          <AppSeparator />
+          <h2 :id="templateIdNotification" class="pt-2 text-headline">
+            {{ t('notification') }}
+          </h2>
+          <dl class="flex flex-col divide-y divide-line">
+            <ReuseRow :label="t('notificationPermissionState')">
+              <AppIconCheckCircle
+                v-if="permissionState === 'granted'"
+                aria-hidden="true"
+                class="size-5 text-link"
+              />
+              <AppIconXCircle
+                v-else-if="permissionState === 'denied'"
+                aria-hidden="true"
+                class="size-5 text-error"
+              />
+              <AppIconQuestionMarkCircle
+                v-else
+                aria-hidden="true"
+                :class="['size-5', permissionState === 'prompt' && 'text-info']"
+              />
+              {{ permissionStateLabel }}
+            </ReuseRow>
+            <ReuseRow
+              :label="t('supportPermissions')"
+              :state="isNavigatorHavingPermissions"
+            />
+            <ReuseRow
+              :label="t('supportServiceWorkers')"
+              :state="isNavigatorHavingServiceWorker"
+            />
+            <ReuseRow
+              :label="t('supportNotification')"
+              :state="isWindowHavingNotification"
+            />
+            <ReuseRow
+              v-if="isIos"
+              :label="t('supportIosPush')"
+              :state="isIosHavingPushCapability"
+            />
+          </dl>
+          <div class="flex flex-col">
+            <AppMenuItem
+              :disabled="!isNotificationPermissionRequestPossible"
+              :title="t('notificationPermit')"
+              tone="success"
+              @click="requestNotificationPermission(notificationStore)"
+            >
+              <AppIconShieldCheck />
+            </AppMenuItem>
+            <AppMenuItem
+              v-if="isAndroid"
+              :title="t('notificationAppSettings')"
+              tone="info"
+              @click="openNotificationSettings"
+            >
+              <AppIconSettings />
+            </AppMenuItem>
+            <AppMenuItem
+              :title="t('notificationSend')"
+              tone="warning"
+              @click="sendNotification"
+            >
+              <AppIconBellAlert />
+            </AppMenuItem>
+            <AppMenuItem
+              :loading="isFcmTokenLoading"
+              :title="t('showFcmToken')"
+              tone="info"
+              @click="showFcmToken"
+            >
+              <AppIconClipboard />
+            </AppMenuItem>
           </div>
         </section>
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('featureFlags') }}</h2>
-          <!-- lg:grid-cols-2 -->
-          <div class="flex gap-4">
-            <div class="flex-1">
-              <AppCard>
-                <ul class="flex flex-col gap-2">
-                  <template v-for="feature in FEATURE_FLAGS" :key="feature">
-                    <li class="flex items-center justify-between">
-                      <div class="flex items-center gap-2">
-                        <AppIconCheckCircle
-                          v-if="isFeatureEnabled(feature).value"
-                          class="text-link"
-                        />
-                        <AppIconXCircle v-else class="text-error" />
-                        <span class="font-mono">
-                          {{ feature }}
-                        </span>
-                      </div>
-                      <div>
-                        <AppButton
-                          :aria-label="
-                            isFeatureEnabled(feature).value
-                              ? t('featureFlagsDisable')
-                              : t('featureFlagsEnable')
-                          "
-                          variant="secondary"
-                          @click="toggleFeature(feature)"
-                        >
-                          <span v-if="isFeatureEnabled(feature).value">
-                            {{ t('featureFlagsDisable') }}
-                          </span>
-                          <span v-else>
-                            {{ t('featureFlagsEnable') }}
-                          </span>
-                        </AppButton>
-                      </div>
-                    </li>
-                  </template>
-                </ul>
-              </AppCard>
-            </div>
-          </div>
-        </section>
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('app') }}</h2>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <AppCard>
-              <dl class="flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2">
-                  <dt>{{ t('appIs') }}</dt>
-                  <dd class="flex items-center gap-2">
-                    <AppIconQuestionMarkCircle v-if="isApp === undefined" />
-                    <AppIconCheckCircle v-else-if="isApp" class="text-link" />
-                    <AppIconXCircle v-else class="text-error" />
-                    <span>{{
-                      isApp === undefined
-                        ? t('stateUnknown')
-                        : isApp
-                          ? t('stateYes')
-                          : t('stateNo')
-                    }}</span>
-                  </dd>
-                </div>
-                <div
-                  v-if="isApp"
-                  class="flex items-center justify-between gap-2"
+        <section
+          :aria-labelledby="templateIdFeatureFlags"
+          class="flex flex-col gap-2"
+        >
+          <AppSeparator />
+          <h2 :id="templateIdFeatureFlags" class="pt-2 text-headline">
+            {{ t('featureFlags') }}
+          </h2>
+          <ul class="flex flex-col divide-y divide-line">
+            <li
+              v-for="feature in FEATURE_FLAGS"
+              :key="feature"
+              class="flex min-h-16 items-center gap-4 py-2"
+            >
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <label
+                  class="font-mono text-body-small break-all"
+                  :for="`${templateIdFeatureFlags}-${feature}`"
                 >
-                  <dt>{{ t('appPlatform') }}</dt>
-                  <dd class="font-mono">{{ platform }}</dd>
-                </div>
-              </dl>
-            </AppCard>
-          </div>
-        </section>
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('userAgentString') }}</h2>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="flex-1">
-              <AppCard>
-                {{ userAgentString }}
-              </AppCard>
-            </div>
-          </div>
-        </section>
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('data') }}</h2>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="flex flex-1 flex-col gap-2">
-              <AppCard class="flex flex-col gap-1">
-                <div class="flex gap-2">
-                  <ClientOnly>
-                    <AppIconCheckCircle v-if="$urqlCache" class="text-link" />
-                    <AppIconXCircle v-else class="text-error" />
-                    <template #fallback>
-                      <AppIconQuestionMarkCircle />
-                    </template>
-                  </ClientOnly>
-                  <span>
-                    {{ t('apiClient') }}
-                  </span>
-                </div>
-              </AppCard>
-            </div>
-            <div class="flex flex-1 flex-col gap-2">
-              <ClientOnly>
-                <AppButton
-                  :aria-label="t('apiClientCacheClear')"
-                  :disabled="!$urqlCache"
-                  variant="secondary"
-                  @click="apiClientCacheClear"
+                  {{ feature }}
+                </label>
+                <p
+                  :id="`${templateIdFeatureFlags}-${feature}-description`"
+                  class="text-body-small text-fg-2"
                 >
-                  {{ t('apiClientCacheClear') }}
-                  <template #prefix>
-                    <AppIconTrash />
-                  </template>
-                </AppButton>
-                <template #fallback>
-                  <AppButton
-                    :aria-label="t('apiClientCacheClear')"
-                    disabled
-                    variant="secondary"
-                  >
-                    {{ t('apiClientCacheClear') }}
-                    <template #prefix>
-                      <AppIconTrash />
-                    </template>
-                  </AppButton>
-                </template>
-              </ClientOnly>
-            </div>
-          </div>
-        </section>
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('codes') }}</h2>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="flex-1">
-              <AppCard>
-                <div v-if="store.jwtPayload?.guests">
-                  <p>
-                    {{ t('codesEntered') }}
-                  </p>
-                  <ul class="flex flex-col gap-2">
-                    <li
-                      v-for="guestId in store.jwtPayload?.guests"
-                      :key="guestId"
-                    >
-                      <GuestCode :guest-id />
-                    </li>
-                  </ul>
-                </div>
-                <p v-else>
-                  {{ t('codesEnteredNone') }}
+                  {{ featureFlagDescriptions[feature] }}
                 </p>
-              </AppCard>
-            </div>
-          </div>
-        </section>
-        <section class="flex flex-col gap-4">
-          <h2>{{ t('end') }}</h2>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="flex-1">
-              <AppCard>
-                <template v-if="store.jwtPayload?.exp">
-                  <i18n-t keypath="sessionExpiry">
-                    <template #exp>
-                      <AppTime
-                        :datetime="store.jwtPayload.exp * 1000"
-                        :options="{ weekday: 'short' }"
-                      />
-                    </template>
-                  </i18n-t>
-                </template>
-                <template v-else>
-                  {{ t('sessionExpiryNone') }}
-                </template>
-              </AppCard>
-            </div>
-            <div class="flex-1">
-              <div class="flex flex-col gap-2">
-                <AppButton
-                  :aria-label="t('endNow')"
-                  :disabled="!store.jwtPayload"
-                  variant="secondary"
-                  @click="jwtDelete"
-                >
-                  {{ t('endNow') }}
-                  <template #prefix>
-                    <AppIconOutlineLogout />
-                  </template>
-                </AppButton>
               </div>
+              <Switch
+                :id="`${templateIdFeatureFlags}-${feature}`"
+                :aria-describedby="`${templateIdFeatureFlags}-${feature}-description`"
+                :model-value="isFeatureEnabled(feature).value"
+                @update:model-value="toggleFeature(feature)"
+              />
+            </li>
+          </ul>
+        </section>
+        <section
+          :aria-labelledby="templateIdDevice"
+          class="flex flex-col gap-2"
+        >
+          <AppSeparator />
+          <h2 :id="templateIdDevice" class="pt-2 text-headline">
+            {{ t('device') }}
+          </h2>
+          <dl class="flex flex-col divide-y divide-line">
+            <ReuseRow :label="t('appIs')" :state="!!isApp" />
+            <ReuseRow v-if="isApp" :label="t('appPlatform')">
+              <span class="font-mono">{{ platform }}</span>
+            </ReuseRow>
+            <ClientOnly>
+              <ReuseRow :label="t('apiClient')" :state="!!$urqlCache" />
+              <template #fallback>
+                <ReuseRow :label="t('apiClient')" />
+              </template>
+            </ClientOnly>
+            <div class="flex flex-col gap-1 py-2">
+              <dt class="text-body">{{ t('userAgentString') }}</dt>
+              <dd class="font-mono text-body-small break-all text-fg-2">
+                {{ userAgentString }}
+              </dd>
             </div>
+          </dl>
+          <div class="flex flex-col">
+            <AppMenuItem
+              :title="t('userAgentStringCopy')"
+              tone="info"
+              @click="copyUserAgentString"
+            >
+              <AppIconClipboard />
+            </AppMenuItem>
+            <ClientOnly>
+              <AppMenuItem
+                :disabled="!$urqlCache"
+                :title="t('apiClientCacheClear')"
+                tone="danger"
+                @click="apiClientCacheClear"
+              >
+                <AppIconTrash />
+              </AppMenuItem>
+              <template #fallback>
+                <AppMenuItem
+                  disabled
+                  :title="t('apiClientCacheClear')"
+                  tone="danger"
+                >
+                  <AppIconTrash />
+                </AppMenuItem>
+              </template>
+            </ClientOnly>
           </div>
         </section>
       </div>
@@ -373,12 +262,24 @@
 </template>
 
 <script setup lang="ts">
+import { createReusableTemplate } from '@vueuse/core'
+
 defineRouteRules({
   robots: false,
 })
 
-const { $urqlCache, $urqlReset } = useNuxtApp()
+const { $csrfFetch, $urqlCache, $urqlReset } = useNuxtApp()
 const { t } = useI18n()
+const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
+  'calendar-google': t('featureFlagCalendarGoogle'),
+  'developer-tools': t('featureFlagDeveloperTools'),
+  friends: t('featureFlagFriends'),
+  'guest-selection': t('featureFlagGuestSelection'),
+  'location-live': t('featureFlagLocationLive'),
+  notifications: t('featureFlagNotifications'),
+  participation: t('featureFlagParticipation'),
+  'social-login': t('featureFlagSocialLogin'),
+}))
 const requestEvent = useRequestEvent()
 const store = useStore()
 const notificationStore = useNotificationStore()
@@ -409,6 +310,24 @@ const apiClientCacheClear = async () => {
     success: () => t('apiClientCacheClearSuccess'),
   })
 }
+const guestCodeRemove = async (guestId: string) => {
+  try {
+    const { jwtPayload } = await $csrfFetch('/api/model/jwt', {
+      body: { removedGuestId: guestId },
+      method: 'PUT',
+    })
+    if (!jwtPayload) throw new Error('JWT update failed: no JWT returned')
+
+    store.jwtSet(jwtPayload)
+    // the removed code no longer grants access, so the cache must drop its event
+    await $urqlReset()
+  } catch (error) {
+    alertError({
+      error: error instanceof Error ? error : undefined,
+      messageI18n: t('codeRemoveError'),
+    })
+  }
+}
 const sendNotification = async () => {
   const serviceWorkerRegistration = await navigator.serviceWorker.ready
 
@@ -418,13 +337,13 @@ const sendNotification = async () => {
     tag: 'test',
   })
 }
-const trustedWebActivityPackageName = 'si.maev.twa'
-const openNotificationSettings = () => {
-  // Chrome only launches browsable activities from `intent:` URIs, so the app's `NotificationSettingsActivity` forwards to the system settings; app versions without it land on the store page to update.
-  const fallbackUrl = `https://play.google.com/store/apps/details?id=${trustedWebActivityPackageName}`
-  window.location.href = `intent://notification-settings#Intent;scheme=vibetype;package=${trustedWebActivityPackageName};S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`
-}
 const { copy } = useCopy()
+const copyUserAgentString = async () => {
+  if (!userAgentString.value) return
+
+  if (await copy(userAgentString.value))
+    toast.success(t('userAgentStringCopied'))
+}
 const isFcmTokenLoading = ref(false)
 const showFcmToken = async () => {
   if (!notificationStore.fcmToken) {
@@ -501,6 +420,16 @@ onMounted(async () => {
   }
 })
 
+// template
+const [DefineRow, ReuseRow] = createReusableTemplate<{
+  label: string
+  state?: boolean
+}>()
+const templateIdDevice = useId()
+const templateIdFeatureFlags = useId()
+const templateIdNotification = useId()
+const templateIdSession = useId()
+
 // initialization
 useHeadDefault({ title })
 </script>
@@ -512,33 +441,36 @@ de:
   apiClientCacheClearError: Cache konnte nicht geleert werden
   apiClientCacheClearSuccess: Cache geleert
   apiClientCacheErrorUndefined: Es ist kein API client Cache definiert
-  app: App
   appIs: Läuft als App
   appPlatform: App-Plattform
+  codeRemove: Einladungscode aus dieser Sitzung entfernen
+  codeRemoveError: Der Einladungscode konnte nicht entfernt werden
   codes: Einladungscodes
-  codesEntered: 'Du hast die folgenden Codes eingegeben:'
   codesEnteredNone: Dieser Sitzung sind keine Einladungscodes zugeordnet.
   copy: Kopieren
-  data: Daten
-  end: Ende
+  device: Gerät
   endNow: Diese Sitzung beenden
   fcmToken: FCM-Token
   fcmTokenUndefined: Das FCM-Token ist nicht verfügbar
+  featureFlagCalendarGoogle: Option „Zu Google Kalender hinzufügen“ auf Einladungen
+  featureFlagDeveloperTools: Eintrag zu dieser Seite in den Einstellungen
+  featureFlagFriends: Freundschaften und Statistikkarten im Profil, Freundschaft hinzufügen in Profil und Teilnahme
+  featureFlagGuestSelection: Mehrfachauswahl und Sammelaktionen in der Gästeliste
+  featureFlagLocationLive: Knopf zum Orten auf Karten
+  featureFlagNotifications: Benachrichtigungsseite und ihr Knopf im Dashboard
+  featureFlagParticipation: Teilnahmekacheln auf Veranstaltungen und Seite mit den eigenen Teilnahmen
+  featureFlagSocialLogin: Anmeldung über andere Dienste auf der Startseite
   featureFlags: Feature-Flags
-  featureFlagsDisable: Deaktivieren
-  featureFlagsEnable: Aktivieren
   notification: Benachrichtigungen
   notificationAppSettings: Benachrichtigungseinstellungen öffnen
-  notificationPermission: Berechtigung
   notificationPermissionState: Status der Benachrichtigungserlaubnis
   notificationPermit: Benachrichtigungen erlauben
   notificationSend: Test-Benachrichtigung senden
-  notificationSupport: Unterstützung dieses Geräts
   permissionStateDenied: Abgelehnt
   permissionStateGranted: Erlaubt
   permissionStatePrompt: Noch nicht gefragt
-  sessionExpiry: Deine Sitzung läuft am {exp} ab.
-  sessionExpiryNone: Es sind keine Sitzungsdaten verfügbar.
+  session: Sitzung
+  sessionExpiry: Läuft ab
   showFcmToken: FCM-Token anzeigen
   stateNo: Nein
   stateUnknown: Unbekannt
@@ -547,41 +479,46 @@ de:
   supportNotification: Benachrichtigungs-API (Notification)
   supportPermissions: Berechtigungs-API (Permissions)
   supportServiceWorkers: Service Worker
-  title: Sitzung
+  title: Entwicklerinformationen
   userAgentString: User agent string
+  userAgentStringCopied: User agent string kopiert
+  userAgentStringCopy: User agent string kopieren
 en:
   apiClient: API client
   apiClientCacheClear: Clear cache
   apiClientCacheClearError: Cache could not be cleared
   apiClientCacheClearSuccess: Cache cleared
   apiClientCacheErrorUndefined: The API client cache is undefined
-  app: App
   appIs: Running as app
   appPlatform: App platform
+  codeRemove: Remove invitation code from this session
+  codeRemoveError: The invitation code could not be removed
   codes: Invitation codes
-  codesEntered: 'You entered the following codes:'
   codesEnteredNone: There are no invitation codes assigned to this session.
   copy: Copy
-  data: Data
-  end: End
+  device: Device
   endNow: End this session
   fcmToken: FCM token
   fcmTokenUndefined: The FCM token is not available
+  featureFlagCalendarGoogle: Add to Google Calendar option on invitations
+  featureFlagDeveloperTools: Entry to this page in the settings
+  featureFlagFriends: Friends and stat cards on profiles, adding friends on profiles and attendances
+  featureFlagGuestSelection: Multi-select and bulk actions in the guest list
+  featureFlagLocationLive: Locate button on maps
+  featureFlagNotifications: Notifications page and its button on the dashboard
+  featureFlagParticipation: Participation tiles on events and the page listing your attendances
+  featureFlagSocialLogin: Sign in with other services on the start page
   featureFlags: Feature Flags
-  featureFlagsDisable: Disable
-  featureFlagsEnable: Enable
   notification: Notifications
   notificationAppSettings: Open notification settings
-  notificationPermission: Permission
   notificationPermissionState: Notification permission
   notificationPermit: Allow notifications
   notificationSend: Send test notification
-  notificationSupport: Support on this device
   permissionStateDenied: Denied
   permissionStateGranted: Granted
   permissionStatePrompt: Not asked yet
-  sessionExpiry: Your session expires on {exp}.
-  sessionExpiryNone: No session data is available.
+  session: Session
+  sessionExpiry: Expires
   showFcmToken: Show FCM token
   stateNo: No
   stateUnknown: Unknown
@@ -590,6 +527,8 @@ en:
   supportNotification: Notification API
   supportPermissions: Permissions API
   supportServiceWorkers: Service workers
-  title: Session
+  title: Developer information
   userAgentString: User agent string
+  userAgentStringCopied: User agent string copied
+  userAgentStringCopy: Copy user agent string
 </i18n>

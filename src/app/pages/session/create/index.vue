@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="templateIdTitle" class="flex flex-1 flex-col">
-    <LayoutTopBar>
+    <LayoutTopBar title-hidden>
       <span :id="templateIdTitle">{{ title }}</span>
     </LayoutTopBar>
     <AppAlert v-if="verified" class="rounded-none" variant="success">
@@ -77,8 +77,11 @@ const { error, restart, step, title } = useStepperPage<'default'>({
 useHeadDefault({ title })
 
 // computations
+const toStored = ref<string>()
 const to = computed(() =>
-  route.query.to && !Array.isArray(route.query.to) ? route.query.to : undefined,
+  route.query.to && !Array.isArray(route.query.to)
+    ? route.query.to
+    : toStored.value,
 )
 const verified = computed(() => route.query.verified === null)
 const nuxtApp = useNuxtApp()
@@ -123,36 +126,41 @@ const getSignInTarget = ({
   return localePath(`dashboard`, language)
 }
 const onSignIn = async (username: string) => {
-  const language = await syncLocaleCookieToOwnContactLanguage({
-    nuxtApp,
-    store,
-  })
+  const language = syncLocaleCookieToTokenLanguage({ nuxtApp, store })
 
-  await navigateTo(getSignInTarget({ language, username }), {
+  const target = getSignInTarget({ language, username })
+  localStorage.removeItem(SIGN_IN_TARGET_STORAGE_KEY)
+
+  await navigateTo(target, {
     replace: true,
   })
 }
+
+// lifecycle
+onMounted(() => {
+  toStored.value = localStorage.getItem(SIGN_IN_TARGET_STORAGE_KEY) ?? undefined
+})
 </script>
 
 <i18n lang="yaml">
 de:
-  accountRequired: Melde dich an, um fortzufahren.
+  accountRequired: Melde Dich an, um fortzufahren.
   accountVerified: E-Mail-Adresse verifiziert.
   backToLogin: Zurück zur Anmeldung
   contactSupport: Support kontaktieren
   errorTitle: Anmeldefehler
-  goodToSeeYou: Schön, dich zu sehen!
-  subtitle: Melde dich einfach mit deinen Zugangsdaten an.
-  title: Einloggen
+  goodToSeeYou: Schön, Dich zu sehen!
+  subtitle: Melde Dich einfach mit Deinen Zugangsdaten an.
+  title: Anmelden
   welcomeBack: Willkommen zurück!
 en:
-  accountRequired: Log in to continue.
+  accountRequired: Sign in to continue.
   accountVerified: Email address verified.
-  backToLogin: Back to Login
+  backToLogin: Back to sign-in
   contactSupport: Contact support
-  errorTitle: Login Error
+  errorTitle: Sign-in error
   goodToSeeYou: Good to see you!
   subtitle: "Let's pick up where the vibe left off. Just type in your credentials."
-  title: Log in
+  title: Sign in
   welcomeBack: Welcome back!
 </i18n>

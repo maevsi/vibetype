@@ -19,6 +19,12 @@ const TURNSTILE_SCRIPT = `window.turnstile = {
 
 const fillSupportForm = async (page: Page) => {
   await page.locator('textarea[name="itemDescription"]').fill('description')
+
+  // only the contact form requires the email address, the others reveal it on request
+  const emailAddressAdd = page.getByRole('button', {
+    name: 'Add your email address',
+  })
+  if (await emailAddressAdd.count()) await emailAddressAdd.click()
   await page.locator('input[name="userEmailAddress"]').fill('test@example.com')
 
   const itemUrl = page.locator('input[name="itemUrl"]')
@@ -54,18 +60,29 @@ const FORMS: {
       // the early bird inputs carry neither a name nor an accessible label
       await page.locator('input[type="text"]').fill('name')
       await page.locator('input[type="email"]').fill('test@example.com')
-      await page.getByRole('checkbox').check()
-      await page.getByRole('button', { name: 'Next' }).click()
+      await page.getByRole('button', { name: 'Join now!' }).click()
     },
     isAuthenticated: true,
     path: '/early-bird/create',
-    prepare: (page) => page.getByRole('button', { name: 'Join now!' }).click(),
+    prepare: (page) => page.getByRole('button', { name: 'Next' }).click(),
+    successButton: 'OK',
+  },
+  {
+    endpoint: '/api/service/zammad/early-bird',
+    errorButton: 'Back to Form',
+    fill: async (page) => {
+      await page.locator('input[type="text"]').fill('name')
+      await page.locator('input[type="email"]').fill('test@example.com')
+      await page.getByRole('button', { name: 'Leave the program' }).click()
+    },
+    isAuthenticated: true,
+    path: '/early-bird/leave',
     successButton: 'OK',
   },
   {
     // a successful login continues into account state that needs the backend, so only the request is checked
     endpoint: '/api/model/jwt',
-    errorButton: 'Back to Login',
+    errorButton: 'Back to sign-in',
     fill: async (page) => {
       await page
         .getByRole('textbox', { name: 'Email or username' })
@@ -154,3 +171,30 @@ appTest.describe('captcha', () => {
     })
   }
 })
+
+appTest(
+  'leaves a form without asking once only the captcha token changed',
+  async ({ defaultPage }) => {
+    const { page } = defaultPage
+
+    await page.route(
+      'https://challenges.cloudflare.com/turnstile/v0/api.js',
+      (route) =>
+        route.fulfill({
+          body: TURNSTILE_SCRIPT,
+          contentType: 'text/javascript',
+        }),
+    )
+    await defaultPage.goto('/support/contact')
+    await page.waitForFunction(
+      () =>
+        (globalThis as { isTurnstileTokenIssued?: boolean })
+          .isTurnstileTokenIssued,
+    )
+    await page.locator('textarea[name="itemDescription"]').fill('description')
+    await page.locator('textarea[name="itemDescription"]').fill('')
+
+    await page.getByRole('button', { exact: true, name: 'Back' }).click()
+    await expect(page).not.toHaveURL(/\/support\/contact$/)
+  },
+)

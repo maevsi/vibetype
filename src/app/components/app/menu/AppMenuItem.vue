@@ -1,6 +1,6 @@
 <template>
   <AppButton
-    :aria-label="title"
+    :aria-label="ariaLabel || title"
     :class="
       cn(
         'flex min-h-12 w-full items-center gap-4 rounded-medium p-2 text-start hover:bg-surface-raised/50',
@@ -23,27 +23,42 @@
     >
       <slot />
     </span>
-    <span class="min-w-0 flex-1 text-body">{{ title }}</span>
-    <slot v-if="$slots.suffix" name="suffix" />
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="text-body">{{ title }}</span>
+      <span v-if="description" class="text-body-small text-fg-2">
+        {{ description }}
+      </span>
+    </span>
+    <!-- accessibility checks join text nodes without spaces, so without one the title and the suffix read as a single word that the accessible name does not contain -->
+    <template v-if="$slots.suffix">{{ ' ' }}<slot name="suffix" /></template>
     <AppIconChevronRight v-else-if="to" class="size-5 shrink-0 text-fg-2" />
   </AppButton>
 </template>
 
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
+import type {
+  RouteLocationAsPathGeneric,
+  RouteLocationAsRelativeGeneric,
+} from 'vue-router'
 
 import { cn } from '@/utils/shadcn'
 
 const {
+  ariaLabel = undefined,
   class: classProps = undefined,
+  description = undefined,
   to = undefined,
   tone = undefined,
   variant = 'default',
 } = defineProps<{
+  // a suffix with text has to be part of the accessible name, which is the title otherwise
+  ariaLabel?: string
   class?: HTMLAttributes['class']
+  description?: string
   title: string
-  // an optional prop typed with all routes exceeds the union size Vue's prop types can represent (https://github.com/vuejs/core/issues/10514), so links take localized paths until that is fixed
-  to?: string
+  // an optional prop typed with all routes exceeds the union size Vue's prop types can represent (https://github.com/vuejs/core/issues/10514), so links take untyped route locations until that is fixed
+  to?: string | RouteLocationAsPathGeneric | RouteLocationAsRelativeGeneric
   tone?: 'danger' | 'info' | 'success' | 'warning'
   variant?: 'critical' | 'default'
 }>()

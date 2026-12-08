@@ -3,9 +3,7 @@
     <form.Field v-slot="{ field }" name="userName">
       <Field>
         <FieldLabel :for="field.name">
-          <span class="text-body">
-            {{ t('userName') }}
-          </span>
+          {{ t('userName') }}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -13,6 +11,7 @@
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="text"
             @blur="field.handleBlur"
             @input="
@@ -29,9 +28,7 @@
     <form.Field v-slot="{ field }" name="userEmailAddress">
       <Field>
         <FieldLabel :for="field.name">
-          <span class="text-body">
-            {{ t('userEmailAddress') }}
-          </span>
+          {{ t('userEmailAddress') }}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -39,6 +36,7 @@
             :aria-invalid="isFieldInvalid(field)"
             :model-value="field.state.value"
             :name="field.name"
+            required
             type="email"
             @blur="field.handleBlur"
             @input="
@@ -52,63 +50,60 @@
         />
       </Field>
     </form.Field>
-    <form.Field v-slot="{ field }" name="userConsent">
-      <Field>
-        <div class="flex gap-3">
-          <FieldContent class="mt-1">
-            <AppCheckbox
-              :id="field.name"
-              :aria-invalid="isFieldInvalid(field)"
-              :model-value="field.state.value"
-              required
-              @update:model-value="
-                (checked) => field.handleChange(checked === true)
-              "
-            />
-          </FieldContent>
-          <FieldLabel :for="field.name">
-            <span class="text-body">
-              <i18n-t keypath="userConsent">
-                <template #contactForm>
-                  <AppLink is-underlined :to="localePath('support-contact')">
-                    {{ t('userConsentContactForm') }}
-                  </AppLink>
-                </template>
-                <template #privacyPolicy>
-                  <AppLink is-underlined :to="localePath('docs-legal-privacy')">
-                    {{ t('userConsentPrivacyPolicy') }}
-                  </AppLink>
-                </template>
-              </i18n-t>
-            </span>
-          </FieldLabel>
-        </div>
-        <FieldError
-          v-if="isFieldInvalid(field)"
-          :errors="field.state.meta.errors"
-        />
-      </Field>
-    </form.Field>
+    <FormPrivacyNotice />
     <FormFieldCaptcha v-model:captcha-is-used="captchaIsUsed" :form />
   </form>
 </template>
 
 <script setup lang="ts">
 import { useForm } from '@tanstack/vue-form'
+import { useMutation } from '@urql/vue'
 import { z } from 'zod'
 
+import { graphql } from '~~/gql/generated'
+
 // compiler
+const { isLeaving } = defineProps<{
+  isLeaving?: boolean
+}>()
+
 const emit = defineEmits<{
   success: []
 }>()
 
+// prefill
+const prefill = await useUserPrefill()
+
+// api data
+const createAchievementMutation = useMutation(
+  graphql(`
+    mutation EarlyBirdJoin($input: CreateAchievementInput!) {
+      createAchievement(input: $input) {
+        clientMutationId
+      }
+    }
+  `),
+)
+const deleteAchievementMutation = useMutation(
+  graphql(`
+    mutation EarlyBirdLeave(
+      $input: DeleteAchievementByAccountIdAndAchievementInput!
+    ) {
+      deleteAchievementByAccountIdAndAchievement(input: $input) {
+        clientMutationId
+      }
+    }
+  `),
+)
+const store = useStore()
+
 // form
 const modelError = defineModel<Error>('error')
+const isSubmitting = defineModel<boolean>('isSubmitting')
 const captchaIsUsed = ref<boolean>()
 
 const formSchema = z.object({
   captcha: SCHEMA_CAPTCHA,
-  userConsent: SCHEMA_CONSENT_REQUIRED,
   userEmailAddress: SCHEMA_EMAIL_ADDRESS_REQUIRED,
   userName: SCHEMA_USER_NAME_REQUIRED,
 })
@@ -117,47 +112,63 @@ const { $csrfFetch } = useNuxtApp()
 const form = useForm({
   defaultValues: {
     captcha: '',
-    userConsent: false,
-    userEmailAddress: '',
-    userName: '',
+    userEmailAddress: prefill.userEmailAddress,
+    userName: prefill.userName,
   },
   validators: {
     onSubmit: formSchema,
   },
   onSubmit: async ({ value }) => {
+    isSubmitting.value = true
+
     try {
       await $csrfFetch('/api/service/zammad/early-bird', {
         body: value,
         headers: {
           ...(value.captcha ? { [TURNSTILE_HEADER_KEY]: value.captcha } : {}),
         },
-        method: 'POST',
+        method: isLeaving ? 'DELETE' : 'POST',
       })
+      // the team learns of the change first, so a failing ticket leaves the membership as it was
+      const accountId = store.signedInAccountId
+      if (!accountId) throw new Error(t('globalErrorNoData'))
+
+      const result = isLeaving
+        ? getResultData(
+            await deleteAchievementMutation.executeMutation({
+              input: { accountId, achievement: 'early_bird' },
+            }),
+          )
+        : getResultData(
+            await createAchievementMutation.executeMutation({
+              input: { achievement: { accountId, achievement: 'early_bird' } },
+            }),
+          )
+      if (!result) throw new Error(t('globalErrorNoData'))
+
+      form.reset(value)
       emit('success')
     } catch (error) {
       modelError.value = error as Error
     } finally {
+      isSubmitting.value = false
       captchaIsUsed.value = true
     }
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
+
+useFormLeaveConfirmation(form)
 
 // template
 const { t } = useI18n()
-const localePath = useLocalePath()
 </script>
 
 <i18n lang="yaml">
 de:
-  userConsent: 'Ich stimme zu, dass meine Angaben aus diesem Formular gemäß der {privacyPolicy} zur Teilnahme am Früher Vogel Programm und zur Kontaktaufnahme dazu verarbeitet werden. Meine Einwilligung zur Datenverarbeitung kann ich jederzeit über das {contactForm} widerrufen.'
-  userConsentContactForm: Kontaktformular
-  userConsentPrivacyPolicy: Datenschutzerklärung
   userEmailAddress: E-Mail-Adresse
   userName: Name
 en:
-  userConsent: 'I agree that the information I provide in this form may be processed in accordance with the {privacyPolicy} for participation in the Early Bird program and for contacting me about it. I can withdraw my consent at any time using the {contactForm}.'
-  userConsentContactForm: contact form
-  userConsentPrivacyPolicy: privacy policy
   userEmailAddress: Email address
   userName: Name
 </i18n>

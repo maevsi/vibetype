@@ -1,24 +1,47 @@
 <template>
-  <form @submit.prevent="form.handleSubmit">
-    <form.Field v-slot="{ field }" name="reason">
+  <form class="flex flex-col gap-5" @submit.prevent="form.handleSubmit">
+    <form.Field v-slot="{ field }" name="reasons">
       <Field>
-        <FieldLabel class="justify-center">
-          <span class="text-body">
-            {{ t('drawerDescription') }}
-          </span>
+        <AppCheckboxGroup
+          :items="reasons"
+          :model-value="field.state.value"
+          @update:model-value="
+            (values) => {
+              field.handleChange(values.map(String))
+              field.handleBlur()
+            }
+          "
+        >
+          <template #legend>
+            <span class="block text-center text-body">
+              {{ t('drawerDescription') }}
+            </span>
+          </template>
+        </AppCheckboxGroup>
+        <FieldError
+          v-if="isFieldInvalid(field)"
+          :errors="field.state.meta.errors"
+        />
+      </Field>
+    </form.Field>
+    <form.Field v-if="isReasonOther" v-slot="{ field }" name="reasonOther">
+      <Field>
+        <FieldLabel :for="field.name">
+          {{ t('reasonOther') }}
         </FieldLabel>
-        <FieldContent>
-          <AppRadioGroup
-            :items="reasons"
-            :model-value="field.state.value"
-            @update:model-value="
-              (value) => {
-                field.handleChange(String(value ?? ''))
-                field.handleBlur()
-              }
-            "
-          />
-        </FieldContent>
+        <Textarea
+          :id="field.name"
+          :aria-invalid="isFieldInvalid(field)"
+          :model-value="field.state.value"
+          :name="field.name"
+          :placeholder="t('reasonOtherPlaceholder')"
+          required
+          rows="4"
+          @blur="field.handleBlur"
+          @input="
+            field.handleChange(($event.target as HTMLTextAreaElement).value)
+          "
+        />
         <FieldError
           v-if="isFieldInvalid(field)"
           :errors="field.state.meta.errors"
@@ -40,7 +63,10 @@ const { t } = useI18n()
 
 const { accountId, event } = defineProps<{
   accountId: string
-  event: Pick<EventItemFragment, 'rowId'>
+  event: Pick<
+    EventItemFragment,
+    'accountByCreatedBy' | 'name' | 'rowId' | 'slug'
+  >
 }>()
 
 const emit = defineEmits<{
@@ -48,19 +74,51 @@ const emit = defineEmits<{
 }>()
 
 const modelError = defineModel<Error>('error')
+const { $csrfFetch } = useNuxtApp()
 
 // template
+const REASON_OTHER = 'other'
 const reasons = [
-  { label: t('drawerRadioSexual'), value: 'sexual' },
-  { label: t('drawerRadioNudity'), value: 'nudity' },
-  { label: t('drawerRadioViolence'), value: 'violence' },
-  { label: t('drawerRadioDrugs'), value: 'drugs' },
-  { label: t('drawerRadioOther'), value: 'other' },
+  { label: t('drawerCheckboxSexual'), value: 'sexual' },
+  { label: t('drawerCheckboxNudity'), value: 'nudity' },
+  { label: t('drawerCheckboxViolence'), value: 'violence' },
+  { label: t('drawerCheckboxDrugs'), value: 'drugs' },
+  { label: t('drawerCheckboxOther'), value: REASON_OTHER },
 ]
+const REASON_LENGTH_MAX = 2000
+// the database stores one text reason per report, so the selected reasons are joined in the order shown
+const reasonJoin = ({
+  reasonOther,
+  reasons: reasonsSelected,
+}: {
+  reasonOther: string
+  reasons: string[]
+}) =>
+  reasons
+    .filter(({ value }) => reasonsSelected.includes(value))
+    .map(({ value }) =>
+      value === REASON_OTHER ? `${value}: ${reasonOther.trim()}` : value,
+    )
+    .join(', ')
+
 // form
-const formSchema = z.object({
-  reason: z.string().min(1).max(2000),
-})
+const formSchema = z
+  .object({
+    reasonOther: z.string().trim(),
+    reasons: z.array(z.string()).min(1),
+  })
+  .refine(
+    ({ reasonOther, reasons }) =>
+      !reasons.includes(REASON_OTHER) || reasonOther,
+    {
+      error: t('reasonOtherRequired'),
+      path: ['reasonOther'],
+    },
+  )
+  .refine((value) => reasonJoin(value).length <= REASON_LENGTH_MAX, {
+    error: t('reasonOtherLengthMax', { max: REASON_LENGTH_MAX }),
+    path: ['reasonOther'],
+  })
 
 // api data
 const createReportMutation = useMutation(
@@ -79,7 +137,8 @@ defineExpose({
 
 const form = useForm({
   defaultValues: {
-    reason: '',
+    reasonOther: '',
+    reasons: [] as string[],
   },
   validators: {
     onSubmit: formSchema,
@@ -89,7 +148,7 @@ const form = useForm({
       input: {
         report: {
           targetEventId: event.rowId,
-          reason: value.reason,
+          reason: reasonJoin(value),
           createdBy: accountId,
         },
       },
@@ -102,26 +161,59 @@ const form = useForm({
       return
     }
 
+    try {
+      await $csrfFetch('/api/service/zammad/event-report', {
+        body: {
+          eventId: event.rowId,
+          eventName: event.name,
+          eventSlug: event.slug,
+          organizerUsername: event.accountByCreatedBy?.username,
+          reason: reasonJoin(value),
+        },
+        method: 'POST',
+      })
+    } catch (error) {
+      // the report is saved already and cannot be submitted twice, so the reporter is not bothered with this
+      console.error(error)
+    }
+
+    form.reset(value)
+
     emit('submitSuccess')
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
+
+const isReasonOther = form.useStore((state) =>
+  state.values.reasons.includes(REASON_OTHER),
+)
+
+useFormLeaveConfirmation(form)
 </script>
 
 <i18n lang="yaml">
 de:
-  drawerDescription: Warum möchtest du dieses Event melden?
-  drawerRadioDrugs: Drogenmissbrauch
-  drawerRadioNudity: Nacktheit
-  drawerRadioOther: Anderes
-  drawerRadioSexual: Sexueller Inhalt
-  drawerRadioViolence: Gewalt
-  errorCreate: Es gab ein Problem beim Speichern deiner Meldung
+  drawerDescription: Warum möchtest Du diese Veranstaltung melden?
+  drawerCheckboxDrugs: Drogenmissbrauch
+  drawerCheckboxNudity: Nacktheit
+  drawerCheckboxOther: Anderes
+  drawerCheckboxSexual: Sexueller Inhalt
+  drawerCheckboxViolence: Gewalt
+  errorCreate: Es gab ein Problem beim Speichern Deiner Meldung
+  reasonOther: Grund
+  reasonOtherLengthMax: Deine Meldung darf höchstens {max} Zeichen lang sein.
+  reasonOtherPlaceholder: Die Veranstaltung ist ein Betrugsversuch.
+  reasonOtherRequired: Bitte nenne den Grund für Deine Meldung.
 en:
   drawerDescription: Why are you reporting this event?
-  drawerRadioDrugs: Drugs
-  drawerRadioNudity: Nudity
-  drawerRadioOther: Other
-  drawerRadioSexual: Sexual actions
-  drawerRadioViolence: Violence
+  drawerCheckboxDrugs: Drugs
+  drawerCheckboxNudity: Nudity
+  drawerCheckboxOther: Other
+  drawerCheckboxSexual: Sexual actions
+  drawerCheckboxViolence: Violence
   errorCreate: There was an issue saving your report
+  reasonOther: Reason
+  reasonOtherLengthMax: Your report can be at most {max} characters long.
+  reasonOtherPlaceholder: The event is a scam.
+  reasonOtherRequired: Please name the reason for your report.
 </i18n>
