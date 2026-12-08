@@ -1002,6 +1002,16 @@ export type JwtUpdateGuestAddInput = {
   readonly guestId: string
 }
 
+/** All input for the `jwtUpdateGuestRemove` mutation. */
+export type JwtUpdateGuestRemoveInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  readonly guestId: string
+}
+
 /** All input for the `jwtUpdate` mutation. */
 export type JwtUpdateInput = {
   /**
@@ -4145,6 +4155,14 @@ export type JwtUpdateGuestAddMutationVariables = Exact<{
 
 export type JwtUpdateGuestAddMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
+}
+
+export type JwtUpdateGuestRemoveMutationVariables = Exact<{
+  input: JwtUpdateGuestRemoveInput
+}>
+
+export type JwtUpdateGuestRemoveMutation = {
+  readonly jwtUpdateGuestRemove: { readonly result: string | null } | null
 }
 
 export type AccountRegistrationMutationVariables = Exact<{
@@ -21151,6 +21169,60 @@ export const JwtUpdateGuestAddDocument = {
 } as unknown as DocumentNode<
   JwtUpdateGuestAddMutation,
   JwtUpdateGuestAddMutationVariables
+>
+export const JwtUpdateGuestRemoveDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'JwtUpdateGuestRemove' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'JwtUpdateGuestRemoveInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'jwtUpdateGuestRemove' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'result' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  JwtUpdateGuestRemoveMutation,
+  JwtUpdateGuestRemoveMutationVariables
 >
 export const AccountRegistrationDocument = {
   kind: 'Document',
