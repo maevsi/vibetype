@@ -279,9 +279,12 @@ RUN --mount=type=cache,id=apk-cache,target=/var/cache/apk \
 
 USER node
 
+# The server ran from `src` through `pnpm --dir src` before, so it keeps that working directory.
+WORKDIR /srv/app/src
+
 # tini forwards stop signals to node.
 ENTRYPOINT ["/sbin/tini", "--", "/srv/app/docker-entrypoint.sh"]
-CMD ["node", "src/node/server/node.mjs"]
+CMD ["node", "node/server/node.mjs"]
 HEALTHCHECK --interval=10s CMD wget -O /dev/null http://127.0.0.1:3000/api/service/vibetype/healthcheck || exit 1
 EXPOSE 3000
 LABEL org.opencontainers.image.source="https://github.com/maevsi/vibetype"
