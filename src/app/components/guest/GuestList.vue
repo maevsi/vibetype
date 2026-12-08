@@ -52,12 +52,8 @@
                 })
               }}
             </span>
-            <span class="text-fg-2">
-              {{
-                guestsUninvitedCount
-                  ? t('summaryToGo', { count: guestsUninvitedCount })
-                  : t('summaryEveryone')
-              }}
+            <span v-if="!guestsUninvitedCount" class="text-fg-2">
+              {{ t('summaryEveryone') }}
             </span>
           </div>
           <div
@@ -500,7 +496,6 @@ de:
   summaryCanceled: '{count} abgesagt'
   summaryEveryone: Alle sind eingeladen
   summaryInvited: '{invited} von {total} eingeladen'
-  summaryToGo: 'noch {count} offen'
   summaryUninvited: '{count} nicht eingeladen'
   summaryWaiting: '{count} ausstehend'
 en:
@@ -528,7 +523,6 @@ en:
   summaryCanceled: '{count} declined'
   summaryEveryone: Everyone is invited
   summaryInvited: '{invited} of {total} invited'
-  summaryToGo: '{count} to go'
   summaryUninvited: '{count} not invited'
   summaryWaiting: '{count} waiting'
 </i18n>
