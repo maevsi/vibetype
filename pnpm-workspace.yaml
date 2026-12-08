@@ -23,6 +23,7 @@ minimumReleaseAgeExclude:
   - '@comark/vue@0.10.0'
   - comark@0.10.0
   - leaflet@2.0.0-beta.6
+  - nuxt-email-renderer@4.1.2
 overrides:
   leaflet: 2.0.0-beta.6
   engine.io-client>ws: ^8.23.1

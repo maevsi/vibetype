@@ -1,3 +1,9 @@
+## [23.0.5](https://github.com/maevsi/vibetype/compare/23.0.4...23.0.5) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([270f60f](https://github.com/maevsi/vibetype/commit/270f60f03a2408b01c4c4267703a6a7d03a26319))
+
 ## [23.0.4](https://github.com/maevsi/vibetype/compare/23.0.3...23.0.4) (2026-12-07)
 
 ### Bug Fixes
