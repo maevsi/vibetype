@@ -55,6 +55,8 @@ appTest.describe('invitation response', () => {
         rowId: TESTING_GUEST_ROW_ID,
       })
       await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+      // a request still being answered when the test ends would fail the run
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
     })
   }
 })
