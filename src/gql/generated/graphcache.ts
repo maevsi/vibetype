@@ -16,35 +16,14 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean }
   Int: { input: number; output: number }
   Float: { input: number; output: number }
-  /**
-   * A signed eight-byte integer. The upper big integer values are greater than the
-   * max value for a JavaScript number. Therefore all big integers will be output as
-   * strings and not numbers.
-   */
   BigInt: { input: number; output: number }
-  /** A location in a connection that can be used for resuming pagination. */
   Cursor: { input: string; output: string }
-  /** A calendar date in YYYY-MM-DD format. */
   Date: { input: string; output: string }
-  /**
-   * A point in time as described by the [ISO
-   * 8601](https://en.wikipedia.org/wiki/ISO_8601) and, if it has a timezone, [RFC
-   * 3339](https://datatracker.ietf.org/doc/html/rfc3339) standards. Input values
-   * that do not conform to both ISO 8601 and RFC 3339 may be coerced, which may lead
-   * to unexpected results.
-   */
   Datetime: { input: string; output: string }
   EmailAddress: { input: string; output: string }
-  /** The `GeoJSON` scalar type represents GeoJSON values as specified by[RFC 7946](https://tools.ietf.org/html/rfc7946). */
   GeoJSON: { input: GeoJSON; output: GeoJSON }
-  /**
-   * A JSON Web Token defined by [RFC 7519](https://tools.ietf.org/html/rfc7519)
-   * which securely represents claims between two parties.
-   */
   Jwt: { input: string; output: string }
-  /** A builtin object identifier type for a text search configuration */
   RegConfig: { input: unknown; output: unknown }
-  /** A universally unique identifier as defined by [RFC 4122](https://tools.ietf.org/html/rfc4122). */
   UUID: { input: string; output: string }
 }
 
@@ -902,8 +881,11 @@ export type AchievementEdge = {
   readonly node: Achievement
 }
 
+/** An input for mutations affecting `Achievement` */
 export type AchievementInput = {
+  /** The account which unlocked the achievement. */
   readonly accountId: Scalars['UUID']['input']
+  /** The unlock's achievement. */
   readonly achievement: AchievementType
 }
 
@@ -1730,16 +1712,36 @@ export type CreateAccountSocialNetworkPayloadAccountSocialNetworkEdgeArgs = {
   orderBy?: ReadonlyArray<AccountSocialNetworkOrderBy>
 }
 
+/** All input for the create `Achievement` mutation. */
 export type CreateAchievementInput = {
+  /** The `Achievement` to be created by this mutation. */
   readonly achievement: AchievementInput
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
   readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
 }
 
+/** The output of our create `Achievement` mutation. */
 export type CreateAchievementPayload = {
   readonly __typename?: 'CreateAchievementPayload'
+  /** The `Achievement` that was created by this mutation. */
   readonly achievement?: Maybe<Achievement>
+  /** An edge for our `Achievement`. May be used by Relay 1. */
+  readonly achievementEdge?: Maybe<AchievementEdge>
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
   readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
   readonly query?: Maybe<Query>
+}
+
+/** The output of our create `Achievement` mutation. */
+export type CreateAchievementPayloadAchievementEdgeArgs = {
+  orderBy?: ReadonlyArray<AchievementOrderBy>
 }
 
 /** All input for the create `Address` mutation. */
@@ -2645,18 +2647,61 @@ export type DeleteAccountSocialNetworkPayloadAccountSocialNetworkEdgeArgs = {
   orderBy?: ReadonlyArray<AccountSocialNetworkOrderBy>
 }
 
+/** All input for the `deleteAchievementByAccountIdAndAchievement` mutation. */
 export type DeleteAchievementByAccountIdAndAchievementInput = {
+  /** The account which unlocked the achievement. */
   readonly accountId: Scalars['UUID']['input']
+  /** The unlock's achievement. */
   readonly achievement: AchievementType
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
   readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
 }
 
+/** All input for the `deleteAchievementByRowId` mutation. */
+export type DeleteAchievementByRowIdInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+  /** The achievement unlock's internal id. */
+  readonly rowId: Scalars['UUID']['input']
+}
+
+/** All input for the `deleteAchievement` mutation. */
+export type DeleteAchievementInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+  /** The globally unique `ID` which will identify a single `Achievement` to be deleted. */
+  readonly id: Scalars['ID']['input']
+}
+
+/** The output of our delete `Achievement` mutation. */
 export type DeleteAchievementPayload = {
   readonly __typename?: 'DeleteAchievementPayload'
+  /** The `Achievement` that was deleted by this mutation. */
   readonly achievement?: Maybe<Achievement>
+  /** An edge for our `Achievement`. May be used by Relay 1. */
+  readonly achievementEdge?: Maybe<AchievementEdge>
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
   readonly clientMutationId?: Maybe<Scalars['String']['output']>
   readonly deletedAchievementId?: Maybe<Scalars['ID']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
   readonly query?: Maybe<Query>
+}
+
+/** The output of our delete `Achievement` mutation. */
+export type DeleteAchievementPayloadAchievementEdgeArgs = {
+  orderBy?: ReadonlyArray<AchievementOrderBy>
 }
 
 /** All input for the `deleteAddressByRowId` mutation. */
@@ -4979,6 +5024,8 @@ export type Guest = Node & {
   readonly feedbackReason?: Maybe<Scalars['String']['output']>
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
   readonly id: Scalars['ID']['output']
+  /** Timestamp of when the organizer marked the guest as invited, as the organizer passes invitations on from their own device and the platform cannot tell whether they did. `NULL` while the guest is not marked as invited. Only the event's organizer can set it. */
+  readonly invitedAt?: Maybe<Scalars['Datetime']['output']>
   /** The guest's internal id. */
   readonly rowId: Scalars['UUID']['output']
   /** Timestamp of when the guest was last updated. */
@@ -5086,6 +5133,8 @@ export type GuestPatch = {
   readonly feedbackOverride?: InputMaybe<InvitationFeedback>
   /** The guest's optional reason for their feedback, e.g. why they declined. Only the guest can set it. */
   readonly feedbackReason?: InputMaybe<Scalars['String']['input']>
+  /** Timestamp of when the organizer marked the guest as invited, as the organizer passes invitations on from their own device and the platform cannot tell whether they did. `NULL` while the guest is not marked as invited. Only the event's organizer can set it. */
+  readonly invitedAt?: InputMaybe<Scalars['Datetime']['input']>
 }
 
 /** Possible answers to an invitation: accepted, canceled. */
@@ -5399,6 +5448,7 @@ export type Mutation = {
   readonly createAccountBlock?: Maybe<CreateAccountBlockPayload>
   /** Creates a single `AccountSocialNetwork`. */
   readonly createAccountSocialNetwork?: Maybe<CreateAccountSocialNetworkPayload>
+  /** Creates a single `Achievement`. */
   readonly createAchievement?: Maybe<CreateAchievementPayload>
   /** Creates a single `Address`. */
   readonly createAddress?: Maybe<CreateAddressPayload>
@@ -5462,7 +5512,12 @@ export type Mutation = {
   readonly deleteAccountSocialNetwork?: Maybe<DeleteAccountSocialNetworkPayload>
   /** Deletes a single `AccountSocialNetwork` using a unique key. */
   readonly deleteAccountSocialNetworkByAccountIdAndSocialNetwork?: Maybe<DeleteAccountSocialNetworkPayload>
+  /** Deletes a single `Achievement` using its globally unique id. */
+  readonly deleteAchievement?: Maybe<DeleteAchievementPayload>
+  /** Deletes a single `Achievement` using a unique key. */
   readonly deleteAchievementByAccountIdAndAchievement?: Maybe<DeleteAchievementPayload>
+  /** Deletes a single `Achievement` using a unique key. */
+  readonly deleteAchievementByRowId?: Maybe<DeleteAchievementPayload>
   /** Deletes a single `Address` using its globally unique id. */
   readonly deleteAddress?: Maybe<DeleteAddressPayload>
   /** Deletes a single `Address` using a unique key. */
@@ -5883,8 +5938,18 @@ export type MutationDeleteAccountSocialNetworkByAccountIdAndSocialNetworkArgs =
   }
 
 /** The root mutation type which contains root level fields which mutate data. */
+export type MutationDeleteAchievementArgs = {
+  input: DeleteAchievementInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
 export type MutationDeleteAchievementByAccountIdAndAchievementArgs = {
   input: DeleteAchievementByAccountIdAndAchievementInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationDeleteAchievementByRowIdArgs = {
+  input: DeleteAchievementByRowIdInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -6831,7 +6896,7 @@ export type Query = Node & {
   readonly accountSocialNetworkByAccountIdAndSocialNetwork?: Maybe<AccountSocialNetwork>
   /** Gets the total upload quota in bytes for the invoking account. */
   readonly accountUploadQuotaBytes?: Maybe<Scalars['BigInt']['output']>
-  /** Gets the upload usage in bytes that counts against the invoking account's quota. */
+  /** Gets the upload usage in bytes that counts against the invoking account's quota, unfinished uploads included. */
   readonly accountUploadUsageBytes?: Maybe<Scalars['BigInt']['output']>
   /** Reads a single `Achievement` using its globally unique `ID`. */
   readonly achievement?: Maybe<Achievement>
@@ -11278,6 +11343,11 @@ export type GraphCacheResolvers = {
       Record<string, never>,
       WithTypename<Achievement> | string
     >
+    achievementEdge?: GraphCacheResolver<
+      WithTypename<CreateAchievementPayload>,
+      CreateAchievementPayloadAchievementEdgeArgs,
+      WithTypename<AchievementEdge> | string
+    >
     clientMutationId?: GraphCacheResolver<
       WithTypename<CreateAchievementPayload>,
       Record<string, never>,
@@ -11900,6 +11970,11 @@ export type GraphCacheResolvers = {
       WithTypename<DeleteAchievementPayload>,
       Record<string, never>,
       WithTypename<Achievement> | string
+    >
+    achievementEdge?: GraphCacheResolver<
+      WithTypename<DeleteAchievementPayload>,
+      DeleteAchievementPayloadAchievementEdgeArgs,
+      WithTypename<AchievementEdge> | string
     >
     clientMutationId?: GraphCacheResolver<
       WithTypename<DeleteAchievementPayload>,
@@ -13544,6 +13619,11 @@ export type GraphCacheResolvers = {
       Record<string, never>,
       Scalars['ID']['output'] | string
     >
+    invitedAt?: GraphCacheResolver<
+      WithTypename<Guest>,
+      Record<string, never>,
+      Scalars['Datetime']['output'] | string
+    >
     rowId?: GraphCacheResolver<
       WithTypename<Guest>,
       Record<string, never>,
@@ -14860,8 +14940,16 @@ export type GraphCacheOptimisticUpdaters = {
     MutationDeleteAccountSocialNetworkByAccountIdAndSocialNetworkArgs,
     Maybe<WithTypename<DeleteAccountSocialNetworkPayload>>
   >
+  deleteAchievement?: GraphCacheOptimisticMutationResolver<
+    MutationDeleteAchievementArgs,
+    Maybe<WithTypename<DeleteAchievementPayload>>
+  >
   deleteAchievementByAccountIdAndAchievement?: GraphCacheOptimisticMutationResolver<
     MutationDeleteAchievementByAccountIdAndAchievementArgs,
+    Maybe<WithTypename<DeleteAchievementPayload>>
+  >
+  deleteAchievementByRowId?: GraphCacheOptimisticMutationResolver<
+    MutationDeleteAchievementByRowIdArgs,
     Maybe<WithTypename<DeleteAchievementPayload>>
   >
   deleteAddress?: GraphCacheOptimisticMutationResolver<
@@ -16188,6 +16276,10 @@ export type GraphCacheUpdaters = {
       },
       MutationDeleteAccountSocialNetworkByAccountIdAndSocialNetworkArgs
     >
+    deleteAchievement?: GraphCacheUpdateResolver<
+      { deleteAchievement: Maybe<WithTypename<DeleteAchievementPayload>> },
+      MutationDeleteAchievementArgs
+    >
     deleteAchievementByAccountIdAndAchievement?: GraphCacheUpdateResolver<
       {
         deleteAchievementByAccountIdAndAchievement: Maybe<
@@ -16195,6 +16287,12 @@ export type GraphCacheUpdaters = {
         >
       },
       MutationDeleteAchievementByAccountIdAndAchievementArgs
+    >
+    deleteAchievementByRowId?: GraphCacheUpdateResolver<
+      {
+        deleteAchievementByRowId: Maybe<WithTypename<DeleteAchievementPayload>>
+      },
+      MutationDeleteAchievementByRowIdArgs
     >
     deleteAddress?: GraphCacheUpdateResolver<
       { deleteAddress: Maybe<WithTypename<DeleteAddressPayload>> },
@@ -17759,6 +17857,10 @@ export type GraphCacheUpdaters = {
       Maybe<WithTypename<CreateAchievementPayload>>,
       Record<string, never>
     >
+    achievementEdge?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<CreateAchievementPayload>>,
+      CreateAchievementPayloadAchievementEdgeArgs
+    >
     clientMutationId?: GraphCacheUpdateResolver<
       Maybe<WithTypename<CreateAchievementPayload>>,
       Record<string, never>
@@ -18268,6 +18370,10 @@ export type GraphCacheUpdaters = {
     achievement?: GraphCacheUpdateResolver<
       Maybe<WithTypename<DeleteAchievementPayload>>,
       Record<string, never>
+    >
+    achievementEdge?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<DeleteAchievementPayload>>,
+      DeleteAchievementPayloadAchievementEdgeArgs
     >
     clientMutationId?: GraphCacheUpdateResolver<
       Maybe<WithTypename<DeleteAchievementPayload>>,
@@ -19604,6 +19710,10 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >
     id?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<Guest>>,
+      Record<string, never>
+    >
+    invitedAt?: GraphCacheUpdateResolver<
       Maybe<WithTypename<Guest>>,
       Record<string, never>
     >

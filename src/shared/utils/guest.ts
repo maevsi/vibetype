@@ -17,6 +17,7 @@ export const GuestItem = graphql(`
     feedbackOverride
     feedbackReason
     id
+    invitedAt
     rowId
   }
 `)
@@ -29,6 +30,17 @@ export const getGuestItem = (
 export const getGuestFeedback = (
   guest: Pick<GuestItemFragment, 'feedback' | 'feedbackOverride'>,
 ) => guest.feedbackOverride ?? guest.feedback
+
+// a guest who responded counts as invited, whatever the organizer marked
+export const getGuestStatus = (
+  guest: Pick<GuestItemFragment, 'feedback' | 'feedbackOverride' | 'invitedAt'>,
+): NonNullable<GuestItemFragment['feedback']> | 'invited' | 'uninvited' => {
+  const feedback = getGuestFeedback(guest)
+
+  if (feedback) return feedback
+
+  return guest.invitedAt ? 'invited' : 'uninvited'
+}
 
 // the guest can only lower the approved companions, so a higher total becomes
 // a request, and anything else replaces the approval and drops the request

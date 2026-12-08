@@ -87,8 +87,11 @@ export type AccountRegistrationInput = {
   readonly username: string
 }
 
+/** An input for mutations affecting `Achievement` */
 export type AchievementInput = {
+  /** The account which unlocked the achievement. */
   readonly accountId: string
+  /** The unlock's achievement. */
   readonly achievement: AchievementType
 }
 
@@ -269,8 +272,14 @@ export type CreateAccountBlockInput = {
   readonly clientMutationId?: string | null | undefined
 }
 
+/** All input for the create `Achievement` mutation. */
 export type CreateAchievementInput = {
+  /** The `Achievement` to be created by this mutation. */
   readonly achievement: AchievementInput
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
   readonly clientMutationId?: string | null | undefined
 }
 
@@ -538,9 +547,16 @@ export type DeleteAccountBlockByCreatedByAndBlockedAccountIdInput = {
   readonly createdBy: string
 }
 
+/** All input for the `deleteAchievementByAccountIdAndAchievement` mutation. */
 export type DeleteAchievementByAccountIdAndAchievementInput = {
+  /** The account which unlocked the achievement. */
   readonly accountId: string
+  /** The unlock's achievement. */
   readonly achievement: AchievementType
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
   readonly clientMutationId?: string | null | undefined
 }
 
@@ -948,6 +964,8 @@ export type GuestPatch = {
   readonly feedbackOverride?: InvitationFeedback | null | undefined
   /** The guest's optional reason for their feedback, e.g. why they declined. Only the guest can set it. */
   readonly feedbackReason?: string | null | undefined
+  /** Timestamp of when the organizer marked the guest as invited, as the organizer passes invitations on from their own device and the platform cannot tell whether they did. `NULL` while the guest is not marked as invited. Only the event's organizer can set it. */
+  readonly invitedAt?: string | null | undefined
 }
 
 /** Possible answers to an invitation: accepted, canceled. */
@@ -2189,6 +2207,34 @@ export type UpdateGuestByRowIdFeedbackMutation = {
         readonly guestCount: number
         readonly id: string
       } | null
+    } | null
+  } | null
+}
+
+export type UpdateGuestByRowIdInvitedAtMultipleMutationVariables = Exact<{
+  input: UpdateGuestByRowIdInput
+}>
+
+export type UpdateGuestByRowIdInvitedAtMultipleMutation = {
+  readonly updateGuestByRowId: {
+    readonly guest: {
+      readonly id: string
+      readonly invitedAt: string | null
+      readonly rowId: string
+    } | null
+  } | null
+}
+
+export type UpdateGuestByRowIdInvitedAtMutationVariables = Exact<{
+  input: UpdateGuestByRowIdInput
+}>
+
+export type UpdateGuestByRowIdInvitedAtMutation = {
+  readonly updateGuestByRowId: {
+    readonly guest: {
+      readonly id: string
+      readonly invitedAt: string | null
+      readonly rowId: string
     } | null
   } | null
 }
@@ -4208,6 +4254,7 @@ export type GuestItemFragment = {
   readonly feedbackOverride: InvitationFeedback | null
   readonly feedbackReason: string | null
   readonly id: string
+  readonly invitedAt: string | null
   readonly rowId: string
   readonly contactByContactId: {
     ' $fragmentRefs'?: { ContactItemFragment: ContactItemFragment }
@@ -4563,6 +4610,7 @@ export const GuestItemFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'feedbackOverride' } },
           { kind: 'Field', name: { kind: 'Name', value: 'feedbackReason' } },
           { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'invitedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
         ],
       },
@@ -10485,6 +10533,7 @@ export const AllGuestsDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'feedbackOverride' } },
           { kind: 'Field', name: { kind: 'Name', value: 'feedbackReason' } },
           { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'invitedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
         ],
       },
@@ -10586,6 +10635,142 @@ export const UpdateGuestByRowIdFeedbackDocument = {
 } as unknown as DocumentNode<
   UpdateGuestByRowIdFeedbackMutation,
   UpdateGuestByRowIdFeedbackMutationVariables
+>
+export const UpdateGuestByRowIdInvitedAtMultipleDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'UpdateGuestByRowIdInvitedAtMultiple' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'UpdateGuestByRowIdInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateGuestByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'guest' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'invitedAt' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateGuestByRowIdInvitedAtMultipleMutation,
+  UpdateGuestByRowIdInvitedAtMultipleMutationVariables
+>
+export const UpdateGuestByRowIdInvitedAtDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'UpdateGuestByRowIdInvitedAt' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'UpdateGuestByRowIdInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateGuestByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'guest' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'invitedAt' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateGuestByRowIdInvitedAtMutation,
+  UpdateGuestByRowIdInvitedAtMutationVariables
 >
 export const UpdateGuestByRowIdCompanionDocument = {
   kind: 'Document',
