@@ -18,8 +18,8 @@
                 <AppImage
                   v-if="headerImageStorageKey"
                   :alt="t('headerImage')"
-                  aspect=""
-                  class="h-15 w-auto max-w-40 rounded-small object-cover"
+                  aspect="aspect-[3/2]"
+                  class="h-15 rounded-small"
                   height="2"
                   :src="TUSD_FILES_URL + headerImageStorageKey"
                   width="3"
