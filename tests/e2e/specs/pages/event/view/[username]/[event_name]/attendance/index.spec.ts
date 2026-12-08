@@ -18,8 +18,6 @@ authenticatedTest(
 
     await defaultPage.goto(PAGE_PATH)
     await PAGE_READY({ page })
-    // a full load refetches every query once the offline cache is attached (`getRefetchBeforeHydrationExchange`), and a refetch answering after the check-in would write back the guest without their attendance
-    await page.waitForLoadState('networkidle')
 
     const [requestCreate] = await Promise.all([
       page.waitForRequest(
