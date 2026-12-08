@@ -47,6 +47,38 @@ const waitUnlessAborted = (milliseconds: number, signal?: AbortSignal | null) =>
     signal?.addEventListener('abort', onAbort, { once: true })
   })
 
+// a reason phrase may only hold visible latin-1 characters, anything else makes `Response` throw
+const getReasonPhrase = (value: unknown) =>
+  typeof value === 'string'
+    ? value.replace(/[^\t\x20-\x7e\xa0-\xff]/g, '').slice(0, 200) || undefined
+    : undefined
+
+const getStatusTextFromBody = (body: string) => {
+  try {
+    const { message, statusMessage } = JSON.parse(body)
+    return getReasonPhrase(statusMessage) ?? getReasonPhrase(message)
+  } catch {
+    return undefined
+  }
+}
+
+// HTTP/2 carries no reason phrase, and urql reports a failed response whose body holds neither `data` nor `errors` by its reason phrase, so a server error would read "No Content"
+export const getFetchWithStatusText =
+  (fetchImplementation: typeof fetch): typeof fetch =>
+  async (input, init) => {
+    const response = await fetchImplementation(input, init)
+
+    if (response.ok || response.statusText) return response
+
+    const body = await response.text()
+
+    return new Response(body || null, {
+      headers: response.headers,
+      status: response.status,
+      statusText: getStatusTextFromBody(body) ?? `HTTP ${response.status}`,
+    })
+  }
+
 export const getFetchRetryingRateLimit =
   (fetchImplementation: typeof fetch): typeof fetch =>
   async (input, init) => {

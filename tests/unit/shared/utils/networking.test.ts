@@ -1,8 +1,10 @@
+import { createClient, fetchExchange } from '@urql/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { SITE_NAME, SITE_URL_TYPED } from '#src/node/static'
 import {
   getFetchRetryingRateLimit,
+  getFetchWithStatusText,
   getIsSitePath,
   getServiceHref,
 } from '#src/shared/utils/networking'
@@ -251,5 +253,80 @@ describe('getFetchRetryingRateLimit', () => {
     await assertion
     await vi.advanceTimersByTimeAsync(10_000)
     expect(stub).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('getFetchWithStatusText', () => {
+  // HTTP/2 responses carry no reason phrase, like these
+  const getErrorMessage = async (response: Response) =>
+    (
+      await createClient({
+        exchanges: [fetchExchange],
+        fetch: getFetchWithStatusText(async () => response),
+        url: 'https://example.test/graphql',
+      })
+        .query('{ __typename }', {})
+        .toPromise()
+    ).error?.message
+  const json = { 'Content-Type': 'application/json' }
+
+  test('reports a server error by its body\'s status message instead of urql\'s "No Content"', async () => {
+    expect(
+      await getErrorMessage(
+        new Response(
+          JSON.stringify({
+            error: true,
+            message: 'CSRF Token not found',
+            statusCode: 403,
+            statusMessage: 'CSRF Token Mismatch',
+          }),
+          { headers: json, status: 403 },
+        ),
+      ),
+    ).toBe('[Network] CSRF Token Mismatch')
+  })
+
+  test('falls back to the status code when the body names no error', async () => {
+    expect(
+      await getErrorMessage(
+        new Response('Bad Gateway', { headers: json, status: 502 }),
+      ),
+    ).toBe('[Network] HTTP 502')
+  })
+
+  test('drops characters a reason phrase cannot hold', async () => {
+    expect(
+      await getErrorMessage(
+        new Response(JSON.stringify({ message: 'line\nbreak ✓' }), {
+          headers: json,
+          status: 500,
+        }),
+      ),
+    ).toBe('[Network] linebreak ')
+  })
+
+  test('keeps GraphQL errors as they are', async () => {
+    expect(
+      await getErrorMessage(
+        new Response(
+          JSON.stringify({ errors: [{ message: 'JWT verification failed' }] }),
+          { headers: json, status: 401 },
+        ),
+      ),
+    ).toBe('[GraphQL] JWT verification failed')
+  })
+
+  test.each([
+    ['a successful response', new Response('{}', { status: 200 })],
+    [
+      'a response with a reason phrase',
+      new Response('{}', { status: 403, statusText: 'Forbidden' }),
+    ],
+  ])('passes %s straight through', async (_label, response) => {
+    expect(
+      await getFetchWithStatusText(async () => response)(
+        'https://example.test',
+      ),
+    ).toBe(response)
   })
 })
