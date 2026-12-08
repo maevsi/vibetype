@@ -1,7 +1,11 @@
 <template>
   <LayoutPage>
     <div class="flex flex-col gap-4">
-      <AppStepProgress class="justify-start" :count="4" :index="3" />
+      <AppStepProgress
+        class="justify-start"
+        :count="stepCount"
+        :index="stepIndex"
+      />
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
@@ -85,6 +89,11 @@ import {
   getPreferenceEventCategoryItem,
   useAllPreferenceEventCategoriesQuery,
 } from '~~/shared/utils/preference/eventCategory'
+
+const { stepCount, stepIndex } = defineProps<{
+  stepCount: number
+  stepIndex: number
+}>()
 
 const emit = defineEmits<{
   next: []
@@ -223,7 +232,7 @@ useApiErrorModel({
 <i18n lang="yaml">
 de:
   button: Weiter
-  description: Wir möchten wissen, welche Genres dich begeistern! Teile deine Favoriten, von Kunst bis Sport.
+  description: Wir möchten wissen, welche Genres Dich begeistern! Teile Deine Favoriten, von Kunst bis Sport.
   formatArtAndCulture: Kunst & Kultur
   formatBusiness: Wirtschaft
   formatComedy: Komödie
@@ -236,7 +245,7 @@ de:
   formatPolitics: Politik
   formatSocial: Soziales
   formatSportsAndFitness: Sport & Fitness
-  title: Welches Genre spricht dich an?
+  title: Welches Genre spricht Dich an?
 en:
   button: Next
   description: We want to know what genres excite you! Share your favorites, from art to sports.

@@ -24,7 +24,6 @@ export const pwaConfig: ReturnType<DefineNuxtConfig> = {
     },
     client: {
       periodicSyncForUpdates: 3600,
-      installPrompt: true,
     },
     // the `/offline` route rule's shell is rendered per request, so its csp carries the runtime site url, and it references this build's entry chunk
     additionalManifestEntries: [{ revision: randomUUID(), url: '/offline' }],

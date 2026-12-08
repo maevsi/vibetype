@@ -1,99 +1,87 @@
 <template>
   <div class="flex flex-col gap-4">
-    <nav :aria-label="t('timeLabel')">
-      <ul class="grid grid-cols-2 gap-1 rounded-medium bg-surface-raised p-1">
-        <li v-for="option in timeOptions" :key="option.value">
-          <AppButton
-            :aria-current="time === option.value ? 'page' : undefined"
-            :aria-label="option.label"
-            :class="
-              cn(
-                'w-full justify-center px-4 py-2 text-body',
-                time === option.value &&
-                  'bg-action-primary text-on-action-primary',
-              )
-            "
-            size="none"
-            :to="{ query: getQuery({ time: option.value }) }"
-            variant="ghost"
-          >
-            {{ option.label }}
-          </AppButton>
-        </li>
-      </ul>
-    </nav>
-    <nav :aria-label="t('filterLabel')">
-      <ul
-        :class="
-          cn(
-            'grid gap-3',
-            filterOptions.length > 3
-              ? 'grid-cols-4'
-              : filterOptions.length === 3
-                ? 'grid-cols-3'
-                : 'grid-cols-2',
-          )
-        "
-      >
-        <li v-for="option in filterOptions" :key="option.value">
-          <AppButton
-            :aria-current="filter === option.value ? 'page' : undefined"
-            :aria-label="option.label"
-            :class="
-              cn(
-                'w-full flex-col justify-center gap-1 px-2 py-3 text-body-small',
-                filter === option.value && 'ring-2 ring-action-primary',
-              )
-            "
-            size="none"
-            :to="{ query: getQuery({ filter: option.value }) }"
-            variant="secondary"
-          >
-            <component
-              :is="option.icon"
-              aria-hidden="true"
-              :class="cn('size-5', option.color)"
-            />
-            {{ option.label }}
-          </AppButton>
-        </li>
-      </ul>
-    </nav>
+    <AppTabs
+      v-model="filterModel"
+      :aria-label="t('filterLabel')"
+      is-filled
+      :items="
+        filterOptions.map((option) => ({
+          icon: option.icon,
+          iconClass: option.color,
+          label: option.label,
+          value: option.value,
+        }))
+      "
+    />
+    <Select v-model="timeModel">
+      <SelectTrigger :aria-label="t('timeLabel')" class="w-fit" size="sm">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem
+          v-for="option in timeOptions"
+          :key="option.value"
+          :value="option.value"
+        >
+          {{ option.label }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
     <EventList
       :badge="badge"
       :events
       :has-next-page
       is-grouped-by-day
-      :is-loading="!isWithoutData && api.isFetching && !events"
+      :is-invitation-linked="filter === 'attending'"
+      :is-loading="api.isFetching && !events"
       :is-map-visible
       @load-more="loadMore"
-    />
+    >
+      <template #empty>
+        <AppEmptyState
+          :description="emptyState.description"
+          :title="emptyState.title"
+        >
+          <template #icon>
+            <component :is="emptyState.icon" />
+          </template>
+          <AppButton
+            v-for="(action, index) in emptyState.actions"
+            :key="action.label"
+            :aria-label="action.label"
+            :to="action.to"
+            :variant="index ? 'secondary' : 'primary'"
+          >
+            {{ action.label }}
+          </AppButton>
+        </AppEmptyState>
+      </template>
+    </EventList>
   </div>
 </template>
 
 <script setup lang="ts">
-import { cn } from '@/utils/shadcn'
 import { graphql } from '~~/gql/generated'
 
 const { t } = useI18n()
 
 // compiler
 
-const { isMapVisible = false } = defineProps<{
+const { isMapVisible = false, search = undefined } = defineProps<{
   isMapVisible?: boolean
+  search?: string
 }>()
 
-const queryHosting = graphql(`
-  query EventListMineHosting(
+const queryEvents = graphql(`
+  query EventListMineEvents(
     $after: Cursor
-    $createdBy: UUID!
+    $condition: EventCondition!
     $first: Int!
-    $hasEnded: Boolean!
     $orderBy: [EventOrderBy!]
   ) {
     allEvents(
       after: $after
-      condition: { createdBy: $createdBy, hasEnded: $hasEnded }
+      condition: $condition
       first: $first
       orderBy: $orderBy
     ) {
@@ -104,6 +92,7 @@ const queryHosting = graphql(`
           username
         }
         addressByAddressId {
+          city
           id
           location {
             latitude
@@ -137,14 +126,22 @@ const queryHosting = graphql(`
             id
           }
         }
-        guestCount
-        guestsByEventId(first: 1) {
+        eventUploadsByEventId {
           nodes {
-            contactByContactId {
-              accountId
+            id
+            isHeaderImage
+            rowId
+            uploadByUploadId {
               id
               rowId
+              storageKey
             }
+          }
+        }
+        guestCountAccepted
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
+          nodes {
+            feedback
             id
             rowId
           }
@@ -155,6 +152,7 @@ const queryHosting = graphql(`
         rowId
         slug
         start
+        timeZone
       }
       pageInfo {
         endCursor
@@ -180,6 +178,7 @@ const querySaved = graphql(`
             username
           }
           addressByAddressId {
+            city
             id
             location {
               latitude
@@ -213,14 +212,22 @@ const querySaved = graphql(`
               id
             }
           }
-          guestCount
-          guestsByEventId(first: 1) {
+          eventUploadsByEventId {
             nodes {
-              contactByContactId {
-                accountId
+              id
+              isHeaderImage
+              rowId
+              uploadByUploadId {
                 id
                 rowId
+                storageKey
               }
+            }
+          }
+          guestCountAccepted
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
+            nodes {
+              feedback
               id
               rowId
             }
@@ -231,6 +238,7 @@ const querySaved = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         id
       }
@@ -239,25 +247,16 @@ const querySaved = graphql(`
 `)
 
 // data
-const { isFeatureEnabled } = useFeatureFlags()
-const isAttendingEnabled = isFeatureEnabled('event-attending')
-const isDraftsEnabled = isFeatureEnabled('event-drafts')
-// `AppFeature` would show an unflagged tile with a striped overlay in
-// development, which a tile in a grid cannot carry, so the flags decide here
 const filterOptions = computed(() => [
-  ...(isAttendingEnabled.value
-    ? [
-        {
-          color: 'text-green-600',
-          icon: resolveComponent('AppIconCheckCircle'),
-          label: t('attending'),
-          value: 'attending',
-        } as const,
-      ]
-    : []),
+  {
+    color: 'text-green-600',
+    icon: resolveComponent('AppIconCheckCircle'),
+    label: t('attending'),
+    value: 'attending',
+  } as const,
   {
     color: 'text-accent-pink',
-    icon: resolveComponent('AppIconHeart'),
+    icon: resolveComponent('AppIconBookmark'),
     label: t('saved'),
     value: 'saved',
   } as const,
@@ -267,16 +266,12 @@ const filterOptions = computed(() => [
     label: t('hosting'),
     value: 'hosting',
   } as const,
-  ...(isDraftsEnabled.value
-    ? [
-        {
-          color: 'text-warning',
-          icon: resolveComponent('AppIconEdit'),
-          label: t('drafts'),
-          value: 'drafts',
-        } as const,
-      ]
-    : []),
+  {
+    color: 'text-warning',
+    icon: resolveComponent('AppIconEdit'),
+    label: t('drafts'),
+    value: 'drafts',
+  } as const,
 ])
 const timeOptions = [
   { label: t('upcoming'), value: 'upcoming' },
@@ -286,57 +281,167 @@ const route = useRoute()
 const store = useStore()
 const now = useNow()
 
+// upcoming only, as the page opens on upcoming events, where past ones would leave the tab empty
+const attendingAnyApi = useApiQuery({
+  query: queryEvents,
+  variables: computed(() => ({
+    condition: { hasEnded: false, isAttending: true },
+    first: 1,
+  })),
+})
+// awaited before the other queries, as their variables depend on the default tab
+await useApiData([attendingAnyApi])
+const filterDefault = computed(() =>
+  attendingAnyApi.data.value?.allEvents?.nodes.length ? 'attending' : 'saved',
+)
+
 // the filter and the time live in the URL, so a reload or a shared link keeps them
 const filter = computed(() => {
   const value = route.query.filter
   return filterOptions.value.some((option) => option.value === value)
     ? (value as (typeof filterOptions.value)[number]['value'])
-    : 'hosting'
+    : filterDefault.value
 })
-// Going and drafts have no data yet (going waits on a separate backend change,
-// drafts on a schema change), so they show the empty state without a query.
-// Upgrade path: a query per filter next to the two below
-const isWithoutData = computed(
-  () => filter.value === 'attending' || filter.value === 'drafts',
-)
+const filterModel = computed({
+  get: () => filter.value,
+  set: (value) => {
+    router.push({ query: getQuery({ filter: value }) })
+  },
+})
+const isEventsFilter = computed(() => filter.value !== 'saved')
 const badge = computed(() =>
-  filter.value === 'hosting' || filter.value === 'saved'
-    ? filter.value
-    : undefined,
+  filter.value === 'attending'
+    ? 'going'
+    : filter.value === 'hosting' || filter.value === 'saved'
+      ? filter.value
+      : undefined,
 )
 const time = computed(() => (route.query.time === 'past' ? 'past' : 'upcoming'))
+const router = useRouter()
+const timeModel = computed({
+  get: () => time.value,
+  set: (value) => {
+    router.push({ query: getQuery({ time: String(value) }) })
+  },
+})
 const getQuery = (override: { filter?: string; time?: string }) => {
   const next = { filter: filter.value, time: time.value, ...override }
 
   return {
     ...route.query,
     // the defaults stay out of the URL
-    filter: next.filter === 'hosting' ? undefined : next.filter,
+    filter: next.filter === filterDefault.value ? undefined : next.filter,
     time: next.time === 'upcoming' ? undefined : next.time,
   }
 }
 
+// empty state
+const localePath = useLocalePath()
+const emptyState = computed(() => {
+  const create = { label: t('emptyCreate'), to: localePath('event-create') }
+  const discover = { label: t('emptyDiscover'), to: localePath('discover') }
+  const showUpcoming = {
+    label: t('emptyShowUpcoming'),
+    to: { query: getQuery({ time: 'upcoming' }) },
+  }
+  const isPast = time.value === 'past'
+
+  if (
+    (filter.value === 'hosting' || filter.value === 'saved') &&
+    hasNoSavedOrHosted.value
+  )
+    return {
+      actions: [discover, create],
+      description: t('emptyAllDescription'),
+      icon: resolveComponent('AppIconCalendar'),
+      title: t('emptyAllTitle'),
+    }
+
+  switch (filter.value) {
+    case 'attending':
+      return isPast
+        ? {
+            actions: [showUpcoming],
+            description: t('emptyAttendingPastDescription'),
+            icon: resolveComponent('AppIconCheckCircle'),
+            title: t('emptyAttendingPastTitle'),
+          }
+        : {
+            actions: [
+              discover,
+              { label: t('emptyInvitations'), to: localePath('guest') },
+            ],
+            description: t('emptyAttendingUpcomingDescription'),
+            icon: resolveComponent('AppIconCheckCircle'),
+            title: t('emptyAttendingUpcomingTitle'),
+          }
+    case 'drafts':
+      return {
+        actions: [create],
+        description: t('emptyDraftsDescription'),
+        icon: resolveComponent('AppIconEdit'),
+        title: t('emptyDraftsTitle'),
+      }
+    case 'saved':
+      return isPast
+        ? {
+            actions: [showUpcoming],
+            description: t('emptySavedPastDescription'),
+            icon: resolveComponent('AppIconBookmark'),
+            title: t('emptySavedPastTitle'),
+          }
+        : {
+            actions: [discover],
+            description: t('emptySavedUpcomingDescription'),
+            icon: resolveComponent('AppIconBookmark'),
+            title: t('emptySavedUpcomingTitle'),
+          }
+    default:
+      return isPast
+        ? {
+            actions: [showUpcoming],
+            description: t('emptyHostingPastDescription'),
+            icon: resolveComponent('AppIconCalendar'),
+            title: t('emptyHostingPastTitle'),
+          }
+        : {
+            actions: [create],
+            description: t('emptyHostingUpcomingDescription'),
+            icon: resolveComponent('AppIconCalendar'),
+            title: t('emptyHostingUpcomingTitle'),
+          }
+  }
+})
+
 // api data
-const hostingAfter = ref<string | null>()
+const eventsAfter = ref<string | null>()
 const savedVisibleCount = ref(ITEMS_PER_PAGE)
-// resets the paging with the time, synchronously so the query never runs with
-// the new time and the old cursor
+// resets the paging with the filter, the time and the search, synchronously so
+// the query never runs with them changed and the old cursor
 watch(
-  time,
+  [filter, time, () => search],
   () => {
-    hostingAfter.value = undefined
+    eventsAfter.value = undefined
     savedVisibleCount.value = ITEMS_PER_PAGE
   },
   { flush: 'sync' },
 )
-const hostingApi = useApiQuery({
-  pause: computed(() => filter.value !== 'hosting'),
-  query: queryHosting,
+const eventsApi = useApiQuery({
+  pause: computed(() => !isEventsFilter.value),
+  query: queryEvents,
   variables: computed(() => ({
-    after: hostingAfter.value,
-    createdBy: store.signedInAccountId ?? '',
+    after: eventsAfter.value,
+    condition: {
+      ...(filter.value === 'attending'
+        ? { isAttending: true }
+        : {
+            createdBy: store.signedInAccountId ?? '',
+            isDraft: filter.value === 'drafts',
+          }),
+      hasEnded: time.value === 'past',
+      ...(search ? { search } : {}),
+    },
     first: ITEMS_PER_PAGE,
-    hasEnded: time.value === 'past',
     orderBy:
       time.value === 'past' ? ('START_DESC' as const) : ('START_ASC' as const),
   })),
@@ -349,7 +454,29 @@ const savedApi = useApiQuery({
     first: ITEMS_PER_PAGE_LARGE,
   })),
 })
-const api = await useApiData([hostingApi, savedApi])
+// whether the account has any saved or hosted events at all, ignoring tab, time and search
+const savedAnyApi = useApiQuery({
+  query: querySaved,
+  variables: computed(() => ({
+    createdBy: store.signedInAccountId ?? '',
+    first: 1,
+  })),
+})
+const hostedAnyApi = useApiQuery({
+  query: queryEvents,
+  variables: computed(() => ({
+    condition: { createdBy: store.signedInAccountId ?? '' },
+    first: 1,
+  })),
+})
+const hasNoSavedOrHosted = computed(
+  () =>
+    !!savedAnyApi.data.value &&
+    !!hostedAnyApi.data.value &&
+    !savedAnyApi.data.value.allEventFavorites?.nodes.length &&
+    !hostedAnyApi.data.value.allEvents?.nodes.length,
+)
+const api = await useApiData([eventsApi, savedApi])
 
 // computations
 const savedEvents = computed(() => {
@@ -357,9 +484,17 @@ const savedEvents = computed(() => {
 
   if (!nodes) return
 
+  // Deliberate shortcut: the saved events are matched by name in the browser, without the server's word stems and typo tolerance, as they are filtered here anyway; the SQL function named above would let the server search them too
+  const searchLowerCase = search?.toLocaleLowerCase()
+
   // like the server's `hasEnded`, an event without an end ends at its start
   return nodes
     .flatMap((node) => (node.eventByEventId ? [node.eventByEventId] : []))
+    .filter(
+      (event) =>
+        !searchLowerCase ||
+        event.name.toLocaleLowerCase().includes(searchLowerCase),
+    )
     .filter(
       (event) =>
         new Date(event.end ?? event.start) <= now.value ===
@@ -372,18 +507,14 @@ const savedEvents = computed(() => {
     )
 })
 const events = computed(() =>
-  isWithoutData.value
-    ? []
-    : filter.value === 'saved'
-      ? savedEvents.value?.slice(0, savedVisibleCount.value)
-      : hostingApi.data.value?.allEvents?.nodes,
+  filter.value === 'saved'
+    ? savedEvents.value?.slice(0, savedVisibleCount.value)
+    : eventsApi.data.value?.allEvents?.nodes,
 )
 const hasNextPage = computed(() =>
-  isWithoutData.value
-    ? false
-    : filter.value === 'saved'
-      ? (savedEvents.value?.length ?? 0) > savedVisibleCount.value
-      : hostingApi.data.value?.allEvents?.pageInfo.hasNextPage,
+  filter.value === 'saved'
+    ? (savedEvents.value?.length ?? 0) > savedVisibleCount.value
+    : eventsApi.data.value?.allEvents?.pageInfo.hasNextPage,
 )
 
 // methods
@@ -393,7 +524,7 @@ const loadMore = () => {
     return
   }
 
-  hostingAfter.value = hostingApi.data.value?.allEvents?.pageInfo.endCursor
+  eventsAfter.value = eventsApi.data.value?.allEvents?.pageInfo.endCursor
 }
 </script>
 
@@ -401,8 +532,28 @@ const loadMore = () => {
 de:
   attending: Dabei
   drafts: Entwürfe
+  emptyAllDescription: Merke Dir Veranstaltungen beim Entdecken oder plane selbst eine.
+  emptyAllTitle: Noch keine Veranstaltungen
+  emptyAttendingPastDescription: Veranstaltungen, bei denen Du dabei warst, erscheinen hier, sobald sie vorbei sind.
+  emptyAttendingPastTitle: Keine vergangenen Veranstaltungen, bei denen Du warst
+  emptyAttendingUpcomingDescription: Veranstaltungen, für die Du eine Einladung annimmst oder denen Du beitrittst, erscheinen hier.
+  emptyAttendingUpcomingTitle: Du bist noch bei nichts dabei
+  emptyCreate: Veranstaltung planen
+  emptyDiscover: Veranstaltungen entdecken
+  emptyDraftsDescription: Veranstaltungen, die Du beginnst, aber noch nicht veröffentlichst, werden hier aufbewahrt.
+  emptyDraftsTitle: Keine Entwürfe
+  emptyHostingPastDescription: Veranstaltungen, die Du organisiert hast, erscheinen hier, sobald sie vorbei sind.
+  emptyHostingPastTitle: Keine vergangenen Veranstaltungen von Dir
+  emptyHostingUpcomingDescription: Plane eine Veranstaltung und lade Deine Leute ein. Sie erscheint dann hier.
+  emptyHostingUpcomingTitle: Du veranstaltest noch nichts
+  emptyInvitations: Einladungen
+  emptySavedPastDescription: Gemerkte Veranstaltungen wandern hierher, sobald sie vorbei sind.
+  emptySavedPastTitle: Keine vergangenen gemerkten Veranstaltungen
+  emptySavedUpcomingDescription: Tippe bei einer Veranstaltung auf das Lesezeichen, um sie hier für später aufzuheben.
+  emptySavedUpcomingTitle: Noch nichts gemerkt
+  emptyShowUpcoming: Bevorstehende anzeigen
   filterLabel: Filter
-  hosting: Von dir
+  hosting: Von Dir
   past: Vergangen
   saved: Gemerkt
   timeLabel: Zeitraum
@@ -410,6 +561,26 @@ de:
 en:
   attending: Going
   drafts: Drafts
+  emptyAllDescription: Save events while discovering, or plan one yourself.
+  emptyAllTitle: No events yet
+  emptyAttendingPastDescription: Events you attended appear here once they're over.
+  emptyAttendingPastTitle: No past events you went to
+  emptyAttendingUpcomingDescription: Events you accept an invitation to or join show up here.
+  emptyAttendingUpcomingTitle: You're not going to anything yet
+  emptyCreate: Plan an event
+  emptyDiscover: Discover events
+  emptyDraftsDescription: Events you start but don't publish yet are kept here.
+  emptyDraftsTitle: No drafts
+  emptyHostingPastDescription: Events you hosted appear here once they're over.
+  emptyHostingPastTitle: No past events you hosted
+  emptyHostingUpcomingDescription: Plan an event and invite your people. It shows up here.
+  emptyHostingUpcomingTitle: You're not hosting anything yet
+  emptyInvitations: Invitations
+  emptySavedPastDescription: Saved events move here once they're over.
+  emptySavedPastTitle: No past saved events
+  emptySavedUpcomingDescription: Tap the bookmark on any event to keep it here for later.
+  emptySavedUpcomingTitle: Nothing saved yet
+  emptyShowUpcoming: Show upcoming
   filterLabel: Filter
   hosting: Hosting
   past: Past

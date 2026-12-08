@@ -1,4 +1,3 @@
-import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core'
 import {
   CombinedError,
   createClient,
@@ -15,12 +14,10 @@ import { requestPolicyExchange } from '@urql/exchange-request-policy'
 import { devtoolsExchange } from '@urql/devtools'
 import type { AnyVariables, UseQueryArgs, UseQueryState } from '@urql/vue'
 import { useClientHandle, useQuery } from '@urql/vue'
-import type { DocumentNode } from 'graphql'
 import type { useRuntimeConfig } from 'nuxt/app'
 import { ref, toValue } from 'vue'
 
-import type { FragmentType } from '~~/gql/generated'
-import type { GraphCacheConfig, Maybe } from '~~/gql/generated/graphcache'
+import type { GraphCacheConfig } from '~~/gql/generated/graphcache'
 import schema from '~~/gql/generated/introspection'
 import {
   allPreferenceEventCategoriesQuery,
@@ -34,6 +31,9 @@ import {
   allPreferenceEventLocationsQuery,
   getPreferenceEventLocationItem,
 } from '~~/shared/utils/preference/eventLocation'
+import { getFetchRetryingRateLimit } from '~~/shared/utils/networking'
+import { cacheListAppend, cacheListRemove } from '~~/shared/utils/urqlCacheList'
+import { removeRelayPaginationPagesStale } from '~~/shared/utils/urqlPagination'
 import {
   getRefetchBeforeHydrationExchange,
   getSsrHydrationExchanges,
@@ -101,14 +101,22 @@ export const useApiQuery = <S, V extends AnyVariables = AnyVariables>(
   return response
 }
 
-type RelayConnection<T> = {
-  nodes: T[]
-  // ... TODO: add other pagination fields on demand
-}
+const UPLOAD_USAGE_QUERY_FIELDS = [
+  'accountByRowId',
+  'accountByUsername',
+  'accountUploadUsageBytes',
+  'allEvents',
+  'allUploads',
+  'eventByCreatedByAndSlug',
+] as const
 
-type QueryData<T> = {
-  [listKey: string]: RelayConnection<T>
-}
+const QUERY_FIELDS_PAGINATED = [
+  'allContactGroups',
+  'allContacts',
+  'allEvents',
+  'allGuests',
+  'allUploads',
+] as const
 
 // Postgraphile's `...ByRowId` delete mutations only ever supply `rowId`,
 // never the Relay `id` graphcache keys by default, so any type reachable
@@ -142,90 +150,18 @@ const invalidateCache = (
 const invalidateAccountBlockDependents = (cache: Cache) =>
   [
     'accountBlockAccounts',
-    'allAccounts',
+    'accountSearch',
     'allContacts',
     'allEvents',
     'allGuests',
     'eventSearch',
   ].forEach((name) => invalidateCache(cache, name))
 
-const cacheListAppend = <
-  Fragment,
-  FragmentRaw,
-  Query extends QueryData<FragmentRaw>,
-  Result,
->({
-  cache,
-  getItemCreated,
-  listKey,
-  query,
-  result,
-}: {
-  cache: Cache
-  getItemCreated: (result: Result) => Maybe<Fragment> | undefined
-  listKey: keyof Query & string
-  query: DocumentNode
-  result: Result
-}) => {
-  const newNode = getItemCreated(result)
-  if (!newNode) return
-
-  cache.updateQuery<Query>({ query }, (data) => {
-    if (!data?.[listKey]) return data
-
-    return {
-      ...data,
-      [listKey]: {
-        ...data[listKey],
-        nodes: [newNode, ...data[listKey].nodes],
-      },
-    }
-  })
-}
-
-const cacheListRemove = <
-  T extends { id: string } | { nodeId: string } | undefined | null,
-  ListQuery extends QueryData<FragmentType<DocumentTypeDecoration<T, unknown>>>,
-  MutationResult,
->({
-  cache,
-  getItemDeletedId,
-  getItemOfList,
-  listKey,
-  query,
-  result,
-}: {
-  cache: Cache
-  getItemDeletedId: (result: MutationResult) => Maybe<string> | undefined
-  getItemOfList: (
-    fragment?: FragmentType<DocumentTypeDecoration<T, unknown>>,
-  ) => { id: string } | { nodeId: string } | undefined | null
-  listKey: keyof ListQuery & string
-  query: DocumentNode
-  result: MutationResult
-}) => {
-  const deletedId = getItemDeletedId(result)
-  if (!deletedId) return
-
-  cache.updateQuery<ListQuery>({ query }, (data) => {
-    if (!data?.[listKey]) return data
-
-    return {
-      ...data,
-      [listKey]: {
-        ...data[listKey],
-        nodes: data[listKey].nodes.filter((el) => {
-          const unwrapped = getItemOfList(el)
-          if (!unwrapped) return true
-          if ('id' in unwrapped && unwrapped.id === deletedId) return false
-          if ('nodeId' in unwrapped && unwrapped.nodeId === deletedId)
-            return false
-          return true
-        }),
-      },
-    }
-  })
-}
+// A membership is only reachable through its contact, so the lists and details of contacts are refetched when memberships change
+const invalidateContactGroupMemberDependents = (cache: Cache) =>
+  ['allContacts', 'contactByRowId'].forEach((name) =>
+    invalidateCache(cache, name),
+  )
 
 export const getUrqlClient = async ({
   clientOptions,
@@ -245,6 +181,7 @@ export const getUrqlClient = async ({
   const graphCacheConfig: GraphCacheConfig = {
     keys: {
       Contact: (data) => keyByRowId(data),
+      ContactGroup: (data) => keyByRowId(data),
       EventFavorite: (data) => keyByRowId(data),
       GeographyPoint: () => null,
       Guest: (data) => keyByRowId(data),
@@ -252,27 +189,51 @@ export const getUrqlClient = async ({
     },
     schema,
     resolvers: {
-      Query: {
-        allAccounts: relayPagination(),
-        allContacts: relayPagination(),
-        allEvents: relayPagination(),
-        allGuests: relayPagination(),
-        allUploads: relayPagination(),
-      },
+      Query: Object.fromEntries(
+        QUERY_FIELDS_PAGINATED.map((name) => [name, relayPagination()]),
+      ),
     },
     updates: {
+      Query: Object.fromEntries(
+        QUERY_FIELDS_PAGINATED.map((name) => [
+          name,
+          removeRelayPaginationPagesStale,
+        ]),
+      ),
       Mutation: {
+        // the payload carries no account, so the profiles listing achievements are refetched instead
+        achievementUnlock: (_result, _args, cache, _info) =>
+          invalidateCache(cache, 'accountByUsername'),
+
         // create
+        // the early bird achievement doubles as the program membership
+        createAchievement: (_result, _args, cache, _info) =>
+          ['accountByUsername', 'achievementByAccountIdAndAchievement'].forEach(
+            (name) => invalidateCache(cache, name),
+          ),
         createAccountBlock: (_result, _args, cache, _info) =>
           invalidateAccountBlockDependents(cache),
         createContact: (_result, _args, cache, _info) =>
+          invalidateCache(cache, 'allContacts'),
+        createContactGroup: (_result, _args, cache, _info) =>
+          invalidateCache(cache, 'allContactGroups'),
+        createContactGroupMember: (_result, _args, cache, _info) =>
+          invalidateContactGroupMemberDependents(cache),
+        createContactGroupMembers: (_result, _args, cache, _info) =>
+          invalidateContactGroupMemberDependents(cache),
+        createContactGroups: (_result, _args, cache, _info) =>
+          invalidateCache(cache, 'allContactGroups'),
+        createContacts: (_result, _args, cache, _info) =>
           invalidateCache(cache, 'allContacts'),
         createEvent: (_result, _args, cache, _info) => {
           invalidateCache(cache, 'allEvents')
           invalidateCache(cache, 'eventSearch')
         },
-        createGuests: (_result, _args, cache, _info) =>
-          invalidateCache(cache, 'allGuests'),
+        createGuests: (_result, _args, cache, _info) => {
+          invalidateCache(cache, 'allGuests')
+          // the seat count of the event is part of the organizer's guest page
+          invalidateCache(cache, 'accountByUsername')
+        },
         createEventFavorite: (result, _args, cache, _info) => {
           const newNode = result.createEventFavorite?.eventFavorite
           if (!newNode?.eventByEventId?.id) return
@@ -303,6 +264,16 @@ export const getUrqlClient = async ({
           cache.invalidate(
             { __typename: 'Event', id: eventId },
             'eventFormatMappingsByEventId',
+          )
+        },
+        createEventUpload: (result, _args, cache, _info) => {
+          const eventId =
+            result.createEventUpload?.eventUpload?.eventByEventId?.id
+          if (!eventId) return
+
+          cache.invalidate(
+            { __typename: 'Event', id: eventId },
+            'eventUploadsByEventId',
           )
         },
         createPreferenceEventCategory: (result, _args, cache, _info) =>
@@ -344,8 +315,26 @@ export const getUrqlClient = async ({
           cache,
           _info,
         ) => invalidateAccountBlockDependents(cache),
+        contactMerge: (_result, args, cache, _info) => {
+          invalidateCache(cache, 'Contact', {
+            input: { rowId: args.input.contactIdMerged },
+          })
+          invalidateCache(cache, 'allContacts')
+          invalidateCache(cache, 'allGuests')
+          invalidateContactGroupMemberDependents(cache)
+        },
         deleteContactByRowId: (_result, args, cache, _info) =>
           invalidateCache(cache, 'Contact', args),
+        deleteContactGroupByRowId: (_result, args, cache, _info) => {
+          invalidateCache(cache, 'ContactGroup', args)
+          invalidateContactGroupMemberDependents(cache)
+        },
+        deleteContactGroupMemberByContactGroupIdAndContactId: (
+          _result,
+          _args,
+          cache,
+          _info,
+        ) => invalidateContactGroupMemberDependents(cache),
         eventDelete: (_result, _args, cache, _info) => {
           invalidateCache(cache, 'allEvents')
           invalidateCache(cache, 'eventSearch')
@@ -399,6 +388,23 @@ export const getUrqlClient = async ({
               'eventFormatMappingsByEventId',
             )
         },
+        deleteEventUploadByRowId: (result, _args, cache, _info) => {
+          const payload = result.deleteEventUploadByRowId
+          if (!payload) return
+
+          if (payload.deletedEventUploadId)
+            cache.invalidate({
+              __typename: 'EventUpload',
+              id: payload.deletedEventUploadId,
+            })
+
+          const eventId = payload.eventUpload?.eventByEventId?.id
+          if (eventId)
+            cache.invalidate(
+              { __typename: 'Event', id: eventId },
+              'eventUploadsByEventId',
+            )
+        },
         deletePreferenceEventCategoryByAccountIdAndCategoryId: (
           result,
           _args,
@@ -442,16 +448,37 @@ export const getUrqlClient = async ({
             query: allPreferenceEventLocationsQuery,
             result,
           }),
+        deleteAchievementByAccountIdAndAchievement: (
+          _result,
+          _args,
+          cache,
+          _info,
+        ) =>
+          ['accountByUsername', 'achievementByAccountIdAndAchievement'].forEach(
+            (name) => invalidateCache(cache, name),
+          ),
         deletePreferenceEventSizeByAccountIdAndEventSize: (
           _result,
           _args,
           cache,
           _info,
         ) => invalidateCache(cache, 'allPreferenceEventSizes'),
+        createProfilePicture: (_result, _args, cache, _info) =>
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
         deleteProfilePictureByRowId: (_result, args, cache, _info) =>
           invalidateCache(cache, 'ProfilePicture', args),
+        // the database deletes the upload's profile picture and event covers with it
         deleteUploadByRowId: (_result, _args, cache, _info) =>
-          invalidateCache(cache, 'allUploads'),
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
+        // the badges of the previous and the new profile picture's uploads change too
+        updateProfilePictureByAccountId: (_result, _args, cache, _info) =>
+          UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
+            invalidateCache(cache, name),
+          ),
       },
     },
   }
@@ -486,6 +513,7 @@ export const getUrqlClient = async ({
 
     const clientOpts: ClientOptions = {
       ...clientOptions,
+      fetch: getFetchRetryingRateLimit(clientOptions?.fetch ?? fetch),
       exchanges: [
         ...(runtimeConfig.public.vio.isInProduction ? [] : [devtoolsExchange]),
         requestPolicyExchange({}),

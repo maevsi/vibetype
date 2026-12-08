@@ -19,7 +19,7 @@
           }
         "
       >
-        <SelectTrigger :aria-label="t('selectMonth')" class="w-4/5">
+        <SelectTrigger :aria-label="t('selectMonth')" class="w-4/5" size="sm">
           <SelectValue :placeholder="t('selectMonth')" />
         </SelectTrigger>
         <SelectContent class="max-h-48">
@@ -45,7 +45,7 @@
           }
         "
       >
-        <SelectTrigger :aria-label="t('selectYear')" class="w-2/5">
+        <SelectTrigger :aria-label="t('selectYear')" class="w-2/5" size="sm">
           <SelectValue :placeholder="t('selectYear')" />
         </SelectTrigger>
         <SelectContent class="max-h-48">
@@ -92,7 +92,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emit)
 const calendarDateToday = today(getLocalTimeZone())
 const placeholder = useVModel(props, 'modelValue', emit, {
   passive: false,
-  defaultValue: calendarDateToday,
+  defaultValue: props.placeholder ?? calendarDateToday,
 }) as Ref<DateValue>
 
 const { locale, t } = useI18n()

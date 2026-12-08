@@ -12,5 +12,5 @@ const { t } = useI18n()
 de:
   ariaLabel: Abmelden
 en:
-  ariaLabel: Logout
+  ariaLabel: Sign out
 </i18n>

@@ -1,7 +1,11 @@
 <template>
   <LayoutPage>
     <div class="flex flex-col gap-4">
-      <AppStepProgress class="justify-start" :count="4" :index="2" />
+      <AppStepProgress
+        class="justify-start"
+        :count="stepCount"
+        :index="stepIndex"
+      />
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
@@ -79,6 +83,11 @@ import {
   getPreferenceEventFormatItem,
   useAllPreferenceEventFormatsQuery,
 } from '~~/shared/utils/preference/eventFormat'
+
+const { stepCount, stepIndex } = defineProps<{
+  stepCount: number
+  stepIndex: number
+}>()
 
 const emit = defineEmits<{
   next: []
@@ -216,7 +225,7 @@ useApiErrorModel({
 <i18n lang="yaml">
 de:
   button: Weiter
-  description: 'Ob gemütliches Beisammensein oder lebhaftes Festival: Wir möchten deine Favoriten kennen! Teile einfach ein paar deiner Lieblingsformate.'
+  description: 'Ob gemütliches Beisammensein oder lebhaftes Festival: Wir möchten Deine Favoriten kennen! Teile einfach ein paar Deiner Lieblingsformate.'
   formatConference: Konferenz
   formatDemonstration: Demonstration
   formatExhibition: Ausstellung
@@ -229,7 +238,7 @@ de:
   formatParty: Party
   formatSeminar: Seminar
   formatWorkshop: Workshop
-  title: Wähle deine bevorzugten Event-Formate!
+  title: Wähle Deine bevorzugten Veranstaltungsformate!
 en:
   button: Next
   description: Whether it's a cozy gathering or a lively festival, we'd love to hear your favorites! Just share some of your top picks.

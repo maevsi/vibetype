@@ -39,6 +39,12 @@
     @apply focus-visible:focus-ring;
   }
 
+  /* `focusHeading` focuses the page heading after navigation so screen readers start there, but the heading is no control to operate, which is all WCAG 2.4.7 asks a focus indicator for */
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
+
+  /* `AppLink` opts out where its drawer already says that the link leaves the site */
   a[target='_blank']:not([is-external-icon-disabled])::after {
     /* inline-table centers the element vertically in the tiptap text area, instead of inline-block */
     @apply ml-1.25 inline-table size-3 bg-current;
@@ -59,7 +65,7 @@
   }
 
   h1 {
-    @apply heading text-heading-large my-4;
+    @apply my-4 heading text-heading-large;
   }
 
   h2 {
@@ -84,8 +90,12 @@
   @apply pointer-events-none opacity-40;
 }
 
+@utility feature-preview {
+  @apply relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-[repeating-linear-gradient(-45deg,#fb0,#fb0_10px,#0000_10px,#0000_30px)] after:opacity-20 after:content-[''];
+}
+
 @utility focus-ring {
-  @apply outline-link outline-3 outline-offset-2;
+  @apply outline-3 outline-offset-2 outline-link outline-solid;
 }
 
 @utility heading {
@@ -96,65 +106,66 @@
   @apply overflow-hidden text-ellipsis;
 }
 
+/* `@tailwindcss/typography` keeps the structure (list markers, block spacing in `em`) while the design system's tokens set type and color, and as unlayered CSS these rules win over the plugin's */
 .prose {
+  @apply text-body-long;
+
+  --tw-prose-body: var(--fg-1);
+  --tw-prose-headings: var(--fg-1);
+  --tw-prose-lead: var(--fg-2);
+  --tw-prose-links: var(--link);
+  --tw-prose-bold: var(--fg-1);
+  --tw-prose-counters: var(--fg-2);
+  --tw-prose-bullets: var(--handle);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--fg-2);
+  --tw-prose-quote-borders: var(--line);
+  --tw-prose-captions: var(--fg-2);
+  --tw-prose-kbd: var(--fg-1);
+  --tw-prose-code: var(--fg-1);
+  --tw-prose-pre-code: var(--fg-1);
+  --tw-prose-pre-bg: var(--surface-raised);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+
   :where(h1):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    @apply leading-10;
+    @apply text-heading-large;
+  }
+
+  :where(h2):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    @apply text-heading-medium;
+  }
+
+  :where(h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    @apply text-title3;
   }
 
   :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    @apply text-sm;
+    @apply text-headline;
   }
 
-  @media (width >= 40rem) {
-    :where(h1):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-12;
-    }
-
-    :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply text-lg;
-    }
+  /* the plugin's 600 for bold would barely stand out from the 500 body text */
+  :where(strong, b):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    @apply font-bold;
   }
 
-  @media (width >= 48rem) {
-    :where(h1):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-16;
-    }
+  /* the plugin's fixed 500 would render a link inside bold text lighter than its surroundings */
+  :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    @apply hover:text-link-hover;
 
-    :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply text-xl;
-    }
+    font-weight: inherit;
   }
 
-  @media (width >= 64rem) {
-    :where(h1):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-18;
-    }
-
-    :where(h2):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-12;
-    }
-
-    :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply text-2xl;
-    }
+  /* heading self-links would otherwise read as link text */
+  :where(h1, h2, h3, h4)
+    :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    @apply text-inherit no-underline hover:underline;
   }
 
-  @media (width >= 80rem) {
-    :where(h1):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-22;
-    }
-
-    :where(h2):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-16;
-    }
-
-    :where(h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply leading-12;
-    }
-
-    :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-      @apply text-3xl;
-    }
+  :where(small, figcaption):not(
+    :where([class~='not-prose'], [class~='not-prose'] *)
+  ) {
+    @apply text-body-small;
   }
 }
 
@@ -170,7 +181,6 @@
 
 /* stylelint-disable selector-class-pattern */
 .ProseMirror {
-  @apply prose dark:prose-invert prose-sm sm:prose-base lg:prose-lg xl:prose-xl m-auto;
   @apply m-0 max-w-full;
 }
 

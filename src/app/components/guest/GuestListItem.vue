@@ -1,132 +1,258 @@
 <template>
-  <tr
+  <AppListItem
     v-if="contact"
+    :id="`guest-${guest.rowId}`"
     :class="{
       'animate-pulse': pending.deletions.includes(guest.rowId),
     }"
   >
-    <AppTableCell class="w-0">
-      <AppCheckbox
-        v-model="isSelected"
-        :aria-label="t('guestSelect', { name: contactName })"
-      />
-    </AppTableCell>
-    <AppTableCell class="max-w-0">
-      <ContactPreview :contact :feedback="guest.feedback" />
-    </AppTableCell>
-    <AppTableCell class="max-w-0">
-      <div class="flex items-center justify-evenly gap-4 text-fg-1">
-        <AppButton
-          :aria-label="
-            contact.accountId || contact.emailAddress
-              ? t('guestSend')
-              : t('disabledReasonEmailAddressNone')
-          "
-          class="hidden md:block"
-          :disabled="
-            (!contact.accountId && !contact.emailAddress) ||
-            pending.sends.includes(guest.rowId)
-          "
-          size="none"
-          variant="ghost"
-          @click="send(guest)"
+    <Checkbox
+      v-if="isSelectionEnabled"
+      v-model="isSelected"
+      :aria-label="t('guestSelect', { name: contactName })"
+      class="ml-2"
+    />
+    <ContactPreview
+      :contact
+      :feedback="getGuestFeedback(guest)"
+      :is-feedback-override="guest.feedbackOverride !== null"
+    >
+      <div
+        v-if="guest.companionCount || guest.companionCountRequested !== null"
+        class="mt-2 flex flex-wrap items-center gap-2 text-body-small"
+      >
+        <span
+          v-if="guest.companionCount"
+          class="inline-flex h-7 items-center gap-1 rounded-full bg-surface-raised px-2.5 text-fg-1"
+          :title="t('companionCountTitle', { count: guest.companionCount })"
         >
-          <AppIconPaperAirplane />
-        </AppButton>
-        <AppButton
-          :aria-label="t('guestLink')"
-          class="hidden md:block"
-          size="none"
-          variant="ghost"
-          @click="copyLink(guest)"
+          <AppIconUsers aria-hidden="true" class="size-4" />
+          {{ t('companionCount', { count: guest.companionCount }) }}
+          <span class="sr-only">
+            {{ t('companionCountTitle', { count: guest.companionCount }) }}
+          </span>
+        </span>
+        <span
+          v-if="guest.companionCountRequested !== null"
+          class="inline-flex h-7 items-center gap-1 rounded-full bg-warning-tint pr-1 pl-2.5 text-fg-1"
         >
-          <AppIconLink />
-        </AppButton>
-        <AppDropdown>
-          <AppDropdownItem
-            class="md:hidden"
-            :disabled="
-              (!contact.accountId && !contact.emailAddress) ||
-              pending.sends.includes(guest.rowId)
-            "
-            @select="send(guest)"
-          >
-            <AppIconPaperAirplane />
-            <span>
-              {{
-                contact.accountId || contact.emailAddress
-                  ? t('guestSend')
-                  : t('disabledReasonEmailAddressNone')
-              }}
-            </span>
-          </AppDropdownItem>
-          <AppDropdownItem class="md:hidden" @select="copyLink(guest)">
-            <AppIconLink />
-            <span>
-              {{ t('guestLink') }}
-            </span>
-          </AppDropdownItem>
-          <AppDropdownItem
-            v-if="event.accountByCreatedBy?.username"
-            @select="
-              navigateTo(
-                localePath({
-                  name: 'guest-view-id',
-                  params: {
-                    id: guest.rowId,
-                  },
-                }),
-              )
+          <AppIconHourglassOutline aria-hidden="true" class="size-4" />
+          {{
+            t('companionCountRequested', {
+              count: guest.companionCountRequested,
+            })
+          }}
+          <AppButton
+            :aria-label="t('companionApprove')"
+            class="ml-1 size-6 justify-center rounded-full hover:bg-surface"
+            :disabled="pending.companions.includes(guest.rowId)"
+            size="none"
+            variant="ghost"
+            @click="
+              setCompanionCount(guest.rowId, {
+                companionCount: guest.companionCountRequested,
+              })
             "
           >
-            <AppIconEye />
-            <span>
-              {{ t('guestView') }}
-            </span>
-          </AppDropdownItem>
-          <AppDropdownItem
-            v-if="
-              guest.feedback === null ||
-              guest.feedback === InvitationFeedback.Canceled
+            <AppIconCheckCircle class="size-5" />
+          </AppButton>
+          <AppButton
+            :aria-label="t('companionReject')"
+            class="size-6 justify-center rounded-full hover:bg-surface"
+            :disabled="pending.companions.includes(guest.rowId)"
+            size="none"
+            variant="ghost"
+            @click="
+              setCompanionCount(guest.rowId, {
+                companionCountRequested: null,
+              })
             "
-            :disabled="pending.feedbacks.includes(guest.rowId)"
-            @select="setFeedback(guest.rowId, InvitationFeedback.Accepted)"
           >
-            <AppIconCheckCircleSolid />
-            <span>
-              {{ t('guestFeedbackAccept') }}
-            </span>
-          </AppDropdownItem>
-          <AppDropdownItem
-            v-if="
-              guest.feedback === null ||
-              guest.feedback === InvitationFeedback.Accepted
-            "
-            :disabled="pending.feedbacks.includes(guest.rowId)"
-            @select="setFeedback(guest.rowId, InvitationFeedback.Canceled)"
-          >
-            <AppIconXCircleSolid />
-            <span>
-              {{ t('guestFeedbackCancel') }}
-            </span>
-          </AppDropdownItem>
-          <AppDropdownItem
-            :disabled="pending.deletions.includes(guest.rowId)"
-            variant="destructive"
-            @select="onDeleteSelect(guest.rowId)"
-          >
-            <AppIconTrash />
-            <span>
-              {{ t('guestDelete') }}
-            </span>
-          </AppDropdownItem>
-          <template #trigger>
-            <AppIconEllipsisVertical />
-          </template>
-        </AppDropdown>
+            <AppIconClose class="size-5" />
+          </AppButton>
+        </span>
       </div>
-    </AppTableCell>
-  </tr>
+      <div
+        v-if="guest.feedbackReason"
+        class="mt-2 flex max-w-full items-start gap-2 rounded-medium rounded-tl-none bg-surface-raised px-3 py-2 text-body-small text-fg-1"
+      >
+        <AppIconChatBubbleBottomCenterText
+          aria-hidden="true"
+          class="mt-0.5 size-4 shrink-0 text-fg-2"
+        />
+        <div class="flex min-w-0 flex-col items-start gap-1">
+          <p
+            :id="`guest-${guest.rowId}-note`"
+            ref="feedbackReasonElement"
+            class="m-0 break-words whitespace-pre-line"
+            :class="{ 'line-clamp-2': !isFeedbackReasonExpanded }"
+          >
+            <span class="sr-only">{{ t('feedbackReason') }}</span>
+            {{ guest.feedbackReason }}
+          </p>
+          <button
+            v-if="isFeedbackReasonClamped || isFeedbackReasonExpanded"
+            :aria-controls="`guest-${guest.rowId}-note`"
+            :aria-expanded="isFeedbackReasonExpanded"
+            class="text-link hover:text-link-hover"
+            type="button"
+            @click="isFeedbackReasonExpanded = !isFeedbackReasonExpanded"
+          >
+            {{
+              isFeedbackReasonExpanded
+                ? t('feedbackReasonLess')
+                : t('feedbackReasonMore')
+            }}
+          </button>
+        </div>
+      </div>
+    </ContactPreview>
+    <div class="flex shrink-0 items-center gap-4 text-fg-1">
+      <AppButton
+        :aria-label="shareLabel"
+        :disabled="isDraft"
+        size="none"
+        variant="ghost"
+        @click="void share(guest)"
+      >
+        <AppIconShare />
+      </AppButton>
+      <AppDropdown>
+        <template v-if="guest.companionCountRequested !== null">
+          <AppDropdownItem
+            :disabled="pending.companions.includes(guest.rowId)"
+            @select="
+              setCompanionCount(guest.rowId, {
+                companionCount: guest.companionCountRequested,
+              })
+            "
+          >
+            <AppIconCheckCircleSolid class="text-link" />
+            <span>
+              {{ t('companionApprove') }}
+            </span>
+          </AppDropdownItem>
+          <AppDropdownItem
+            v-if="guest.companionCountRequested - guest.companionCount > 1"
+            :disabled="pending.companions.includes(guest.rowId)"
+            @select="isCompanionDrawerOpen = true"
+          >
+            <AppIconCheckCircleSolid class="text-link" />
+            <span>
+              {{ t('companionApproveFewer') }}
+            </span>
+          </AppDropdownItem>
+          <AppDropdownItem
+            :disabled="pending.companions.includes(guest.rowId)"
+            @select="
+              setCompanionCount(guest.rowId, {
+                companionCountRequested: null,
+              })
+            "
+          >
+            <AppIconXCircleSolid class="text-error" />
+            <span>
+              {{ t('companionReject') }}
+            </span>
+          </AppDropdownItem>
+          <AppDropdownSeparator />
+        </template>
+        <AppDropdownItem @select="copyLink(guest)">
+          <AppIconLink />
+          <span>
+            {{ t('guestLink') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          v-if="event.accountByCreatedBy?.username"
+          @select="
+            navigateTo(
+              localePath({
+                name: 'guest-view-id',
+                params: {
+                  id: guest.rowId,
+                },
+              }),
+            )
+          "
+        >
+          <AppIconEye />
+          <span>
+            {{ t('guestView') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownSeparator />
+        <AppDropdownItem
+          v-if="
+            getGuestFeedback(guest) === null ||
+            getGuestFeedback(guest) === InvitationFeedback.Canceled
+          "
+          :disabled="pending.feedbacks.includes(guest.rowId)"
+          @select="setFeedback(guest.rowId, InvitationFeedback.Accepted)"
+        >
+          <AppIconCheckCircleSolid class="text-link" />
+          <span>
+            {{ t('guestFeedbackAccept') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          v-if="
+            getGuestFeedback(guest) === null ||
+            getGuestFeedback(guest) === InvitationFeedback.Accepted
+          "
+          :disabled="pending.feedbacks.includes(guest.rowId)"
+          @select="setFeedback(guest.rowId, InvitationFeedback.Canceled)"
+        >
+          <AppIconXCircleSolid class="text-error" />
+          <span>
+            {{ t('guestFeedbackCancel') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          v-if="guest.feedbackOverride !== null"
+          :disabled="pending.feedbacks.includes(guest.rowId)"
+          @select="setFeedback(guest.rowId, null)"
+        >
+          <AppIconArrowRotateLeft />
+          <span>
+            {{ t('guestFeedbackReset') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownSeparator />
+        <AppDropdownItem
+          v-if="contact.createdBy === store.signedInAccountId"
+          @select="editContact"
+        >
+          <AppIconPencil />
+          <span>
+            {{ t('contactEdit') }}
+          </span>
+        </AppDropdownItem>
+        <AppDropdownItem
+          :disabled="pending.deletions.includes(guest.rowId)"
+          variant="destructive"
+          @select="onDeleteSelect(guest.rowId)"
+        >
+          <AppIconTrash />
+          <span>
+            {{ t('guestDelete') }}
+          </span>
+        </AppDropdownItem>
+        <template #trigger>
+          <AppIconEllipsisVertical />
+          <span class="sr-only">{{ t('actions', { name: contactName }) }}</span>
+        </template>
+      </AppDropdown>
+    </div>
+  </AppListItem>
+  <GuestCompanionDrawer
+    v-if="guest.companionCountRequested !== null"
+    v-model:open="isCompanionDrawerOpen"
+    :is-pending="pending.companions.includes(guest.rowId)"
+    :maximum="guest.companionCountRequested - 1"
+    :minimum="guest.companionCount + 1"
+    @confirm="onCompanionConfirm"
+  />
   <GuestDeleteDrawer
     v-if="contact"
     v-model:open="isDeleteDrawerOpen"
@@ -137,36 +263,65 @@
 
 <script setup lang="ts">
 import { useMutation } from '@urql/vue'
-import { useMagicKeys } from '@vueuse/core'
+import { useMagicKeys, useResizeObserver } from '@vueuse/core'
 
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import { graphql } from '~~/gql/generated'
-import { getContactItem } from '~~/shared/utils/contact'
-import { getContactName } from '~~/shared/utils/model'
+import { getContactItem, getContactSortKey } from '~~/shared/utils/contact'
+import { getGuestFeedback } from '~~/shared/utils/guest'
+import type { Event } from '~~/gql/generated/graphcache'
 import type {
   EventItemFragment,
   GuestItemFragment,
+  GuestPatch,
 } from '~~/gql/generated/graphql'
 
 const { event, guest } = defineProps<{
-  event: Pick<EventItemFragment, 'accountByCreatedBy' | 'slug'>
-  guest: Pick<GuestItemFragment, 'contactByContactId' | 'feedback' | 'rowId'>
+  event: Pick<
+    EventItemFragment,
+    | 'accountByCreatedBy'
+    | 'name'
+    | 'publishedAt'
+    | 'slug'
+    | 'start'
+    | 'timeZone'
+  > &
+    Pick<Event, 'invitationText'>
+  guest: Pick<
+    GuestItemFragment,
+    | 'companionCount'
+    | 'companionCountRequested'
+    | 'contactByContactId'
+    | 'feedback'
+    | 'feedbackOverride'
+    | 'feedbackReason'
+    | 'rowId'
+  >
 }>()
 
+const alertErrorDetails = useAlertErrorDetails()
 const { defaultLocale, locale, t } = useI18n()
 const localePath = useLocalePath()
+const route = useRoute()
+const router = useRouter()
+const store = useStore()
 const { copy } = useCopy()
 const { shift } = useMagicKeys()
+const isSelectionEnabled = useFeatureFlags().isFeatureEnabled('guest-selection')
 
 const isSelected = defineModel<boolean>('selected')
 
 // data
+const isCompanionDrawerOpen = ref(false)
+const isFeedbackReasonClamped = ref(false)
+const isFeedbackReasonExpanded = ref(false)
+const feedbackReasonElement = useTemplateRef('feedbackReasonElement')
 const isDeleteDrawerOpen = ref(false)
 const pending = reactive({
+  companions: ref<string[]>([]),
   deletions: ref<string[]>([]),
   edits: ref<string[]>([]),
   feedbacks: ref<string[]>([]),
-  sends: ref<string[]>([]),
 })
 
 // api data
@@ -174,16 +329,14 @@ const deleteGuestByRowIdMutation = useMutation(
   graphql(`
     mutation DeleteGuestByRowId($input: DeleteGuestByRowIdInput!) {
       deleteGuestByRowId(input: $input) {
-        clientMutationId
-      }
-    }
-  `),
-)
-const inviteMutation = useMutation(
-  graphql(`
-    mutation Invite($input: InviteInput!) {
-      invite(input: $input) {
-        clientMutationId
+        guest {
+          eventByEventId {
+            guestCount
+            id
+          }
+          id
+          rowId
+        }
       }
     }
   `),
@@ -193,7 +346,13 @@ const updateGuestByRowIdMutation = useMutation(
     mutation UpdateGuestByRowIdFeedback($input: UpdateGuestByRowIdInput!) {
       updateGuestByRowId(input: $input) {
         guest {
-          feedback
+          companionCount
+          companionCountRequested
+          eventByEventId {
+            guestCount
+            id
+          }
+          feedbackOverride
           id
           rowId
         }
@@ -202,31 +361,68 @@ const updateGuestByRowIdMutation = useMutation(
   `),
 )
 
+const updateGuestCompanionByRowIdMutation = useMutation(
+  graphql(`
+    mutation UpdateGuestByRowIdCompanion($input: UpdateGuestByRowIdInput!) {
+      updateGuestByRowId(input: $input) {
+        guest {
+          companionCount
+          companionCountRequested
+          eventByEventId {
+            guestCount
+            id
+          }
+          id
+          rowId
+        }
+      }
+    }
+  `),
+)
+
+// the toggle only shows for a note the clamp actually cuts off
+useResizeObserver(feedbackReasonElement, ([entry]) => {
+  if (!entry || isFeedbackReasonExpanded.value) return
+
+  isFeedbackReasonClamped.value =
+    entry.target.scrollHeight > entry.target.clientHeight
+})
+
 // methods
+const getLink = (guest: Pick<GuestItemFragment, 'rowId'>) =>
+  // the guest's language is unknown here, so the mark lets the server pick it
+  `${window.location.origin}${localePath(
+    {
+      name: 'guest-view-id',
+      params: {
+        id: guest.rowId,
+      },
+      query: { language: 'auto' },
+    },
+    defaultLocale,
+  )}`
 const copyLink = async (guest: Pick<GuestItemFragment, 'rowId'>) => {
   if (!import.meta.client) return
 
-  if (
-    await copy(
-      // the guest's language is unknown here, so the mark lets the server pick it
-      `${window.location.origin}${localePath(
-        {
-          name: 'guest-view-id',
-          params: {
-            id: guest.rowId,
-          },
-          query: { language: 'auto' },
-        },
-        defaultLocale,
-      )}`,
-    )
-  )
-    toast.success(t('copySuccess'))
+  if (await copy(getLink(guest))) toast.success(t('copySuccess'))
 }
 const delete_ = async (id: string) => {
   pending.deletions.push(id)
   await deleteGuestByRowIdMutation.executeMutation({ input: { rowId: id } })
   pending.deletions.splice(pending.deletions.indexOf(id), 1)
+}
+// the hash lets the list scroll back to this guest after the edit
+const editContact = async () => {
+  if (!contact.value) return
+
+  await router.replace({ ...route, hash: `#guest-${guest.rowId}` })
+  await navigateTo(
+    localePath({
+      name: 'contact-edit-id',
+      params: { id: contact.value.rowId },
+      query: { redirect: route.fullPath },
+    }),
+  )
 }
 const onDeleteSelect = (id: string) => {
   if (shift?.value) {
@@ -236,11 +432,43 @@ const onDeleteSelect = (id: string) => {
 
   isDeleteDrawerOpen.value = true
 }
-const setFeedback = async (id: string, feedback: InvitationFeedback) => {
+const setCompanionCount = async (
+  id: string,
+  guestPatch: Pick<GuestPatch, 'companionCount' | 'companionCountRequested'>,
+) => {
+  pending.companions.push(id)
+
+  const result = await updateGuestCompanionByRowIdMutation.executeMutation({
+    input: { guestPatch, rowId: id },
+  })
+
+  pending.companions.splice(pending.companions.indexOf(id), 1)
+
+  if (result.error) {
+    alertErrorDetails({
+      errors: [result.error],
+      postgresErrorMap: { postgresVTGCM: t('companionErrorSeats') },
+    })
+    return false
+  }
+
+  if (!getResultData(result)) return false
+
+  toast.success(t('companionSuccess'))
+  return true
+}
+const onCompanionConfirm = async (companionCount: number) => {
+  if (await setCompanionCount(guest.rowId, { companionCount }))
+    isCompanionDrawerOpen.value = false
+}
+const setFeedback = async (
+  id: string,
+  feedbackOverride: InvitationFeedback | null,
+) => {
   pending.feedbacks.push(id)
 
   const result = await updateGuestByRowIdMutation.executeMutation({
-    input: { guestPatch: { feedback }, rowId: id },
+    input: { guestPatch: { feedbackOverride }, rowId: id },
   })
 
   pending.feedbacks.splice(pending.feedbacks.indexOf(id), 1)
@@ -249,60 +477,142 @@ const setFeedback = async (id: string, feedback: InvitationFeedback) => {
 
   toast.success(t('guestFeedbackSuccess'))
 }
-const send = async (guest: Pick<GuestItemFragment, 'rowId'>) => {
-  pending.sends.push(guest.rowId)
+const getShareText = (guest: Pick<GuestItemFragment, 'rowId'>) =>
+  event.invitationText
+    ? getInvitationText({
+        template: event.invitationText,
+        values: {
+          event: event.name,
+          link: getLink(guest),
+          name:
+            contact.value?.nickname ||
+            contact.value?.firstName ||
+            contact.value?.accountByAccountId?.username ||
+            '',
+          organizer: event.accountByCreatedBy?.username ?? '',
+          start: new Date(event.start).toLocaleString(locale.value, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: event.timeZone,
+          }),
+        },
+      })
+    : t('shareText')
+// the organizer passes the link on from their own device, as German courts
+// treat invitations the platform sends itself as its advertising, which needs
+// each invitee's prior consent (§ 7 UWG, BGH I ZR 65/14)
+// called without awaiting anything first, as iOS drops the user activation
+// that navigator.share requires once an await runs
+const share = async (guest: Pick<GuestItemFragment, 'rowId'>) => {
+  if (!import.meta.client) return
 
-  const result = await inviteMutation.executeMutation({
-    input: {
-      guestId: guest.rowId,
-      language: locale.value,
-    },
+  if (!navigator.share) {
+    await shareFallback(guest)
+    return
+  }
+
+  const text = getShareText(guest)
+
+  try {
+    await navigator.share(
+      isLinkInShareText.value ? { text } : { text, url: getLink(guest) },
+    )
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return
+
+    await shareFallback(guest)
+  }
+}
+// without a share sheet, a known email address opens a draft in the
+// organizer's own mail app
+const shareFallback = async (guest: Pick<GuestItemFragment, 'rowId'>) => {
+  const emailAddress = contact.value?.emailAddresses?.[0]
+
+  if (!emailAddress) {
+    await copyLink(guest)
+    return
+  }
+
+  // mailto wants spaces as %20, which URLSearchParams writes as +
+  const query = new URLSearchParams({
+    body: isLinkInShareText.value
+      ? getShareText(guest)
+      : `${getShareText(guest)}\n\n${getLink(guest)}`,
+    subject: t('shareSubject', { name: event.name }),
   })
-
-  pending.sends.splice(pending.sends.indexOf(guest.rowId), 1)
-
-  if (!getResultData(result)) return
-
-  toast.success(t('sendSuccess'))
+    .toString()
+    .replaceAll('+', '%20')
+  window.location.href = `mailto:${emailAddress}?${query}`
 }
 
 // computations
 const contact = computed(() => getContactItem(guest.contactByContactId))
+const isDraft = computed(() => getEventPublicationState(event) !== 'published')
+const shareLabel = computed(() =>
+  isDraft.value ? t('disabledReasonDraft') : t('guestShare'),
+)
+// a link placed by the invitation text is already part of it
+const isLinkInShareText = computed(
+  () => !!event.invitationText && hasInvitationTextLink(event.invitationText),
+)
 const contactName = computed(() =>
-  contact.value
-    ? getContactName({
-        account: contact.value.accountByAccountId,
-        contact: contact.value,
-      })
-    : undefined,
+  contact.value ? getContactSortKey(contact.value) : undefined,
 )
 </script>
 
 <i18n lang="yaml">
 de:
+  actions: Aktionen für {name}
+  companionApprove: Weitere Gäste zusagen
+  companionApproveFewer: Weniger weitere Gäste zusagen
+  companionCount: '+{count}'
+  companionCountRequested: 'Fragt +{count} an'
+  companionCountTitle: '{count} weiterer Gast | {count} weitere Gäste'
+  companionErrorSeats: Es sind nicht genug Plätze frei. Erhöhe das Limit in den Veranstaltungseinstellungen oder sage weniger Gäste zu.
+  companionReject: Weitere Gäste ablehnen
+  companionSuccess: Die Anfrage für weitere Gäste wurde bearbeitet.
+  contactEdit: Kontakt bearbeiten
+  disabledReasonDraft: Veröffentliche die Veranstaltung, um Einladungen zu teilen.
   copySuccess: Der Einladungslink wurde in die Zwischenablage kopiert.
-  disabledReasonEmailAddressNone: Diesem Kontakt fehlt eine E-Mail-Adresse.
+  feedbackReason: 'Notiz des Gasts:'
+  feedbackReasonLess: Weniger anzeigen
+  feedbackReasonMore: Mehr anzeigen
   guestDelete: Gast löschen
   guestFeedbackAccept: Als zugesagt markieren
   guestFeedbackCancel: Als abgesagt markieren
+  guestFeedbackReset: Rückmeldung des Gasts verwenden
   guestFeedbackSuccess: Der Rückmeldestatus wurde aktualisiert.
   guestLink: Einladungslink kopieren
   guestSelect: Gast {name} auswählen
-  guestSend: Einladung versenden
+  guestShare: Einladung teilen
   guestView: Einladung anzeigen
-  sendSuccess: Die Einladung wurde erfolgreich per E-Mail versandt.
-  # postgresP0002: Die Einladung konnte nicht versandt werden! Möglicherweise hast du aktuell keinen Zugriff auf die notwendigen Daten. Versuche die Seite neu zu laden.
+  shareSubject: 'Einladung: {name}'
+  shareText: 'Du bist eingeladen! Hier ist Deine Einladung:'
 en:
+  actions: Actions for {name}
+  companionApprove: Approve additional guests
+  companionApproveFewer: Approve fewer additional guests
+  companionCount: '+{count}'
+  companionCountRequested: 'Asks for +{count}'
+  companionCountTitle: '{count} additional guest | {count} additional guests'
+  companionErrorSeats: Not enough seats are left. Raise the limit in the event settings or approve fewer guests.
+  companionReject: Reject additional guests
+  companionSuccess: The request for additional guests was processed.
+  contactEdit: Edit contact
+  disabledReasonDraft: Publish the event to share invitations.
   copySuccess: The guest link has been copied to the clipboard.
-  disabledReasonEmailAddressNone: This contact does not have an associated email address.
+  feedbackReason: "Guest's note:"
+  feedbackReasonLess: Show less
+  feedbackReasonMore: Show more
   guestDelete: Delete guest
   guestFeedbackAccept: Mark as accepted
   guestFeedbackCancel: Mark as declined
+  guestFeedbackReset: Use the guest's feedback
   guestFeedbackSuccess: The feedback status was updated.
   guestLink: Copy invitation link
   guestSelect: Select guest {name}
-  guestSend: Send invitation
+  guestShare: Share invitation
   guestView: View invitation
-  sendSuccess: The invitation was successfully sent by email.
-  # postgresP0002: The guest could not be sent! You may not have access to the necessary data right now. Try reloading the page.
+  shareSubject: 'Invitation: {name}'
+  shareText: "You're invited! Here is your invitation:"
 </i18n>

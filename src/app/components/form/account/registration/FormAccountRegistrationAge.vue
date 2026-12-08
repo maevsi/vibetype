@@ -13,8 +13,8 @@
               <Button
                 :class="
                   cn(
-                    'ps-3 text-start',
-                    !field.state.value && 'text-muted-foreground',
+                    INPUT_LIKE_CLASS,
+                    !field.state.value && 'text-fg-3 hover:text-fg-3',
                   )
                 "
                 variant="outline"
@@ -71,7 +71,7 @@ import { toDate } from 'reka-ui/date'
 import { useForm } from '@tanstack/vue-form'
 import { z } from 'zod'
 
-import { cn } from '@/utils/shadcn'
+import { cn, INPUT_LIKE_CLASS } from '@/utils/shadcn'
 
 const emit = defineEmits<{
   success: [string]
@@ -107,13 +107,17 @@ const form = useForm({
   onSubmit: async ({ value }) => {
     emit('success', value.birthDate)
   },
+  onSubmitInvalid: focusFieldInvalid,
 })
 
 // calendar
 const dateFormatter = new DateFormatter(locale.value, {
   dateStyle: 'long',
 })
-const placeholder = ref()
+// opens on a typical age instead of today, which no registration can pick
+const placeholder = shallowRef(
+  today(getLocalTimeZone()).subtract({ years: 20 }),
+)
 </script>
 
 <i18n lang="yaml">

@@ -43,6 +43,7 @@ const queryEventGuests = useApiQuery({
               username
             }
             createdBy
+            guestCount
             guestCountMaximum
             guestsByEventId {
               nodes {
@@ -61,9 +62,13 @@ const queryEventGuests = useApiQuery({
               totalCount
             }
             id
+            invitationText
             name
+            publishedAt
             rowId
             slug
+            start
+            timeZone
           }
         }
         id
@@ -82,19 +87,29 @@ const event = computed(() => account.value?.eventsByCreatedBy.nodes[0])
 
 // page
 const { t } = useI18n()
-const title = computed(() => {
-  if (api.value.isFetching && !event.value) return t('globalLoading')
+useAppErrorWatch(() => {
+  if (api.value.isFetching && !event.value) return
   if (
     store.signedInUsername &&
     route.params.username !== store.signedInUsername
   ) {
-    showAppError({ status: 403, message: 'Permission denied' })
-    return
+    return {
+      data: { vibetype: t('errorPermissionDenied') },
+      message: 'Permission denied',
+      status: 403,
+    }
   }
   if (!event.value) {
-    showAppError({ status: 404, message: 'Event unavailable' })
-    return
+    return {
+      data: { vibetype: t('errorEventMissing') },
+      message: 'Event unavailable',
+      status: 404,
+    }
   }
+})
+const title = computed(() => {
+  if (api.value.isFetching && !event.value) return t('globalLoading')
+  if (!event.value) return
 
   return `${t('title')} · ${event.value.name}`
 })
@@ -103,7 +118,11 @@ useHeadDefault({ title })
 
 <i18n lang="yaml">
 de:
+  errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
+  errorPermissionDenied: Nur wer diese Veranstaltung organisiert, kann diese Seite öffnen. Wenn es Deine Veranstaltung ist, melde Dich mit dem Konto an, mit dem Du sie erstellt hast.
   title: Gästeliste
 en:
+  errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
+  errorPermissionDenied: Only the organizer of this event can open this page. If it's your event, sign in with the account that created it.
   title: Guest list
 </i18n>

@@ -9,7 +9,7 @@
     <LayoutPage>
       <FormContact
         v-if="authentication.isSignedIn"
-        @submit-success="navigateTo(redirectPath)"
+        @submit-success="store.navigateBack(redirectPath)"
       />
     </LayoutPage>
   </div>
@@ -19,6 +19,7 @@
 const authentication = useAuthentication()
 const localePath = useLocalePath()
 const route = useRoute()
+const store = useStore()
 const { t } = useI18n()
 
 // validation

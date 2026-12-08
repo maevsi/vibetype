@@ -1,6 +1,8 @@
+import { $fetch } from 'ofetch'
 import { SITE_URL } from '~~/node/static'
 
 import packageJson from '../../package.json'
+import { getTestingNominatimResponse } from './openStreetMapTesting'
 
 export const NOMINATIM_CACHE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
 const NOMINATIM_RATE_LIMIT_MAX_WAIT_MS = 3000
@@ -22,6 +24,9 @@ export const fetchNominatim = async (
   path: 'reverse' | 'search',
   query: Record<string, number | string | undefined>,
 ): Promise<unknown> => {
+  if (useIsTesting({ isCookieEnabled: false }))
+    return getTestingNominatimResponse(path)
+
   // the operator of the geocoding service may ask for a switch to another provider, which `NUXT_VIBETYPE_NOMINATIM_URL` allows without a release
   const { url } = useRuntimeConfig()[SITE_NAME].nominatim
 

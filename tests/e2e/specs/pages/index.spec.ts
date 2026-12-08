@@ -1,8 +1,10 @@
 import { expect } from '@playwright/test'
 
+import { I18N_COOKIE_NAME } from '#src/node/static'
+import { TESTING_GUEST_ROW_ID } from '#src/shared/utils/testing'
 import { appTest } from '#tests/e2e/fixtures/appTest'
 import { authenticatedTest } from '#tests/e2e/fixtures/authenticatedTest'
-import { PAGE_READY, TIMEOUT } from '#tests/e2e/utils/constants'
+import { PAGE_READY, SITE_URL, TIMEOUT } from '#tests/e2e/utils/constants'
 import {
   testMetadata,
   testOgImage,
@@ -75,6 +77,26 @@ appTest.describe('internationalization', () => {
   // )
 })
 
+authenticatedTest.describe('account language', () => {
+  authenticatedTest.use({ language: 'de', locale: 'en-US' })
+
+  authenticatedTest(
+    'opens the root in the account language despite another stored language',
+    async ({ context, defaultPage }) => {
+      await context.addCookies([
+        {
+          name: I18N_COOKIE_NAME,
+          url: SITE_URL,
+          value: 'en',
+        },
+      ])
+      await defaultPage.goto('/')
+
+      await expect(defaultPage.page).toHaveURL(/\/de(\/|$)/)
+    },
+  )
+})
+
 appTest.describe('visual regression', () => {
   appTest('displays the privacy screen', async ({ page }) => {
     await page.goto('/')
@@ -117,4 +139,16 @@ authenticatedTest.describe('signed in', () => {
       expect(errors).toEqual([])
     },
   )
+})
+
+// the fixed responses list the guest as the one that row level security shows a signed-out session
+appTest('opens the invitations', async ({ defaultPage }) => {
+  await defaultPage.goto(PAGE_PATH)
+
+  await expect(
+    defaultPage.page
+      .getByRole('region', { name: 'Your invitations' })
+      .getByRole('link')
+      .first(),
+  ).toHaveAttribute('href', `/guest/view/${TESTING_GUEST_ROW_ID}`)
 })

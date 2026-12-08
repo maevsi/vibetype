@@ -23,7 +23,7 @@
       "
     >
       <div
-        v-if="categoryName || formatName"
+        v-if="!headerImageSrc && (categoryName || formatName)"
         :aria-label="t('heroImage')"
         :class="
           cn(
@@ -85,7 +85,10 @@
               ? '120'
               : '80'
         "
-        :src="`/assets/static/images/event/${getHeroImageName(event.name)}.jpg`"
+        :src="
+          headerImageSrc ||
+          `/assets/static/images/event/${getHeroImageName(event.name)}.jpg`
+        "
         :width="
           variant === 'recommendation'
             ? '400'
@@ -94,25 +97,19 @@
               : '80'
         "
       />
+      <!-- the small list items leave saving to the event page, as a button on their thumbnail is too small to hit -->
       <EventFavoriteButton
-        v-if="!variant || variant === 'recommendation'"
-        :class="
-          cn(
-            'absolute z-20 flex items-center justify-center rounded-full bg-surface-raised',
-            variant === 'recommendation'
-              ? 'top-2 right-2 size-10'
-              : 'top-1 left-1 size-7',
-          )
-        "
+        v-if="variant === 'recommendation'"
+        class="absolute top-2 right-2 z-20 flex size-10 items-center justify-center rounded-full bg-surface-raised"
         :event
-        :icon-class="variant === 'recommendation' ? 'size-5' : 'size-4'"
+        icon-class="size-5"
       />
       <div
         v-if="variant === 'recommendation'"
-        class="absolute top-2 left-2 z-20 flex h-10 items-center gap-2 rounded-pill bg-action-primary px-4 text-body text-on-action-primary"
+        class="absolute top-2 left-2 flex items-center gap-1 rounded-small bg-info-tint px-2 py-0.5 text-caption text-fg-1"
       >
-        <AppIconNetworkIntelligence class="size-5" />
-        {{ t('match') }}
+        <AppIconNetworkIntelligence aria-hidden="true" class="size-3" />
+        {{ matchLabel }}
       </div>
       <div
         v-if="variant === 'recommendation'"
@@ -122,12 +119,12 @@
         <AppTime
           class="text-body-small text-link"
           :datetime="event.start"
-          :options="{ month: 'short' }"
+          :options="{ month: 'short', timeZone: event.timeZone }"
         />
         <AppTime
           class="text-headline text-fg-1"
           :datetime="event.start"
-          :options="{ day: 'numeric' }"
+          :options="{ day: 'numeric', timeZone: event.timeZone }"
         />
       </div>
       <span
@@ -150,7 +147,7 @@
           aria-hidden="true"
           class="size-3"
         />
-        <AppIconHeart
+        <AppIconBookmark
           v-else-if="badgeKind === 'saved'"
           aria-hidden="true"
           class="size-3"
@@ -171,15 +168,7 @@
         :aria-label="event.name"
         class="block focus-visible:outline-0"
         size="none"
-        :to="
-          localePath({
-            name: 'event-view-username-event_name',
-            params: {
-              username: event.accountByCreatedBy.username,
-              event_name: event.slug,
-            },
-          })
-        "
+        :to="linkPath"
         variant="ghost"
       >
         <span class="absolute inset-0 z-10" />
@@ -191,29 +180,36 @@
         {{ event.name }}
       </EventCardTitle>
       <span class="truncate text-body-small text-fg-3">
-        <AppTime :datetime="event.start" />
+        <EventTime :datetime="event.start" :time-zone="event.timeZone" />
       </span>
       <div
-        v-if="distanceText || event.guestCount"
+        v-if="
+          event.addressByAddressId?.city ||
+          distanceText ||
+          event.guestCountAccepted
+        "
         class="flex items-center gap-3 text-body-small text-fg-3"
       >
+        <span v-if="event.addressByAddressId?.city" class="min-w-0 truncate">
+          {{ event.addressByAddressId.city }}
+        </span>
         <span
           v-if="distanceText"
           :aria-label="t('distanceAway', { distance: distanceText })"
           class="flex min-w-0 items-center gap-1"
           role="img"
         >
-          <AppIconMapPin aria-hidden="true" class="size-4 shrink-0" />
+          <AppIconMap aria-hidden="true" class="size-4 shrink-0" />
           <span class="truncate">{{ distanceText }}</span>
         </span>
         <span
-          v-if="event.guestCount"
-          :aria-label="t('guestCountLabel', event.guestCount)"
+          v-if="event.guestCountAccepted"
+          :aria-label="t('guestCountAcceptedLabel', event.guestCountAccepted)"
           class="flex items-center gap-1"
           role="img"
         >
           <AppIconUsers aria-hidden="true" class="size-4 shrink-0" />
-          <span>{{ event.guestCount }}</span>
+          <span>{{ event.guestCountAccepted }}</span>
         </span>
       </div>
     </div>
@@ -224,6 +220,7 @@
 import type { DeepReadonly } from 'vue'
 
 import { cn } from '@/utils/shadcn'
+import type { InvitationFeedback } from '~~/gql/generated/graphql'
 
 // compiler
 export type EventCardBadge = 'draft' | 'going' | 'hosting' | 'saved'
@@ -234,6 +231,7 @@ export type EventCardProps = {
       rowId?: string
       username: string
     } | null
+    addressByAddressId?: { city?: string | null } | null
     eventFavoritesByEventId?: {
       nodes: {
         createdBy: string
@@ -251,14 +249,16 @@ export type EventCardProps = {
         eventFormatByFormatId?: { name: string } | null
       }[]
     } | null
-    guestCount?: number
+    eventUploadsByEventId?: {
+      nodes: {
+        isHeaderImage?: boolean | null
+        uploadByUploadId?: { storageKey?: string | null } | null
+      }[]
+    } | null
+    guestCountAccepted?: number
     guestsByEventId?: {
       nodes: {
-        contactByContactId?: {
-          accountId?: string | null
-          id: string
-          rowId: string
-        } | null
+        feedback?: InvitationFeedback | null
         id: string
         rowId: string
       }[]
@@ -269,10 +269,15 @@ export type EventCardProps = {
     rowId: string
     slug: string
     start: string
+    timeZone: string
   }>
   // replaces the badge derived from the viewer's relation to the event
   badge?: EventCardBadge
   distanceKilometers?: number
+  // opens the viewer's invitation instead of the event, where they can reply
+  isInvitationLinked?: boolean
+  // 0..1, only set when the recommendation score is a match
+  matchScore?: number
   // TODO: turn javascript usage into attribute based styles
   variant?: 'highlight' | 'recommendation' // alias for 'large'
 }
@@ -280,11 +285,24 @@ const {
   badge = undefined,
   distanceKilometers = undefined,
   event,
+  isInvitationLinked = false,
+  matchScore = undefined,
   variant = undefined,
 } = defineProps<EventCardProps>()
 
 // template
 const localePath = useLocalePath()
+
+// match
+const matchLabel = computed(() =>
+  matchScore === undefined
+    ? t('match')
+    : t('matchPercentage', {
+        percentage: n(Math.min(Math.max(matchScore, 0), 1), {
+          style: 'percent',
+        }),
+      }),
+)
 
 // event
 const categoryName = computed(
@@ -296,6 +314,11 @@ const formatName = computed(
   () =>
     event.eventFormatMappingsByEventId?.nodes[0]?.eventFormatByFormatId?.name,
 )
+const TUSD_FILES_URL = useTusdFilesUrl()
+const headerImageSrc = computed(() => {
+  const storageKey = getEventHeaderImageStorageKey(event)
+  return storageKey ? TUSD_FILES_URL + storageKey : undefined
+})
 const store = useStore()
 const isCreator = computed(
   () =>
@@ -303,20 +326,26 @@ const isCreator = computed(
     event.accountByCreatedBy.rowId === store.signedInAccountId,
 )
 const isDraft = false
-const isGuest = computed(() =>
-  event.guestsByEventId?.nodes[0]
-    ? event.guestsByEventId.nodes[0].contactByContactId &&
-      store.signedInAccountId
-      ? event.guestsByEventId.nodes[0].contactByContactId.accountId &&
-        event.guestsByEventId.nodes[0].contactByContactId.accountId ===
-          store.signedInAccountId
-      : store.jwtPayload &&
-          'guests' in store.jwtPayload &&
-          Array.isArray(store.jwtPayload.guests)
-        ? store.jwtPayload.guests.includes(event.guestsByEventId.nodes[0].rowId)
-        : undefined
-    : undefined,
+const isGoing = computed(
+  () => event.guestsByEventId?.nodes[0]?.feedback === 'accepted',
 )
+const linkPath = computed(() => {
+  if (isInvitationLinked && event.guestsByEventId?.nodes[0])
+    return localePath({
+      name: 'guest-view-id',
+      params: { id: event.guestsByEventId.nodes[0].rowId },
+    })
+
+  if (!event.accountByCreatedBy) return
+
+  return localePath({
+    name: 'event-view-username-event_name',
+    params: {
+      username: event.accountByCreatedBy.username,
+      event_name: event.slug,
+    },
+  })
+})
 const badgeKind = computed<EventCardBadge | undefined>(
   () =>
     badge ??
@@ -324,11 +353,11 @@ const badgeKind = computed<EventCardBadge | undefined>(
       ? 'draft'
       : isCreator.value
         ? 'hosting'
-        : isGuest.value
+        : isGoing.value
           ? 'going'
           : undefined),
 )
-const { locale, t } = useI18n()
+const { locale, n, t } = useI18n()
 const badgeLabel = computed(() =>
   badgeKind.value === 'draft'
     ? t('draft')
@@ -363,19 +392,21 @@ de:
   distanceLessThanOneKilometer: Weniger als {distance}
   draft: Entwurf
   going: Dabei
-  guestCountLabel: Kein Gast | 1 Gast | {count} Gäste
+  guestCountAcceptedLabel: Niemand nimmt teil | 1 Person nimmt teil | {count} Personen nehmen teil
   heroImage: Titelbild der Veranstaltung
-  hosting: Von dir
+  hosting: Von Dir
   match: Match
+  matchPercentage: '{percentage} Match'
   saved: Gemerkt
 en:
   distanceAway: '{distance} away'
   distanceLessThanOneKilometer: Less than {distance}
   draft: Draft
   going: Going
-  guestCountLabel: No guests | 1 guest | {count} guests
+  guestCountAcceptedLabel: No one attending | 1 person attending | {count} people attending
   heroImage: Title picture of the event
   hosting: Hosting
   match: Match
+  matchPercentage: '{percentage} match'
   saved: Saved
 </i18n>

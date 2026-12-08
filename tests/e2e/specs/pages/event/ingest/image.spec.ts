@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
+import { EVENT_INGEST_CONSENT_COOKIE_NAME } from '#src/node/static'
 import { authenticatedTest } from '#tests/e2e/fixtures/authenticatedTest'
 
 const PAGE_PATH = '/event/ingest/image'
@@ -24,7 +25,48 @@ const pickPoster = async (page: Page, buffer = IMAGE_PNG) => {
   })
 }
 
+authenticatedTest.describe('poster consent', () => {
+  authenticatedTest(
+    'asks before the first poster is sent',
+    async ({ defaultPage }) => {
+      const { page } = defaultPage
+      let requestCount = 0
+
+      await page.route(ROUTE, (route) => {
+        requestCount++
+
+        return route.fulfill({
+          json: { output: { description: '', is_event: false } },
+        })
+      })
+      await defaultPage.goto(PAGE_PATH)
+      await pickPoster(page)
+
+      await expect(
+        page.getByRole('heading', { name: 'Read posters with AI?' }),
+      ).toBeVisible()
+      expect(requestCount).toBe(0)
+
+      await page.getByRole('button', { name: 'Allow' }).click()
+
+      await expect(page.getByText('No event found on this photo')).toBeVisible()
+      expect(requestCount).toBe(1)
+    },
+  )
+})
+
 authenticatedTest.describe('poster reading', () => {
+  authenticatedTest.beforeEach(async ({ context }) => {
+    await context.addCookies([
+      {
+        domain: 'app.localhost',
+        name: EVENT_INGEST_CONSENT_COOKIE_NAME,
+        path: '/',
+        value: 'true',
+      },
+    ])
+  })
+
   authenticatedTest(
     'prefills the event form from a poster',
     async ({ defaultPage }) => {
@@ -49,10 +91,45 @@ authenticatedTest.describe('poster reading', () => {
       })
       await defaultPage.goto(PAGE_PATH)
       await pickPoster(page)
+      await page.getByRole('button', { name: 'I organize this myself' }).click()
 
       await expect(page).toHaveURL(/\/event\/create$/)
       await expect(page.locator('#input-name')).toHaveValue('Test')
       expect(csrfToken).toBeTruthy()
+    },
+  )
+
+  authenticatedTest(
+    'sends an event the user does not organize to the team',
+    async ({ defaultPage }) => {
+      const { page } = defaultPage
+      let submission: Record<string, unknown> | undefined
+
+      await page.route(ROUTE, (route) =>
+        route.fulfill({
+          json: {
+            output: { description: '', is_event: true, name: 'Test' },
+          },
+        }),
+      )
+      await page.route('**/api/service/zammad/event', (route) => {
+        submission = route.request().postDataJSON()
+
+        return route.fulfill({ status: 204 })
+      })
+      await defaultPage.goto(PAGE_PATH)
+      await pickPoster(page)
+      await page
+        .getByRole('textbox', { name: "Organizer's contact (optional)" })
+        .fill('organizer@example.com')
+      await page.getByRole('button', { name: 'Submit and earn points' }).click()
+
+      await expect(page).toHaveURL(/\/dashboard$/)
+      expect(submission).toMatchObject({
+        name: 'Test',
+        organizerContact: 'organizer@example.com',
+      })
+      expect(submission?.base64Image).toBeTruthy()
     },
   )
 

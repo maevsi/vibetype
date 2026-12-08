@@ -2,7 +2,7 @@
   <Loader :api is-page>
     <AppError
       v-if="!account"
-      :error="{ message: 'Account data missing', status: 404 }"
+      :error="{ data: { vibetype: t('errorAccountMissing') }, status: 404 }"
     />
     <template v-else>
       <!-- the username below is the page's heading -->
@@ -14,39 +14,14 @@
           >
             <div v-if="isOwnProfile" class="absolute top-4 right-4 flex gap-2">
               <AppButton
-                :aria-label="t('edit')"
+                :aria-label="t('settings')"
                 class="size-11 justify-center rounded-full bg-surface hover:bg-line"
                 size="none"
-                :to="
-                  localePath({
-                    name: 'account-edit-username',
-                    params: {
-                      username: route.params.username,
-                    },
-                  })
-                "
+                :to="localePath({ name: 'session-edit' })"
                 variant="ghost"
               >
-                <AppIconEdit class="size-5" />
+                <AppIconSettings class="size-5" />
               </AppButton>
-              <AppDropdown>
-                <AppDropdownItem
-                  @select="navigateTo(localePath({ name: 'session-edit' }))"
-                >
-                  {{ t('settings') }}
-                </AppDropdownItem>
-                <AppDropdownItem variant="destructive" @select="signOutToRoot">
-                  {{ t('logout') }}
-                </AppDropdownItem>
-                <template #trigger>
-                  <span
-                    class="flex size-11 items-center justify-center rounded-full bg-surface hover:bg-line"
-                  >
-                    <span class="sr-only">{{ t('more') }}</span>
-                    <AppIconMoreVertical />
-                  </span>
-                </template>
-              </AppDropdown>
             </div>
             <template v-else>
               <div
@@ -84,8 +59,17 @@
               width="128"
             />
             <h1 class="text-center text-heading-medium text-balance">
-              {{ t('username', { username: route.params.username }) }}
+              {{
+                accountDisplayName ||
+                t('username', { username: route.params.username })
+              }}
             </h1>
+            <span
+              v-if="accountDisplayName"
+              class="-mt-2 text-center text-body text-fg-2"
+            >
+              {{ t('username', { username: route.params.username }) }}
+            </span>
           </div>
           <!-- the stat cards only fill the row once friends exist, before that the event list below covers the same -->
           <AppFeature feature="friends">
@@ -206,7 +190,7 @@
               </h2>
               <AppLink
                 v-if="account.eventsByCreatedBy.totalCount > 3"
-                class="text-body-small text-link hover:text-link-hover"
+                class="text-body-small hover:text-link-hover"
                 :to="
                   localePath({
                     name: 'event-view-username',
@@ -227,10 +211,22 @@
               class="flex justify-between rounded-large bg-surface-raised px-6 py-2"
             >
               <div
-                v-if="hasMeetTheTeamAchievement"
+                v-if="hasEarlyBirdAchievement || hasMeetTheTeamAchievement"
                 class="flex gap-2 text-center"
               >
-                <div class="flex flex-1 flex-col items-center gap-2 py-2">
+                <div
+                  v-if="hasEarlyBirdAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
+                  <AppIconEarlyBird class="text-fg-2" />
+                  <span class="text-caption font-bold">
+                    {{ t('achievementEarlyBird') }}
+                  </span>
+                </div>
+                <div
+                  v-if="hasMeetTheTeamAchievement"
+                  class="flex flex-1 flex-col items-center gap-2 py-2"
+                >
                   <AppIconHandshake class="text-fg-2" />
                   <span class="text-caption font-bold">
                     {{ t('achievementMeetTheTeam') }}
@@ -276,6 +272,8 @@ const queryAccount = graphql(`
         }
       }
       description
+      displayName
+      isDiscoverable
       profilePictureByAccountId {
         id
         rowId
@@ -312,13 +310,21 @@ const queryAccount = graphql(`
               id
             }
           }
-          guestsByEventId(first: 1) {
+          eventUploadsByEventId {
             nodes {
-              contactByContactId {
-                accountId
+              id
+              isHeaderImage
+              rowId
+              uploadByUploadId {
                 id
                 rowId
+                storageKey
               }
+            }
+          }
+          guestsByEventId(condition: { isOwn: true }, first: 1) {
+            nodes {
+              feedback
               id
               rowId
             }
@@ -328,6 +334,7 @@ const queryAccount = graphql(`
           rowId
           slug
           start
+          timeZone
         }
         totalCount
       }
@@ -359,16 +366,24 @@ const query = useApiQuery({
 })
 const api = await useApiData([query])
 const account = computed(() => query.data.value?.accountByUsername)
+const accountDisplayName = computed(() => account.value?.displayName?.trim())
 const accountDescription = computed(() => account.value?.description?.trim())
 const accountImprintUrl = computed(() => account.value?.imprintUrl?.trim())
 const achievements = computed(
   () => account.value?.achievementsByAccountId.nodes,
 )
+const hasEarlyBirdAchievement = computed(() =>
+  Boolean(
+    achievements.value?.some(
+      (achievement) => achievement.achievement === AchievementType.EarlyBird,
+    ),
+  ),
+)
 const hasMeetTheTeamAchievement = computed(() =>
   Boolean(
-    achievements.value?.filter(
+    achievements.value?.some(
       (achievement) => achievement.achievement === AchievementType.MeetTheTeam,
-    ).length,
+    ),
   ),
 )
 const events = computed(() =>
@@ -382,6 +397,7 @@ const hasProfileContent = computed(() =>
     accountDescription.value ||
     accountImprintUrl.value ||
     events.value?.length ||
+    hasEarlyBirdAchievement.value ||
     hasMeetTheTeamAchievement.value,
   ),
 )
@@ -399,21 +415,25 @@ useHeadDefault({
   description: accountDescription,
   ogType: 'profile',
   profileUsername: route.params.username,
+  // the profile stays reachable by its URL, but search engines only list the accounts that opted in
   robots: computed(() =>
-    hasProfileContent.value ? undefined : { noindex: true },
+    hasProfileContent.value && account.value?.isDiscoverable
+      ? undefined
+      : { noindex: true },
   ),
   title,
 })
 definePerson({
   description: accountDescription,
   image: accountProfilePictureUrl,
-  name: route.params.username,
+  name: accountDisplayName.value || route.params.username,
   url: `https://${siteUrl.host}${route.fullPath}`,
 })
 defineOgImage(
   'Person.takumi',
   {
     description: accountDescription,
+    displayName: accountDisplayName,
     image: accountProfilePictureUrl,
     username: route.params.username,
   },
@@ -425,7 +445,6 @@ defineOgImage(
 // template
 const localePath = useLocalePath()
 const isBlockDrawerOpen = ref<boolean>()
-const signOutToRoot = useSignOutToRoot()
 const friendAvatars = [
   { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
   { left: '28px', top: '5px', transform: 'rotate(5deg)' },
@@ -436,44 +455,42 @@ const friendAvatars = [
 <i18n lang="yaml">
 de:
   about: Über
+  achievementEarlyBird: Early Bird
   achievementMeetTheTeam: Triff das Team
   achievements: Errungenschaften
   achievementsNone: Noch keine freigeschaltet
   blockAccount: Konto blockieren
   contactBook: Kontaktbuch
-  edit: Profil bearbeiten
+  errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   eventMore: Alle ansehen
-  events: Events
+  events: Veranstaltungen
   friendAdd: Freundschaftsanfrage senden
-  friends: Freunde
+  friends: Freundschaften
   imprint: Impressum
-  logout: Abmelden
-  more: Mehr
   myProfile: Mein Profil
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
   settings: Einstellungen
-  uploads: Meine Dateien
+  uploads: Dateien
   username: "{'@'}{username}"
 en:
   about: About
+  achievementEarlyBird: Early bird
   achievementMeetTheTeam: Meet the team
   achievements: Achievements
   achievementsNone: None unlocked yet
   blockAccount: Block Account
   contactBook: Contact Book
-  edit: Edit profile
+  errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   eventMore: See all
   events: Events
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
-  logout: Log Out
-  more: More
   myProfile: My Profile
   ogImageAlt: The account's profile picture.
   profile: Profile
   settings: Settings
-  uploads: Uploads
+  uploads: Files
   username: "{'@'}{username}"
 </i18n>

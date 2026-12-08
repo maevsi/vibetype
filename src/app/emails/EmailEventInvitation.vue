@@ -7,6 +7,7 @@ import Email from './components/Email.vue'
 const {
   emailAddress,
   eventAttendanceType,
+  eventAuthorDisplayName = undefined,
   eventAuthorProfileHref,
   eventAuthorProfilePictureSrc,
   eventAuthorUsername,
@@ -15,12 +16,14 @@ const {
   eventDescription = undefined,
   eventEnd = undefined,
   eventStart,
+  eventTimeZone,
   eventVisibility,
   locale,
   timeZone = undefined,
 } = defineProps<{
   emailAddress: string
   eventAttendanceType: string
+  eventAuthorDisplayName?: string
   eventAuthorProfileHref: string
   eventAuthorProfilePictureSrc: string
   eventAuthorUsername: string
@@ -29,12 +32,25 @@ const {
   eventDescription?: string
   eventEnd?: string
   eventStart: string
+  eventTimeZone: string
   eventVisibility: string
   locale: AppLocale
   timeZone?: string
 }>()
 
-const dateTimeFormatter = getEmailDateTimeFormatter(locale, timeZone)
+const eventAuthorName = eventAuthorDisplayName || eventAuthorUsername
+
+const dateTimeFormatter = getEmailDateTimeFormatter(locale, eventTimeZone)
+// the contact's time zone is mentioned only where its offset differs from the event's
+const dateTimeFormatterContact =
+  timeZone && !hasSameUtcOffset(eventTimeZone, timeZone, new Date(eventStart))
+    ? getEmailDateTimeFormatter(locale, timeZone)
+    : undefined
+const getStart = (eventStart: string) =>
+  dateTimeFormatter.format(new Date(eventStart)) +
+  (dateTimeFormatterContact
+    ? ` (${dateTimeFormatterContact.format(new Date(eventStart))})`
+    : '')
 const durationFormatter = new Intl.DurationFormat(locale, {
   style: 'long',
 })
@@ -57,8 +73,7 @@ const locales = {
         getDuration(new Date(eventStart), new Date(eventEnd)),
       )}`,
     eventShow: 'Veranstaltung anzeigen',
-    eventStart: (eventStart: string) =>
-      `Beginn: ${dateTimeFormatter.format(new Date(eventStart))}`,
+    eventStart: (eventStart: string) => `Beginn: ${getStart(eventStart)}`,
     eventVisibility: (eventVisibility: string) =>
       `Dies ist eine ${eventVisibility} Veranstaltung.`,
     header: (eventAuthorUsername: string) =>
@@ -83,8 +98,7 @@ const locales = {
         getDuration(new Date(eventStart), new Date(eventEnd)),
       )}`,
     eventShow: 'Show event',
-    eventStart: (eventStart: string) =>
-      `Start: ${dateTimeFormatter.format(new Date(eventStart))}`,
+    eventStart: (eventStart: string) => `Start: ${getStart(eventStart)}`,
     eventVisibility: (eventVisibility: string) =>
       `This is ${eventVisibility} event.`,
     header: (eventAuthorUsername: string) =>
@@ -109,7 +123,7 @@ const t = locales[locale]
               text-align: center;
             "
           >
-            {{ t.header(eventAuthorUsername) }}
+            {{ t.header(eventAuthorName) }}
           </AppText>
         </EColumn>
       </ERow>
@@ -183,12 +197,11 @@ const t = locales[locale]
             />
           </ELink>
         </EColumn>
-        <EColumn width="88%">
-          <AppText style="font-style: italic; line-height: 9px">
-            {{ t.createdBy }}
-          </AppText>
-          <AppText style="line-height: 9px">
-            {{ eventAuthorUsername }}
+        <EColumn style="vertical-align: middle" width="88%">
+          <AppText style="line-height: 20px; margin: 0">
+            <span style="font-style: italic">{{ t.createdBy }}</span>
+            <br />
+            {{ eventAuthorName }}
           </AppText>
         </EColumn>
       </ERow>

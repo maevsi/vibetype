@@ -21,7 +21,7 @@
       <AppButton
         :aria-label="t('button')"
         class="w-full max-w-md"
-        @click="store.navigateBack"
+        @click="store.navigateBack()"
       >
         {{ t('button') }}
       </AppButton>
@@ -37,12 +37,12 @@ const { t } = useI18n()
 <i18n lang="yaml">
 de:
   button: OK
-  description1: Vielen Dank für Ihre Teilnahme am Early Bird Programm!
-  description2: Wenn du für eine unserer Initiativen ausgewählt wirst, melden wir uns per E-Mail bei dir. Bleib gespannt – wir freuen uns auf die Zusammenarbeit!
-  title: Ihre Anmeldung wurde erfolgreich eingereicht!
+  description1: Danke, dass Du beim Early-Bird-Programm mitmachst!
+  description2: Wenn Du für eine unserer Initiativen ausgewählt wirst, melden wir uns per E-Mail bei Dir. Wir freuen uns auf die Zusammenarbeit!
+  title: Deine Anmeldung ist eingegangen!
 en:
   button: OK
   description1: Thank you for joining the Early Bird program!
-  description2: If you are selected for one of our initiatives, we will contact you by e-mail. Stay tuned - we look forward to working with you!
+  description2: If you're selected for one of our initiatives, we'll email you. We look forward to working with you!
   title: Your application was submitted successfully!
 </i18n>

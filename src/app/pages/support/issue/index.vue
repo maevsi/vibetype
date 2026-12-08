@@ -5,6 +5,7 @@
     :error-button="t('errorButton')"
     :error-description="t('errorDescription1')"
     :form-button="t('formButton')"
+    :is-submitting
     :success-button="t('successButton')"
     :success-description="t('successDescription2')"
     :success-title="t('successDescription1')"
@@ -23,6 +24,7 @@
       <FormSupportIssue
         :id="formId"
         v-model:error="error"
+        v-model:is-submitting="isSubmitting"
         @success="step = 'success'"
       />
     </template>
@@ -38,17 +40,18 @@ useHeadDefault({ title })
 // template
 const localePath = useLocalePath()
 const { error, step } = useStepper<'success'>()
+const isSubmitting = ref(false)
 </script>
 
 <i18n lang="yaml">
 de:
   errorButton: Zurück zum Formular
   errorDescription1: Das Senden des Fehlerberichts scheint nicht geklappt zu haben.
-  errorDescription2: Bitte versuche es noch einmal oder wende dich {supportLink}, wenn das Problem weiterhin besteht.
+  errorDescription2: Bitte versuche es noch einmal oder wende Dich {supportLink}, wenn das Problem weiterhin besteht.
   formButton: Senden
   successButton: OK
   successDescription1: Dein Fehlerbericht wurde erfolgreich abgesendet!
-  successDescription2: Wir werden uns so schnell wie möglich bei dir melden.
+  successDescription2: Wir werden uns so schnell wie möglich bei Dir melden.
   supportLink: an den Support
   title: Fehlerbericht
 en:

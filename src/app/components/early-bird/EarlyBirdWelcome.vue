@@ -7,12 +7,14 @@
       >
         <AppIconEarlyBird class="size-8" />
       </div>
-      <AppStepProgress class="justify-start" :count="2" :index="1" />
       <span class="text-heading-large text-balance">
         {{ t('title1', { username: store.signedInUsername }) }}
       </span>
       <span class="text-body text-fg-2">
         {{ t('description1') }}
+      </span>
+      <span v-if="isMember" class="text-body-small text-fg-3">
+        {{ t('member') }}
       </span>
     </div>
     <ul class="flex flex-col gap-3">
@@ -28,15 +30,11 @@
         <span class="text-headline">
           {{ t('title3') }}
         </span>
-        <i18n-t
-          class="text-body-small text-fg-2"
-          keypath="description3"
-          tag="span"
-        >
-          <template #br>
-            <br />
-          </template>
-        </i18n-t>
+        <ul class="list-disc ps-5 text-body-small text-fg-2">
+          <li>{{ t('benefitInsights') }}</li>
+          <li>{{ t('benefitInfluence') }}</li>
+          <li>{{ t('benefitRewards') }}</li>
+        </ul>
       </li>
       <li class="flex flex-col gap-1 rounded-medium bg-surface-raised p-4">
         <span class="text-headline">
@@ -49,6 +47,16 @@
     </ul>
     <template #bottom>
       <AppButton
+        v-if="isMember"
+        :aria-label="t('leave')"
+        class="w-full max-w-md"
+        :to="localePath({ name: 'early-bird-leave' })"
+        variant="secondary-critical"
+      >
+        {{ t('leave') }}
+      </AppButton>
+      <AppButton
+        v-else
         :aria-label="t('button')"
         class="w-full max-w-md"
         @click="emit('next')"
@@ -60,33 +68,65 @@
 </template>
 
 <script setup lang="ts">
+import { graphql } from '~~/gql/generated'
+
 const emit = defineEmits<{
   next: []
 }>()
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const store = useStore()
+
+// api data
+const membershipQuery = useApiQuery({
+  query: graphql(`
+    query EarlyBirdMembership($accountId: UUID!) {
+      achievementByAccountIdAndAchievement(
+        accountId: $accountId
+        achievement: early_bird
+      ) {
+        id
+      }
+    }
+  `),
+  variables: { accountId: store.signedInAccountId ?? '' },
+})
+await useApiData([membershipQuery])
+
+// computations
+const isMember = computed(
+  () => !!membershipQuery.data.value?.achievementByAccountIdAndAchievement,
+)
 </script>
 
 <i18n lang="yaml">
 de:
-  button: Teilnehmen!
-  description1: Willkommen beim Früher Vogel Programm! Sei einer der Ersten, die unsere App mitgestalten und von exklusiven Vorteilen profitieren!
-  description2: Das Programm ist deine Chance, die Entwicklung unserer App aktiv zu begleiten. Du testest neue Features, gibst Feedback und wirst Teil unserer Vision für die Zukunft.
-  description3: '- Exklusive Einblicke: Teste Features vor allen anderen.{br}- Direkter Einfluss: Deine Meinung formt die App!{br}- Belohnungen: Erhalte Boni für dein Engagement.'
-  description4: Registriere dich mit einem Klick auf „Teilnehmen!“.
+  benefitInfluence: 'Direkter Einfluss: Deine Meinung formt die App!'
+  benefitInsights: 'Exklusive Einblicke: Teste Features vor allen anderen.'
+  benefitRewards: 'Belohnungen: Erhalte Boni für Dein Engagement.'
+  button: Weiter
+  description1: Willkommen beim Early-Bird-Programm! Sei einer der Ersten, die unsere App mitgestalten und von exklusiven Vorteilen profitieren!
+  description2: Das Programm ist Deine Chance, die Entwicklung unserer App aktiv zu begleiten. Du testest neue Features, gibst Feedback und wirst Teil unserer Vision für die Zukunft.
+  description4: Im nächsten Schritt meldest Du Dich mit Deinem Namen und Deiner E-Mail-Adresse an.
+  leave: Programm verlassen
+  member: Du bist bereits dabei.
   title1: Hi, {username}!
   title2: Willkommen im Nest
-  title3: Was ist der frühe Vogel?
+  title3: Was bringt Dir das Programm?
   title4: Flieg los mit uns
 en:
-  button: Join now!
-  description1: Welcome to the Early Bird Program! Be one of the first to help shape our app and benefit from exclusive advantages!
+  benefitInfluence: 'Direct influence: Your opinion shapes the app!'
+  benefitInsights: 'Exclusive insights: Test features before anyone else.'
+  benefitRewards: 'Rewards: Receive bonuses for your commitment.'
+  button: Next
+  description1: Welcome to the Early Bird program! Be one of the first to help shape our app and benefit from exclusive advantages!
   description2: The program is your chance to play an active role in the development of our app. You will test new features, give feedback and become part of our vision for the future.
-  description3: '- Exclusive insights: Test features before anyone else.{br}- Direct influence: Your opinion shapes the app!{br}- Rewards: Receive bonuses for your commitment.'
-  description4: Register by clicking on "Join now!".
+  description4: In the next step, you sign up with your name and email address.
+  leave: Leave the program
+  member: You're already part of it.
   title1: Hi, {username}!
   title2: Welcome to the nest
-  title3: What is the early bird?
+  title3: What's in it for you?
   title4: Take off with us
 </i18n>

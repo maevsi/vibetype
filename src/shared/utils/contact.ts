@@ -1,7 +1,9 @@
 import { graphql, useFragment } from '~~/gql/generated'
 import type { FragmentType } from '~~/gql/generated'
 import type { ContactItemFragment } from '~~/gql/generated/graphql'
+import type { MakeOptional } from '~~/shared/types/utility'
 import { getContactName } from '~~/shared/utils/model'
+import { getPhoneNumberFormatted } from '~~/shared/utils/phoneNumber'
 
 // Shared field-shape contract for `Contact` data drilled through many
 // components (see `Pick<ContactItemFragment, ...>` usages) and used
@@ -20,10 +22,11 @@ export const ContactItem = graphql(`
       username
     }
     createdBy
-    emailAddress
+    emailAddresses
     emailAddressHash
     firstName
     id
+    language
     lastName
     nickname
     note
@@ -37,15 +40,24 @@ export const getContactItem = (
   fragment?: FragmentType<typeof ContactItem> | null,
 ) => useFragment(ContactItem, fragment)
 
-type ContactNamed = Pick<
-  ContactItemFragment,
-  'accountByAccountId' | 'emailAddress' | 'firstName' | 'lastName' | 'nickname'
+type ContactNamed = MakeOptional<
+  Pick<
+    ContactItemFragment,
+    | 'accountByAccountId'
+    | 'emailAddresses'
+    | 'firstName'
+    | 'lastName'
+    | 'nickname'
+    | 'phoneNumber'
+  >,
+  'emailAddresses' | 'nickname' | 'phoneNumber'
 >
 
-// The email address never reaches the screen, it only keeps contacts that have nothing but an email address in a stable place instead of bunching them all at the front.
+// The name a contact shows and sorts by; one without a name shows its primary email address, else its phone number, which also keeps it in a stable place instead of bunching such contacts at the front.
 export const getContactSortKey = (contact: ContactNamed) =>
   getContactName({ account: contact.accountByAccountId, contact }) ||
-  contact.emailAddress ||
+  contact.emailAddresses?.[0] ||
+  getPhoneNumberFormatted(contact.phoneNumber) ||
   ''
 
 // The server orders contacts by their primary key, the only ordering whose cursors survive contacts without a name, so the order people see is established here.
@@ -55,6 +67,32 @@ export const getContactsSorted = <Contact extends ContactNamed>(
   [...contacts].sort((a, b) =>
     getContactSortKey(a).localeCompare(getContactSortKey(b)),
   )
+
+export const normalizeSearchText = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+
+// Covers every property a row shows plus the nickname, which the sort key prefers but the row hides.
+export const getContactSearchText = (
+  contact: ContactNamed & Partial<Pick<ContactItemFragment, 'phoneNumber'>>,
+) =>
+  [
+    contact.nickname,
+    contact.firstName,
+    contact.lastName,
+    contact.accountByAccountId?.username,
+    ...(contact.emailAddresses ?? []),
+    contact.phoneNumber,
+  ]
+    .map((property) => normalizeSearchText(property ?? ''))
+    .filter(Boolean)
+    .join(' ')
+
+// Every word has to match, so that adding a last name narrows the results instead of widening them.
+export const isSearchTextMatch = (searchText: string, query: string) =>
+  normalizeSearchText(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((part) => searchText.includes(part))
 
 export type ContactCreationCandidate = {
   accountId?: string
@@ -72,14 +110,16 @@ export const getContactCreationCandidate = ({
   username,
 }: {
   accountId?: string
-  contacts: Pick<ContactItemFragment, 'accountByAccountId' | 'emailAddress'>[]
+  contacts: Pick<ContactItemFragment, 'accountByAccountId' | 'emailAddresses'>[]
   emailAddress?: string
   username?: string
 }): ContactCreationCandidate | undefined => {
   if (emailAddress) {
-    return contacts.some(
-      (contact) =>
-        contact.emailAddress?.toLowerCase() === emailAddress.toLowerCase(),
+    return contacts.some((contact) =>
+      contact.emailAddresses?.some(
+        (contactEmailAddress) =>
+          contactEmailAddress.toLowerCase() === emailAddress.toLowerCase(),
+      ),
     )
       ? undefined
       : { emailAddress }

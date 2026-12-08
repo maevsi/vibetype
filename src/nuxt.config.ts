@@ -3,6 +3,7 @@ import { createResolver } from 'nuxt/kit'
 import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
+import { z } from 'zod'
 
 import { modulesConfig } from './config/modules'
 import { environmentsConfig } from './config/environments'
@@ -39,6 +40,11 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-20',
   css: ['~/assets/css/app.css'],
   experimental: {
+    defaults: {
+      navigateTo: {
+        noopener: true,
+      },
+    },
     early404: true,
     extractSerializablePageMeta: true,
     inlineErrorRendering: true,
@@ -47,13 +53,15 @@ export default defineNuxtConfig({
     prefetchPreloadTags: true,
     prerenderErrorPages: true,
     routeTypedFetch: true,
+    staticRoutes: true,
     strictRouteTypes: true,
     typedPages: true,
     typescriptPlugin: true,
+    viteEnvironmentApi: true,
     watcher: 'builder',
   },
   modules: [
-    '@comark/nuxt',
+    '@comark/vue',
     '@dargmuesli/nuxt-cookie-control',
     // '@nuxt/a11y',
     '@nuxt/eslint',
@@ -104,10 +112,10 @@ export default defineNuxtConfig({
       headers: { 'Content-Type': 'application/json' },
     },
     '/__nuxt_content/content/query': {
-      csurf: false,
+      csurf: { enabled: false }, // Nitro v3 reads `csurf: false` as unsetting the rule, which would enable the check again
     },
     '/api/model/event/ical': {
-      csurf: false,
+      csurf: { enabled: false },
     },
     '/api/model/event/ingest/image': {
       security: {
@@ -117,10 +125,10 @@ export default defineNuxtConfig({
       },
     },
     '/api/internal/service/tusd': {
-      csurf: false, // tusd's http hooks carry no csrf token
+      csurf: { enabled: false }, // tusd's http hooks carry no csrf token
     },
     '/api/service/firebase/notification': {
-      csurf: false, // called by services, authenticated by secret
+      csurf: { enabled: false }, // called by services, authenticated by secret
     },
     '/contact/**': {
       robots: false, // pages for signed-in users only have nothing for search engines to index
@@ -129,6 +137,9 @@ export default defineNuxtConfig({
       robots: false,
     },
     '/early-bird/create': {
+      robots: false,
+    },
+    '/early-bird/leave': {
       robots: false,
     },
     '/event/create': {
@@ -161,7 +172,7 @@ export default defineNuxtConfig({
           },
         },
         upload: {
-          sizeMax: 10485760, // bytes, set from tusd's `TUSD_MAX_SIZE` in the stack so the client rejects what tusd would
+          sizeMax: z.number().int().positive().default(10485760), // bytes, set from tusd's `TUSD_MAX_SIZE` in the stack so the client rejects what tusd would
         },
       },
       gtag: {
@@ -230,6 +241,12 @@ export default defineNuxtConfig({
       redis: {
         url: 'redis://redis:6379',
       },
+      upload: {
+        s3: {
+          endpoint: '', // tusd's `-s3-endpoint`, as uploaded images are read from its bucket for moderation
+          region: 'eu-central-1',
+        },
+      },
       zammad: {
         apiToken: undefined,
         groupId: 1,
@@ -258,6 +275,7 @@ export default defineNuxtConfig({
         allowImportingTsExtensions: true,
       },
     },
+    typeCheck: 'dev', // shows type errors in the development error badge, while ci type checks through `lint:ts`
   },
   vite: {
     optimizeDeps: {
@@ -274,8 +292,6 @@ export default defineNuxtConfig({
         '@tiptap/starter-kit',
         '@tiptap/vue-3',
         '@unhead/schema-org/vue',
-        '@uppy/core',
-        '@uppy/tus',
         '@urql/core',
         '@urql/devtools',
         '@urql/exchange-graphcache',
@@ -288,7 +304,6 @@ export default defineNuxtConfig({
         '@zxcvbn-ts/language-common',
         '@zxcvbn-ts/language-de',
         '@zxcvbn-ts/language-en',
-        'chart.js',
         'class-variance-authority',
         'clsx',
         'comark',
@@ -313,10 +328,10 @@ export default defineNuxtConfig({
         'slugify',
         'tailwind-merge',
         'tailwindcss/colors',
+        'tus-js-client',
         'ua-parser-js',
         'vaul-vue',
         'vue-advanced-cropper',
-        'vue-chartjs',
         'vue-qrcode-reader',
         'vue-sonner',
         'zod',

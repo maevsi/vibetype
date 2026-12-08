@@ -1,14 +1,14 @@
 <template>
-  <EventDashlet v-if="event.isInPerson || event.isRemote">
+  <EventDashlet v-if="isInPersonShown || event.isRemote">
     {{
       [
-        ...(event.isInPerson ? [t('inPerson')] : []),
+        ...(isInPersonShown ? [t('inPerson')] : []),
         ...(event.isRemote ? [t('remote')] : []),
       ].join(', ')
     }}
     <template #icon>
       <span class="flex gap-2">
-        <AppIconMapPin v-if="event.isInPerson" :title="t('inPerson')" />
+        <AppIconMap v-if="isInPersonShown" :title="t('inPerson')" />
         <AppIconWifi v-if="event.isRemote" :title="t('remote')" />
       </span>
     </template>
@@ -18,11 +18,16 @@
 <script setup lang="ts">
 import type { EventItemFragment } from '~~/gql/generated/graphql'
 
-const { event } = defineProps<{
+const { address = undefined, event } = defineProps<{
+  address?: { name?: string | null } | null
   event: Pick<EventItemFragment, 'isInPerson' | 'isRemote'>
 }>()
 
 const { t } = useI18n()
+
+// a named address already shows in `EventLocation`, which says more
+// than the bare in-person label
+const isInPersonShown = computed(() => event.isInPerson && !address?.name)
 </script>
 
 <i18n lang="yaml">

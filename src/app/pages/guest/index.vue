@@ -2,25 +2,190 @@
   <div class="flex flex-1 flex-col">
     <LayoutTopBar>{{ title }}</LayoutTopBar>
     <LayoutPage>
-      <!-- TODO: fill page with content instead (https://github.com/maevsi/vibetype/issues/159) -->
-      <AppAlert>
-        {{ t('soon') }}
-      </AppAlert>
+      <div class="flex flex-col gap-4">
+        <Select v-model="timeModel">
+          <SelectTrigger :aria-label="t('timeLabel')" class="w-fit" size="sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="option in timeOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <AppAlert v-if="errorMessages.length" variant="error">
+          <AppSpanList :span="errorMessages" />
+        </AppAlert>
+        <EventList
+          :events="invitedQuery.data.value?.allEvents?.nodes"
+          :has-next-page="
+            invitedQuery.data.value?.allEvents?.pageInfo.hasNextPage
+          "
+          is-grouped-by-day
+          is-invitation-linked
+          :is-loading="api.isFetching"
+          @load-more="loadMore"
+        />
+      </div>
     </LayoutPage>
   </div>
 </template>
 
 <script setup lang="ts">
-useFeatureRequired('invitations')
+import { graphql } from '~~/gql/generated'
 
 defineRouteRules({
-  robots: false, // TODO: reactive once page is filled with content (https://github.com/maevsi/vibetype/issues/159)
+  robots: false,
 })
 
 const { t } = useI18n()
 
+// compiler
+const queryInvited = graphql(`
+  query EventListInvited(
+    $after: Cursor
+    $first: Int!
+    $hasEnded: Boolean!
+    $orderBy: [EventOrderBy!]
+  ) {
+    allEvents(
+      after: $after
+      condition: { hasEnded: $hasEnded, isInvited: true }
+      first: $first
+      orderBy: $orderBy
+    ) {
+      nodes {
+        accountByCreatedBy {
+          id
+          rowId
+          username
+        }
+        addressByAddressId {
+          id
+          location {
+            latitude
+            longitude
+          }
+          rowId
+        }
+        end
+        eventCategoryMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {
+          nodes {
+            eventCategoryByCategoryId {
+              id
+              name
+            }
+            id
+          }
+        }
+        eventFavoritesByEventId(first: 1) {
+          nodes {
+            createdBy
+            id
+            rowId
+          }
+        }
+        eventFormatMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {
+          nodes {
+            eventFormatByFormatId {
+              id
+              name
+            }
+            id
+          }
+        }
+        eventUploadsByEventId {
+          nodes {
+            id
+            isHeaderImage
+            rowId
+            uploadByUploadId {
+              id
+              rowId
+              storageKey
+            }
+          }
+        }
+        guestCountAccepted
+        guestsByEventId(condition: { isOwn: true }, first: 1) {
+          nodes {
+            feedback
+            id
+            rowId
+          }
+        }
+        id
+        isInPerson
+        name
+        rowId
+        slug
+        start
+        timeZone
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`)
+
 // data
 const title = t('title')
+const timeOptions = [
+  { label: t('upcoming'), value: 'upcoming' },
+  { label: t('past'), value: 'past' },
+] as const
+const route = useRoute()
+
+// the time lives in the URL, so a reload or a shared link keeps it
+const time = computed(() => (route.query.time === 'past' ? 'past' : 'upcoming'))
+const router = useRouter()
+const timeModel = computed({
+  get: () => time.value,
+  set: (value) => {
+    router.push({
+      query: {
+        ...route.query,
+        // the default stays out of the URL
+        time: value === 'upcoming' ? undefined : String(value),
+      },
+    })
+  },
+})
+
+// api data
+const after = ref<string | null>()
+// resets the paging with the time, synchronously so the query never runs with
+// the new time and the old cursor
+watch(
+  time,
+  () => {
+    after.value = undefined
+  },
+  { flush: 'sync' },
+)
+const invitedQuery = useApiQuery({
+  query: queryInvited,
+  variables: computed(() => ({
+    after: after.value,
+    first: ITEMS_PER_PAGE,
+    hasEnded: time.value === 'past',
+    orderBy:
+      time.value === 'past' ? ('START_DESC' as const) : ('START_ASC' as const),
+  })),
+})
+const api = await useApiData([invitedQuery])
+const errorMessages = computed(() => getCombinedErrorMessages(api.value.errors))
+
+// methods
+const loadMore = () => {
+  after.value = invitedQuery.data.value?.allEvents?.pageInfo.endCursor
+}
 
 // initialization
 useHeadDefault({ title })
@@ -28,9 +193,13 @@ useHeadDefault({ title })
 
 <i18n lang="yaml">
 de:
-  soon: Hier wirst du bald sehen können, zu welchen Veranstaltungen du eingeladen bist.
+  past: Vergangen
+  timeLabel: Zeitraum
   title: Einladungen
+  upcoming: Bevorstehend
 en:
-  soon: Here, you will soon be able to see which events you are invited to.
+  past: Past
+  timeLabel: Time
   title: Invitations
+  upcoming: Upcoming
 </i18n>

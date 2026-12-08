@@ -5,6 +5,7 @@
     :error-button="t('errorButton')"
     :error-description="t('errorDescription1')"
     :form-button="t('formButton')"
+    :is-submitting
     :success-button="t('successButton')"
     :success-description="t('successDescription2')"
     :success-title="t('successDescription1')"
@@ -17,6 +18,7 @@
       <FormSupportContact
         :id="formId"
         v-model:error="error"
+        v-model:is-submitting="isSubmitting"
         @success="step = 'success'"
       />
     </template>
@@ -31,17 +33,18 @@ useHeadDefault({ title })
 
 // template
 const { error, step } = useStepper<'success'>()
+const isSubmitting = ref(false)
 </script>
 
 <i18n lang="yaml">
 de:
   errorButton: Zurück zum Formular
   errorDescription1: Die Kontaktaufnahme scheint nicht geklappt zu haben.
-  errorDescription2: Bitte versuche es noch einmal oder wende dich über einen anderen Weg an den Support, wenn das Problem weiterhin besteht.
+  errorDescription2: Bitte versuche es noch einmal oder wende Dich über einen anderen Weg an den Support, wenn das Problem weiterhin besteht.
   formButton: Senden
   successButton: OK
   successDescription1: Deine Kontaktaufnahme wurde erfolgreich abgesendet!
-  successDescription2: Wir werden uns so schnell wie möglich bei dir melden.
+  successDescription2: Wir werden uns so schnell wie möglich bei Dir melden.
   title: Kontakt
 en:
   errorButton: Back to the form

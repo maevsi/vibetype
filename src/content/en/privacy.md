@@ -349,6 +349,18 @@
 
             <!-- TODO: confirm the three-month retention for tickets in Zammad. -->
             </li>
+            <li>
+
+            **Event submissions**
+
+            When poster hunting finds an event you don't organize, you can send it to us instead of creating it yourself.
+            We then receive the details read from it, the poster photo or the link, your username and, if you add one, a contact of the organizers.
+            We store this in our ticket system Zammad, described above, and use it to review your submission, to credit you with points for it, and to invite the organizers to Vibetype.
+            If you choose to attach your location when submitting a photo you just took, we also receive its coordinates and their accuracy.
+            We use them only to locate the poster.
+
+            The legal basis is Art. 6 para. 1 lit. f GDPR, as we have a legitimate interest in rewarding submissions and in bringing events and their organizers to Vibetype.
+            We delete the poster photo and the organizers' contact no later than three months after receipt unless the organizers sign up, and keep the record of your accepted submission for crediting points as long as your account exists.</li>
             </ol>
 
         1. **Questionnaires/forms**
@@ -401,7 +413,7 @@
 
             <!-- TODO: confirm the production SES region, the data processing agreement and the retention at SES. -->
 
-    1. **Analysis and tracking tools**
+    1. **Analysis tools**
 
         1. **Google Analytics**
 
@@ -443,7 +455,7 @@
 
             We use the Basic Consent Mode in such a way that we only utilize the full functionality of Google services with your consent and do not conduct limited data collection without your consent.
 
-            Processing after consent serves to improve our website and analyze conversion events in an anonymized form. This allows us to better assess the performance of our marketing efforts.
+            Processing after consent serves solely to analyze and improve the use of our website and app. We do not use this data for advertising or advertising measurement, do not link it with data from other companies' apps or websites, and have disabled Google signals, advertising features, and data sharing with Google products and services.
 
             Processing is carried out in our legitimate interest to better control and use certain functions of the Google services requiring consent on the website. The legal basis for processing is Art. 6 para. 1 sentence 1 lit. f GDPR.
 
@@ -1027,10 +1039,14 @@
             OpenAI doesn't use data sent through the API to train its models.
             OpenAI keeps it for up to 30 days to detect abuse and deletes it afterwards.
 
-            The legal basis for this processing is Art. 6 para. 1 lit. f GDPR.
-            We have a legitimate interest in making it easier for you to create events from posters.
+            For poster hunting, we send nothing to OpenAI before you allow it the first time you use it.
+            The legal basis for poster hunting is therefore your consent under Art. 6 para. 1 lit. a GDPR.
+            You can withdraw it at any time in the privacy settings.
 
             In the case of data transfer to the USA, the standard contractual clauses (SCCs) of the EU Commission apply.
+
+            When you save an event or your profile, our server also sends its name, description, and display name to OpenAI, which checks them for prohibited content so that such content is not published.
+            The legal basis for this check is Art. 6 para. 1 lit. f GDPR, as we have a legitimate interest in keeping prohibited content off our platform.
 
             More information: https://openai.com/de-DE/policies/privacy-policy/.
 

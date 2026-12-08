@@ -4,13 +4,7 @@
     <div v-else class="flex flex-1 flex-col">
       <LayoutTopBar>{{ t('title') }}</LayoutTopBar>
       <LayoutPage>
-        <div class="flex flex-col gap-4">
-          <FormEvent :event />
-          <section>
-            <h2>{{ t('titleDelete') }}</h2>
-            <EventDeleteDrawer :event-id="event.rowId" />
-          </section>
-        </div>
+        <FormEvent :event />
       </LayoutPage>
     </div>
   </Loader>
@@ -70,15 +64,31 @@ const eventQuery = useApiQuery({
                 id
               }
             }
+            eventUploadsByEventId {
+              nodes {
+                id
+                isHeaderImage
+                rowId
+                uploadByUploadId {
+                  id
+                  rowId
+                  storageKey
+                }
+              }
+            }
+            feedbackDeadline
             id
             guestCountMaximum
+            invitationText
             isArchived
             isInPerson
             isRemote
             name
+            publishedAt
             rowId
             slug
             start
+            timeZone
             url
             visibility
           }
@@ -100,12 +110,19 @@ const event = computed(() => account.value?.eventsByCreatedBy.nodes[0])
 
 // page
 const { t } = useI18n()
+useAppErrorWatch(() => {
+  if (api.value.isFetching && !event.value) return
+  if (!event.value) {
+    return {
+      data: { vibetype: t('errorEventMissing') },
+      message: 'Event unavailable',
+      status: 404,
+    }
+  }
+})
 const title = computed(() => {
   if (api.value.isFetching && !event.value) return t('globalLoading')
-  if (!event.value) {
-    showAppError({ status: 404, message: 'Event unavailable' })
-    return
-  }
+  if (!event.value) return
 
   return `${t('title')} · ${event.value.name}`
 })
@@ -116,9 +133,9 @@ useHeadDefault({ title })
 
 <i18n lang="yaml">
 de:
+  errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
   title: Veranstaltung bearbeiten
-  titleDelete: Veranstaltung löschen
 en:
+  errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
   title: Edit event
-  titleDelete: Delete event
 </i18n>

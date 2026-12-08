@@ -14,19 +14,19 @@ const PAGE_CONTENT_WIDTH_MAXIMUM = 672 // tailwind's `max-w-2xl`
 // the pages the menu leads to depend on whether an account is signed in
 const ROUTES_SIGNED_OUT = [
   { isMenuRoute: true, isTitleInContent: true, path: '/' },
-  { isMenuRoute: true, isTitleInContent: true, path: '/event' },
+  { isMenuRoute: true, isTitleInContent: true, path: '/discover' },
+  { isMenuRoute: true, path: '/session/create' },
   { isMenuRoute: true, path: '/session/edit' },
   { isMenuRoute: false, path: '/account/create' },
   { isMenuRoute: false, path: '/docs/legal/attributions' },
   { isMenuRoute: false, isTitleInContent: true, path: '/docs/legal/imprint' },
   { isMenuRoute: false, isTitleInContent: true, path: EVENT_VIEW_PATH },
-  { isMenuRoute: false, path: '/session/create' },
   { isMenuRoute: false, path: '/session/edit/language' },
   { isMenuRoute: false, path: '/support/contact' },
 ]
 const ROUTES_SIGNED_IN = [
   { isMenuRoute: true, path: '/dashboard' },
-  { isMenuRoute: true, isTitleInContent: true, path: '/event' },
+  { isMenuRoute: true, isTitleInContent: true, path: '/discover' },
   {
     isMenuRoute: true,
     isTitleInContent: true,
@@ -101,31 +101,30 @@ for (const [name, test, routes] of [
 }
 
 authenticatedTest.describe('chrome of a multi-step page', () => {
-  // the preference flow starts with a welcome step that offers a skip button instead of a close button
-  for (const { closeCount, nextName, path } of [
-    { closeCount: 1, nextName: undefined, path: '/early-bird/create' },
-    { closeCount: 0, nextName: 'Start', path: '/preference/create' },
+  for (const { nextName, path } of [
+    { nextName: 'Next', path: '/early-bird/create' },
+    { nextName: 'Start', path: '/preference/create' },
   ]) {
     authenticatedTest(path, async ({ defaultPage }) => {
       const { page } = defaultPage
       const back = page.getByRole('button', { exact: true, name: 'Back' })
-      const close = page.getByRole('button', { exact: true, name: 'Close' })
+      const next = page.getByRole('button', { exact: true, name: nextName })
 
       await defaultPage.goto(path)
 
-      // the first step can only be left, a later one leads back to its predecessor
-      await expect(back).toHaveCount(0)
-      await expect(close).toHaveCount(closeCount)
+      // the first step's back button leaves the flow, a later one's leads back to its predecessor
+      await expect(back).toHaveCount(1)
+      await expect(
+        page.getByRole('button', { exact: true, name: 'Close' }),
+      ).toHaveCount(0)
       await expect(
         page.getByRole('navigation', { name: 'Bottom' }),
       ).toHaveCount(0)
 
-      await (
-        nextName
-          ? page.getByRole('button', { exact: true, name: nextName })
-          : page.locator('main').getByRole('button').last()
-      ).click()
-      await expect(back).toHaveCount(1)
+      await next.click()
+      await expect(next).toBeHidden()
+      await back.click()
+      await expect(next).toBeVisible()
     })
   }
 })

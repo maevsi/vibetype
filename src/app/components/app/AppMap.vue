@@ -13,20 +13,18 @@
         "
       >
         <div :id="templateIdMap" class="size-full" />
+        <button
+          v-if="isPreview && !isFullscreen"
+          :aria-label="t('fullscreenOpen')"
+          class="absolute inset-0 z-1000 cursor-zoom-in"
+          type="button"
+          @click="fullscreenControl?.setFullscreen(true)"
+        />
         <Teleport v-if="overlayElement" :to="overlayElement">
           <slot />
         </Teleport>
-        <!-- above the map panes and below the controls, so the attribution stays clickable -->
-        <a
-          v-if="isStatic && staticUrl"
-          :aria-label="t('openInMaps')"
-          class="absolute inset-0 z-700 focus-visible:outline-2 focus-visible:-outline-offset-2"
-          :href="staticUrl"
-          rel="noopener noreferrer"
-          target="_blank"
-        />
         <div
-          class="pointer-events-none absolute inset-0 z-1000 flex items-center justify-center bg-black/60 p-4 text-center text-white transition-opacity duration-300"
+          class="pointer-events-none absolute inset-x-4 bottom-4 z-1000 mx-auto w-fit max-w-full rounded-pill bg-black/70 px-4 py-2 text-center text-body-small text-white transition-opacity duration-300"
           :class="hint ? 'opacity-100' : 'opacity-0'"
           role="status"
         >
@@ -58,17 +56,21 @@ const locateIcon =
   '<svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="8"/></svg>'
 
 export type AppMapEvent = {
+  accountByCreatedBy?: { username: string } | null
   addressByAddressId?: {
     location?: {
       latitude: number
       longitude: number
     } | null
   } | null
+  name: string
+  slug?: string
 }
 export type AppMapProps = {
   events?: readonly DeepReadonly<AppMapEvent>[]
   geocoder?: boolean
-  isStatic?: boolean
+  // a preview without controls or gestures until it is opened fullscreen
+  isPreview?: boolean
   isZoomControlHidden?: boolean
   positionInitial?: {
     latitude: number
@@ -80,7 +82,7 @@ const {
   class: classProps = undefined,
   events = undefined,
   geocoder = undefined,
-  isStatic = false,
+  isPreview = false,
   isZoomControlHidden = false,
   positionInitial = {
     latitude: 51.12421275782688,
@@ -92,7 +94,9 @@ const emit = defineEmits<{
   geocode: [result: GeocodeResult]
 }>()
 const isGeocodeListened = !!getCurrentInstance()?.vnode.props?.onGeocode
-const classComputed = computed(() => cn('h-96 w-full text-fg-1', classProps))
+const classComputed = computed(() =>
+  cn('h-96 w-full overflow-hidden rounded-large text-fg-1', classProps),
+)
 
 const templateIdMap = useId()
 const map = ref<Map>()
@@ -103,17 +107,13 @@ const mapZoom = ref<number>()
 // stays false until the view differs from the initial one, so programmatic initial centring never counts as input
 const isPositionSet = ref(false)
 
-const staticUrl = computed(() => {
-  const location = events?.find((event) => event.addressByAddressId?.location)
-    ?.addressByAddressId?.location
-
-  return location ? getMapsUrl({ location, text: '' }) : undefined
-})
-
 const { t, locale } = useI18n()
 const colorMode = useColorMode()
 const isMounted = useMounted()
 const { isFeatureEnabled } = useFeatureFlags()
+const { isAndroid } = usePlatform()
+const localePath = useLocalePath()
+const router = useRouter()
 
 // two-finger and ctrl gestures keep the page scrollable, except in fullscreen where the map is the whole page
 const isTouchDevice = useMediaQuery('(hover: none) and (pointer: coarse)')
@@ -131,17 +131,58 @@ const showHint = (message: string) => {
   stopHintTimeout()
   startHintTimeout()
 }
+let previewZoomControl: Control | undefined
 const applyGestureHandling = () => {
   const mapLocal = map.value
-  if (!mapLocal || isStatic) return
+  if (!mapLocal) return
+  if (isPreview) {
+    for (const handler of [
+      mapLocal.boxZoom,
+      mapLocal.doubleClickZoom,
+      mapLocal.dragging,
+      mapLocal.keyboard,
+      mapLocal.pinchZoom,
+      mapLocal.scrollWheelZoom,
+    ])
+      if (isFullscreen.value) handler.enable()
+      else handler.disable()
+    if (isFullscreen.value) previewZoomControl?.addTo(mapLocal)
+    else {
+      previewZoomControl?.remove()
+      // an animated pan would still run while the map shrinks back into the page, undoing the recentring of `invalidateSize` in the fullscreen watch
+      mapLocal.setView(
+        [positionInitial.latitude, positionInitial.longitude],
+        positionInitial.zoomLevel,
+        { animate: false },
+      )
+    }
+    fullscreenControl
+      ?.getContainer()
+      ?.classList.toggle('hidden', !isFullscreen.value)
+    return
+  }
   if (isTouchDevice.value && !isFullscreen.value) mapLocal.dragging.disable()
   else mapLocal.dragging.enable()
 }
 watch([isFullscreen, isTouchDevice], applyGestureHandling)
 let fullscreenControl: FullscreenControl | undefined
 const isScrollLocked = useScrollLock(import.meta.client ? document.body : null)
+// a fullscreen map owns one history entry, so a back navigation, like the swipe gesture on phones, closes it instead of leaving the page behind it
+const onPopState = () => {
+  if (history.state?.map === templateIdMap) return
+
+  fullscreenControl?.setFullscreen(false)
+}
 watch(isFullscreen, async (isFullscreenValue) => {
   isScrollLocked.value = isFullscreenValue
+  if (isFullscreenValue) {
+    history.pushState({ ...history.state, map: templateIdMap }, '')
+    window.addEventListener('popstate', onPopState)
+  } else {
+    window.removeEventListener('popstate', onPopState)
+    // only while the entry is still current, as a navigation away from the page must not be undone
+    if (history.state?.map === templateIdMap) history.back()
+  }
   // moving the map in the document drops its focus and leaves leaflet with the size of the old place
   await nextTick()
   map.value?.invalidateSize()
@@ -161,6 +202,12 @@ watch(locale, () => {
     locateButton.setAttribute('aria-label', t('locate'))
   }
 })
+// since Android 14 the app cannot ask for the location while the browser is in front, so a tap opens the app's `LocationPermissionActivity`, and app versions without it land on the store page to update
+const openLocationPermission = () => {
+  const fallbackUrl =
+    'https://play.google.com/store/apps/details?id=si.maev.twa'
+  window.location.href = `intent://location-permission#Intent;scheme=vibetype;package=si.maev.twa;S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`
+}
 const locate = () => {
   const mapLocal = map.value
   if (!mapLocal) return
@@ -197,16 +244,48 @@ const locate = () => {
         toast.error(t('geocodeError'))
       }
     },
-    ({ code, PERMISSION_DENIED, POSITION_UNAVAILABLE }) =>
+    ({ code, PERMISSION_DENIED, POSITION_UNAVAILABLE }) => {
+      if (code === PERMISSION_DENIED && isAndroid) {
+        toast.error(t('locateDeniedAndroid'), {
+          action: { label: t('locateAllow'), onClick: openLocationPermission },
+        })
+        return
+      }
+
       toast.error(
         code === PERMISSION_DENIED
           ? t('locateDenied')
           : code === POSITION_UNAVAILABLE
             ? t('locateUnavailable')
             : t('locateTimeout'),
-      ),
+      )
+    },
     { timeout: 10000 },
   )
+}
+// built from elements, as event names are user input that must not become markup
+const getMarkerPopup = (event: DeepReadonly<AppMapEvent>) => {
+  const username = event.accountByCreatedBy?.username
+  if (!username || !event.slug) {
+    const name = document.createElement('span')
+    name.textContent = event.name
+    return name
+  }
+  const link = document.createElement('a')
+  link.textContent = event.name
+  link.href = router.resolve(
+    localePath({
+      name: 'event-view-username-event_name',
+      params: { username, event_name: event.slug },
+    }),
+  ).href
+  // the href keeps opening in a new tab possible, while a plain click stays in the app instead of reloading it
+  link.addEventListener('click', (clickEvent) => {
+    if (clickEvent.ctrlKey || clickEvent.metaKey || clickEvent.shiftKey) return
+    clickEvent.preventDefault()
+    navigateTo(link.getAttribute('href'))
+  })
+  return link
 }
 let stopMarkerWatch: WatchStopHandle | undefined
 const initialize = async () => {
@@ -220,8 +299,19 @@ const initialize = async () => {
     Map: LeafletMap,
     Marker,
     TileLayer,
+    ZoomControl,
   } = await import('leaflet')
   map.value = new LeafletMap(templateIdMap, {
+    ...(isPreview
+      ? {
+          boxZoom: false,
+          doubleClickZoom: false,
+          dragging: false,
+          keyboard: false,
+          scrollWheelZoom: false,
+          pinchZoom: false,
+        }
+      : {}),
     maxBounds: [
       [-90, -180],
       [90, 180],
@@ -236,17 +326,7 @@ const initialize = async () => {
           'Zoom out': t('zoomOut'),
         }) as Record<string, string>
       )[text] ?? text,
-    ...(isStatic
-      ? {
-          boxZoom: false,
-          doubleClickZoom: false,
-          dragging: false,
-          keyboard: false,
-          scrollWheelZoom: false,
-          touchZoom: false,
-          zoomControl: false,
-        }
-      : { zoomControl: !isZoomControlHidden }),
+    zoomControl: !isZoomControlHidden && !isPreview,
   }).setView(
     [positionInitial.latitude, positionInitial.longitude],
     positionInitial.zoomLevel,
@@ -261,8 +341,8 @@ const initialize = async () => {
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map.value)
   // the native fullscreen API cannot keep the map while it moves to the body, so leaflet only fills the window
-  if (!isStatic)
-    fullscreenControl = new FullscreenControl({ pseudo: true }).addTo(map.value)
+  fullscreenControl = new FullscreenControl({ pseudo: true }).addTo(map.value)
+  if (isPreview) previewZoomControl = new ZoomControl()
 
   if (geocoder) {
     const { GeoSearchControl, OpenStreetMapProvider } =
@@ -326,7 +406,7 @@ const initialize = async () => {
   ) {
     locateControl = new Control({ position: 'topleft' })
     locateControl.onAdd = () => {
-      const container = DomUtil.create('div', 'leaflet-bar')
+      const container = DomUtil.create('div', 'leaflet-bar feature-preview')
       const button = DomUtil.create(
         'a',
         'flex! items-center justify-center',
@@ -353,13 +433,13 @@ const initialize = async () => {
     locateControl.addTo(map.value)
   }
 
-  // with one-finger dragging disabled, leaflet leaves `touch-action: pan-x pan-y` on the container, so the page scrolls and pinching still zooms and pans the map
+  // with one-finger dragging disabled, leaflet leaves `touch-action: pan-x pan-y` on the container, so one finger scrolls the page while two zoom and pan the map
   const container = map.value.getContainer()
   container.addEventListener(
     'wheel',
     (wheelEvent) => {
       if (
-        isStatic ||
+        isPreview ||
         isFullscreen.value ||
         wheelEvent.ctrlKey ||
         wheelEvent.metaKey
@@ -378,15 +458,15 @@ const initialize = async () => {
   container.addEventListener(
     'touchmove',
     (touchEvent) => {
-      if (
-        !isStatic &&
-        !isFullscreen.value &&
-        touchEvent.touches.length === 1 &&
-        isTouchDevice.value
-      )
-        showHint(t('hintTouch'))
+      if (isPreview || isFullscreen.value) return
+      // `pan-x pan-y` lets the browser scroll the page with two fingers too, which cancels leaflet's pinch midway and moves the map under the fingers, so the map keeps those gestures to itself
+      if (touchEvent.touches.length > 1) {
+        if (touchEvent.cancelable) touchEvent.preventDefault()
+        return
+      }
+      if (isTouchDevice.value) showHint(t('hintTouch'))
     },
-    { passive: true },
+    { passive: false },
   )
   map.value.on('enterfullscreen', () => {
     isFullscreen.value = true
@@ -414,7 +494,7 @@ const initialize = async () => {
     html: markerIcon,
     iconAnchor: [15, 25],
     iconSize: [30, 30],
-    popupAnchor: [15, 2],
+    popupAnchor: [0, -22],
   })
   const markerLayer = new LayerGroup().addTo(map.value)
   // events load page by page, so the markers follow the prop
@@ -427,9 +507,14 @@ const initialize = async () => {
         const location = event.addressByAddressId?.location
         if (!location) continue
         positions.push([location.latitude, location.longitude])
-        new Marker([location.latitude, location.longitude], { icon }).addTo(
-          markerLayer,
-        )
+        // leaflet makes the marker a keyboard button, so it needs the name of the event it marks
+        const marker = new Marker([location.latitude, location.longitude], {
+          icon,
+          interactive: !isPreview,
+          keyboard: !isPreview,
+          title: event.name,
+        }).addTo(markerLayer)
+        if (!isPreview) marker.bindPopup(() => getMarkerPopup(event))
       }
       if (!positions.length) return
       isFitting = true
@@ -451,6 +536,7 @@ watch(
 )
 // the marker watch starts after an await, so vue does not stop it with the component
 onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPopState)
   stopMarkerWatch?.()
   overlayElement.value = undefined
   map.value?.remove()
@@ -461,15 +547,6 @@ defineExpose({ isPositionSet, map, mapCenter, mapZoom })
 <style>
 @import url('leaflet/dist/leaflet.css');
 @import url('leaflet-geosearch/assets/css/leaflet.css');
-
-/* mutes the saturated OpenStreetMap tiles, leaving markers, controls and attribution untouched */
-.leaflet-tile-pane {
-  filter: saturate(0.6) contrast(0.92) brightness(1.03);
-}
-
-.dark .leaflet-tile-pane {
-  filter: saturate(0.5) contrast(0.9) brightness(0.65);
-}
 
 /* leaflet styles its buttons and attribution only light, so dark mode takes the search control's dark colors */
 .dark .leaflet-control-attribution {
@@ -506,34 +583,38 @@ defineExpose({ isPositionSet, map, mapCenter, mapZoom })
 de:
   clearSearch: Suche leeren
   enterFullscreen: Vollbild öffnen
+  fullscreenOpen: Karte im Vollbild öffnen
   exitFullscreen: Vollbild beenden
   geocodeError: Die Adresssuche ist fehlgeschlagen. Bitte versuche es später erneut.
   hintTouch: Verschiebe die Karte mit zwei Fingern.
   hintWheel: Zoome die Karte mit {key} + Scrollen.
   locate: Meinen Standort verwenden
-  locateDenied: Der Zugriff auf deinen Standort wurde verweigert. Erlaube ihn in den Einstellungen deines Browsers.
+  locateDenied: Der Zugriff auf Deinen Standort wurde verweigert. Erlaube ihn in den Einstellungen Deines Browsers.
+  locateAllow: Erlauben
+  locateDeniedAndroid: Die App darf Deinen Standort noch nicht verwenden. Erlaube es und versuche es dann erneut.
   locateTimeout: Dein Standort konnte nicht rechtzeitig ermittelt werden. Bitte versuche es erneut.
   locateUnavailable: Dein Standort ist derzeit nicht verfügbar.
   map: Karte
   notFoundMessage: Nichts gefunden.
-  openInMaps: Ort in der Karten-App öffnen
   searchLabel: Adresse eingeben
   zoomIn: Vergrößern
   zoomOut: Verkleinern
 en:
   clearSearch: Clear search
   enterFullscreen: Enter fullscreen
+  fullscreenOpen: Open the map in fullscreen
   exitFullscreen: Exit fullscreen
   geocodeError: The address search failed. Please try again later.
   hintTouch: Use two fingers to move the map.
   hintWheel: Hold {key} and scroll to zoom the map.
   locate: Use my current location
   locateDenied: Access to your location was denied. Allow it in your browser settings.
+  locateAllow: Allow
+  locateDeniedAndroid: The app may not use your location yet. Allow it, then try again.
   locateTimeout: Your location could not be determined in time. Please try again.
   locateUnavailable: Your location is currently unavailable.
   map: Map
   notFoundMessage: Nothing found.
-  openInMaps: Open location in maps app
   searchLabel: Enter address
   zoomIn: Zoom in
   zoomOut: Zoom out

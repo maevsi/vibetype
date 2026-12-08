@@ -11,17 +11,22 @@ allowBuilds:
   unrs-resolver: false
   vue-demi: false
 minimumReleaseAgeExclude:
-  - leaflet@2.0.0-beta.4
-  - '@graphql-codegen/typescript-urql-graphcache@5.0.0'
-  - '@graphql-codegen/urql-introspection@5.0.0'
-  - '@unplugin-pwa/core@0.0.7'
-  - '@unplugin-pwa/inspector@0.0.7'
-  - '@unplugin-pwa/vite@0.0.7'
-  - '@vite-pwa/nuxt-core@2.0.2'
-  - '@vite-pwa/nuxt-vite@2.0.2'
-  - '@vite-pwa/nuxt@2.0.2'
+  - '@nuxt/kit@4.7.0'
+  - '@nuxt/nitro-server@4.7.0'
+  - '@nuxt/nitro-v3-server@4.7.0'
+  - '@nuxt/schema@4.7.0'
+  - '@nuxt/vite-builder@4.7.0'
+  - '@nuxt/vite-server@4.7.0'
+  - '@vercel/nft@1.11.12'
+  - nitropack@2.14.0
+  - nuxt@4.7.0
+  - '@comark/vue@0.10.0'
+  - comark@0.10.0
+  - leaflet@2.0.0-beta.6
+  - nuxt-email-renderer@4.1.2
 overrides:
-  leaflet: 2.0.0-beta.4
+  leaflet: 2.0.0-beta.6
+  engine.io-client>ws: ^8.23.1
 packages:
   - src
   - tests

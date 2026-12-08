@@ -1,5 +1,5 @@
 <template>
-  <div v-if="status === 'success'" class="flex flex-1 flex-col">
+  <div v-if="achievement" class="flex flex-1 flex-col">
     <LayoutTopBar>{{ t('unlockTitle') }}</LayoutTopBar>
     <LayoutPage>
       <LayoutPageResult type="success">
@@ -36,111 +36,58 @@
       </span>
     </AppAlert>
     <LayoutPage>
-      <div class="flex flex-1 flex-col items-center justify-between">
-        <div class="flex w-full flex-1 flex-col items-center justify-center">
-          <!-- Logo -->
-          <div
-            class="mb-6 flex size-20 items-center justify-center rounded-large bg-surface-raised"
-          >
-            <AppIconLogo v-if="dateToday.month !== 6" class="size-12" />
-            <AppIconLogoPride v-else class="size-12" />
-          </div>
-
-          <!-- Welcome text -->
-          <h1 class="sr-only">
-            {{ t('welcomeWithSiteName') }}
-          </h1>
-          <p aria-hidden="true" class="mb-2 text-center text-body text-fg-2">
-            {{ t('welcome') }}
-          </p>
-          <AppIconLogoText aria-hidden="true" class="mb-12 h-6.5" />
-
-          <!-- Tagline -->
-          <p class="mb-8 text-center text-body text-fg-2">
-            {{ t('taglinePre') }}
-            <span class="text-link line-through">{{ t('taglineFomo') }}</span>
-            {{ t('taglinePost') }}
-          </p>
-
-          <!-- Buttons -->
-          <div class="flex w-full flex-col gap-2">
-            <AppButton
-              :aria-label="t('register')"
-              class="w-full"
-              :to="$localePath('account-create')"
-            >
-              {{ t('createAccount') }}
-            </AppButton>
-
-            <AppButton
-              :aria-label="t('signIn')"
-              class="w-full"
-              :to="$localePath('session-create')"
-              variant="secondary"
-            >
-              {{ t('signIn') }}
-            </AppButton>
-          </div>
-
-          <!-- Social login (behind feature flag) -->
-          <AppFeature class="w-full" feature="social-login">
-            <div class="my-6 flex w-full items-center">
-              <div class="h-0.5 flex-1 rounded-medium bg-line" />
-              <span class="px-4 text-body-small text-fg-2">{{ t('or') }}</span>
-              <div class="h-0.5 flex-1 rounded-medium bg-line" />
-            </div>
-
-            <div class="grid w-full grid-cols-2 gap-3">
-              <button
-                :aria-label="t('signInApple')"
-                class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
-                type="button"
-              >
-                <IFa6BrandsApple class="size-6 text-fg-1" />
-              </button>
-              <button
-                :aria-label="t('signInGoogle')"
-                class="flex h-13 items-center justify-center rounded-medium bg-surface-raised"
-                type="button"
-              >
-                <IFa6BrandsGoogle class="size-6" />
-              </button>
-            </div>
-          </AppFeature>
+      <div class="flex flex-col items-center">
+        <!-- Logo -->
+        <div
+          class="mb-4 flex size-16 items-center justify-center rounded-large bg-surface-raised"
+        >
+          <AppIconLogo v-if="dateToday.month !== 6" class="size-10" />
+          <AppIconLogoPride v-else class="size-10" />
         </div>
 
-        <!-- Footer -->
-        <div class="mt-6 flex flex-col gap-4">
-          <AppButton
-            v-if="!isApp"
-            :aria-label="t('more')"
-            to="https://vibetype.de"
-            variant="tertiary"
-          >
-            {{ t('more') }}
-          </AppButton>
-          <nav
-            :aria-label="t('legal')"
-            class="flex flex-wrap justify-center gap-x-4 text-caption"
-          >
-            <NuxtLinkLocale class="text-link underline" to="docs-legal-terms">
-              {{ t('terms') }}
-            </NuxtLinkLocale>
-            <NuxtLinkLocale class="text-link underline" to="docs-legal-imprint">
-              {{ t('imprint') }}
-            </NuxtLinkLocale>
-            <NuxtLinkLocale class="text-link underline" to="docs-legal-privacy">
-              {{ t('privacy') }}
-            </NuxtLinkLocale>
-          </nav>
-          <AppButton
-            :aria-label="t('privacySettings')"
-            :to="localePath('session-edit-privacy')"
-            variant="tertiary"
-          >
+        <!-- Welcome text -->
+        <h1 class="sr-only">
+          {{ t('welcomeWithSiteName') }}
+        </h1>
+        <p aria-hidden="true" class="mb-1 text-center text-body text-fg-2">
+          {{ t('welcome') }}
+        </p>
+        <AppIconLogoText aria-hidden="true" class="h-6.5" />
+      </div>
+
+      <HomeEvents />
+
+      <EventPosterHunt />
+
+      <FeedbackPromptCard />
+
+      <!-- Footer -->
+      <div class="flex flex-col gap-4">
+        <AppLink
+          v-if="!isApp"
+          :aria-label="t('more')"
+          class="self-center"
+          to="https://vibetype.de"
+        >
+          {{ t('more') }}
+        </AppLink>
+        <nav
+          :aria-label="t('legal')"
+          class="flex flex-wrap justify-center gap-x-5 text-caption *:inline-flex *:min-h-11 *:items-center *:text-link *:hover:text-link-hover"
+        >
+          <NuxtLinkLocale to="docs-legal-terms">
+            {{ t('terms') }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale to="docs-legal-imprint">
+            {{ t('imprint') }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale to="docs-legal-privacy">
+            {{ t('privacy') }}
+          </NuxtLinkLocale>
+          <NuxtLinkLocale to="session-edit-privacy">
             {{ t('privacySettings') }}
-          </AppButton>
-        </div>
+          </NuxtLinkLocale>
+        </nav>
       </div>
     </LayoutPage>
   </div>
@@ -178,14 +125,12 @@ const achievementUnlockMutation = useMutation(
     }
   `),
 )
-const { /* data, */ error, status } = useAsyncData(
+// there's no way to be certain that a user tried to unlock an achievement here, so neither a missing sign-in nor a failed unlock is an error, which Nuxt would report to the server runtime
+const { data: achievement, error } = useAsyncData(
   computed(() => `achievement:${stringifyQuery(route.query)}`),
   async () => {
-    if (!Object.keys(route.query).length)
-      throw new Error('Short circuit for no query parameters')
-
-    if (!authentication.value.isSignedIn)
-      throw new Error('Short circuit for unauthorized access') // there's no way to be certain that a user tried to unlock an achievement here, so no prompt to login is thrown
+    if (!Object.keys(route.query).length || !authentication.value.isSignedIn)
+      return null
 
     const result = await achievementUnlockMutation.executeMutation({
       input: {
@@ -197,20 +142,18 @@ const { /* data, */ error, status } = useAsyncData(
     const data = getResultData(result)
 
     if (!data?.achievementUnlock?.result) {
-      throw result.error ?? new Error(t('globalErrorNoData'))
+      console.debug(result.error?.message ?? t('globalErrorNoData'))
+      return null
     }
 
     return data.achievementUnlock.result
   },
 )
-if (error.value) {
-  console.debug(error.value.message) // there's no way to be certain that a user tried to unlock an achievement here, so no error is thrown
-
-  if (store.signedInAccountId) {
-    await navigateTo(localePath('dashboard'), {
-      replace: true,
-    })
-  }
+// `null` is the handler's result, while `undefined` means it has not resolved yet, as the server runs it after this setup
+if ((achievement.value === null || error.value) && store.signedInAccountId) {
+  await navigateTo(localePath('dashboard'), {
+    replace: true,
+  })
 }
 
 // confetti
@@ -220,7 +163,7 @@ const loadingIds = useState(STATE_LOADING_IDS_NAME, () => [loadingId])
 onMounted(async () => {
   loadingIds.value.splice(loadingIds.value.indexOf(loadingId), 1)
 
-  if (status.value === 'success') {
+  if (achievement.value) {
     if (!templateCanvas.value) {
       showAppError({ message: 'Could not get canvas', status: 500 })
       return
@@ -260,44 +203,26 @@ useHeadDefault({ title: siteConfig.name })
 
 <i18n lang="yaml">
 de:
-  createAccount: Konto erstellen
   imprint: Impressum
   legal: Rechtliches
-  more: Webseite besuchen, um mehr zu erfahren
-  or: ODER
+  more: Mehr über Vibetype erfahren
   privacy: Datenschutzerklärung
   privacySettings: Datenschutz-Einstellungen
-  register: Konto erstellen
-  signIn: Einloggen
-  signInApple: Mit Apple anmelden
-  signInGoogle: Mit Google anmelden
   signedOut: Erfolgreich abgemeldet
-  taglineFomo: Angst, etwas zu verpassen
-  taglinePost: von jetzt an
-  taglinePre: 'Tritt bei und erlebe keine '
   terms: Nutzungsbedingungen
   unlockConfirm: Zum meinem Profil
   unlockDeny: Nicht jetzt
-  unlockText: Sieh dir deine neue Errungenschaft auf deinem Profil an.
+  unlockText: Sieh Dir Deine neue Errungenschaft auf Deinem Profil an.
   unlockTitle: Auszeichnung freigeschaltet
   welcome: Willkommen bei
   welcomeWithSiteName: Willkommen bei @.upper:{'globalSiteName'}
 en:
-  createAccount: Create account
   imprint: Imprint
   legal: Legal
-  more: Visit website to find out more
-  or: OR
+  more: Learn more about Vibetype
   privacy: Privacy Policy
   privacySettings: Privacy settings
-  register: Create account
-  signIn: Sign in
-  signInApple: Sign in with Apple
-  signInGoogle: Sign in with Google
   signedOut: Signed out successfully
-  taglineFomo: fear of missing out
-  taglinePost: from now on
-  taglinePre: 'Join and experience no more '
   terms: Terms of Use
   unlockConfirm: Go to my profile
   unlockDeny: Not now

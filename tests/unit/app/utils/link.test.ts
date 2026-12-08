@@ -18,9 +18,19 @@ describe('getLinkNavigation', () => {
     expect(getLinkNavigation('https://example.com/a', ORIGIN)).toEqual({
       url: 'https://example.com/a',
     })
-    expect(getLinkNavigation('https://app.vibetype.app/', ORIGIN)).toEqual({
-      url: 'https://app.vibetype.app/',
+    expect(getLinkNavigation('https://notvibetype.de/', ORIGIN)).toEqual({
+      url: 'https://notvibetype.de/',
     })
+    expect(
+      getLinkNavigation('https://vibetype.de.example.com/', ORIGIN),
+    ).toEqual({ url: 'https://vibetype.de.example.com/' })
+  })
+
+  test('leaves links to trusted sites native', () => {
+    expect(getLinkNavigation('https://vibetype.de/', ORIGIN)).toBeUndefined()
+    expect(
+      getLinkNavigation('https://app.vibetype.app/', ORIGIN),
+    ).toBeUndefined()
   })
 
   test('leaves other schemes native', () => {

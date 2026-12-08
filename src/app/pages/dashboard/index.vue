@@ -5,20 +5,33 @@
       :error="{ message: t('recommendationError'), status: 500 }"
     /> -->
     <LayoutTopBar>
-      <span class="inline-flex items-center gap-2">
-        <AppIconLogo aria-hidden="true" class="size-8" />
-        <AppIconLogoText aria-hidden="true" class="h-4.5" />
+      <!-- a block, as an inline box would sit on the heading's tall line instead of centered next to the actions -->
+      <span class="flex items-center gap-2" data-slot="logo">
+        <AppIconLogo aria-hidden="true" class="size-8 shrink-0" />
+        <AppIconLogoText aria-hidden="true" class="h-4.5 max-sm:hidden" />
         <span class="sr-only">{{ title }}</span>
       </span>
       <template #actions>
         <AppButton
           :aria-label="t('hunt')"
-          class="px-4 py-2 text-body-small font-semibold"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
           size="none"
           :to="localePath('event-ingest-image')"
         >
-          <AppIconCamera class="size-4" />
-          {{ t('hunt') }}
+          <AppIconCamera class="size-4 shrink-0 max-[400px]:hidden" />
+          <span class="truncate">{{ t('hunt') }}</span>
+        </AppButton>
+        <AppButton
+          :aria-label="t('feedback')"
+          class="min-w-0 px-4 py-2 text-body-small font-semibold"
+          size="none"
+          variant="secondary"
+          @click="isFeedbackDrawerOpen = true"
+        >
+          <AppIconChatBubbleBottomCenterText
+            class="size-4 shrink-0 max-[400px]:hidden"
+          />
+          <span class="truncate">{{ t('feedback') }}</span>
         </AppButton>
         <AppFeature feature="notifications">
           <AppButton
@@ -32,6 +45,7 @@
         </AppFeature>
       </template>
     </LayoutTopBar>
+    <FeedbackDrawer v-model="isFeedbackDrawerOpen" />
     <LayoutPage>
       <AppLoaderPlaceholder
         v-if="!authentication.isSignedIn || isLoading"
@@ -45,42 +59,55 @@
         />
       </AppLoaderPlaceholder>
       <div v-else class="flex flex-col gap-4">
-        <section
-          :aria-labelledby="templateIdUpcoming"
-          class="flex flex-col gap-2"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <h2 :id="templateIdUpcoming" class="py-1 text-title3 text-balance">
-              {{ t('upcomingTitle') }}
-            </h2>
-            <AppLink
-              v-if="eventUpcoming && menuTargets.events"
-              class="text-body-small text-link hover:text-link-hover"
-              :to="menuTargets.events"
-            >
-              {{ t('seeAll') }}
-            </AppLink>
-          </div>
-          <EventCard
-            v-if="eventUpcoming"
-            :event="eventUpcoming"
-            variant="highlight"
-          />
-          <div
-            v-else
-            class="flex flex-col items-center gap-4 rounded-medium bg-surface-raised p-12 text-center text-fg-2"
+        <DefineUpcoming>
+          <section
+            :aria-labelledby="templateIdUpcoming"
+            class="flex flex-col gap-2"
           >
-            <p>{{ t('upcomingEmpty') }}</p>
-            <AppButton
-              :aria-label="t('upcomingCreate')"
-              :to="localePath('event-create')"
-              variant="primary"
+            <div class="flex items-center justify-between gap-2">
+              <h2
+                :id="templateIdUpcoming"
+                class="py-1 text-title3 text-balance"
+              >
+                {{ t('upcomingTitle') }}
+              </h2>
+              <AppLink
+                v-if="eventUpcoming && menuTargets.events"
+                class="text-body-small hover:text-link-hover"
+                :to="menuTargets.events"
+              >
+                {{ t('seeAll') }}
+              </AppLink>
+            </div>
+            <EventCard
+              v-if="eventUpcoming"
+              :event="eventUpcoming"
+              variant="highlight"
+            />
+            <AppEmptyState
+              v-else
+              :description="t('upcomingEmptyDescription')"
+              :title="t('upcomingEmptyTitle')"
             >
-              <AppIconAdd />
-              {{ t('upcomingCreate') }}
-            </AppButton>
-          </div>
-        </section>
+              <template #icon><AppIconCalendar /></template>
+              <AppButton
+                :aria-label="t('upcomingCreate')"
+                :to="localePath('event-create')"
+              >
+                <AppIconPlus />
+                {{ t('upcomingCreate') }}
+              </AppButton>
+              <AppButton
+                :aria-label="t('discover')"
+                :to="localePath('discover')"
+                variant="secondary"
+              >
+                {{ t('discover') }}
+              </AppButton>
+            </AppEmptyState>
+          </section>
+        </DefineUpcoming>
+        <ReuseUpcoming v-if="eventUpcoming" />
         <section
           v-if="hasNoPreferences"
           :aria-labelledby="templateIdPreference"
@@ -112,8 +139,13 @@
           <h2 :id="templateIdTopPick" class="py-1 text-title3 text-balance">
             {{ t('topPickTitle') }}
           </h2>
-          <EventCard :event="eventTopPick" variant="recommendation" />
+          <EventCard
+            :event="eventTopPick.event"
+            :match-score="eventTopPick.matchScore"
+            variant="recommendation"
+          />
         </section>
+        <EventPosterHunt />
         <section
           v-if="!eventTopPick || eventRecommendationsOther.length"
           :aria-labelledby="templateIdRecommendation"
@@ -130,89 +162,50 @@
             class="flex flex-col gap-4"
           >
             <EventCard
-              v-for="event in eventRecommendationsOther"
+              v-for="{ event, matchScore } in eventRecommendationsOther"
               :key="event.rowId"
               :event
+              :match-score
               variant="recommendation"
             />
           </div>
-          <div
+          <AppEmptyState
             v-else
-            class="flex flex-col items-center gap-4 rounded-medium bg-surface-raised p-12 text-center text-fg-2"
+            :description="
+              hasNoPreferences
+                ? t('recommendationEmptyDescriptionPreference')
+                : t('recommendationEmptyDescription')
+            "
+            :title="t('recommendationEmptyTitle')"
           >
-            <p>{{ t('recommendationEmpty') }}</p>
+            <template #icon><AppIconMagnifyingGlass /></template>
             <AppButton
               v-if="hasNoPreferences"
               :aria-label="t('preferenceAction')"
               :to="localePath('preference-create')"
-              variant="primary"
             >
               <AppIconNetworkIntelligence />
               {{ t('preferenceAction') }}
             </AppButton>
-          </div>
+            <AppButton
+              v-else
+              :aria-label="t('discover')"
+              :to="localePath('discover')"
+            >
+              {{ t('discover') }}
+            </AppButton>
+          </AppEmptyState>
         </section>
-        <section
-          :aria-labelledby="templateIdPosterHunt"
-          class="flex flex-col gap-4 rounded-medium bg-surface-raised p-2"
-        >
-          <div class="flex flex-col gap-1 px-2 pt-2">
-            <h2 :id="templateIdPosterHunt" class="text-headline">
-              {{ t('posterHuntTitle') }}
-            </h2>
-            <p class="text-body-small text-fg-2">
-              {{ t('posterHuntDescription') }}
-            </p>
-          </div>
-          <div class="grid auto-cols-fr grid-flow-col gap-2">
-            <AppButton
-              v-if="isCameraAvailable"
-              :aria-label="t('posterHuntPhoto')"
-              class="h-15 flex-col justify-center gap-1 rounded-small p-2 text-caption"
-              size="none"
-              @click="pickFromCamera"
-            >
-              <AppIconCamera />
-              {{ t('posterHuntPhoto') }}
-            </AppButton>
-            <AppButton
-              :aria-label="t('posterHuntImage')"
-              class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
-              size="none"
-              variant="ghost"
-              @click="pickFromLibrary"
-            >
-              <AppIconArrowUpTray />
-              {{ t('posterHuntImage') }}
-            </AppButton>
-            <AppButton
-              :aria-label="t('posterHuntLink')"
-              class="h-15 flex-col justify-center gap-1 rounded-small bg-surface p-2 text-caption text-fg-1"
-              size="none"
-              :to="localePath('event-ingest-url')"
-              variant="ghost"
-            >
-              <AppIconLink />
-              {{ t('posterHuntLink') }}
-            </AppButton>
-          </div>
-        </section>
-        <AppButton
-          v-if="!eventUpcoming"
-          :aria-label="t('discover')"
-          class="w-full"
-          :to="localePath('event')"
-        >
-          {{ t('discover') }}
-        </AppButton>
+        <ReuseUpcoming v-if="!eventUpcoming" />
+        <FeedbackPromptCard />
       </div>
     </LayoutPage>
   </div>
 </template>
 
 <script setup lang="ts">
+import { createReusableTemplate } from '@vueuse/core'
 import { graphql } from '~~/gql/generated'
-import { eventHasEnded } from '~~/shared/utils/event'
 
 // async data
 const eventQuery = graphql(`
@@ -224,6 +217,7 @@ const eventQuery = graphql(`
         username
       }
       addressByAddressId {
+        city
         id
         location {
           latitude
@@ -256,13 +250,21 @@ const eventQuery = graphql(`
           id
         }
       }
-      guestsByEventId(first: 1) {
+      eventUploadsByEventId {
         nodes {
-          contactByContactId {
-            accountId
+          id
+          isHeaderImage
+          rowId
+          uploadByUploadId {
             id
             rowId
+            storageKey
           }
+        }
+      }
+      guestsByEventId(condition: { isOwn: true }, first: 1) {
+        nodes {
+          feedback
           id
           rowId
         }
@@ -272,6 +274,7 @@ const eventQuery = graphql(`
       rowId
       slug
       start
+      timeZone
     }
   }
 `)
@@ -289,38 +292,49 @@ const { data: eventRecommendations, pending: eventRecommendationsPending } =
       const eventIds = await requestFetch(
         '/api/service/reccoom/recommendations',
       )
-      const events = (
+      return (
         await Promise.all(
-          eventIds.map(
-            async (recommendation) =>
-              (
-                await $urql.value
-                  .query(eventQuery, {
-                    id: recommendation.event_id,
-                  })
-                  .toPromise()
-              ).data?.eventByRowId,
-          ),
+          eventIds.map(async (recommendation) => ({
+            event: (
+              await $urql.value
+                .query(eventQuery, {
+                  id: recommendation.event_id,
+                })
+                .toPromise()
+            ).data?.eventByRowId,
+            // only these score types express how well an event matches
+            matchScore: ['preference', 'similarity', 'testing'].includes(
+              recommendation.score_type,
+            )
+              ? recommendation.score
+              : undefined,
+          })),
         )
-      ).filter(isNeitherNullNorUndefined)
-
-      return events
+      ).filter(
+        (
+          recommendation,
+        ): recommendation is typeof recommendation & {
+          event: NonNullable<typeof recommendation.event>
+        } => isNeitherNullNorUndefined(recommendation.event),
+      )
     },
     { enabled: () => authentication.value.isSignedIn },
   )
 
 // async data - upcoming
-// TODO: use custom and more precise database function instead of full fetch and client filtering
 const eventUpcomingQuery = graphql(`
   query DashboardEventUpcoming($createdBy: UUID!) {
-    allEvents(condition: { createdBy: $createdBy }) {
+    allEvents(
+      condition: { createdBy: $createdBy, hasEnded: false }
+      first: 1
+      orderBy: START_ASC
+    ) {
       nodes {
         accountByCreatedBy {
           id
           rowId
           username
         }
-        end
         eventCategoryMappingsByEventId(first: 1, orderBy: PRIMARY_KEY_ASC) {
           nodes {
             eventCategoryByCategoryId {
@@ -339,11 +353,24 @@ const eventUpcomingQuery = graphql(`
             id
           }
         }
+        eventUploadsByEventId {
+          nodes {
+            id
+            isHeaderImage
+            rowId
+            uploadByUploadId {
+              id
+              rowId
+              storageKey
+            }
+          }
+        }
         id
         name
         rowId
         slug
         start
+        timeZone
       }
     }
   }
@@ -403,16 +430,7 @@ const hasNoPreferences = computed(
     ].every((connection) => connection?.totalCount === 0),
 )
 
-const now = useNow()
-const eventUpcoming = computed(() => {
-  if (!api.value.data.allEvents?.nodes) return undefined
-
-  const upcomingEvents = api.value.data.allEvents.nodes
-    .filter((event) => !eventHasEnded(event, now.value))
-    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
-
-  return upcomingEvents.length ? upcomingEvents[0] : undefined
-})
+const eventUpcoming = computed(() => api.value.data.allEvents?.nodes[0])
 
 const eventTopPick = computed(() => eventRecommendations.value?.[0])
 const eventRecommendationsOther = computed(
@@ -424,19 +442,11 @@ const { t } = useI18n()
 const title = t('title')
 useHeadDefault({ title })
 
-// poster hunt
-const posterPicked = usePosterPicked()
-const { isCameraAvailable, pickFromCamera, pickFromLibrary } = usePosterPicker(
-  async (file) => {
-    posterPicked.value = file
-    await navigateTo(localePath('event-ingest-image'))
-  },
-)
-
 // template
+const [DefineUpcoming, ReuseUpcoming] = createReusableTemplate()
 const localePath = useLocalePath()
 const menuTargets = useMenuTargets()
-const templateIdPosterHunt = useId()
+const isFeedbackDrawerOpen = ref(false)
 const templateIdPreference = useId()
 const templateIdRecommendation = useId()
 const templateIdTopPick = useId()
@@ -445,43 +455,41 @@ const templateIdUpcoming = useId()
 
 <i18n lang="yaml">
 de:
-  discover: Neue Veranstaltungen entdecken
-  hunt: Jagd
+  discover: Veranstaltungen entdecken
+  feedback: Feedback
+  hunt: Plakatjagd
   notifications: Benachrichtigungen
-  posterHuntDescription: Du hast eine spannende Veranstaltung außerhalb von @.upper:{'globalSiteName'} gesehen?
-  posterHuntImage: Bild hochladen
-  posterHuntLink: Link angeben
-  posterHuntPhoto: Foto aufnehmen
-  posterHuntTitle: Plakatjagd
   preferenceAction: KI einrichten
-  preferenceDescription: Sag uns, was Dir gefällt, und Du bekommst Veranstaltungen, die zu Dir passen.
+  preferenceDescription: Sag uns in einer Minute direkt hier, was Dir gefällt, und Du bekommst Veranstaltungen, die zu Dir passen. Nichts zu installieren.
   preferenceTitle: Stell Deinen Vibe ein
-  recommendationEmpty: Noch nichts entdeckt
+  recommendationEmptyDescription: Wir schlagen Dir Veranstaltungen vor, sobald welche zu Deinem Vibe passen. Stöbere in der Zwischenzeit durch das Angebot.
+  recommendationEmptyDescriptionPreference: Sag uns, was Du magst, und wir schlagen Dir passende Veranstaltungen vor.
+  recommendationEmptyTitle: Noch keine Empfehlungen
   recommendationTitle: Das solltest Du nicht verpassen
   seeAll: Alle ansehen
   title: Dashboard
-  topPickTitle: Dein Top-Tipp
-  upcomingCreate: Event planen
-  upcomingEmpty: Noch nichts geplant
-  upcomingTitle: Dein nächstes Event
+  topPickTitle: Top-Tipp für Dich
+  upcomingCreate: Veranstaltung planen
+  upcomingEmptyDescription: Plane Deine eigene Veranstaltung oder finde eine zum Mitmachen.
+  upcomingEmptyTitle: Noch nichts geplant
+  upcomingTitle: Deine nächste Veranstaltung
 en:
   discover: Discover new events
-  hunt: Hunt
+  feedback: Feedback
+  hunt: Poster hunt
   notifications: Notifications
-  posterHuntDescription: Saw an interesting event outside of @.upper:{'globalSiteName'}?
-  posterHuntImage: Upload image
-  posterHuntLink: Provide link
-  posterHuntPhoto: Take photo
-  posterHuntTitle: Poster hunting
   preferenceAction: Set up AI
-  preferenceDescription: Tell us what you like and get events that fit you.
+  preferenceDescription: Tell us what you like right here in a minute and get events that fit you. Nothing to install.
   preferenceTitle: Set up your vibe
-  recommendationEmpty: None discovered yet
+  recommendationEmptyDescription: We'll suggest events as soon as some match your vibe. Meanwhile, explore what's on.
+  recommendationEmptyDescriptionPreference: Tell us what you like and we'll suggest events for you.
+  recommendationEmptyTitle: No recommendations yet
   recommendationTitle: You should not miss
   seeAll: See all
   title: Dashboard
-  topPickTitle: Your top pick
+  topPickTitle: Top pick for you
   upcomingCreate: Plan an event
-  upcomingEmpty: None planned yet
+  upcomingEmptyDescription: Plan your own event or find one to join.
+  upcomingEmptyTitle: Nothing planned yet
   upcomingTitle: Your next event
 </i18n>

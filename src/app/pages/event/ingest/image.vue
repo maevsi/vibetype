@@ -7,7 +7,7 @@
         <img
           v-if="previewUrl"
           :alt="t('preview')"
-          class="rounded-medium"
+          class="max-h-64 self-center rounded-medium object-contain"
           :src="previewUrl"
         />
         <p
@@ -60,6 +60,16 @@
           </AppButton>
         </template>
       </div>
+      <EventIngestConsentDrawer
+        v-model="isConsentDrawerOpen"
+        @allowed="onConsentAllowed"
+      />
+      <EventIngestOwnershipDrawer
+        v-model="isOwnershipDrawerOpen"
+        :submission
+        @own="createEvent"
+        @sent="onSent"
+      />
     </LayoutPage>
   </div>
 </template>
@@ -79,13 +89,30 @@ await useSignInRequired()
 useHeadDefault({ title: t('title') })
 
 // data
+// the page records the consent itself, as a cookie ref of the drawer's own would not update this one
+const { give: giveConsent, isGiven: isConsentGiven } = useEventIngestConsent()
 const eventImported = useState<EventImported>(STATE_KEY_EVENT_IMPORTED)
+const isConsentDrawerOpen = ref(false)
+const isOwnershipDrawerOpen = ref(false)
 const isNoEvent = ref(false)
 const isReading = ref(false)
+// asked for before the form opens, so nobody publishes someone else's event under their own account
+const submission = ref<EventSubmission>()
+const posterPending = ref<{ file: File; isCaptured: boolean }>()
 const posterPicked = usePosterPicked()
 const previewUrl = ref<string>()
 
 // methods
+const createEvent = async () => {
+  if (!submission.value) return
+
+  eventImported.value = await getEventImportedFromIngest(submission.value)
+  await navigateTo(localePath('event-create'))
+}
+const onSent = async () => {
+  toast.success(t('sent'))
+  await navigateTo(localePath('dashboard'), { replace: true })
+}
 // shrinks the poster to the size the server reads, as a phone photo can exceed the request size limit
 const readPosterAsBase64 = async (file: File) => {
   const bitmap = await createImageBitmap(file) // applies the orientation phone cameras store as metadata
@@ -111,7 +138,23 @@ const readPosterAsBase64 = async (file: File) => {
 
   return base64Image
 }
-const readPoster = async (file: File) => {
+const onConsentAllowed = () => {
+  const pending = posterPending.value
+
+  giveConsent()
+  posterPending.value = undefined
+  if (pending) readPoster(pending.file, { isCaptured: pending.isCaptured })
+}
+const readPoster = async (
+  file: File,
+  { isCaptured = false }: { isCaptured?: boolean } = {},
+) => {
+  if (!isConsentGiven.value) {
+    posterPending.value = { file, isCaptured }
+    isConsentDrawerOpen.value = true
+    return
+  }
+
   // avoid memory leaks
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
 
@@ -120,8 +163,9 @@ const readPoster = async (file: File) => {
   isNoEvent.value = false
 
   try {
+    const base64Image = await readPosterAsBase64(file)
     const { output } = await $csrfFetch('/api/model/event/ingest/image', {
-      body: { base64Image: await readPosterAsBase64(file) },
+      body: { base64Image },
       method: 'POST',
     })
 
@@ -130,8 +174,17 @@ const readPoster = async (file: File) => {
       return
     }
 
-    eventImported.value = await getEventImportedFromIngest(output)
-    await navigateTo(localePath('event-create'))
+    submission.value = {
+      base64Image,
+      description: output.description,
+      end: output.end,
+      isCaptured,
+      location: output.location,
+      name: output.name ?? '',
+      start: output.start,
+      url: output.url,
+    }
+    isOwnershipDrawerOpen.value = true
   } catch (error) {
     const status = error instanceof FetchError ? error.statusCode : undefined
 
@@ -154,18 +207,24 @@ const { isCameraAvailable, pickFromCamera, pickFromLibrary } =
   usePosterPicker(readPoster)
 
 // the iOS app hands over posters shared to it from other apps
-onMounted(() => {
+onMounted(async () => {
   window.webkit?.messageHandlers?.['poster-shared-request']?.postMessage(
     'poster-shared-request',
   )
 
   // a poster picked on the dashboard is read right away
-  const file = posterPicked.value
+  const picked = posterPicked.value
 
-  if (file) {
+  if (picked) {
     posterPicked.value = undefined
-    readPoster(file)
+    readPoster(picked.file, { isCaptured: picked.isCaptured })
+    return
   }
+
+  // the service worker stored a poster shared to the installed app
+  const posterShared = await takePosterShared()
+
+  if (posterShared) readPoster(posterShared)
 })
 onBeforeUnmount(() => {
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
@@ -175,28 +234,30 @@ onBeforeUnmount(() => {
 <i18n lang="yaml">
 de:
   chooseFromLibrary: Aus der Mediathek wählen
-  description: Fotografiere ein Veranstaltungsplakat oder wähle ein Foto aus. Aus dem Plakat erstellen wir einen Entwurf, den Du vor dem Speichern prüfen kannst.
-  errorLimitReached: Du hast heute die maximale Anzahl an Plakaten gelesen. Versuche es morgen erneut.
-  errorModerated: Das Foto enthält Inhalte, die nicht verarbeitet werden können.
+  description: Ein Veranstaltungsplakat entdeckt? Fotografiere es oder wähle ein Foto aus und schick uns die Veranstaltung, um Punkte zu sammeln. Eine externe KI liest die Angaben aus, damit Du nichts abtippen musst.
+  errorLimitReached: Damit die Plakatjagd für alle verfügbar bleibt, gibt es ein Tageslimit, und das hast Du erreicht. Versuche es morgen erneut.
+  errorModerated: Wir möchten, dass sich alle auf @.upper:{'globalSiteName'} willkommen fühlen, deshalb können wir dieses Foto nicht verwenden. Bitte versuche es mit einem anderen Plakat.
   errorReadFailed: Das Plakat konnte nicht gelesen werden.
   noEvent: Auf diesem Foto wurde keine Veranstaltung gefunden. Probiere ein anderes Foto.
   or: ODER
   preview: Vorschau
   provideLink: Link zu einer Webseite angeben
   reading: Plakat wird gelesen…
+  sent: Danke für Deinen Fund! Sobald wir ihn annehmen, bringt er Dir Punkte.
   takePhoto: Foto aufnehmen
   title: Plakatjagd
 en:
   chooseFromLibrary: Choose from library
-  description: Take a photo of an event poster or choose one. We create a draft from it that you can review before saving.
-  errorLimitReached: You have reached today's maximum number of poster readings. Try again tomorrow.
-  errorModerated: The photo contains content that cannot be processed.
+  description: Spotted an event poster? Take or choose a photo and send the event to us to earn points. An external AI reads the details, so you don't have to type them.
+  errorLimitReached: To keep poster hunting available for everyone, there's a daily limit, and you've reached it. Try again tomorrow.
+  errorModerated: We want everyone to feel welcome on @.upper:{'globalSiteName'}, so we can't use this photo. Please try a different poster.
   errorReadFailed: The poster could not be read.
   noEvent: No event found on this photo. Try another photo.
   or: OR
   preview: Preview
   provideLink: Provide link to website
   reading: Reading poster…
+  sent: Thanks for your find! Once we accept it, it earns you points.
   takePhoto: Take photo
   title: Poster hunting
 </i18n>

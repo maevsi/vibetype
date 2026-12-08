@@ -1,10 +1,12 @@
 <template>
   <QrcodeStream
+    :paused
+    :torch
     @camera-on="onCameraOn"
     @detect="emit('detect', $event)"
     @error="onError"
   >
-    <div v-if="loading" class="text-center">
+    <div v-if="loading" class="flex h-full items-center justify-center">
       {{ t('globalLoading') }}
     </div>
   </QrcodeStream>
@@ -37,7 +39,13 @@ export default {
 
 <script setup lang="ts">
 // compiler
+const { paused = false, torch = false } = defineProps<{
+  paused?: boolean
+  torch?: boolean
+}>()
+
 const emit = defineEmits<{
+  'camera-on': [capabilities: Partial<MediaTrackCapabilities>]
   detect: [detectedCodes: DetectedBarcode[]]
   error: [error: EmittedError]
 }>()
@@ -46,8 +54,9 @@ const { t } = useI18n()
 
 // loading
 const loading = ref(true)
-const onCameraOn = () => {
+const onCameraOn = (capabilities: Partial<MediaTrackCapabilities>) => {
   loading.value = false
+  emit('camera-on', capabilities)
 }
 
 // error
@@ -84,7 +93,7 @@ de:
   errorCameraNotSupported: Die Webseite wird nicht über eine sichere Verbindung geladen.
   errorCameraOverconstrained: Frontkamerazugriff ist nicht möglich.
   errorCameraStreamApiNotSupported: Der Browser unterstützt den Zugriff auf Videostreams nicht.
-  hintBrowserSettings: Sieh in deinen Browser-Einstellungen nach.
+  hintBrowserSettings: Sieh in Deinen Browser-Einstellungen nach.
 en:
   errorCameraNotAllowed: Need camera access permissions. {hintBrowserSettings}
   errorCameraNotFound: Could not find a suitable camera.
