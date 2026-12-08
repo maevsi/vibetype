@@ -5,6 +5,7 @@ import type { Ref } from 'vue'
 declare module '@nuxt/schema' {
   interface RequestEventContext {
     $platform?: string
+    $setCookies?: string[]
     $timeZone?: string
     $urql: Ref<Client>
   }
@@ -14,6 +15,7 @@ declare module '@nuxt/schema' {
 declare module 'nitro/h3' {
   interface H3EventContext {
     $platform?: string
+    $setCookies?: string[]
     $timeZone?: string
     $urql: Ref<Client>
   }

@@ -4,8 +4,9 @@ import { SITE_NAME, SITE_URL_TYPED } from './static/index.ts'
 import { SERVICES } from './services.ts'
 import type { ServiceName } from './services.ts'
 
-export const getHost = (event: { req: { headers: Headers } }) => {
-  const host = event.req.headers.get('host')
+// HTTP/2 requests carry `:authority` instead of a `host` header, both of which end up in the request URL
+export const getHost = (event: { req: { url: string } }) => {
+  const host = URL.parse(event.req.url)?.host
 
   if (!host) throw new Error('Host header is not given!')
 
@@ -77,7 +78,10 @@ export const getResponseCookie = ({
   requestEvent,
 }: {
   name: string
-  requestEvent?: { res: { headers: Pick<Headers, 'getSetCookie'> } }
+  requestEvent?: {
+    context: { $setCookies?: string[] }
+    res: { headers: Pick<Headers, 'getSetCookie'> }
+  }
 }) => {
   // if csrf cookie is not available already, it can only be available in a server response, not client side
   if (!requestEvent) {
@@ -85,7 +89,10 @@ export const getResponseCookie = ({
   }
 
   // get csrf cookie value from the response's `set-cookie` header
-  const setCookieHeaderArray = requestEvent.res.headers.getSetCookie()
+  const setCookieHeaderArray = [
+    ...requestEvent.res.headers.getSetCookie(),
+    ...(requestEvent.context.$setCookies ?? []),
+  ]
   const cookieMatches = setCookieHeaderArray
     .map((header) => parseSetCookie(header))
     .filter((header) => header && header.name === name)

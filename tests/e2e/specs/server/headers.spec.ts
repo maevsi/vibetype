@@ -10,7 +10,7 @@ test.describe('headers middleware', () => {
     )
 
     const HEADERS = {
-      'access-control-allow-origin': '*',
+      'access-control-allow-origin': undefined, // h3 v2 answers only a request whose origin is allowed, where h3 v1 answered one without an origin with `*`
       'Content-Security-Policy': `base-uri 'none'; default-src 'none'; connect-src blob: https://app.localhost:3001 https://postgraphile.localhost:3001 https://tusd.localhost:3001 https://cloudflareinsights.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://*.analytics.google.com https://*.google-analytics.com https://*.googletagmanager.com https://o4507213726154752.ingest.de.sentry.io/api/4507213736837200/envelope/ https://o4507213726154752.ingest.de.sentry.io/api/4507213736837200/security/ 'self'; font-src 'self' data:; form-action 'self'; frame-ancestors 'none'; frame-src https://challenges.cloudflare.com; img-src blob: https://tusd.localhost:3001 https://media3.giphy.com/ https://*.google-analytics.com https://*.googletagmanager.com 'self' data:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'wasm-unsafe-eval'; worker-src https://app.localhost:3001/sw.js blob:; require-trusted-types-for 'script'; script-src-elem https://static.cloudflareinsights.com https://app.localhost:3001/cdn-cgi/ https://challenges.cloudflare.com https://*.googletagmanager.com 'nonce' https://app.localhost:3001/_nuxt/;`,
       'content-type': 'text/html;charset=utf-8',
       'Cross-Origin-Embedder-Policy': 'credentialless',
