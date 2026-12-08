@@ -63,7 +63,10 @@ const { t } = useI18n()
 
 const { accountId, event } = defineProps<{
   accountId: string
-  event: Pick<EventItemFragment, 'rowId'>
+  event: Pick<
+    EventItemFragment,
+    'accountByCreatedBy' | 'name' | 'rowId' | 'slug'
+  >
 }>()
 
 const emit = defineEmits<{
@@ -71,6 +74,7 @@ const emit = defineEmits<{
 }>()
 
 const modelError = defineModel<Error>('error')
+const { $csrfFetch } = useNuxtApp()
 
 // template
 const REASON_OTHER = 'other'
@@ -155,6 +159,22 @@ const form = useForm({
         result.error ? t('errorCreate') : t('globalErrorNoData'),
       )
       return
+    }
+
+    try {
+      await $csrfFetch('/api/service/zammad/event-report', {
+        body: {
+          eventId: event.rowId,
+          eventName: event.name,
+          eventSlug: event.slug,
+          organizerUsername: event.accountByCreatedBy?.username,
+          reason: reasonJoin(value),
+        },
+        method: 'POST',
+      })
+    } catch (error) {
+      // the report is saved already and cannot be submitted twice, so the reporter is not bothered with this
+      console.error(error)
     }
 
     form.reset(value)

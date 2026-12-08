@@ -145,7 +145,10 @@ const { t } = useI18n()
 
 const { accountId, event } = defineProps<{
   accountId: string
-  event: Pick<EventItemFragment, 'accountByCreatedBy' | 'createdBy' | 'rowId'>
+  event: Pick<
+    EventItemFragment,
+    'accountByCreatedBy' | 'createdBy' | 'name' | 'rowId' | 'slug'
+  >
 }>()
 
 // template
