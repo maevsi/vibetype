@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { DefineNuxtConfig } from 'nuxt/config'
 
-import { getPwaManifest } from '../../node/static/pwa'
+import { getPwaManifest } from '../../node/static/pwa.ts'
 
 export const pwaConfig: ReturnType<DefineNuxtConfig> = {
   hooks: {

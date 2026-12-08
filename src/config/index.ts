@@ -1,2 +1,2 @@
-export * from './environments'
-export * from './modules'
+export * from './environments/index.ts'
+export * from './modules/index.ts'

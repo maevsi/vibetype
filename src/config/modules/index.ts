@@ -1,14 +1,14 @@
 import type { DefineNuxtConfig } from 'nuxt/config'
 import { defineAddress, defineOrganization } from 'nuxt-schema-org/schema'
 
-import { cookieControlConfig } from './cookieControl'
-import { i18nConfig } from './i18n'
-import { pwaConfig } from './pwa'
-import { scriptsConfig } from './scripts'
-import { securityConfig } from './security'
+import { cookieControlConfig } from './cookieControl.ts'
+import { i18nConfig } from './i18n.ts'
+import { pwaConfig } from './pwa.ts'
+import { scriptsConfig } from './scripts.ts'
+import { securityConfig } from './security.ts'
 
-import { SITE_NAME } from '../../node/static'
-import { HTML_VALIDATE_CONFIG } from '../htmlValidate'
+import { SITE_NAME } from '../../node/static/index.ts'
+import { HTML_VALIDATE_CONFIG } from '../htmlValidate.ts'
 
 export const modulesConfig: ReturnType<DefineNuxtConfig> = {
   // the site exposes personal data (e.g. account profiles) that must not be served to AI crawlers

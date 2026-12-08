@@ -1,6 +1,6 @@
 import type { DefineNuxtConfig } from 'nuxt/config'
 
-import { I18N_COOKIE_NAME } from '../../node/static'
+import { I18N_COOKIE_NAME } from '../../node/static/index.ts'
 
 export const i18nConfig: ReturnType<DefineNuxtConfig> = {
   i18n: {

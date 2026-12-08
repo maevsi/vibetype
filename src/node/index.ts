@@ -1,2 +1,2 @@
-export * from './filesystem'
-export * from './process'
+export * from './filesystem.ts'
+export * from './process.ts'

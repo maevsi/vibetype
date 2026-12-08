@@ -1,6 +1,6 @@
 import type { DefineNuxtConfig } from 'nuxt/config'
 
-import { IS_IN_STACK, SITE_NAME } from '../../node/static'
+import { IS_IN_STACK, SITE_NAME } from '../../node/static/index.ts'
 
 // matches `.config/certificates/mkcert.sh`
 const CERTIFICATE_SUFFIX = process.env.CI ? '-ci' : '-dev'

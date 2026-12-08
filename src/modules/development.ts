@@ -1,6 +1,6 @@
 import { addServerHandler, createResolver, defineNuxtModule } from 'nuxt/kit'
 
-import { IS_IN_FRONTEND_DEVELOPMENT } from '../node/static'
+import { IS_IN_FRONTEND_DEVELOPMENT } from '../node/static/index.ts'
 
 export default defineNuxtModule({
   meta: {
