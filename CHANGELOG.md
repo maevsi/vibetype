@@ -1,3 +1,14 @@
+## [23.1.0-beta.1](https://github.com/maevsi/vibetype/compare/23.0.6...23.1.0-beta.1) (2026-12-08)
+
+### Features
+
+* **account:** release contacts and files ([#3110](https://github.com/maevsi/vibetype/issues/3110)) ([b550de2](https://github.com/maevsi/vibetype/commit/b550de26310b63865c6f437791be390f3de35e97))
+* **report:** allow selecting multiple reasons ([#3112](https://github.com/maevsi/vibetype/issues/3112)) ([5a77a5b](https://github.com/maevsi/vibetype/commit/5a77a5b9705941773871d12f0ca3950b92b2a8b8))
+
+### Bug Fixes
+
+* **event:** set calendar download mime type ([#3111](https://github.com/maevsi/vibetype/issues/3111)) ([27f1026](https://github.com/maevsi/vibetype/commit/27f10267fbe14bfd5e741b3be357829d599cb69d))
+
 ## [23.0.6](https://github.com/maevsi/vibetype/compare/23.0.5...23.0.6) (2026-12-08)
 
 ### Bug Fixes
