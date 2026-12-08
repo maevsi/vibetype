@@ -22,5 +22,13 @@ export default defineEventHandler(async (event) => {
     onResponse: ({ response }) => setResponseStatus(event, response.status),
   })
 
+  // nitro's router answers a handler result of `undefined` with 204, which the client takes for a response without data
+  if (graphql === undefined) {
+    throw createAppError({
+      status: 502,
+      statusText: 'PostGraphile answered without a body.',
+    })
+  }
+
   return graphql
 })

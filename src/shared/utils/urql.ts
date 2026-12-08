@@ -31,7 +31,10 @@ import {
   allPreferenceEventLocationsQuery,
   getPreferenceEventLocationItem,
 } from '~~/shared/utils/preference/eventLocation'
-import { getFetchRetryingRateLimit } from '~~/shared/utils/networking'
+import {
+  getFetchRetryingRateLimit,
+  getFetchWithStatusText,
+} from '~~/shared/utils/networking'
 import { cacheListAppend, cacheListRemove } from '~~/shared/utils/urqlCacheList'
 import { removeRelayPaginationPagesStale } from '~~/shared/utils/urqlPagination'
 import {
@@ -513,7 +516,9 @@ export const getUrqlClient = async ({
 
     const clientOpts: ClientOptions = {
       ...clientOptions,
-      fetch: getFetchRetryingRateLimit(clientOptions?.fetch ?? fetch),
+      fetch: getFetchWithStatusText(
+        getFetchRetryingRateLimit(clientOptions?.fetch ?? fetch),
+      ),
       exchanges: [
         ...(runtimeConfig.public.vio.isInProduction ? [] : [devtoolsExchange]),
         requestPolicyExchange({}),
