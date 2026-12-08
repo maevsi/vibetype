@@ -1,3 +1,21 @@
+## [24.0.0](https://github.com/maevsi/vibetype/compare/23.1.0...24.0.0) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* **guest:** let sessions drop invitation codes (#3121)
+* **guest:** let organizers mark guests as invited (#3113)
+
+### Features
+
+* **guest:** let organizers mark guests as invited ([#3113](https://github.com/maevsi/vibetype/issues/3113)) ([3b24034](https://github.com/maevsi/vibetype/commit/3b24034e5dedf10fc25e784971e74b5194afb252))
+* **guest:** let sessions drop invitation codes ([#3121](https://github.com/maevsi/vibetype/issues/3121)) ([aa7534e](https://github.com/maevsi/vibetype/commit/aa7534e670f8cc53c0b05d11fb49e8ece95bbab6))
+* **report:** open a zammad ticket for event reports ([#3119](https://github.com/maevsi/vibetype/issues/3119)) ([41a2824](https://github.com/maevsi/vibetype/commit/41a28248a047e2c8223106b3068361159a18fed8))
+
+### Bug Fixes
+
+* **image:** apply classes to the wrapper only ([#3120](https://github.com/maevsi/vibetype/issues/3120)) ([9638b1f](https://github.com/maevsi/vibetype/commit/9638b1fb04d8f2c058887221a40b029686304ff7))
+* **urql:** report server errors by their message ([#3117](https://github.com/maevsi/vibetype/issues/3117)) ([7311bc9](https://github.com/maevsi/vibetype/commit/7311bc9ba394e4902ab475f3a7aafbc2433a7028))
+
 ## [23.1.0-beta.1](https://github.com/maevsi/vibetype/compare/23.0.6...23.1.0-beta.1) (2026-12-08)
 
 ### Features
