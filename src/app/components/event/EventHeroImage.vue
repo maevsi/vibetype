@@ -21,7 +21,7 @@
     v-else
     :alt="t('heroImage')"
     aspect="aspect-[3/2]"
-    :class="cn('h-48 w-full rounded-t-large object-cover', classProps)"
+    :class="cn('h-48 w-full rounded-t-large', classProps)"
     height="2"
     :src="
       headerImageSrc ||

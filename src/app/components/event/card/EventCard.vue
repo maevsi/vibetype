@@ -70,7 +70,7 @@
         "
         :class="
           cn(
-            'w-full object-cover',
+            'w-full',
             variant === 'recommendation'
               ? 'max-h-64 rounded-medium'
               : variant === 'highlight'

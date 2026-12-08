@@ -1,5 +1,6 @@
 <template>
-  <div :class="cn(aspect, classProps)" data-slot="image">
+  <!-- the caller's classes size and shape the wrapper only, as applying them to the image as well would draw borders twice and let the image overflow the wrapper's border -->
+  <div :class="cn('overflow-hidden', aspect, classProps)" data-slot="image">
     <AppLoaderPing v-if="isLoading" />
     <AppAlert v-if="isError" variant="error">
       {{ t('error') }}
@@ -7,7 +8,7 @@
     <img
       v-if="srcWhenLoaded"
       :alt
-      :class="cn(aspect, classProps)"
+      class="size-full object-cover"
       :crossorigin="crossOrigin"
       :height
       :src="srcWhenLoaded"
