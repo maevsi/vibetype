@@ -5001,6 +5001,32 @@ export default {
             args: [],
           },
           {
+            name: 'achievementEdge',
+            type: {
+              kind: 'OBJECT',
+              name: 'AchievementEdge',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'orderBy',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'LIST',
+                    ofType: {
+                      kind: 'NON_NULL',
+                      ofType: {
+                        kind: 'SCALAR',
+                        name: 'Any',
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+          {
             name: 'clientMutationId',
             type: {
               kind: 'SCALAR',
@@ -6620,6 +6646,32 @@ export default {
               ofType: null,
             },
             args: [],
+          },
+          {
+            name: 'achievementEdge',
+            type: {
+              kind: 'OBJECT',
+              name: 'AchievementEdge',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'orderBy',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'LIST',
+                    ofType: {
+                      kind: 'NON_NULL',
+                      ofType: {
+                        kind: 'SCALAR',
+                        name: 'Any',
+                      },
+                    },
+                  },
+                },
+              },
+            ],
           },
           {
             name: 'clientMutationId',
@@ -12946,7 +12998,47 @@ export default {
             ],
           },
           {
+            name: 'deleteAchievement',
+            type: {
+              kind: 'OBJECT',
+              name: 'DeleteAchievementPayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
             name: 'deleteAchievementByAccountIdAndAchievement',
+            type: {
+              kind: 'OBJECT',
+              name: 'DeleteAchievementPayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'deleteAchievementByRowId',
             type: {
               kind: 'OBJECT',
               name: 'DeleteAchievementPayload',

@@ -87,8 +87,11 @@ export type AccountRegistrationInput = {
   readonly username: string
 }
 
+/** An input for mutations affecting `Achievement` */
 export type AchievementInput = {
+  /** The account which unlocked the achievement. */
   readonly accountId: string
+  /** The unlock's achievement. */
   readonly achievement: AchievementType
 }
 
@@ -269,8 +272,14 @@ export type CreateAccountBlockInput = {
   readonly clientMutationId?: string | null | undefined
 }
 
+/** All input for the create `Achievement` mutation. */
 export type CreateAchievementInput = {
+  /** The `Achievement` to be created by this mutation. */
   readonly achievement: AchievementInput
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
   readonly clientMutationId?: string | null | undefined
 }
 
@@ -538,9 +547,16 @@ export type DeleteAccountBlockByCreatedByAndBlockedAccountIdInput = {
   readonly createdBy: string
 }
 
+/** All input for the `deleteAchievementByAccountIdAndAchievement` mutation. */
 export type DeleteAchievementByAccountIdAndAchievementInput = {
+  /** The account which unlocked the achievement. */
   readonly accountId: string
+  /** The unlock's achievement. */
   readonly achievement: AchievementType
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
   readonly clientMutationId?: string | null | undefined
 }
 
