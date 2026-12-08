@@ -1,13 +1,13 @@
 <template>
   <form class="flex flex-col gap-5" @submit.prevent="form.handleSubmit">
-    <form.Field v-slot="{ field }" name="reason">
+    <form.Field v-slot="{ field }" name="reasons">
       <Field>
-        <AppRadioGroup
+        <AppCheckboxGroup
           :items="reasons"
           :model-value="field.state.value"
           @update:model-value="
-            (value) => {
-              field.handleChange(String(value ?? ''))
+            (values) => {
+              field.handleChange(values.map(String))
               field.handleBlur()
             }
           "
@@ -17,7 +17,7 @@
               {{ t('drawerDescription') }}
             </span>
           </template>
-        </AppRadioGroup>
+        </AppCheckboxGroup>
         <FieldError
           v-if="isFieldInvalid(field)"
           :errors="field.state.meta.errors"
@@ -75,20 +75,44 @@ const modelError = defineModel<Error>('error')
 // template
 const REASON_OTHER = 'other'
 const reasons = [
-  { label: t('drawerRadioSexual'), value: 'sexual' },
-  { label: t('drawerRadioNudity'), value: 'nudity' },
-  { label: t('drawerRadioViolence'), value: 'violence' },
-  { label: t('drawerRadioDrugs'), value: 'drugs' },
-  { label: t('drawerRadioOther'), value: REASON_OTHER },
+  { label: t('drawerCheckboxSexual'), value: 'sexual' },
+  { label: t('drawerCheckboxNudity'), value: 'nudity' },
+  { label: t('drawerCheckboxViolence'), value: 'violence' },
+  { label: t('drawerCheckboxDrugs'), value: 'drugs' },
+  { label: t('drawerCheckboxOther'), value: REASON_OTHER },
 ]
+const REASON_LENGTH_MAX = 2000
+// the database stores one text reason per report, so the selected reasons are joined in the order shown
+const reasonJoin = ({
+  reasonOther,
+  reasons: reasonsSelected,
+}: {
+  reasonOther: string
+  reasons: string[]
+}) =>
+  reasons
+    .filter(({ value }) => reasonsSelected.includes(value))
+    .map(({ value }) =>
+      value === REASON_OTHER ? `${value}: ${reasonOther.trim()}` : value,
+    )
+    .join(', ')
+
 // form
 const formSchema = z
   .object({
-    reason: z.string().min(1),
-    reasonOther: z.string().trim().max(2000),
+    reasonOther: z.string().trim(),
+    reasons: z.array(z.string()).min(1),
   })
-  .refine(({ reason, reasonOther }) => reason !== REASON_OTHER || reasonOther, {
-    error: t('reasonOtherRequired'),
+  .refine(
+    ({ reasonOther, reasons }) =>
+      !reasons.includes(REASON_OTHER) || reasonOther,
+    {
+      error: t('reasonOtherRequired'),
+      path: ['reasonOther'],
+    },
+  )
+  .refine((value) => reasonJoin(value).length <= REASON_LENGTH_MAX, {
+    error: t('reasonOtherLengthMax', { max: REASON_LENGTH_MAX }),
     path: ['reasonOther'],
   })
 
@@ -109,8 +133,8 @@ defineExpose({
 
 const form = useForm({
   defaultValues: {
-    reason: '',
     reasonOther: '',
+    reasons: [] as string[],
   },
   validators: {
     onSubmit: formSchema,
@@ -120,10 +144,7 @@ const form = useForm({
       input: {
         report: {
           targetEventId: event.rowId,
-          reason:
-            value.reason === REASON_OTHER
-              ? value.reasonOther.trim()
-              : value.reason,
+          reason: reasonJoin(value),
           createdBy: accountId,
         },
       },
@@ -143,8 +164,8 @@ const form = useForm({
   onSubmitInvalid: focusFieldInvalid,
 })
 
-const isReasonOther = form.useStore(
-  (state) => state.values.reason === REASON_OTHER,
+const isReasonOther = form.useStore((state) =>
+  state.values.reasons.includes(REASON_OTHER),
 )
 
 useFormLeaveConfirmation(form)
@@ -153,24 +174,26 @@ useFormLeaveConfirmation(form)
 <i18n lang="yaml">
 de:
   drawerDescription: Warum möchtest Du diese Veranstaltung melden?
-  drawerRadioDrugs: Drogenmissbrauch
-  drawerRadioNudity: Nacktheit
-  drawerRadioOther: Anderes
-  drawerRadioSexual: Sexueller Inhalt
-  drawerRadioViolence: Gewalt
+  drawerCheckboxDrugs: Drogenmissbrauch
+  drawerCheckboxNudity: Nacktheit
+  drawerCheckboxOther: Anderes
+  drawerCheckboxSexual: Sexueller Inhalt
+  drawerCheckboxViolence: Gewalt
   errorCreate: Es gab ein Problem beim Speichern Deiner Meldung
   reasonOther: Grund
+  reasonOtherLengthMax: Deine Meldung darf höchstens {max} Zeichen lang sein.
   reasonOtherPlaceholder: Die Veranstaltung ist ein Betrugsversuch.
   reasonOtherRequired: Bitte nenne den Grund für Deine Meldung.
 en:
   drawerDescription: Why are you reporting this event?
-  drawerRadioDrugs: Drugs
-  drawerRadioNudity: Nudity
-  drawerRadioOther: Other
-  drawerRadioSexual: Sexual actions
-  drawerRadioViolence: Violence
+  drawerCheckboxDrugs: Drugs
+  drawerCheckboxNudity: Nudity
+  drawerCheckboxOther: Other
+  drawerCheckboxSexual: Sexual actions
+  drawerCheckboxViolence: Violence
   errorCreate: There was an issue saving your report
   reasonOther: Reason
+  reasonOtherLengthMax: Your report can be at most {max} characters long.
   reasonOtherPlaceholder: The event is a scam.
   reasonOtherRequired: Please name the reason for your report.
 </i18n>
