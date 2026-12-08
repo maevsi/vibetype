@@ -1,4 +1,4 @@
-import { SITE_NAME } from './static'
+import { SITE_NAME } from './static/index.ts'
 
 // single source of truth for every service `getServiceHref` can address:
 // - `port` is only used for the internal (docker network) address

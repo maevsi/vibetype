@@ -12,7 +12,7 @@ import {
   LOCKDOWN_MODE_DISMISSED_COOKIE_NAME,
   SENTRY_COOKIE_ID,
   TIMEZONE_COOKIE_NAME,
-} from '../../node/static'
+} from '../../node/static/index.ts'
 
 // reads the same environment variable `runtimeConfig.public.gtag.id` is overridden by
 // (see `nuxt.config.ts`), so the targeted cookie name below stays correct even when the

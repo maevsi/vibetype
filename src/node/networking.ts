@@ -2,9 +2,9 @@ import type { ServerResponse } from 'node:http'
 
 import { parseSetCookie } from 'cookie-es'
 
-import { SITE_NAME, SITE_URL_TYPED } from './static'
-import { SERVICES } from './services'
-import type { ServiceName } from './services'
+import { SITE_NAME, SITE_URL_TYPED } from './static/index.ts'
+import { SERVICES } from './services.ts'
+import type { ServiceName } from './services.ts'
 
 export const getHost = (event: { headers: Headers }) => {
   const host = event.headers.get('host')

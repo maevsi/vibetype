@@ -1,6 +1,6 @@
 import { defineNuxtModule } from 'nuxt/kit'
 
-import { RELEASE_NAME } from '../node'
+import { RELEASE_NAME } from '../node/index.ts'
 
 export default defineNuxtModule({
   meta: {

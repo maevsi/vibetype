@@ -4,7 +4,7 @@ import {
   CSRF_HEADER_NAME,
   SITE_URL_TYPED,
   getIsSecure,
-} from '../../node/static'
+} from '../../node/static/index.ts'
 
 export const securityConfig: ReturnType<DefineNuxtConfig> = {
   security: {

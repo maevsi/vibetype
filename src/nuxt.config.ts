@@ -5,10 +5,10 @@ import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
 import { z } from 'zod'
 
-import { modulesConfig } from './config/modules'
-import { environmentsConfig } from './config/environments'
+import { modulesConfig } from './config/modules/index.ts'
+import { environmentsConfig } from './config/environments/index.ts'
 
-import { iconCollectionOptimization } from './node'
+import { iconCollectionOptimization } from './node/index.ts'
 import {
   EVENT_INGEST_IMAGE_REQUEST_SIZE_MAXIMUM,
   GTAG_MEASUREMENT_ID,
@@ -23,7 +23,7 @@ import {
   PRODUCTION_HOST,
   SITE_NAME,
   SITE_URL,
-} from './node/static'
+} from './node/static/index.ts'
 
 // TODO: let this error in "eslint (compat/compat)"" (https://github.com/DefinitelyTyped/DefinitelyTyped/issues/55519)
 // setImmediate(() => {})
@@ -50,6 +50,7 @@ export default defineNuxtConfig({
     inlineErrorRendering: true,
     inlineRouteRules: true,
     navigateToEarlyReturn: true,
+    nitroAutoImports: true, // TODO: import server utilities explicitly from `nuxt/server` once on Nitro v3 (https://nuxt.com/docs/getting-started/upgrade#server-auto-imports-are-now-opt-in)
     prefetchPreloadTags: true,
     prerenderErrorPages: true,
     routeTypedFetch: true,
@@ -59,9 +60,6 @@ export default defineNuxtConfig({
     typescriptPlugin: true,
     viteEnvironmentApi: true,
     watcher: 'builder',
-  },
-  imports: {
-    parser: 'regex', // TODO: remove once unimport issue is resolved (https://github.com/nuxt/nuxt/issues/35858)
   },
   future: {
     compatibilityVersion: 5,

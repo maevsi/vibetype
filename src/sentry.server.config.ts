@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nuxt'
 import { nodeProfilingIntegration } from '@sentry/profiling-node'
 
-import { RELEASE_NAME } from './node'
+import { RELEASE_NAME } from './node/index.ts'
 import {
   getSharedSentryConfig,
   NUXT_PUBLIC_SENTRY_HOST,
@@ -10,7 +10,7 @@ import {
   NUXT_PUBLIC_SENTRY_PROJECT_ID,
   NUXT_PUBLIC_SENTRY_PROJECT_PUBLIC_KEY,
   NUXT_PUBLIC_VIO_ENVIRONMENT,
-} from './node/static'
+} from './node/static/index.ts'
 
 const sharedSentryConfig = getSharedSentryConfig({
   environment: NUXT_PUBLIC_VIO_ENVIRONMENT,

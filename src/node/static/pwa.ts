@@ -1,7 +1,7 @@
 import type { PwaModuleOptions } from '@vite-pwa/nuxt'
 
-import deLocaleMessages from '../../i18n/locales/de.json'
-import enLocaleMessages from '../../i18n/locales/en.json'
+import deLocaleMessages from '../../i18n/locales/de.json' with { type: 'json' }
+import enLocaleMessages from '../../i18n/locales/en.json' with { type: 'json' }
 import {
   POSTER_SHARE_ACTION,
   POSTER_SHARE_FIELD_NAME,
