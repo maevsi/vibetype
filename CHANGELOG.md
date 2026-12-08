@@ -1,3 +1,10 @@
+## [24.0.3](https://github.com/maevsi/vibetype/compare/24.0.2...24.0.3) (2026-12-08)
+
+### Bug Fixes
+
+* **docker:** drop the build tools from the production image ([#3130](https://github.com/maevsi/vibetype/issues/3130)) ([c407bfb](https://github.com/maevsi/vibetype/commit/c407bfbaf65bcb3e814b286ff247a8e3f316530f))
+* **session:** keep anonymous sessions in the store ([#3127](https://github.com/maevsi/vibetype/issues/3127)) ([5e1e9b1](https://github.com/maevsi/vibetype/commit/5e1e9b1f673f43109df74961fd1cd186135d261c))
+
 ## [24.0.2](https://github.com/maevsi/vibetype/compare/24.0.1...24.0.2) (2026-12-08)
 
 ### Performance Improvements
