@@ -1,3 +1,9 @@
+## [23.0.6](https://github.com/maevsi/vibetype/compare/23.0.5...23.0.6) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#3109](https://github.com/maevsi/vibetype/issues/3109)) ([786ce10](https://github.com/maevsi/vibetype/commit/786ce10cc2860d717016a934ad819eec89ff4ec5))
+
 ## [23.0.5](https://github.com/maevsi/vibetype/compare/23.0.4...23.0.5) (2026-12-07)
 
 ### Bug Fixes
