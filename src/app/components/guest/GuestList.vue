@@ -66,14 +66,17 @@
             role="img"
           >
             <div
+              v-if="guestsAcceptedCount"
               class="bg-action-primary"
               :style="{ width: getSummaryWidth(guestsAcceptedCount) }"
             />
             <div
+              v-if="guestsWaitingCount"
               class="bg-info"
               :style="{ width: getSummaryWidth(guestsWaitingCount) }"
             />
             <div
+              v-if="guestsCanceledCount"
               class="bg-error"
               :style="{ width: getSummaryWidth(guestsCanceledCount) }"
             />
