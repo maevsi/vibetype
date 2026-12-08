@@ -12,7 +12,7 @@ Find events, guests and friends: [vibetype.app](https://vibetype.app/).
 
 This project is deployed within the [maevsi/stack](https://github.com/maevsi/stack/) in accordance with the [dargstack template](https://github.com/dargstack/dargstack_template/) to make deployment a breeze.
 
-![Welcome](https://vibetype.app/_og/d/a_VIBETYPE's+logo.,c_Default.takumi,description_~RmluZCBldmVudHMsIGd1ZXN0cyBhbmQgZnJpZW5kcyDwn5KZ4p2k77iP8J-Smg,title_Vibetype.png "Vibetype")
+![Welcome](https://vibetype.app/_og/d/a_VIBETYPE%27s%2Blogo.%2Cc_Default.takumi%2Cdescription_~RmluZCBldmVudHMsIGd1ZXN0cyBhbmQgZnJpZW5kcyDwn5KZ4p2k77iP8J-Smg%2Ctitle_Vibetype%2Cs_2ZI-2iKJsch-xJ_I.png "Vibetype")
 
 ## Table of Contents
 1. **[Contributing](#contributing)**
