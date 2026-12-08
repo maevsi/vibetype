@@ -872,11 +872,9 @@ const downloadIcal = async () => {
       method: 'POST',
     })
 
-    downloadJs(
-      new Blob([ical]), // Blob necessary for charset utf-8
-      fileName,
-      'text/calendar',
-    )
+    // downloadjs ignores its mime type argument for a Blob, and DuckDuckGo on Android names an untyped download `.bin`
+    const blob = new Blob([ical], { type: 'text/calendar;charset=utf-8' })
+    downloadJs(blob, fileName, blob.type)
   } catch {
     alertError(t('iCalFetchError'))
   }
