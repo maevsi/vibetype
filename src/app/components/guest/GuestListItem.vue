@@ -151,7 +151,7 @@
         >
           {{ t('guestInvite') }}
           <template #prefix>
-            <AppIconShare />
+            <AppIconPaperAirplane />
           </template>
         </AppButton>
         <AppDropdown>
@@ -164,7 +164,7 @@
                 })
               "
             >
-              <AppIconCheckCircleSolid class="text-link" />
+              <AppIconCheckCircleSolid />
               <span>
                 {{ t('companionApprove') }}
               </span>
@@ -174,7 +174,7 @@
               :disabled="pending.companions.includes(guest.rowId)"
               @select="isCompanionDrawerOpen = true"
             >
-              <AppIconCheckCircleSolid class="text-link" />
+              <AppIconCheckCircleSolid />
               <span>
                 {{ t('companionApproveFewer') }}
               </span>
@@ -187,7 +187,7 @@
                 })
               "
             >
-              <AppIconXCircleSolid class="text-error" />
+              <AppIconXCircleSolid />
               <span>
                 {{ t('companionReject') }}
               </span>
@@ -199,7 +199,7 @@
             :disabled="isDraft"
             @select="void share(guest)"
           >
-            <AppIconShare />
+            <AppIconPaperAirplane />
             <span>
               {{ t('guestShare') }}
             </span>
@@ -257,7 +257,7 @@
             :disabled="pending.feedbacks.includes(guest.rowId)"
             @select="setFeedback(guest.rowId, InvitationFeedback.Accepted)"
           >
-            <AppIconCheckCircleSolid class="text-link" />
+            <AppIconCheckCircleSolid />
             <span>
               {{ t('guestFeedbackAccept') }}
             </span>
@@ -270,7 +270,7 @@
             :disabled="pending.feedbacks.includes(guest.rowId)"
             @select="setFeedback(guest.rowId, InvitationFeedback.Canceled)"
           >
-            <AppIconXCircleSolid class="text-error" />
+            <AppIconXCircleSolid />
             <span>
               {{ t('guestFeedbackCancel') }}
             </span>
