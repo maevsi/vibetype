@@ -1,5 +1,4 @@
 export const FEATURE_FLAGS = [
-  'account-management',
   'calendar-google',
   'developer-tools',
   'friends',

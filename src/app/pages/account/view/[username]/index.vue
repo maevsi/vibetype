@@ -66,7 +66,7 @@
             </h1>
             <span
               v-if="accountDisplayName"
-              class="-mt-2 text-center text-body text-fg-2"
+              class="-mt-3 text-center text-body text-fg-2"
             >
               {{ t('username', { username: route.params.username }) }}
             </span>
@@ -83,10 +83,10 @@
               >
                 <div class="relative mb-3 h-16 w-20">
                   <AccountProfilePicture
-                    v-for="(avatar, index) in friendAvatars"
+                    v-for="(avatar, index) in previewStyles"
                     :key="index"
                     account-id="d3d7f2d0-bbf5-46aa-84ba-82ccf3c6af6b"
-                    class="absolute size-10 rounded-medium border-2 border-surface-raised"
+                    class="absolute size-10 rounded-medium ring-2 ring-surface-raised"
                     height="40"
                     :style="avatar"
                     width="40"
@@ -137,40 +137,92 @@
               {{ t('friendAdd') }}
             </AppButton>
           </AppFeature>
-          <AppFeature v-if="isOwnProfile" feature="account-management">
-            <AppButton
-              :aria-label="t('contactBook')"
-              class="data-[size=large]:gap-4.5 data-[type=secondary]:px-4.5"
-              :to="
-                localePath({
-                  name: 'contact',
-                })
-              "
-              variant="secondary"
+          <div
+            v-if="isOwnProfile"
+            class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4"
+          >
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="contacts-card"
             >
-              <AppIconContacts />
-              <span class="text-headline">
-                {{ t('contactBook') }}
+              <!-- a few of the own contacts make the card recognizable, the icon invites to start without any -->
+              <div
+                v-if="contacts?.length"
+                aria-hidden="true"
+                class="relative mb-3 h-16 w-20"
+              >
+                <ContactAvatar
+                  v-for="(contact, index) in contacts"
+                  :key="contact.rowId"
+                  class="absolute size-10 rounded-medium ring-2 ring-surface-raised"
+                  :email-address="contact.emailAddresses?.[0]"
+                  :email-address-hash="contact.emailAddressHash"
+                  size="40"
+                  :style="previewStyles[index]"
+                />
+              </div>
+              <div v-else class="mb-3 flex h-16 items-center justify-center">
+                <AppIconContacts class="size-10 text-fg-2" />
+              </div>
+              <span v-if="contactCount" class="text-heading-large">
+                {{ contactCount }}
               </span>
-            </AppButton>
-          </AppFeature>
-          <AppFeature v-if="isOwnProfile" feature="account-management">
-            <AppButton
-              :aria-label="t('uploads')"
-              class="data-[size=large]:gap-4.5 data-[type=secondary]:px-4.5"
-              :to="
-                localePath({
-                  name: 'upload',
-                })
-              "
-              variant="secondary"
+              <AppButton
+                :aria-label="t('contactBook')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="localePath({ name: 'contact' })"
+                variant="ghost"
+              >
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
+                <span class="text-body-small text-link">
+                  {{ t('contactBook') }}
+                </span>
+              </AppButton>
+            </AppCard>
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="files-card"
             >
-              <AppIconFolder />
-              <span class="text-headline">
-                {{ t('uploads') }}
+              <div
+                v-if="uploads?.length"
+                aria-hidden="true"
+                class="relative mb-3 h-16 w-20"
+              >
+                <img
+                  v-for="(upload, index) in uploads"
+                  :key="upload.rowId"
+                  alt=""
+                  class="absolute size-10 rounded-medium object-cover ring-2 ring-surface-raised"
+                  height="40"
+                  loading="lazy"
+                  :src="TUSD_FILES_URL + upload.storageKey"
+                  :style="previewStyles[index]"
+                  width="40"
+                />
+              </div>
+              <div v-else class="mb-3 flex h-16 items-center justify-center">
+                <AppIconFolder class="size-10 text-fg-2" />
+              </div>
+              <span v-if="uploadCount" class="text-heading-large">
+                {{ uploadCount }}
               </span>
-            </AppButton>
-          </AppFeature>
+              <AppButton
+                :aria-label="t('files')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="localePath({ name: 'upload' })"
+                variant="ghost"
+              >
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
+                <span class="text-body-small text-link">
+                  {{ t('files') }}
+                </span>
+              </AppButton>
+            </AppCard>
+          </div>
           <div v-if="accountDescription" class="flex flex-col gap-2 p-1.5">
             <h2 class="text-title3 text-balance">
               {{ t('about') }}
@@ -345,6 +397,32 @@ const queryAccount = graphql(`
   }
 `)
 
+const queryAccountPreview = graphql(`
+  query AccountPreview($createdBy: UUID!) {
+    allContacts(
+      condition: { createdBy: $createdBy }
+      first: 3
+      orderBy: [PRIMARY_KEY_ASC]
+    ) {
+      nodes {
+        emailAddresses
+        emailAddressHash
+        id
+        rowId
+      }
+      totalCount
+    }
+    allUploads(condition: { createdBy: $createdBy }, first: 3) {
+      nodes {
+        id
+        rowId
+        storageKey
+      }
+      totalCount
+    }
+  }
+`)
+
 // page
 const store = useStore()
 const route = useRoute()
@@ -364,8 +442,27 @@ const query = useApiQuery({
     username: route.params.username,
   },
 })
-const api = await useApiData([query])
+// only the own contacts and files are readable, so others' profiles skip their previews
+const previewQuery = useApiQuery({
+  pause: computed(() => !isOwnProfile.value || !store.signedInAccountId),
+  query: queryAccountPreview,
+  variables: computed(() => ({ createdBy: store.signedInAccountId ?? '' })),
+})
+const api = await useApiData([query, previewQuery])
 const account = computed(() => query.data.value?.accountByUsername)
+const contacts = computed(() => previewQuery.data.value?.allContacts?.nodes)
+const contactCount = computed(
+  () => previewQuery.data.value?.allContacts?.totalCount,
+)
+// failed uploads have no file to show
+const uploads = computed(() =>
+  previewQuery.data.value?.allUploads?.nodes.filter(
+    (upload) => upload.storageKey,
+  ),
+)
+const uploadCount = computed(
+  () => previewQuery.data.value?.allUploads?.totalCount,
+)
 const accountDisplayName = computed(() => account.value?.displayName?.trim())
 const accountDescription = computed(() => account.value?.description?.trim())
 const accountImprintUrl = computed(() => account.value?.imprintUrl?.trim())
@@ -445,7 +542,7 @@ defineOgImage(
 // template
 const localePath = useLocalePath()
 const isBlockDrawerOpen = ref<boolean>()
-const friendAvatars = [
+const previewStyles = [
   { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
   { left: '28px', top: '5px', transform: 'rotate(5deg)' },
   { left: '0px', top: '24px', transform: 'rotate(12deg)' },
@@ -464,6 +561,7 @@ de:
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
   eventMore: Alle ansehen
   events: Veranstaltungen
+  files: Dateien
   friendAdd: Freundschaftsanfrage senden
   friends: Freundschaften
   imprint: Impressum
@@ -471,7 +569,6 @@ de:
   ogImageAlt: Das Profilbild des Kontos.
   profile: Profil
   settings: Einstellungen
-  uploads: Dateien
   username: "{'@'}{username}"
 en:
   about: About
@@ -484,6 +581,7 @@ en:
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
   eventMore: See all
   events: Events
+  files: Files
   friendAdd: Send friend request
   friends: Friends
   imprint: Imprint
@@ -491,6 +589,5 @@ en:
   ogImageAlt: The account's profile picture.
   profile: Profile
   settings: Settings
-  uploads: Files
   username: "{'@'}{username}"
 </i18n>
