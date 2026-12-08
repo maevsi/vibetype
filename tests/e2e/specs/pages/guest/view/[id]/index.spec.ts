@@ -14,8 +14,8 @@ testOgImage({
   },
 })
 
-// the testing api keeps no state, so a refetch after saving shows the original feedback again
-// and only the request and the sheet confirming it can be checked
+// the testing api keeps no state, so the guest it returns after saving gets the saved feedback here, as
+// a stateful api would return it, and the sheet confirming it keeps its title
 appTest.describe('invitation response', () => {
   for (const { button, feedback, title } of [
     {
@@ -34,6 +34,12 @@ appTest.describe('invitation response', () => {
 
       await defaultPage.goto(PAGE_PATH)
       await PAGE_READY({ page })
+      await page.route('**/graphql**', async (route) => {
+        const response = await route.fetch()
+        const json = await response.json()
+        if (json.data?.guestByRowId) json.data.guestByRowId.feedback = feedback
+        await route.fulfill({ json, response })
+      })
 
       const [request] = await Promise.all([
         page.waitForRequest(
@@ -49,6 +55,8 @@ appTest.describe('invitation response', () => {
         rowId: TESTING_GUEST_ROW_ID,
       })
       await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+      // a request still being answered when the test ends would fail the run
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
     })
   }
 })

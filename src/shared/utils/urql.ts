@@ -37,10 +37,7 @@ import {
 } from '~~/shared/utils/networking'
 import { cacheListAppend, cacheListRemove } from '~~/shared/utils/urqlCacheList'
 import { removeRelayPaginationPagesStale } from '~~/shared/utils/urqlPagination'
-import {
-  getRefetchBeforeHydrationExchange,
-  getSsrHydrationExchanges,
-} from '~~/shared/utils/urqlSsrHydration'
+import { getSsrHydrationExchanges } from '~~/shared/utils/urqlSsrHydration'
 
 // A `useQuery` that settles on the server: the query is paused at creation,
 // and awaiting the response executes it exactly once and fills its state, so
@@ -498,7 +495,6 @@ export const getUrqlClient = async ({
       isCacheHydrated: () => isCacheHydrated,
       ssrExchange,
     })
-    const refetchBeforeHydration = getRefetchBeforeHydrationExchange()
     const cacheExchange =
       import.meta.client && cacheStorage
         ? getOfflineExchange({
@@ -508,7 +504,6 @@ export const getUrqlClient = async ({
               ...cacheStorage,
               onCacheHydrated: () => {
                 isCacheHydrated = true
-                refetchBeforeHydration.refetch()
               },
             },
           })
@@ -524,7 +519,6 @@ export const getUrqlClient = async ({
         requestPolicyExchange({}),
         ...(cacheExchange
           ? [
-              refetchBeforeHydration.exchange,
               ssrHydrationExchanges.skipCacheRead,
               cacheExchange,
               ssrHydrationExchanges.answerFromSsr,
