@@ -154,16 +154,6 @@
             <AppIconShare />
           </template>
         </AppButton>
-        <AppButton
-          v-else
-          :aria-label="shareLabel"
-          :disabled="isDraft"
-          size="none"
-          variant="ghost"
-          @click="void share(guest)"
-        >
-          <AppIconShare />
-        </AppButton>
         <AppDropdown>
           <template v-if="guest.companionCountRequested !== null">
             <AppDropdownItem
@@ -204,6 +194,16 @@
             </AppDropdownItem>
             <AppDropdownSeparator />
           </template>
+          <AppDropdownItem
+            v-if="status !== 'uninvited'"
+            :disabled="isDraft"
+            @select="void share(guest)"
+          >
+            <AppIconShare />
+            <span>
+              {{ t('guestShare') }}
+            </span>
+          </AppDropdownItem>
           <AppDropdownItem @select="copyLink(guest)">
             <AppIconLink />
             <span>
