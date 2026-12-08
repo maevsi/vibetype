@@ -270,18 +270,21 @@ ENV NODE_ENV=production
 ARG RELEASE_NAME
 ENV RELEASE_NAME=${RELEASE_NAME}
 
-# Update dependencies.
+# Update dependencies, and remove the build tools, which the server never runs and whose packages would only add vulnerabilities to the image.
 RUN --mount=type=cache,id=apk-cache,target=/var/cache/apk \
-    apk upgrade
+    apk upgrade \
+    && apk del git mkcert \
+    && npm rm -g pnpm \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node
 
-# Download the pinned pnpm version as `node` user, as the global one only switches to it on first use.
-RUN pnpm --version
+# The server ran from `src` through `pnpm --dir src` before, so it keeps that working directory.
+WORKDIR /srv/app/src
 
-# tini forwards stop signals, which the pnpm wrapper on PID 1 does not pass on.
+# tini forwards stop signals to node.
 ENTRYPOINT ["/sbin/tini", "--", "/srv/app/docker-entrypoint.sh"]
-CMD ["pnpm", "run", "start:node"]
+CMD ["node", "node/server/node.mjs"]
 HEALTHCHECK --interval=10s CMD wget -O /dev/null http://127.0.0.1:3000/api/service/vibetype/healthcheck || exit 1
 EXPOSE 3000
 LABEL org.opencontainers.image.source="https://github.com/maevsi/vibetype"
