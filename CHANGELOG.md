@@ -1,3 +1,9 @@
+## [24.0.1](https://github.com/maevsi/vibetype/compare/24.0.0...24.0.1) (2026-12-08)
+
+### Bug Fixes
+
+* **zammad:** show the customer as ticket author ([#3123](https://github.com/maevsi/vibetype/issues/3123)) ([1b23212](https://github.com/maevsi/vibetype/commit/1b23212f142b3a762a5e280b0709609f92742e53))
+
 ## [24.0.0](https://github.com/maevsi/vibetype/compare/23.1.0...24.0.0) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
