@@ -5,6 +5,7 @@ import { graphql } from '~~/gql/generated'
 import type {
   JwtUpdateAttendanceAddMutation,
   JwtUpdateGuestAddMutation,
+  JwtUpdateGuestRemoveMutation,
   JwtUpdateMutation,
 } from '~~/gql/generated/graphql'
 
@@ -17,6 +18,9 @@ const jwtUpdateBodySchema = z.union([
   }),
   z.object({
     guestId: z.string(),
+  }),
+  z.object({
+    removedGuestId: z.string(),
   }),
 ])
 
@@ -40,6 +44,14 @@ const mutationJwtUpdateAttendanceAdd = graphql(`
 const mutationJwtUpdateGuestAdd = graphql(`
   mutation JwtUpdateGuestAdd($input: JwtUpdateGuestAddInput!) {
     jwtUpdateGuestAdd(input: $input) {
+      result
+    }
+  }
+`)
+
+const mutationJwtUpdateGuestRemove = graphql(`
+  mutation JwtUpdateGuestRemove($input: JwtUpdateGuestRemoveInput!) {
+    jwtUpdateGuestRemove(input: $input) {
       result
     }
   }
@@ -109,6 +121,27 @@ const getJwt = async ({
       extract: (data: JwtUpdateGuestAddMutation) =>
         data.jwtUpdateGuestAdd?.result,
       result: jwtUpdateGuestAddMutation,
+    })
+  }
+
+  if ('removedGuestId' in body) {
+    const jwtUpdateGuestRemoveMutation = await urqlMutate({
+      event,
+      urql: {
+        mutation: mutationJwtUpdateGuestRemove,
+        variables: {
+          input: {
+            guestId: body.removedGuestId,
+          },
+        },
+      },
+    })
+    return getJwtFromResult({
+      context: 'JWT guest remove',
+      createAppError,
+      extract: (data: JwtUpdateGuestRemoveMutation) =>
+        data.jwtUpdateGuestRemove?.result,
+      result: jwtUpdateGuestRemoveMutation,
     })
   }
 }

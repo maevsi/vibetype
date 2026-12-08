@@ -144,6 +144,7 @@ type Documents = {
   '\n  mutation JwtUpdate($input: JwtUpdateInput!) {\n    jwtUpdate(input: $input) {\n      clientMutationId\n      result\n    }\n  }\n': typeof types.JwtUpdateDocument
   '\n  mutation JwtUpdateAttendanceAdd($input: JwtUpdateAttendanceAddInput!) {\n    jwtUpdateAttendanceAdd(input: $input) {\n      result\n    }\n  }\n': typeof types.JwtUpdateAttendanceAddDocument
   '\n  mutation JwtUpdateGuestAdd($input: JwtUpdateGuestAddInput!) {\n    jwtUpdateGuestAdd(input: $input) {\n      result\n    }\n  }\n': typeof types.JwtUpdateGuestAddDocument
+  '\n  mutation JwtUpdateGuestRemove($input: JwtUpdateGuestRemoveInput!) {\n    jwtUpdateGuestRemove(input: $input) {\n      result\n    }\n  }\n': typeof types.JwtUpdateGuestRemoveDocument
   '\n  mutation AccountRegistration($input: AccountRegistrationInput!) {\n    accountRegistration(input: $input) {\n      clientMutationId\n    }\n  }\n': typeof types.AccountRegistrationDocument
   '\n  fragment ContactItem on Contact {\n    accountId\n    accountByAccountId {\n      id\n      rowId\n      username\n    }\n    accountByCreatedBy {\n      id\n      rowId\n      username\n    }\n    createdBy\n    emailAddresses\n    emailAddressHash\n    firstName\n    id\n    language\n    lastName\n    nickname\n    note\n    phoneNumber\n    rowId\n    url\n  }\n': typeof types.ContactItemFragmentDoc
   '\n  fragment ContactGroupItem on ContactGroup {\n    id\n    name\n    rowId\n  }\n': typeof types.ContactGroupItemFragmentDoc
@@ -417,6 +418,8 @@ const documents: Documents = {
     types.JwtUpdateAttendanceAddDocument,
   '\n  mutation JwtUpdateGuestAdd($input: JwtUpdateGuestAddInput!) {\n    jwtUpdateGuestAdd(input: $input) {\n      result\n    }\n  }\n':
     types.JwtUpdateGuestAddDocument,
+  '\n  mutation JwtUpdateGuestRemove($input: JwtUpdateGuestRemoveInput!) {\n    jwtUpdateGuestRemove(input: $input) {\n      result\n    }\n  }\n':
+    types.JwtUpdateGuestRemoveDocument,
   '\n  mutation AccountRegistration($input: AccountRegistrationInput!) {\n    accountRegistration(input: $input) {\n      clientMutationId\n    }\n  }\n':
     types.AccountRegistrationDocument,
   '\n  fragment ContactItem on Contact {\n    accountId\n    accountByAccountId {\n      id\n      rowId\n      username\n    }\n    accountByCreatedBy {\n      id\n      rowId\n      username\n    }\n    createdBy\n    emailAddresses\n    emailAddressHash\n    firstName\n    id\n    language\n    lastName\n    nickname\n    note\n    phoneNumber\n    rowId\n    url\n  }\n':
@@ -1235,6 +1238,12 @@ export function graphql(
 export function graphql(
   source: '\n  mutation JwtUpdateGuestAdd($input: JwtUpdateGuestAddInput!) {\n    jwtUpdateGuestAdd(input: $input) {\n      result\n    }\n  }\n',
 ): (typeof documents)['\n  mutation JwtUpdateGuestAdd($input: JwtUpdateGuestAddInput!) {\n    jwtUpdateGuestAdd(input: $input) {\n      result\n    }\n  }\n']
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  mutation JwtUpdateGuestRemove($input: JwtUpdateGuestRemoveInput!) {\n    jwtUpdateGuestRemove(input: $input) {\n      result\n    }\n  }\n',
+): (typeof documents)['\n  mutation JwtUpdateGuestRemove($input: JwtUpdateGuestRemoveInput!) {\n    jwtUpdateGuestRemove(input: $input) {\n      result\n    }\n  }\n']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

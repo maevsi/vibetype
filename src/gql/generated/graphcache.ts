@@ -5213,6 +5213,29 @@ export type JwtUpdateGuestAddPayload = {
   readonly result?: Maybe<Scalars['Jwt']['output']>
 }
 
+/** All input for the `jwtUpdateGuestRemove` mutation. */
+export type JwtUpdateGuestRemoveInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+  readonly guestId: Scalars['UUID']['input']
+}
+
+/** The output of our `jwtUpdateGuestRemove` mutation. */
+export type JwtUpdateGuestRemovePayload = {
+  readonly __typename?: 'JwtUpdateGuestRemovePayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<Scalars['Jwt']['output']>
+}
+
 /** All input for the `jwtUpdate` mutation. */
 export type JwtUpdateInput = {
   /**
@@ -5649,6 +5672,8 @@ export type Mutation = {
   readonly jwtUpdateAttendanceAdd?: Maybe<JwtUpdateAttendanceAddPayload>
   /** Adds a guest claim to the current session. */
   readonly jwtUpdateGuestAdd?: Maybe<JwtUpdateGuestAddPayload>
+  /** Removes a guest claim from the current session. */
+  readonly jwtUpdateGuestRemove?: Maybe<JwtUpdateGuestRemovePayload>
   /** Allows to set the acknowledgement state of a notification.\n\nError codes:\n- **P0002** when no notification with the given id is found. */
   readonly notificationAcknowledge?: Maybe<NotificationAcknowledgePayload>
   /** Sets the picture with the given upload id as the invoker's profile picture. */
@@ -6242,6 +6267,11 @@ export type MutationJwtUpdateAttendanceAddArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationJwtUpdateGuestAddArgs = {
   input: JwtUpdateGuestAddInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationJwtUpdateGuestRemoveArgs = {
+  input: JwtUpdateGuestRemoveInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -9279,6 +9309,9 @@ export type GraphCacheKeysConfig = {
   ) => null | string
   JwtUpdateGuestAddPayload?: (
     data: WithTypename<JwtUpdateGuestAddPayload>,
+  ) => null | string
+  JwtUpdateGuestRemovePayload?: (
+    data: WithTypename<JwtUpdateGuestRemovePayload>,
   ) => null | string
   JwtUpdatePayload?: (data: WithTypename<JwtUpdatePayload>) => null | string
   LegalTerm?: (data: WithTypename<LegalTerm>) => null | string
@@ -13759,6 +13792,23 @@ export type GraphCacheResolvers = {
       Scalars['Jwt']['output'] | string
     >
   }
+  JwtUpdateGuestRemovePayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<JwtUpdateGuestRemovePayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<JwtUpdateGuestRemovePayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<JwtUpdateGuestRemovePayload>,
+      Record<string, never>,
+      Scalars['Jwt']['output'] | string
+    >
+  }
   JwtUpdatePayload?: {
     clientMutationId?: GraphCacheResolver<
       WithTypename<JwtUpdatePayload>,
@@ -15183,6 +15233,10 @@ export type GraphCacheOptimisticUpdaters = {
   jwtUpdateGuestAdd?: GraphCacheOptimisticMutationResolver<
     MutationJwtUpdateGuestAddArgs,
     Maybe<WithTypename<JwtUpdateGuestAddPayload>>
+  >
+  jwtUpdateGuestRemove?: GraphCacheOptimisticMutationResolver<
+    MutationJwtUpdateGuestRemoveArgs,
+    Maybe<WithTypename<JwtUpdateGuestRemovePayload>>
   >
   notificationAcknowledge?: GraphCacheOptimisticMutationResolver<
     MutationNotificationAcknowledgeArgs,
@@ -16663,6 +16717,12 @@ export type GraphCacheUpdaters = {
     jwtUpdateGuestAdd?: GraphCacheUpdateResolver<
       { jwtUpdateGuestAdd: Maybe<WithTypename<JwtUpdateGuestAddPayload>> },
       MutationJwtUpdateGuestAddArgs
+    >
+    jwtUpdateGuestRemove?: GraphCacheUpdateResolver<
+      {
+        jwtUpdateGuestRemove: Maybe<WithTypename<JwtUpdateGuestRemovePayload>>
+      },
+      MutationJwtUpdateGuestRemoveArgs
     >
     notificationAcknowledge?: GraphCacheUpdateResolver<
       {
@@ -19825,6 +19885,20 @@ export type GraphCacheUpdaters = {
     >
     result?: GraphCacheUpdateResolver<
       Maybe<WithTypename<JwtUpdateGuestAddPayload>>,
+      Record<string, never>
+    >
+  }
+  JwtUpdateGuestRemovePayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<JwtUpdateGuestRemovePayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<JwtUpdateGuestRemovePayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<JwtUpdateGuestRemovePayload>>,
       Record<string, never>
     >
   }
