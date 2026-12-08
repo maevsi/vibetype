@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /src
+      - /tests
+    schedule:
+      interval: weekly
+    # Renovate does version updates, so Dependabot opens security updates only.
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: fix
+      # Nuxt bundles the devDependencies into the image, so their security updates ship too.
+      prefix-development: fix
+      include: scope

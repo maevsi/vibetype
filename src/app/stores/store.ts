@@ -18,24 +18,25 @@ export const useStore = defineStore(SITE_NAME, () => {
   }
 
   const jwtSet = (jwtPayloadNew?: Jwt) => {
-    if (
-      jwtPayloadNew?.role === `${SITE_NAME}_account` &&
-      jwtPayloadNew.exp !== undefined &&
+    const jwtPayloadValid =
+      jwtPayloadNew?.exp !== undefined &&
       jwtPayloadNew.exp > Math.floor(Date.now() / 1000)
-    ) {
-      jwtPayload.value = jwtPayloadNew
-      signedInAccountId.value = jwtPayloadNew.sub as string | undefined
-      signedInUsername.value = jwtPayloadNew.username as string | undefined
+        ? jwtPayloadNew
+        : undefined
+    jwtPayload.value = jwtPayloadValid
+
+    if (jwtPayloadValid?.role === `${SITE_NAME}_account`) {
+      signedInAccountId.value = jwtPayloadValid.sub as string | undefined
+      signedInUsername.value = jwtPayloadValid.username as string | undefined
 
       // the sign-out keeps clearing the user, so a disabled tracking never leaves stale user data on the sentry project
       if (runtimeConfig.public.sentry.features.userTracking) {
         Sentry.setUser({
-          id: jwtPayloadNew.sub as string | undefined,
-          username: jwtPayloadNew.username as string | undefined,
+          id: jwtPayloadValid.sub as string | undefined,
+          username: jwtPayloadValid.username as string | undefined,
         })
       }
     } else {
-      jwtPayload.value = undefined
       signedInAccountId.value = undefined
       signedInUsername.value = undefined
 

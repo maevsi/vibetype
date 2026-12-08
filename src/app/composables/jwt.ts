@@ -115,7 +115,8 @@ export const useJwtInitialize = async () => {
   const { data: initialData } = await useFetch('/api/model/jwt')
   store.jwtSet(initialData.value?.jwtPayload)
 
-  if (!store.jwtPayload) return
+  // anonymous sessions are left to expire, as a refresh would keep their invitation codes valid for as long as they are visited
+  if (store.jwtPayload?.role !== `${SITE_NAME}_account`) return
 
   const jwtId = store.jwtPayload.jti
 

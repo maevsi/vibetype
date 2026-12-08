@@ -160,8 +160,6 @@ const route = useRoute()
 const { locale, t } = useI18n()
 
 const store = useStore()
-// anonymous sessions keep their guest claims only in the token this request returns, as the store drops them
-const guestClaims = ref<string[]>([])
 try {
   const { data: jwtUpdateData, error: jwtUpdateError } =
     await useCsrfRequestFetch('/api/model/jwt', {
@@ -178,7 +176,6 @@ try {
   }
 
   store.jwtSet(jwtUpdateData.value.jwtPayload)
-  guestClaims.value = jwtUpdateData.value.jwtPayload.guests
 } catch (error) {
   console.error('JWT update failed:', error)
 }
@@ -271,7 +268,7 @@ const isOwn = computed(() => {
 
   return (
     (!!accountId && accountId === store.signedInAccountId) ||
-    guestClaims.value.includes(guest.value.rowId)
+    !!store.jwtPayload?.guests.includes(guest.value.rowId)
   )
 })
 
