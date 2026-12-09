@@ -1,3 +1,9 @@
+## [24.0.5](https://github.com/maevsi/vibetype/compare/24.0.4...24.0.5) (2026-12-09)
+
+### Bug Fixes
+
+* **api:** treat stale results as still loading ([#3132](https://github.com/maevsi/vibetype/issues/3132)) ([8f1c642](https://github.com/maevsi/vibetype/commit/8f1c642d17077af3ed7d3c2760657d4b15003b40))
+
 ## [24.0.4](https://github.com/maevsi/vibetype/compare/24.0.3...24.0.4) (2026-12-09)
 
 ### Bug Fixes
