@@ -26,7 +26,14 @@ export const useApiData = async <
       errors: queries.flatMap((query) =>
         query.error.value ? [query.error.value] : [],
       ),
-      isFetching: queries.some((query) => query.fetching.value),
+      // a stale result may be a partial one from the cache, in which
+      // graphcache nulls the parent of a field it no longer holds, so pages
+      // would take it for missing data and show their error page until the
+      // refetch, which then cannot replace it
+      isFetching: queries.some(
+        (query) =>
+          query.fetching.value || ('stale' in query && query.stale.value),
+      ),
       // mutations are left out, as repeating one could apply it twice
       retry: () =>
         queries.forEach((query) => {
