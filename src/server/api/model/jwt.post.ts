@@ -77,7 +77,7 @@ export default defineEventHandler(async (event) => {
     result: mutationJwtCreate,
   })
 
-  const { setJwtCookie, verifyJwt } = await useJsonWebToken()
+  const { setJwtCookie, verifyJwt } = await useJsonWebToken(event)
   const jwtPayload = await verifyJwt<Jwt>(jwt)
   setJwtCookie({
     value: jwt,

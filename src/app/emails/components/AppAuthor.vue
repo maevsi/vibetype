@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSiteUrl } from '#server/utils/networking'
 import { EMAIL_IMAGE_PATH_PROFILE_PICTURE_JONAS } from '#shared/utils/assets'
 import AppText from './base/AppText.vue'
 

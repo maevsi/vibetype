@@ -1,7 +1,7 @@
 import { $fetch } from 'ofetch'
 
-export default defineEventHandler(async () => {
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+export default defineEventHandler(async (event) => {
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
   const jwt = getJwtFromCookie()
   const jwtPayload = await verifyJwt<Jwt>(jwt)
   const getServiceHref = useGetServiceHref()

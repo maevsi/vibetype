@@ -1,4 +1,3 @@
-import type { H3Event } from 'h3'
 import { htmlToText } from 'html-to-text'
 import { z } from 'zod'
 
@@ -14,11 +13,6 @@ const TEXT_CHARACTERS_MAXIMUM = 30_000
 const getPrompt =
   () => `You are a data extraction specialist responsible for identifying and cataloging event information.
 Only accept html. Only if the html contains event information, extract that information into JSON. For dates, use ISO 8601 and, if no year is given, the year of the next occurrence on or after today (${new Date().toISOString().slice(0, 10)}). In all other cases, set all fields to an empty string and \`is_event\` to \`false\`.`
-
-// typing the event lets `$fetch` check the request body against the schema // TODO: switch to `defineValidatedHandler` from `nuxt/server` once available (https://github.com/nuxt/nuxt/issues/36475)
-type EventIngestUrlPostEvent = H3Event<{
-  body: z.input<typeof eventIngestUrlPostBodySchema>
-}>
 
 const createBadRequest = (statusText: string) =>
   createAppError({ status: 400, statusText })
@@ -98,9 +92,9 @@ const readText = async (response: Response) => {
   return text + decoder.decode()
 }
 
-export default defineEventHandler(async (event: EventIngestUrlPostEvent) => {
+export default defineEventHandler(async (event) => {
   const { client: openAiClient, getCompletionCost, model } = useOpenAi()
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
 
   const jwt = getJwtFromCookie()
   const jwtPayload = await verifyJwt<Jwt>(jwt)

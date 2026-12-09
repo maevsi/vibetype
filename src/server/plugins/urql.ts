@@ -1,3 +1,5 @@
+import type { RequestEvent } from 'nuxt/server'
+
 export default defineNitroPlugin(async (nitroApp) => {
   const runtimeConfig = useRuntimeConfig()
   const getServiceHref = useGetServiceHref()
@@ -19,6 +21,7 @@ export default defineNitroPlugin(async (nitroApp) => {
   nitroApp.hooks.hook('request', (event) => {
     const isTesting = useIsTesting()
 
-    event.context.$urql = isTesting ? urqlTesting : urql
+    // the hook types its event as `HTTPEvent`, which lacks `context`, though the event it passes is a full one
+    ;(event as RequestEvent).context.$urql = isTesting ? urqlTesting : urql
   })
 })

@@ -8,6 +8,6 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  setResponseHeader(event, 'content-type', 'text/plain')
+  event.res.headers.set('content-type', 'text/plain')
   return jwtPublicKey
 })

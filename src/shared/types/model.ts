@@ -1,4 +1,5 @@
 import type { Language } from '~~/gql/generated/graphql'
+import type { SITE_NAME } from '~~/node/static'
 
 export type uuid = string
 
@@ -8,7 +9,7 @@ export type Jwt = {
   guests: uuid[]
   jti: uuid
   language?: Language | null
-  role: `${SITE_NAME}_account` | `${SITE_NAME}_anonymous`
+  role: `${typeof SITE_NAME}_account` | `${typeof SITE_NAME}_anonymous`
   sub: string
   username: string
 }

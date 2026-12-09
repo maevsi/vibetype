@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  getDuration,
+  getEmailDateTimeFormatter,
+  hasSameUtcOffset,
+} from '#shared/utils/dateTime'
 import AppButton from './components/base/AppButton.vue'
 import AppText from './components/base/AppText.vue'
 import AppFooter from './components/AppFooter.vue'

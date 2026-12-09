@@ -1,4 +1,5 @@
 import { $fetch } from 'ofetch'
+import type { RequestEvent } from 'nuxt/server'
 import { SITE_URL } from '~~/node/static'
 
 import packageJson from '../../package.json'
@@ -8,8 +9,8 @@ export const NOMINATIM_CACHE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
 const NOMINATIM_RATE_LIMIT_MAX_WAIT_MS = 3000
 
 /** Rejects everyone but signed-in accounts, so the Nominatim routes are no open relay. */
-export const assertNominatimAccess = async () => {
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+export const assertNominatimAccess = async (event: RequestEvent) => {
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
   const jwtPayload = await verifyJwt<Jwt>(getJwtFromCookie())
 
   if (!(jwtPayload?.role === `${SITE_NAME}_account`))

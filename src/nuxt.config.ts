@@ -1,5 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
 import { createResolver } from 'nuxt/kit'
+import type {
+  ModuleOptions as SecurityModuleOptions,
+  NuxtSecurityRouteRules,
+} from 'nuxt-security'
 import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -86,11 +90,6 @@ export default defineNuxtConfig({
   ],
   nitro: {
     compressPublicAssets: true,
-    esbuild: {
-      options: {
-        target: 'es2022', // needed for sentry server-side configuration (top-level async release getter) // TODO: remove once top-level target option is available (https://github.com/nuxt/nuxt/issues/14893)
-      },
-    },
     experimental: {
       asyncContext: true,
       openAPI: IS_NITRO_OPENAPI_ENABLED,
@@ -103,10 +102,7 @@ export default defineNuxtConfig({
         pattern: 'raleway-latin*-wght-normal.woff2',
       },
     ],
-    externals: {
-      // Sentry inlines Redis for its build-time instrumentation, but leaves these dependencies of it external, so the bundle receives a namespace object instead of each one's export (https://github.com/getsentry/sentry-javascript/issues/24775) // TODO: remove once Sentry inlines them alongside `standard-as-callback`
-      inline: ['cluster-key-slot', 'denque'],
-    },
+    traceDeps: ['jsdom', 'svgo'], // bundled, they fail to load their own files at startup, like svgo's csso and css-tree their json data (https://github.com/csstree/csstree/issues/314, https://github.com/nitrojs/nitro/issues/5257) // TODO: remove once they import their data statically or Nitro traces them
   },
   routeRules: {
     '/**': {
@@ -366,3 +362,11 @@ export default defineNuxtConfig({
   ...modulesConfig,
   ...environmentsConfig,
 })
+
+// both modules type their route rules for Nitro v2 only // TODO: remove once they type them for Nitro v3 (https://github.com/Morgbn/nuxt-csurf/issues/68, https://github.com/Baroshem/nuxt-security/issues/782)
+declare module 'nitro/types' {
+  interface RouteRuleConfig {
+    csurf?: Partial<Exclude<SecurityModuleOptions['csrf'], boolean>> | false
+    security?: NuxtSecurityRouteRules
+  }
+}

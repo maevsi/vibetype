@@ -39,5 +39,5 @@ export default defineNitroPlugin(async (nitroApp) => {
     topics: [TOPICS.notification, TOPICS.upload],
   })
 
-  nitroApp.hooks.hookOnce('close', reliableConsumer.close)
+  nitroApp.hooks.hook('close', reliableConsumer.close)
 })

@@ -1,8 +1,8 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 
 import type { ServiceName } from '~~/shared/utils/services'
 
-export const useGetServiceHref = ({ event }: { event?: H3Event } = {}) => {
+export const useGetServiceHref = ({ event }: { event?: RequestEvent } = {}) => {
   const host = useHost({ event })
   const runtimeConfig = useRuntimeConfig()
   const isTesting = useIsTesting()
@@ -29,7 +29,7 @@ export const getServiceHrefPostgraphile = () =>
 export const useServiceHrefPostgraphile = () =>
   useGetServiceHref()({ name: 'postgraphile' })
 
-export const useHost = ({ event }: { event?: H3Event } = {}) => {
+export const useHost = ({ event }: { event?: RequestEvent } = {}) => {
   const { siteUrlTyped: siteUrl } = useSiteUrl()
   const host = event ? getHost(event) : siteUrl.host
 

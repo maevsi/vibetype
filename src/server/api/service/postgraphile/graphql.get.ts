@@ -1,5 +1,9 @@
+import { getProxyRequestHeaders } from 'nitro/h3'
+import type { H3Event } from 'nitro/h3'
+import { $fetch } from 'ofetch'
+
 export default defineEventHandler(async (event) => {
-  const { getJwtFromCookie } = await useJsonWebToken()
+  const { getJwtFromCookie } = await useJsonWebToken(event)
 
   const baseURL = useServiceHrefPostgraphile()
   const jwt = getJwtFromCookie()
@@ -27,14 +31,18 @@ export default defineEventHandler(async (event) => {
         })()
       : query.variables
 
-  const graphql = await event.$fetch('/graphql', {
+  const graphql = await $fetch('/graphql', {
     baseURL,
     body: {
       query: query.query,
       operationName: query.operationName,
       variables,
     }, // TODO: remove if Postgraphile supports GET
+    // forwards the request's headers, as Nitro v2's `event.$fetch` did
     headers: {
+      ...getProxyRequestHeaders(event as H3Event, {
+        filterHeaders: ['content-length'],
+      }),
       ...(authorization ? { authorization } : {}),
     },
     method: 'POST', // TODO: 'GET' if Postgraphile supports GET

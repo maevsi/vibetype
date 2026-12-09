@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getEmailDateTimeFormatter } from '#shared/utils/dateTime'
 import AppButton from './components/base/AppButton.vue'
 import AppText from './components/base/AppText.vue'
 import AppAuthor from './components/AppAuthor.vue'

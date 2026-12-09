@@ -1,4 +1,3 @@
-import type { H3Event } from 'h3'
 import sharp from 'sharp'
 import { z } from 'zod'
 
@@ -14,14 +13,9 @@ If the image contains event information:
 - output data exactly as given, i.e. in the same language
 - don't repeat the \`name\` in the \`description\``
 
-// typing the event lets `$fetch` check the request body against the schema // TODO: switch to `defineValidatedHandler` from `nuxt/server` once available (https://github.com/nuxt/nuxt/issues/36475)
-type EventIngestImagePostEvent = H3Event<{
-  body: z.input<typeof eventIngestImagePostBodySchema>
-}>
-
-export default defineEventHandler(async (event: EventIngestImagePostEvent) => {
+export default defineEventHandler(async (event) => {
   const { client: openAiClient, getCompletionCost, model } = useOpenAi()
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
 
   const jwt = getJwtFromCookie()
   const jwtPayload = await verifyJwt<Jwt>(jwt)

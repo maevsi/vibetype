@@ -73,5 +73,7 @@ export default defineEventHandler(async (event) => {
     ? await generateEmailContent([emailName], locale)
     : await generateEmailContent(EMAIL_NAMES.options, locale)
 
+  // h3 v2 sends a string as plain text
+  event.res.headers.set('content-type', 'text/html; charset=utf-8')
   return emailContent
 })

@@ -1,6 +1,6 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 
-export const turnstileVerify = async (event: H3Event) => {
+export const turnstileVerify = async (event: RequestEvent) => {
   const turnstileToken = getRequestHeader(
     event,
     TURNSTILE_HEADER_KEY.toLowerCase(),

@@ -47,9 +47,10 @@ import { getSsrHydrationExchanges } from '~~/shared/utils/urqlSsrHydration'
 // and awaiting the response executes it exactly once and fills its state, so
 // the page and its head can be rendered with the data. The client behaves
 // like a plain `useQuery`
-export const useApiQuery = <S, V extends AnyVariables = AnyVariables>(
+// a function declaration, as an exported generic arrow function lists its type parameters as auto-imports, which breaks the Nitro v3 build // TODO: return to an arrow function once mlly skips them (https://github.com/unjs/mlly/issues/388)
+export function useApiQuery<S, V extends AnyVariables = AnyVariables>(
   args: UseQueryArgs<S, V>,
-) => {
+) {
   const response = useQuery({
     ...args,
     ...(import.meta.server ? { pause: true } : {}),

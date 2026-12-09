@@ -1,6 +1,6 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 
-export const assertEventIngestConsent = (event: H3Event) => {
+export const assertEventIngestConsent = (event: RequestEvent) => {
   if (getCookie(event, EVENT_INGEST_CONSENT_COOKIE_NAME) === 'true') return
 
   throw createAppError({

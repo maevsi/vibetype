@@ -143,10 +143,11 @@ export default defineEventHandler(async (h3Event) => {
     title: event.name,
   })
 
-  setResponseHeaders(h3Event, {
-    'Content-Type': 'application/pdf',
-    'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(`${event.slug}.pdf`)}`,
-  })
+  h3Event.res.headers.set('Content-Type', 'application/pdf')
+  h3Event.res.headers.set(
+    'Content-Disposition',
+    `attachment; filename*=UTF-8''${encodeURIComponent(`${event.slug}.pdf`)}`,
+  )
 
   return Buffer.from(pdf)
 })

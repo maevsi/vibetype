@@ -19,8 +19,8 @@ const paramsSchema = z.object({
 
 // The OG image renderer fetches a relative image path in process, whereas a public tusd url leaves the server and can be refused by the proxy in front of it, leaving the image out.
 export default defineEventHandler(async (event) => {
-  const params = await getValidatedRouterParams(event, (data) =>
-    paramsSchema.safeParse(data),
+  const params = paramsSchema.safeParse(
+    getRouterParams(event, { decode: true }),
   )
   if (!params.success)
     throw createAppError({ status: 400, statusText: 'Validation Error' })
@@ -60,12 +60,11 @@ export default defineEventHandler(async (event) => {
       statusText: 'The file could not be loaded.',
     })
 
-  setHeader(
-    event,
+  event.res.headers.set(
     'Cache-Control',
     `public, max-age=${FILE_CACHE_MAX_AGE_SECONDS}, immutable`,
   )
-  setHeader(event, 'Content-Type', contentType)
+  event.res.headers.set('Content-Type', contentType)
 
   return Buffer.from(data)
 })

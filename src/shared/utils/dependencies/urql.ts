@@ -1,10 +1,10 @@
 import type { Client, DocumentInput } from '@urql/core'
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 
 // forwards the caller's cookie (and with it the JWT) so Postgraphile's row
 // level security sees the same rows the caller could query itself
-const getForwardedFetchOptions = (event: H3Event) => {
-  const headers = event.headers
+const getForwardedFetchOptions = (event: RequestEvent) => {
+  const headers = event.req.headers
   const cookieHeaderValue = headers.get('cookie')
   const csrfHeaderValue = headers.get(CSRF_HEADER_NAME)
   const turnstileHeaderValue = headers.get(TURNSTILE_HEADER_NAME)
@@ -27,7 +27,7 @@ export const urqlMutate = async <
   event,
   urql,
 }: {
-  event: H3Event
+  event: RequestEvent
   urql: {
     mutation: DocumentInput<Data, Variables>
     variables: Variables
@@ -46,7 +46,7 @@ export const urqlQuery = async <
   event,
   urql,
 }: {
-  event: H3Event
+  event: RequestEvent
   urql: {
     query: DocumentInput<Data, Variables>
     variables: Variables

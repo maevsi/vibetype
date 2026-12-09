@@ -71,8 +71,8 @@ const fetchAvatar = defineCachedFunction(
 )
 
 export default defineEventHandler(async (event) => {
-  const params = await getValidatedRouterParams(event, (data) =>
-    paramsSchema.safeParse(data),
+  const params = paramsSchema.safeParse(
+    getRouterParams(event, { decode: true }),
   )
   if (!params.success)
     throw createAppError({ status: 400, statusText: 'Validation Error' })
@@ -81,8 +81,7 @@ export default defineEventHandler(async (event) => {
 
   const avatar = await fetchAvatar(params.data.hash, query.s)
 
-  setHeader(
-    event,
+  event.res.headers.set(
     'Cache-Control',
     `public, max-age=${GRAVATAR_CACHE_MAX_AGE_SECONDS}`,
   )
@@ -90,7 +89,7 @@ export default defineEventHandler(async (event) => {
   if (!avatar.isFound)
     throw createAppError({ status: 404, statusText: 'Not Found' })
 
-  setHeader(event, 'Content-Type', avatar.contentType)
+  event.res.headers.set('Content-Type', avatar.contentType)
 
   return Buffer.from(avatar.data, 'base64')
 })

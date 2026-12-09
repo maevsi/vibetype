@@ -1,5 +1,6 @@
 import { importPKCS8, SignJWT } from 'jose'
 import { z } from 'zod'
+import type { RequestEvent } from 'nuxt/server'
 
 // mirrors postgraphile's global object identifiers
 const getNodeId = (typeName: string, ...keys: string[]) =>
@@ -284,8 +285,8 @@ const getContactWithGroups = ({
 const GUEST_ID = getNodeId('Guest', TESTING_GUEST_ROW_ID)
 const OWN_CONTACT_ID = getNodeId('Contact', TESTING_OWN_CONTACT_ROW_ID)
 
-const getJwtPayloadFromCookie = async () => {
-  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken()
+const getJwtPayloadFromCookie = async (event: RequestEvent) => {
+  const { getJwtFromCookie, verifyJwt } = await useJsonWebToken(event)
   return await verifyJwt<Jwt>(getJwtFromCookie()).catch(() => undefined)
 }
 
@@ -308,8 +309,8 @@ const getJwtCreated = async () => {
 }
 
 // postgraphile's `jwt_update` returns the caller's claims with a renewed expiry
-const getJwtUpdated = async () => {
-  const jwtPayload = await getJwtPayloadFromCookie()
+const getJwtUpdated = async (event: RequestEvent) => {
+  const jwtPayload = await getJwtPayloadFromCookie(event)
   if (!jwtPayload) return null
 
   const privateKey = await importPKCS8(TESTING_JWT_PRIVATE_KEY, JWT_ALGORITHM)
@@ -320,9 +321,10 @@ const getJwtUpdated = async () => {
 }
 
 const getJwtAdded = async (
+  event: RequestEvent,
   claims: Partial<Pick<Jwt, 'attendances' | 'guests'>>,
 ) => {
-  const jwtPayload = await getJwtPayloadFromCookie()
+  const jwtPayload = await getJwtPayloadFromCookie(event)
   const privateKey = await importPKCS8(TESTING_JWT_PRIVATE_KEY, JWT_ALGORITHM)
 
   if (jwtPayload) {
@@ -350,9 +352,11 @@ const getJwtAdded = async (
 
 // fixtures for the operations that pages need to render while testing, keyed by operation name
 export const getTestingGraphqlResult = async ({
+  event,
   operationName,
   variables,
 }: {
+  event: RequestEvent
   operationName: unknown
   variables?: unknown
 }) => {
@@ -1269,7 +1273,7 @@ export const getTestingGraphqlResult = async ({
         data: {
           jwtUpdate: {
             clientMutationId: null,
-            result: await getJwtUpdated(),
+            result: await getJwtUpdated(event),
             __typename: 'JwtUpdatePayload',
           },
         },
@@ -1282,7 +1286,9 @@ export const getTestingGraphqlResult = async ({
       return {
         data: {
           jwtUpdateAttendanceAdd: {
-            result: await getJwtAdded({ attendances: [input.attendanceId] }),
+            result: await getJwtAdded(event, {
+              attendances: [input.attendanceId],
+            }),
             __typename: 'JwtUpdateAttendanceAddPayload',
           },
         },
@@ -1297,7 +1303,7 @@ export const getTestingGraphqlResult = async ({
       return {
         data: {
           jwtUpdateGuestAdd: {
-            result: await getJwtAdded({ guests: [input.guestId] }),
+            result: await getJwtAdded(event, { guests: [input.guestId] }),
             __typename: 'JwtUpdateGuestAddPayload',
           },
         },

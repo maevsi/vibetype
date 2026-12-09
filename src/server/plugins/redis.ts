@@ -15,7 +15,7 @@ export default defineNitroPlugin((nitroApp) => {
     console.info('Redis connected')
   })
 
-  nitroApp.hooks.hookOnce('close', async () => {
+  nitroApp.hooks.hook('close', async () => {
     await redis.quit()
   })
 })

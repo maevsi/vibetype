@@ -1,0 +1,15 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index a1f22a3f140d9b80a414f7f1e9556f5744df5908..e6ea832149d1404bcb37c32ecb23325b721d4915 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -9322,7 +9322,9 @@ function addDeclarationTemplates(ctx, options) {
+ 			if (!options.autoImport) return GENERATED_BY_COMMENT + AUTO_IMPORTS_DISABLED_COMMENT;
+ 			const nitro = tryUseNitro();
+ 			const nuxtImports = await ctx.getImports();
+-			const nitroImports = await nitro?.unimport?.getImports() ?? [];
++			// Nitro v3 has no unimport instance, so take the imports from each layer's shared directory instead
++			const sharedDirs = nuxt.options._layers.map((layer) => withTrailingSlash(resolve(layer.config.rootDir, layer.config.dir?.shared ?? "shared")));
++			const nitroImports = nitro?.unimport ? await nitro.unimport.getImports() : nuxtImports.filter((i) => sharedDirs.some((dir) => i.from.startsWith(dir)));
+ 			const nitroImportsByName = new Map(nitroImports.map((i) => [i.as || i.name, i]));
+ 			const sharedImports = [];
+ 			for (const i of nuxtImports) {

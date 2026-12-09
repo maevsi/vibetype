@@ -70,8 +70,8 @@ const fetchTile = defineCachedFunction(
 )
 
 export default defineEventHandler(async (event) => {
-  const params = await getValidatedRouterParams(event, (data) =>
-    paramsSchema.safeParse(data),
+  const params = paramsSchema.safeParse(
+    getRouterParams(event, { decode: true }),
   )
   if (!params.success)
     throw createAppError({ status: 400, statusText: 'Validation Error' })
@@ -82,12 +82,11 @@ export default defineEventHandler(async (event) => {
     ? TESTING_OPENSTREETMAP_TILE
     : Buffer.from(await fetchTile(zoom!, x!, y!), 'base64')
 
-  setHeader(
-    event,
+  event.res.headers.set(
     'Cache-Control',
     `public, max-age=${TILE_CACHE_MAX_AGE_SECONDS}`,
   )
-  setHeader(event, 'Content-Type', 'image/png')
+  event.res.headers.set('Content-Type', 'image/png')
 
   return tile
 })

@@ -20,7 +20,7 @@ const fcmMessageSchema = z
   })
 
 export default defineEventHandler(async (event) => {
-  const runtimeConfig = useRuntimeConfig(event)
+  const runtimeConfig = useRuntimeConfig()
   const body = await getBodySafe({ event, schema: fcmMessageSchema })
   const { adminApp } = useFirebase()
 

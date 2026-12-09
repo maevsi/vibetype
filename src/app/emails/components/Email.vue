@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSiteUrl } from '#server/utils/networking'
 import { THEME_COLOR_DARK } from '#shared/utils/constants'
 
 import AppLogo from './AppLogo.vue'
