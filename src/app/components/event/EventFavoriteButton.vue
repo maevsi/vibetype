@@ -41,7 +41,7 @@ const {
     rowId: string
   }>
   iconClass?: HtmlHTMLAttributes['class']
-  /** The viewer acts as someone without an account, who has no saved events, so a click leads to the sign-in. */
+  /** The viewer has no account, so has no saved events, and a click leads to the sign-in. */
   isSignInRequired?: boolean
 }>()
 
