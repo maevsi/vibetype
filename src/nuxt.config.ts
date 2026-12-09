@@ -102,7 +102,7 @@ export default defineNuxtConfig({
         pattern: 'raleway-latin*-wght-normal.woff2',
       },
     ],
-    traceDeps: ['jsdom', 'svgo'], // bundled, they fail to load their own files at startup, like svgo's csso and css-tree their json data (https://github.com/csstree/csstree/issues/314) // TODO: remove once they import their data statically
+    traceDeps: ['jsdom', 'svgo'], // bundled, they fail to load their own files at startup, like svgo's csso and css-tree their json data (https://github.com/csstree/csstree/issues/314, https://github.com/nitrojs/nitro/issues/5257) // TODO: remove once they import their data statically or Nitro traces them
   },
   routeRules: {
     '/**': {
