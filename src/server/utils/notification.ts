@@ -78,10 +78,16 @@ type EventInvitationEvent = {
   }
 }
 
+type ReportEvent = {
+  channel: typeof CHANNEL_NAME_REPORT
+  payload: ReportNotificationPayload
+}
+
 type ChannelEvent =
   | AccountPasswordResetRequestEvent
   | AccountRegistrationEvent
   | EventInvitationEvent
+  | ReportEvent
 
 const locales = {
   [CHANNEL_NAME_ACCOUNT_PASSWORD_RESET]: {
@@ -138,6 +144,12 @@ export const processNotification = async ({
   tusdFilesUrl: string
 }) => {
   if (isAcknowledged) return
+
+  if (channelEvent.channel === CHANNEL_NAME_REPORT) {
+    await createReportTicket({ payload: channelEvent.payload, siteUrl })
+    await ack({ id })
+    return
+  }
 
   // TODO(major): remove `limit24h` fallback in the next major version
   const limit24hLegacy =
@@ -261,6 +273,7 @@ export type NotificationMessageValue = {
         | typeof CHANNEL_NAME_ACCOUNT_PASSWORD_RESET
         | typeof CHANNEL_NAME_ACCOUNT_REGISTRATION
         | typeof CHANNEL_NAME_EVENT_INVITATION
+        | typeof CHANNEL_NAME_REPORT
       is_acknowledged: boolean | null
       payload: string
     }
