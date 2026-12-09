@@ -1,3 +1,9 @@
+## [24.0.4](https://github.com/maevsi/vibetype/compare/24.0.3...24.0.4) (2026-12-09)
+
+### Bug Fixes
+
+* **guest:** let signed-in viewers save the event ([#3131](https://github.com/maevsi/vibetype/issues/3131)) ([93fa834](https://github.com/maevsi/vibetype/commit/93fa834c2cb843671333b3b242f50c4954874a76))
+
 ## [24.0.3](https://github.com/maevsi/vibetype/compare/24.0.2...24.0.3) (2026-12-08)
 
 ### Bug Fixes
