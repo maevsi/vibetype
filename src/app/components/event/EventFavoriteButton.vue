@@ -74,7 +74,13 @@ const deleteEventFavoriteByRowIdMutation = useMutation(
       $input: DeleteEventFavoriteByRowIdInput!
     ) {
       deleteEventFavoriteByRowId(input: $input) {
-        clientMutationId
+        eventFavorite {
+          eventByEventId {
+            id
+          }
+          id
+          rowId
+        }
       }
     }
   `),

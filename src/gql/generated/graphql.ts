@@ -1433,7 +1433,11 @@ export type DeleteEventFavoriteByRowIdMutationVariables = Exact<{
 
 export type DeleteEventFavoriteByRowIdMutation = {
   readonly deleteEventFavoriteByRowId: {
-    readonly clientMutationId: string | null
+    readonly eventFavorite: {
+      readonly id: string
+      readonly rowId: string
+      readonly eventByEventId: { readonly id: string } | null
+    } | null
   } | null
 }
 
@@ -6060,7 +6064,27 @@ export const DeleteEventFavoriteByRowIdDocument = {
               selections: [
                 {
                   kind: 'Field',
-                  name: { kind: 'Name', value: 'clientMutationId' },
+                  name: { kind: 'Name', value: 'eventFavorite' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'eventByEventId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                    ],
+                  },
                 },
               ],
             },
