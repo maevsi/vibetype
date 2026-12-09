@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSiteUrl } from '#server/utils/networking'
 import {
   EMAIL_IMAGE_PATH_LOGO,
   EMAIL_IMAGE_PATH_LOGO_DARK,

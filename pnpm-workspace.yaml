@@ -17,4 +17,7 @@ packages:
   - src
   - tests
 patchedDependencies:
+  # `getRequestHost` reads only the `host` header, which HTTP/2 requests lack, so nuxt-site-config's origin and with it og-image's font urls come out empty under TLS # TODO: remove once h3 falls back to the request url
+  h3@2.0.8: patches/h3@2.0.8.patch
+  # TODO: remove with Nuxt 5, which reads the shared imports from the server build
   nuxt@4.7.1: patches/nuxt@4.7.1.patch

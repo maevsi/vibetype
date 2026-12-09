@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSiteUrl } from '#server/utils/networking'
 import AppText from './base/AppText.vue'
 
 const { emailAddress, locale } = defineProps<{

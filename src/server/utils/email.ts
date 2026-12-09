@@ -39,7 +39,7 @@ export type EmailProps<T extends keyof EmailComponents> = ExtractComponentProps<
   EmailComponents[T]
 >
 
-// file names in `app/emails`, where `nuxt-email-renderer` looks for templates
+// file names in `app/emails`, where `nuxt-email-renderer` looks for templates; they import their helpers, as Nuxt does not auto-import into `.vue` files bundled into the Nitro v3 server
 const emailTemplateNames = {
   [EMAIL_NAME_ACCOUNT_PASSWORD_RESET]: 'EmailAccountPasswordResetRequest',
   [EMAIL_NAME_ACCOUNT_REGISTRATION]: 'EmailAccountRegistration',

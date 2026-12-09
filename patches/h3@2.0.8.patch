@@ -1,0 +1,13 @@
+diff --git a/dist/cache.mjs b/dist/cache.mjs
+index c13147b5a197d9c59942450e7a5c5d4fcbe8bb41..19f18c99b5900a50526eccd382034b65c8546645 100644
+--- a/dist/cache.mjs
++++ b/dist/cache.mjs
+@@ -259,7 +259,7 @@ function getRequestHost(event, opts = {}) {
+ 		const xForwardedHost = (event.req.headers.get("x-forwarded-host") || "").split(",").shift()?.trim();
+ 		if (xForwardedHost) return xForwardedHost;
+ 	}
+-	return event.req.headers.get("host") || "";
++	return event.req.headers.get("host") || URL.parse(event.req.url)?.host || "";
+ }
+ function getRequestProtocol(event, opts = {}) {
+ 	if (opts.xForwardedProto) {
