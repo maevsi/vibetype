@@ -35,7 +35,11 @@ import {
   getFetchRetryingRateLimit,
   getFetchWithStatusText,
 } from '~~/shared/utils/networking'
-import { cacheListAppend, cacheListRemove } from '~~/shared/utils/urqlCacheList'
+import {
+  cacheEventFavoriteSet,
+  cacheListAppend,
+  cacheListRemove,
+} from '~~/shared/utils/urqlCacheList'
 import { removeRelayPaginationPagesStale } from '~~/shared/utils/urqlPagination'
 import { getSsrHydrationExchanges } from '~~/shared/utils/urqlSsrHydration'
 
@@ -238,11 +242,11 @@ export const getUrqlClient = async ({
           const newNode = result.createEventFavorite?.eventFavorite
           if (!newNode?.eventByEventId?.id) return
 
-          cache.invalidate(
-            { __typename: 'Event', id: newNode.eventByEventId.id },
-            'eventFavoritesByEventId',
-            { first: 1 },
-          )
+          cacheEventFavoriteSet({
+            cache,
+            eventFavoriteRowId: newNode.rowId,
+            eventId: newNode.eventByEventId.id,
+          })
         },
         createEventCategoryMapping: (result, _args, cache, _info) => {
           const eventId =
@@ -341,8 +345,14 @@ export const getUrqlClient = async ({
         },
         deleteGuestByRowId: (_result, args, cache, _info) =>
           invalidateCache(cache, 'Guest', args),
-        deleteEventFavoriteByRowId: (_result, args, cache, _info) =>
-          invalidateCache(cache, 'EventFavorite', args),
+        deleteEventFavoriteByRowId: (result, args, cache, _info) => {
+          const eventId =
+            result.deleteEventFavoriteByRowId?.eventFavorite?.eventByEventId?.id
+          if (eventId)
+            cacheEventFavoriteSet({ cache, eventFavoriteRowId: null, eventId })
+
+          invalidateCache(cache, 'EventFavorite', args)
+        },
         deleteEventCategoryMappingByEventIdAndCategoryId: (
           result,
           _args,

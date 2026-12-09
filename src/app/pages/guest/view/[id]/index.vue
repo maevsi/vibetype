@@ -24,10 +24,7 @@
             <EventFavoriteButton
               class="flex size-12 items-center justify-center rounded-full"
               :event
-              :is-sign-in-required="
-                !store.signedInAccountId ||
-                contactAccount?.rowId !== store.signedInAccountId
-              "
+              :is-sign-in-required="!store.signedInAccountId"
             />
             <template
               v-if="

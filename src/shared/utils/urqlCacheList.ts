@@ -106,3 +106,33 @@ export const cacheListRemove = <
     }
   })
 }
+
+// Writes the signed-in account's favorite of an event, the only one its
+// `eventFavoritesByEventId(first: 1)` can hold, into the cache. Invalidating
+// the field instead leaves a gap in a non-nullable field, so graphcache
+// returns the event as `null` in every cached query until the refetch
+// arrives, and pages then show their missing event error
+export const cacheEventFavoriteSet = ({
+  cache,
+  eventFavoriteRowId,
+  eventId,
+}: {
+  cache: Cache
+  eventFavoriteRowId: string | null
+  eventId: string
+}) => {
+  const connection = cache.resolve(
+    { __typename: 'Event', id: eventId },
+    'eventFavoritesByEventId',
+    { first: 1 },
+  )
+  if (typeof connection !== 'string') return
+
+  cache.link(
+    connection,
+    'nodes',
+    eventFavoriteRowId
+      ? [{ __typename: 'EventFavorite', rowId: eventFavoriteRowId }]
+      : [],
+  )
+}
