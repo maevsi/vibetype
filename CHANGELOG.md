@@ -1,3 +1,9 @@
+## [24.1.0](https://github.com/maevsi/vibetype/compare/24.0.6...24.1.0) (2026-12-12)
+
+### Features
+
+* **email:** record bounces and complaints ([#3133](https://github.com/maevsi/vibetype/issues/3133)) ([777504e](https://github.com/maevsi/vibetype/commit/777504e501a8d8f882c5e060d9e922c489edc6f0))
+
 ## [24.0.6](https://github.com/maevsi/vibetype/compare/24.0.5...24.0.6) (2026-12-10)
 
 ### Bug Fixes
