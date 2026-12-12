@@ -127,9 +127,6 @@ export default defineNuxtConfig({
     '/api/internal/service/tusd': {
       csurf: { enabled: false }, // tusd's http hooks carry no csrf token
     },
-    '/api/service/aws/ses': {
-      csurf: { enabled: false }, // called by AWS SNS, authenticated by signature
-    },
     '/api/service/firebase/notification': {
       csurf: { enabled: false }, // called by services, authenticated by secret
     },
@@ -230,11 +227,6 @@ export default defineNuxtConfig({
       api: {
         notification: {
           secret: '',
-        },
-      },
-      email: {
-        sns: {
-          topicArn: '', // the topic SES publishes bounces and complaints to, set through `NUXT_VIBETYPE_EMAIL_SNS_TOPIC_ARN`
         },
       },
       kafka: {
