@@ -1,0 +1,15 @@
+diff --git a/dist/module.mjs b/dist/module.mjs
+index 2654b8bfe3d316b0af62465357a819cb4fc7d33f..ff3d7bdc2079f54340e1be7ab646a04661b75c17 100644
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -297,8 +297,8 @@ function reorderNitroPlugins(nuxt) {
+         }
+       }
+     });
+-    nitro.hooks.hook("prerender:config", (config) => {
+-      config.plugins?.sort((a, b) => {
++    nitro.hooks.hook("prerender:init", (prerenderer) => {
++      prerenderer.options.plugins?.sort((a, b) => {
+         if (a?.startsWith(securityPluginsPrefix)) {
+           if (b?.startsWith(securityPluginsPrefix)) {
+             return 0;
