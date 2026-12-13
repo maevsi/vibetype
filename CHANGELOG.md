@@ -1,3 +1,9 @@
+## [24.1.2](https://github.com/maevsi/vibetype/compare/24.1.1...24.1.2) (2026-12-13)
+
+### Bug Fixes
+
+* **sentry:** pin every data collection category ([#3140](https://github.com/maevsi/vibetype/issues/3140)) ([a91776c](https://github.com/maevsi/vibetype/commit/a91776ccf45e3e4ebcbbc7f6afa03018cfa47c1c))
+
 ## [24.1.1](https://github.com/maevsi/vibetype/compare/24.1.0...24.1.1) (2026-12-13)
 
 ### Bug Fixes
