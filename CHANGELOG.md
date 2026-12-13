@@ -1,3 +1,10 @@
+## [24.1.1](https://github.com/maevsi/vibetype/compare/24.1.0...24.1.1) (2026-12-13)
+
+### Bug Fixes
+
+* **deps:** patch nuxt-security's prerender plugin order ([#3137](https://github.com/maevsi/vibetype/issues/3137)) ([4cc6c80](https://github.com/maevsi/vibetype/commit/4cc6c808a2b529ecc45a96b74a656945da0ea84b))
+* **update:** reload pages without service worker control ([#3139](https://github.com/maevsi/vibetype/issues/3139)) ([0ca389e](https://github.com/maevsi/vibetype/commit/0ca389e1be6c5ccc39e468c8d0574e8d1c475109))
+
 ## [24.1.0](https://github.com/maevsi/vibetype/compare/24.0.6...24.1.0) (2026-12-12)
 
 ### Features
