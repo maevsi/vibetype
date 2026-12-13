@@ -39,6 +39,7 @@ export const getSharedSentryConfig = ({
   dataCollection: {
     cookies: false,
     databaseQueryData: false,
+    frameContextLines: 5,
     genAI: {
       inputs: false,
       outputs: false,
@@ -52,9 +53,15 @@ export const getSharedSentryConfig = ({
       request: { deny: USER_IDENTIFYING_KEY_DENY_LIST },
       response: { deny: USER_IDENTIFYING_KEY_DENY_LIST },
     },
+    mcp: {
+      inputs: false,
+      outputs: false,
+    },
+    queues: false,
+    stackFrameVariables: true,
     urlQueryParams: { deny: USER_IDENTIFYING_KEY_DENY_LIST },
     userInfo: false, // data set through Sentry's user setter is sent regardless
-  },
+  } satisfies Sentry.ExhaustiveDataCollection,
   dsn:
     projectPublicKey && host && projectId
       ? `https://${projectPublicKey}@${host}/${projectId}`
