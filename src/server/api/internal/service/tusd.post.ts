@@ -1,3 +1,4 @@
+import { defineEventHandler } from 'nuxt/server'
 import { DeleteObjectsCommand, GetObjectCommand } from '@aws-sdk/client-s3'
 import sharp from 'sharp'
 import { z } from 'zod'

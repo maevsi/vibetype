@@ -1,9 +1,12 @@
+import { definePlugin } from 'nitro'
+import { useRuntimeConfig } from 'nuxt/server'
+
 const TOPICS = {
   notification: `${SITE_NAME}.${SITE_NAME}_private.notification`,
   upload: `${SITE_NAME}.${SITE_NAME}.upload`,
 } as const
 
-export default defineNitroPlugin(async (nitroApp) => {
+export default definePlugin(async (nitroApp) => {
   if (!IS_IN_STACK) return
 
   const runtimeConfig = useRuntimeConfig()

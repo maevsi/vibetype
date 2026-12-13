@@ -54,7 +54,6 @@ export default defineNuxtConfig({
     inlineErrorRendering: true,
     inlineRouteRules: true,
     navigateToEarlyReturn: true,
-    nitroAutoImports: true, // TODO: import server utilities explicitly from `nuxt/server` once on Nitro v3 (https://nuxt.com/docs/getting-started/upgrade#server-auto-imports-are-now-opt-in)
     prefetchPreloadTags: true,
     prerenderErrorPages: true,
     routeTypedFetch: true,

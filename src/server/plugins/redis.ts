@@ -1,4 +1,6 @@
-export default defineNitroPlugin((nitroApp) => {
+import { definePlugin } from 'nitro'
+
+export default definePlugin((nitroApp) => {
   if (!IS_IN_STACK) return
 
   const redis = getRedisClient()

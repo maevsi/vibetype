@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/server'
 import { OpenAI } from 'openai'
 import type { ChatCompletion } from 'openai/resources/chat/completions'
 

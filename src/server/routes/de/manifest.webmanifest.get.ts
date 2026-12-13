@@ -1,3 +1,4 @@
+import { defineEventHandler } from 'nuxt/server'
 import { getPwaManifest } from '~~/node/static/pwa'
 
 // the pwa plugin only writes the manifest of the default locale to the build, so the german one is served from this route instead

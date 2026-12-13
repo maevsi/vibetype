@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/server'
 import Redis from 'ioredis'
 
 let _redisClient: Redis | undefined

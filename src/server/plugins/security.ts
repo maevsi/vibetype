@@ -1,3 +1,5 @@
+import { definePlugin } from 'nitro'
+import { useRuntimeConfig } from 'nuxt/server'
 import { defu } from 'defu'
 import type { ModuleOptions } from 'nuxt-security'
 
@@ -26,7 +28,7 @@ export const cleanupCsp = (
   return nuxtSecurityConfiguration
 }
 
-export default defineNitroPlugin((nitroApp) => {
+export default definePlugin((nitroApp) => {
   // TODO: remove once nuxt-security types its hooks for Nitro v3 (https://github.com/Baroshem/nuxt-security/issues/782)
   ;(
     nitroApp.hooks as unknown as {

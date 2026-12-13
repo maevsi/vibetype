@@ -1,3 +1,4 @@
+import type { useRuntimeConfig } from 'nuxt/server'
 import type Redis from 'ioredis'
 import camelcaseKeys from 'camelcase-keys'
 

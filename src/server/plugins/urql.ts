@@ -1,6 +1,8 @@
+import { definePlugin } from 'nitro'
+import { useRuntimeConfig } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 
-export default defineNitroPlugin(async (nitroApp) => {
+export default definePlugin(async (nitroApp) => {
   const runtimeConfig = useRuntimeConfig()
   const getServiceHref = useGetServiceHref()
 

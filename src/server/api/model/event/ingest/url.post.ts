@@ -1,3 +1,4 @@
+import { defineEventHandler } from 'nuxt/server'
 import { htmlToText } from 'html-to-text'
 import { z } from 'zod'
 

@@ -1,3 +1,4 @@
+import { getCookie } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 
 export const assertEventIngestConsent = (event: RequestEvent) => {

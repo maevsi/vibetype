@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/server'
 import { SESv2Client, GetAccountCommand } from '@aws-sdk/client-sesv2'
 import { S3Client } from '@aws-sdk/client-s3'
 import { fromIni } from '@aws-sdk/credential-providers'

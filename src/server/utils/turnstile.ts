@@ -1,3 +1,4 @@
+import { getRequestHeader } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 
 export const turnstileVerify = async (event: RequestEvent) => {

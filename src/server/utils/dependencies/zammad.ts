@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 
 const getZammadConfig = () => {

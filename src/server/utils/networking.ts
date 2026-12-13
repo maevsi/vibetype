@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 
 import type { ServiceName } from '~~/shared/utils/services'
