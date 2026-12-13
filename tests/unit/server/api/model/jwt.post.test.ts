@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 const urqlMutateMock = vi.fn()
 
 vi.mock('~~/gql/generated', () => ({ graphql: () => ({}) }))
-vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
 vi.stubGlobal('getBodySafe', () => ({ password: 'a', username: 'b' }))
 vi.stubGlobal('urqlMutate', urqlMutateMock)
 vi.stubGlobal(

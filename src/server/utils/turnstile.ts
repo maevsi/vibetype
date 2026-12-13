@@ -14,13 +14,6 @@ export const turnstileVerify = async (event: RequestEvent) => {
     })
   }
 
-  if (Array.isArray(turnstileToken)) {
-    throw createAppError({
-      status: 422,
-      statusText: 'Invalid Turnstile token format.',
-    })
-  }
-
   const result = await verifyTurnstileToken(turnstileToken)
 
   if (!result.success) {
