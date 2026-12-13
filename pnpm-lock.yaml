@@ -186,6 +186,7 @@ overrides:
   engine.io-client>ws: ^8.23.1
 
 patchedDependencies:
+  nuxt-security@2.7.0: 2a613f088c738e3c99d010ed9a7ea991e5dbb0b90905a68ce2301d60a1091886
   nuxt@4.7.1: 17787c04c2831a73dc5cd377a25aab5b3985a4dbc645f4442b381a57dad8ff4d
 
 importers:
@@ -508,7 +509,7 @@ importers:
         version: 7.1.3(de8886877d4c523bbe2d9deb18dc44d9)
       nuxt-security:
         specifier: 2.7.0
-        version: 2.7.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
+        version: 2.7.0(patch_hash=2a613f088c738e3c99d010ed9a7ea991e5dbb0b90905a68ce2301d60a1091886)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
       nuxtseo-devtools-host:
         specifier: 1.0.3
         version: 1.0.3(6349e6407d08b6e0603f62a89f61a266)
@@ -13059,7 +13060,7 @@ snapshots:
       nodemailer: 10.6.1
       nuxt: 4.7.1(patch_hash=17787c04c2831a73dc5cd377a25aab5b3985a4dbc645f4442b381a57dad8ff4d)(8736ce72cb7db28ce067551219404601)
       nuxt-gtag: 5.1.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
-      nuxt-security: 2.7.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
+      nuxt-security: 2.7.0(patch_hash=2a613f088c738e3c99d010ed9a7ea991e5dbb0b90905a68ce2301d60a1091886)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
       reka-ui: 2.11.0(vue@3.5.47(typescript@6.0.3))
       shadcn-nuxt: 2.9.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(magicast@0.5.5)
       tailwind-merge: 3.7.1
@@ -23925,7 +23926,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  nuxt-security@2.7.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0))):
+  nuxt-security@2.7.0(patch_hash=2a613f088c738e3c99d010ed9a7ea991e5dbb0b90905a68ce2301d60a1091886)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0))):
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.155.0)(rolldown@1.3.4)(unplugin@3.7.0(@vitejs/devtools@0.8.3)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.10)(vite@8.4.1)(webpack@5.113.0(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(svgo@4.1.0)))
       basic-auth: 2.0.1
