@@ -32,19 +32,26 @@ const update = async (reload: () => void) => {
   isReloading.value = true
 
   try {
-    if ($pwa?.needRefresh) return await $pwa.updateServiceWorker()
+    // a page the worker does not control, like one opened by a hard reload while another tab keeps the new worker waiting, never receives `controllerchange`, on which both reload paths below wait
+    const isControlled = !!navigator.serviceWorker?.controller
+
+    if ($pwa?.needRefresh && isControlled)
+      return await $pwa.updateServiceWorker()
 
     // a plain reload while the new release's service worker still installs leaves it waiting, which prompts a second time after the reload
     const registration = await navigator.serviceWorker?.getRegistration()
     await registration?.update().catch(() => undefined)
     await waitForInstall(registration?.installing)
 
-    if (registration?.waiting) {
+    if (registration?.waiting && isControlled) {
       navigator.serviceWorker.addEventListener('controllerchange', reload, {
         once: true,
       })
       registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-    } else reload()
+    } else {
+      registration?.waiting?.postMessage({ type: 'SKIP_WAITING' })
+      reload()
+    }
   } catch (error) {
     isReloading.value = false
     throw error
