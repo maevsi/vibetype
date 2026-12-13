@@ -1,3 +1,4 @@
+import { defineEventHandler, getRequestHeader } from 'nuxt/server'
 import { getProxyRequestHeaders } from 'nitro/h3'
 import type { H3Event } from 'nitro/h3'
 import { $fetch } from 'ofetch'

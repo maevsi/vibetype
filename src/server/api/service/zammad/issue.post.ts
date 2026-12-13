@@ -1,3 +1,5 @@
+import { defineEventHandler } from 'nuxt/server'
+
 export default defineEventHandler(async (event) => {
   await turnstileVerify(event)
   const body = await getBodySafe({ event, schema: schemaFormIssue })

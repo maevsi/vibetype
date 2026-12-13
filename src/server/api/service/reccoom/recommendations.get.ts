@@ -1,3 +1,4 @@
+import { defineEventHandler, useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 
 export default defineEventHandler(async (event) => {

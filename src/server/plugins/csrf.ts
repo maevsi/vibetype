@@ -1,5 +1,8 @@
+import { definePlugin } from 'nitro'
+import { useRuntimeConfig } from 'nuxt/server'
+
 // nuxt-csurf otherwise encrypts tokens with a key generated at build time, which every deployment replaces, so pages opened before it fail with `403 CSRF Token Mismatch` // TODO: remove once nuxt-csurf derives its key from `appSecret` itself
-export default defineNitroPlugin(() => {
+export default definePlugin(() => {
   // a production build that is not given `NUXT_APP_SECRET` keeps the build's key
   const { appSecret } = useRuntimeConfig()
 

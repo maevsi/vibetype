@@ -1,3 +1,4 @@
+import { useStorage } from 'nitro/storage'
 import { Renderer } from '@takumi-rs/core'
 import {
   container,

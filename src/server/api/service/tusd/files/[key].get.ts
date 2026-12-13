@@ -1,3 +1,4 @@
+import { defineEventHandler, getRouterParams } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 import { z } from 'zod'
 

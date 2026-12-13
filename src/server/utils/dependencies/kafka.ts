@@ -1,3 +1,5 @@
+import { useRuntimeConfig } from 'nuxt/server'
+
 export const createKafkaClient = async () => {
   const runtimeConfig = useRuntimeConfig()
   const brokers = runtimeConfig[SITE_NAME].kafka.brokers

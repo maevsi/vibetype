@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 import type { RequestEvent } from 'nuxt/server'
 import { SITE_URL } from '~~/node/static'

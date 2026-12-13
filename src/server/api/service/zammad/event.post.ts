@@ -1,3 +1,4 @@
+import { defineEventHandler } from 'nuxt/server'
 import sharp from 'sharp'
 import { z } from 'zod'
 

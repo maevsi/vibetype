@@ -1,3 +1,4 @@
+import { defineEventHandler, useRuntimeConfig } from 'nuxt/server'
 import { z } from 'zod'
 import { getMessaging } from 'firebase-admin/messaging'
 

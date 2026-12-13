@@ -1,3 +1,4 @@
+import { getCookie, useRuntimeConfig } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 
 export const useIsTesting = ({

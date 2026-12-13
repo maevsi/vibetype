@@ -1,3 +1,4 @@
+import { defineEventHandler } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 import { z } from 'zod'
 

@@ -1,3 +1,4 @@
+import { getRequestHeader } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 
 export const turnstileVerify = async (event: RequestEvent) => {
@@ -10,13 +11,6 @@ export const turnstileVerify = async (event: RequestEvent) => {
     throw createAppError({
       status: 422,
       statusText: 'Turnstile token not provided.',
-    })
-  }
-
-  if (Array.isArray(turnstileToken)) {
-    throw createAppError({
-      status: 422,
-      statusText: 'Invalid Turnstile token format.',
     })
   }
 

@@ -1,3 +1,4 @@
+import { defineCachedHandler } from 'nitro/cache'
 import type { RequestEvent } from 'nuxt/server'
 import type { SitemapUrl } from '#sitemap/types'
 
@@ -63,7 +64,7 @@ const fetchAccountSitemapUrls = async (
 // they're resolved by this source at runtime instead of being baked into the
 // sitemap at build time. Cached independently of and longer than the sitemap
 // module's own cache to avoid re-querying the backend on every crawl.
-export default defineCachedEventHandler(fetchAccountSitemapUrls, {
+export default defineCachedHandler(fetchAccountSitemapUrls, {
   getKey: () => 'urls',
   maxAge: 60 * 60 * 24,
   name: 'sitemap-accounts',

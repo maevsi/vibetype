@@ -1,3 +1,4 @@
+import { getValidatedQuery, readValidatedBody } from 'nuxt/server'
 import type { RequestEvent } from 'nuxt/server'
 import type { ZodType, infer as Infer } from 'zod'
 

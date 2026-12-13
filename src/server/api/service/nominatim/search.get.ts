@@ -1,3 +1,5 @@
+import { defineCachedFunction } from 'nitro/cache'
+import { defineEventHandler } from 'nuxt/server'
 import { z } from 'zod'
 
 const querySchema = z.object({
