@@ -1,3 +1,9 @@
+## [24.1.3](https://github.com/maevsi/vibetype/compare/24.1.2...24.1.3) (2026-12-14)
+
+### Bug Fixes
+
+* **event:** update ingestion model ([#3138](https://github.com/maevsi/vibetype/issues/3138)) ([31c40f1](https://github.com/maevsi/vibetype/commit/31c40f1132e8472bc03e50d5eca537b4fdbc2d51))
+
 ## [24.1.2](https://github.com/maevsi/vibetype/compare/24.1.1...24.1.2) (2026-12-13)
 
 ### Bug Fixes
