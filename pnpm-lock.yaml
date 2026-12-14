@@ -406,8 +406,8 @@ importers:
         specifier: 4.1.2
         version: 4.1.2
       browserslist-useragent-regexp:
-        specifier: 4.1.4
-        version: 4.1.4(browserslist@4.29.6)
+        specifier: 5.0.0
+        version: 5.0.0(browserslist@4.29.6)
       camelcase-keys:
         specifier: 10.0.3
         version: 10.0.3
@@ -6860,9 +6860,9 @@ packages:
   args-tokenizer@0.3.0:
     resolution: {integrity: sha512-xXAd7G2Mll5W8uo37GETpQ2VrE84M181Z7ugHFGQnJZ50M2mbOv0osSZ9VsSgPfJQ+LVG0prSi0th+ELMsno7Q==}
 
-  argue-cli@2.1.0:
-    resolution: {integrity: sha512-dgojXfc4SiqmNwe38PnbT3zJasrz7g62dLAPD+VFT5RJb8W7LGRqw2IFd2ES+plnhsp4HYNJmFqMU1tCThdCww==}
-    engines: {node: '>=14.0.0'}
+  argue-cli@3.2.1:
+    resolution: {integrity: sha512-h8QG03KSAympQnbZe0k5h/mnQCCkoKO9rVQ0L+F99+NNTV4vm18Lq70WwIKE0aLN3mM1EUf42l960bl6Dd0jOw==}
+    engines: {node: '>=22'}
 
   aria-hidden@1.2.6:
     resolution: {integrity: sha512-ik3ZgC9dY/lYVVM++OISsaYDeg1tb0VtP5uL3ouh1koGOaUMDPpbFIei4JkFimWUFPn90sbMNMXQAIVOlnYKJA==}
@@ -7046,12 +7046,12 @@ packages:
     resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
     engines: {node: '>=8'}
 
-  browserslist-useragent-regexp@4.1.4:
-    resolution: {integrity: sha512-DgA+gTG1GCU0HGk/KUgYVpGhKZSt2vpirIGeKHla/zd9ALtM+nA8WAUGXhwp63D8gnA7g5fP7FGjNZOQO3fk7w==}
-    engines: {node: '>=14.0.0'}
+  browserslist-useragent-regexp@5.0.0:
+    resolution: {integrity: sha512-ITn29LWwOYFAMSwch6ZSUt4UowzFTteVcg5Qo4DISEEATQnGkXUM2eFXd8INJfA3P48t+x34/TkEZHyZWmr20A==}
+    engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
-      browserslist: '>=4.0.0'
+      browserslist: '>=4.21.0'
 
   browserslist@4.29.6:
     resolution: {integrity: sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w==}
@@ -20214,7 +20214,7 @@ snapshots:
 
   args-tokenizer@0.3.0: {}
 
-  argue-cli@2.1.0: {}
+  argue-cli@3.2.1: {}
 
   aria-hidden@1.2.6:
     dependencies:
@@ -20373,9 +20373,9 @@ snapshots:
     dependencies:
       fill-range: 7.1.1
 
-  browserslist-useragent-regexp@4.1.4(browserslist@4.29.6):
+  browserslist-useragent-regexp@5.0.0(browserslist@4.29.6):
     dependencies:
-      argue-cli: 2.1.0
+      argue-cli: 3.2.1
       browserslist: 4.29.6
       easy-table: 1.2.0
       picocolors: 1.1.1
