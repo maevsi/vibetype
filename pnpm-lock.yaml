@@ -406,8 +406,8 @@ importers:
         specifier: 4.1.2
         version: 4.1.2
       browserslist-useragent-regexp:
-        specifier: 5.0.0
-        version: 5.0.0(browserslist@4.29.6)
+        specifier: 5.0.1
+        version: 5.0.1(browserslist@4.29.6)
       camelcase-keys:
         specifier: 10.0.3
         version: 10.0.3
@@ -7046,8 +7046,8 @@ packages:
     resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
     engines: {node: '>=8'}
 
-  browserslist-useragent-regexp@5.0.0:
-    resolution: {integrity: sha512-ITn29LWwOYFAMSwch6ZSUt4UowzFTteVcg5Qo4DISEEATQnGkXUM2eFXd8INJfA3P48t+x34/TkEZHyZWmr20A==}
+  browserslist-useragent-regexp@5.0.1:
+    resolution: {integrity: sha512-0E3xnF+MODUI6W3PqhgXDzzHTtrVZOqzvghIZwc8S5B+ZSfjyy0zgpVNuukDyEySnLZCt0ghgHlwFEfwIfLvzw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -20373,7 +20373,7 @@ snapshots:
     dependencies:
       fill-range: 7.1.1
 
-  browserslist-useragent-regexp@5.0.0(browserslist@4.29.6):
+  browserslist-useragent-regexp@5.0.1(browserslist@4.29.6):
     dependencies:
       argue-cli: 3.2.1
       browserslist: 4.29.6
