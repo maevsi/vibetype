@@ -71,7 +71,7 @@
     "@zxcvbn-ts/language-common": "4.2.0",
     "@zxcvbn-ts/language-de": "4.1.2",
     "@zxcvbn-ts/language-en": "4.1.2",
-    "browserslist-useragent-regexp": "4.1.4",
+    "browserslist-useragent-regexp": "5.0.1",
     "camelcase-keys": "10.0.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -182,7 +182,7 @@
     "start:development": "pnpm run certificates && NODE_EXTRA_CA_CERTS=\"$(mkcert -CAROOT)/rootCA.pem\" nuxt dev",
     "start:node": "node node/server/node.mjs",
     "start:static": "serve .output/public --ssl-cert ./.config/certificates/ssl-dev.crt --ssl-key ./.config/certificates/ssl-dev.key",
-    "supportedBrowsers": "echo \"export default $(browserslist-useragent-regexp --allowHigherVersions);\" > supportedBrowsers.js"
+    "supportedBrowsers": "echo \"export default $(browserslist-useragent-regexp --allowHigherVersions)\" > app/supportedBrowsers.js"
   },
   "type": "module",
   "version": "24.1.3"
