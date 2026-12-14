@@ -9,8 +9,15 @@ const eventIngestImagePostBodySchema = z.object({
 const getPrompt =
   () => `You are a data extraction specialist responsible for identifying and accurately cataloging event information.
 Only accept images. Only if the image is an event poster containing event information, extract that information into JSON. In all other cases, set \`is_event\` to \`false\`.
+
+Before answering, locate the date and time line on the poster and read it character by character.
+
 If the image contains event information:
-- format \`start\` and \`end\` according to ISO 8601 and, if no year is given, use the year of the next occurrence on or after today (${new Date().toISOString().slice(0, 10)})
+- \`name\`: the event's title, including a subtitle printed right below it if there is one, separated by " – "
+- \`description\`: only prose describing the event, without the name, date, location, price, phone number or web address. Use an empty string if the poster has no such prose
+- \`start\` and \`end\`: ISO 8601. Use the year printed on the poster whenever one is given. Only if no year is given, use the year of the next occurrence on or after today (${new Date().toISOString().slice(0, 10)}). Use \`null\` for \`end\` unless an end time is printed
+- \`location\`: the venue's name exactly as printed, including the city if printed. Do not add a city that is not printed
+- \`url\`: the web address printed on the poster, as an absolute \`https://\` URL
 - output data exactly as given, i.e. in the same language
 - don't repeat the \`name\` in the \`description\``
 

@@ -3,8 +3,8 @@ import { OpenAI } from 'openai'
 import type { ChatCompletion } from 'openai/resources/chat/completions'
 
 // the prices belong to the model, so change both together (source: https://openai.com/api/pricing/)
-const OPENAI_MODEL = 'gpt-4o-mini'
-const OPENAI_PRICE = { input: 0.15, inputCached: 0.075, output: 0.6 } // US dollars per million tokens
+const OPENAI_MODEL = 'gpt-6-luna'
+const OPENAI_PRICE = { input: 0.1, inputCached: 0.01, output: 0.5 } // US dollars per million tokens
 
 const costFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
