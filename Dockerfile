@@ -2,11 +2,11 @@
 # check=skip=SecretsUsedInArgOrEnv
 
 # the image whose skew protection storage seeds this build
-ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest@sha256:2d24270f937871959c53653848919d9b2703403f96d0cdc2108a17e1f043f413
+ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest@sha256:add4bea0adb01aefce22ea9f99b80d3c3f091c8ed2acc335badfefa389697847
 
 # <DEPENDENCIES>
-FROM ghcr.io/maevsi/postgraphile:3.9.3@sha256:58887c738fa45606484979530c42a86d275625bf3f4a9c06304960ac2bb6f76f
-FROM ghcr.io/maevsi/sqitch:15.6@sha256:3e1bf09ec9b46ad202690ec348be43226330f417e97367ed9ea836895d0e0d0a
+FROM ghcr.io/maevsi/postgraphile:3.9.6@sha256:7863d185c44d876918f722710624360ec66082efec9b82a7aa90c5195e94d1a6
+FROM ghcr.io/maevsi/sqitch:15.8@sha256:afa64ec5acd8e99f383d6197a421ce6c0738794ebf366f5c47181be723a0d760
 # </DEPENDENCIES>
 
 FROM ${SKEW_PROTECTION_SOURCE_IMAGE} AS skew-protection-source
