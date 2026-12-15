@@ -146,8 +146,8 @@ FROM mcr.microsoft.com/playwright:v1.66.0 AS test-e2e-base-image
 ENV CI=true
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
-# renovate: datasource=deb distro=ubuntu depName=mkcert suite=noble
-ENV MKCERT_VERSION="1.4.4-1ubuntu3.2"
+# renovate: datasource=deb distro=ubuntu depName=mkcert suite=resolute
+ENV MKCERT_VERSION="1.4.4-1ubuntu2"
 
 WORKDIR /srv/app/
 
