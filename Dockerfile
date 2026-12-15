@@ -21,13 +21,19 @@ ENV CI=true
 
 WORKDIR /srv/app/
 
+# renovate: datasource=repology depName=alpine_3_25/git
+ARG GIT_VERSION="2.56.1-r0"
+# renovate: datasource=repology depName=alpine_3_25/tini
+ARG TINI_VERSION="0.19.0-r3"
+# renovate: datasource=repology depName=alpine_edge/mkcert
+ARG MKCERT_VERSION="1.4.4-r31"
 RUN --mount=type=cache,id=apk-cache,target=/var/cache/apk \
     apk update \
     && apk add \
-      git \
-      tini \
+      git="${GIT_VERSION}" \
+      tini="${TINI_VERSION}" \
     && apk add --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing \
-      mkcert \
+      mkcert="${MKCERT_VERSION}" \
     && npm i -g pnpm
 
 
@@ -56,7 +62,7 @@ ENTRYPOINT ["/sbin/tini", "--", "/srv/app/docker-entrypoint.sh"]
 CMD ["pnpm", "run", "--dir", "src", "dev", "--host", "0.0.0.0"]
 EXPOSE 3000
 
-HEALTHCHECK --start-period=300s CMD wget -O /dev/null http://127.0.0.1:3000/api/service/vibetype/healthcheck || exit 1
+HEALTHCHECK --start-period=300s CMD ["wget", "-O", "/dev/null", "http://127.0.0.1:3000/api/service/vibetype/healthcheck"]
 
 
 ########################
@@ -153,7 +159,8 @@ WORKDIR /srv/app/
 
 RUN npm i -g pnpm \
     && apt-get update && apt-get install --no-install-recommends -y \
-      mkcert="${MKCERT_VERSION}"
+      mkcert="${MKCERT_VERSION}" \
+    && rm -rf /var/lib/apt/lists/*
 
 
 ########################
@@ -285,7 +292,7 @@ WORKDIR /srv/app/src
 # tini forwards stop signals to node.
 ENTRYPOINT ["/sbin/tini", "--", "/srv/app/docker-entrypoint.sh"]
 CMD ["node", "node/server/node.mjs"]
-HEALTHCHECK --interval=10s CMD wget -O /dev/null http://127.0.0.1:3000/api/service/vibetype/healthcheck || exit 1
+HEALTHCHECK --interval=10s CMD ["wget", "-O", "/dev/null", "http://127.0.0.1:3000/api/service/vibetype/healthcheck"]
 EXPOSE 3000
 LABEL org.opencontainers.image.source="https://github.com/maevsi/vibetype"
 LABEL org.opencontainers.image.description="Find events, guests and friends 💙❤️💚"
