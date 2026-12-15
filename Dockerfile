@@ -55,6 +55,7 @@ VOLUME /srv/.pnpm-store
 VOLUME /srv/app
 VOLUME /srv/app/node_modules
 
+# hadolint ignore=DL3066
 USER node
 
 # tini forwards stop signals, which the pnpm wrapper on PID 1 does not pass on.
@@ -284,6 +285,7 @@ RUN --mount=type=cache,id=apk-cache,target=/var/cache/apk \
     && npm rm -g pnpm \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
+# hadolint ignore=DL3066
 USER node
 
 # The server ran from `src` through `pnpm --dir src` before, so it keeps that working directory.
