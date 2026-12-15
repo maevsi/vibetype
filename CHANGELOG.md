@@ -1,3 +1,9 @@
+## [24.1.4](https://github.com/maevsi/vibetype/compare/24.1.3...24.1.4) (2026-12-15)
+
+### Bug Fixes
+
+* **docker:** resolve dockerfile lint findings ([#3146](https://github.com/maevsi/vibetype/issues/3146)) ([2c2ad34](https://github.com/maevsi/vibetype/commit/2c2ad34ebc0baeb9b63472949802466f4e390baf))
+
 ## [24.1.3](https://github.com/maevsi/vibetype/compare/24.1.2...24.1.3) (2026-12-14)
 
 ### Bug Fixes
