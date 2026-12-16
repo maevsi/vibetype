@@ -10,6 +10,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   vue-demi: false
+minimumReleaseAgeExclude:
+  - '@nuxtjs/mdc@0.23.6'
+  - nuxt-email-renderer@4.2.0
 overrides:
   leaflet: 2.0.0-beta.6
   engine.io-client>ws: ^8.23.1
