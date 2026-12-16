@@ -432,10 +432,16 @@ const hasNoPreferences = computed(
 
 const eventUpcoming = computed(() => api.value.data.allEvents?.nodes[0])
 
-const eventTopPick = computed(() => eventRecommendations.value?.[0])
-const eventRecommendationsOther = computed(
-  () => eventRecommendations.value?.slice(1) ?? [],
+const eventTopPick = computed(() =>
+  getRecommendationTopPick(eventRecommendations.value ?? []),
 )
+const eventRecommendationsOther = computed(() => {
+  const recommendations = eventRecommendations.value ?? []
+  const topPick = eventTopPick.value
+  return topPick === undefined
+    ? recommendations
+    : recommendations.filter((recommendation) => recommendation !== topPick)
+})
 
 // page
 const { t } = useI18n()
