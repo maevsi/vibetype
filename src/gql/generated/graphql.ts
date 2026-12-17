@@ -971,6 +971,17 @@ export type GuestPatch = {
 /** Possible answers to an invitation: accepted, canceled. */
 export type InvitationFeedback = 'accepted' | 'canceled'
 
+/** All input for the `jwtCreateApp` mutation. */
+export type JwtCreateAppInput = {
+  readonly clientId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  readonly clientSecret: string
+}
+
 /** All input for the `jwtCreate` mutation. */
 export type JwtCreateInput = {
   /**
@@ -4167,6 +4178,17 @@ export type JwtUpdateGuestRemoveMutationVariables = Exact<{
 
 export type JwtUpdateGuestRemoveMutation = {
   readonly jwtUpdateGuestRemove: { readonly result: string | null } | null
+}
+
+export type JwtCreateAppMutationVariables = Exact<{
+  input: JwtCreateAppInput
+}>
+
+export type JwtCreateAppMutation = {
+  readonly jwtCreateApp: {
+    readonly clientMutationId: string | null
+    readonly result: string | null
+  } | null
 }
 
 export type AccountRegistrationMutationVariables = Exact<{
@@ -21247,6 +21269,64 @@ export const JwtUpdateGuestRemoveDocument = {
 } as unknown as DocumentNode<
   JwtUpdateGuestRemoveMutation,
   JwtUpdateGuestRemoveMutationVariables
+>
+export const JwtCreateAppDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'JwtCreateApp' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'JwtCreateAppInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'jwtCreateApp' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'result' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  JwtCreateAppMutation,
+  JwtCreateAppMutationVariables
 >
 export const AccountRegistrationDocument = {
   kind: 'Document',

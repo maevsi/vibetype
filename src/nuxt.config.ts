@@ -126,6 +126,9 @@ export default defineNuxtConfig({
     '/api/internal/service/tusd': {
       csurf: { enabled: false }, // tusd's http hooks carry no csrf token
     },
+    '/api/oauth/token': {
+      csurf: { enabled: false }, // called by apps, authenticated by their client credentials
+    },
     '/api/service/firebase/notification': {
       csurf: { enabled: false }, // called by services, authenticated by secret
     },
