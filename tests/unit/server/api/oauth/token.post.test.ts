@@ -206,7 +206,7 @@ describe('oauth token.post', () => {
     expect(event.res.status).toBe(400)
   })
 
-  test.each([
+  test.each<Record<string, string>>([
     { client_secret: CLIENT_SECRET },
     { client_id: CLIENT_ID },
     { client_id: 'not-a-uuid', client_secret: CLIENT_SECRET },
