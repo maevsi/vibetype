@@ -431,9 +431,10 @@ const hasNoPreferences = computed(
 )
 
 const eventUpcoming = computed(() => api.value.data.allEvents?.nodes[0])
+const now = useNow()
 
 const eventTopPick = computed(() =>
-  getRecommendationTopPick(eventRecommendations.value ?? []),
+  getRecommendationTopPick(eventRecommendations.value ?? [], now.value),
 )
 const eventRecommendationsOther = computed(() => {
   const recommendations = eventRecommendations.value ?? []

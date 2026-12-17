@@ -104,18 +104,19 @@ const EVENT_LIST_ITEM = {
   timeZone: EVENT.timeZone,
   __typename: 'Event',
 }
+// starts within `RECOMMENDATION_TOP_PICK_MAXIMUM_DAYS_AHEAD` of `TESTING_NOW`, so the dashboard renders a top pick
 const EVENT_RECOMMENDATIONS = [
   {
     name: 'Summer Rooftop Party',
     rowId: TESTING_EVENT_RECOMMENDATION_ROW_IDS[0],
     slug: 'summer-rooftop-party',
-    start: '2030-07-20T19:00:00+00:00',
+    start: '2030-01-20T19:00:00+00:00',
   },
   {
     name: 'Board Game Night',
     rowId: TESTING_EVENT_RECOMMENDATION_ROW_IDS[1],
     slug: 'board-game-night',
-    start: '2030-08-10T17:30:00+00:00',
+    start: '2030-01-10T17:30:00+00:00',
   },
 ].map((event) => ({
   ...EVENT_LIST_ITEM,
