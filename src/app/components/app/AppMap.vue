@@ -99,7 +99,8 @@ const classComputed = computed(() =>
 )
 
 const templateIdMap = useId()
-const map = ref<Map>()
+// a deep ref would wrap leaflet's internals in proxies, so removed markers keep their zoom listeners and throw on the next zoom, which leaves the remaining markers at their old positions
+const map = shallowRef<Map>()
 // leaflet isolates its container, so only an element inside it can lie between the tiles (z-index 400) and the controls (z-index 1000)
 const overlayElement = ref<HTMLElement>()
 const mapCenter = ref<LatLng>()
