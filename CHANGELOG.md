@@ -1,3 +1,9 @@
+## [24.1.5](https://github.com/maevsi/vibetype/compare/24.1.4...24.1.5) (2026-12-18)
+
+### Bug Fixes
+
+* **docker:** refresh base images ([21d2759](https://github.com/maevsi/vibetype/commit/21d275932954d8cbd0a6adff03ad80a85d807de8))
+
 ## [24.1.4](https://github.com/maevsi/vibetype/compare/24.1.3...24.1.4) (2026-12-15)
 
 ### Bug Fixes
