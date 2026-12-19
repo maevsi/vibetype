@@ -44,6 +44,9 @@ Detail and rationale live in [CONTRIBUTING.md](CONTRIBUTING.md): read the named 
 - no hardcoded translatable strings, use the i18n module
 - `pnpm --dir src run gql:codegen` after any change to a GraphQL query or mutation
 - the `Dockerfile` holds the whole build pipeline in stages
+- `POST /api/oauth/token` is the OAuth 2.0 client credentials endpoint (RFC 6749, section 4.4) for apps: it takes `client_secret_basic` or `client_secret_post` as a form or JSON body together with the required scope `installation:<event_app id>`, and exchanges them through the `jwt_create_app` mutation for a one-hour access token to that one installation that PostGraphile accepts as is
+  - it answers RFC 6749 errors (`invalid_request`, `invalid_client`, `unsupported_grant_type`, `invalid_scope`) and `503` when the exchange fails otherwise, and takes no csrf token or captcha
+  - the mutation runs without the caller's cookie, so a signed-in browser gets no account session out of it
 
 ## i18n
 - a url that names a locale keeps it on load, for everyone, signed in or not
