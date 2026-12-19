@@ -199,34 +199,53 @@
               </template>
             </AppButton>
           </AppButtonGroup>
+          <AppButtonGroup
+            v-else-if="!routeQueryIc && guestOwn"
+            class="grid auto-cols-fr grid-flow-col gap-2 lg:gap-2"
+          >
+            <AppButton
+              :aria-label="t('participation')"
+              class="h-14 flex-col justify-center gap-1 rounded-medium text-body-small"
+              size="none"
+              :to="
+                localePath({
+                  name: 'guest-view-id',
+                  params: { id: guestOwn.rowId },
+                })
+              "
+            >
+              {{ t('participation') }}
+              <template #prefix>
+                <AppIconTicket />
+              </template>
+            </AppButton>
+            <AppFeature feature="participation">
+              <!-- inert until the participants can be listed (https://github.com/maevsi/vibetype/issues/769) -->
+              <AppButton
+                :aria-label="t('participants')"
+                class="h-14 w-full flex-col justify-center gap-1 rounded-medium text-body-small"
+                inert
+                size="none"
+                variant="secondary"
+              >
+                {{ t('participants') }}
+                <template #prefix>
+                  <AppIconUsers />
+                </template>
+              </AppButton>
+            </AppFeature>
+          </AppButtonGroup>
           <AppFeature
             v-else-if="
               !routeQueryIc &&
               eventState !== 'ended' &&
-              (guestOwn || event.visibility === EventVisibility.Public)
+              event.visibility === EventVisibility.Public
             "
             feature="participation"
           >
             <AppButtonGroup class="grid grid-cols-2 gap-2 lg:gap-2">
               <AppButton
-                v-if="guestOwn"
-                :aria-label="t('participation')"
-                class="h-14 flex-col justify-center gap-1 rounded-medium text-body-small"
-                size="none"
-                :to="
-                  localePath({
-                    name: 'guest-view-id',
-                    params: { id: guestOwn.rowId },
-                  })
-                "
-              >
-                {{ t('participation') }}
-                <template #prefix>
-                  <AppIconTicket />
-                </template>
-              </AppButton>
-              <AppButton
-                v-else-if="isFeedbackClosed"
+                v-if="isFeedbackClosed"
                 :aria-label="t('feedbackClosed')"
                 class="h-14 flex-col justify-center gap-1 rounded-medium text-body-small"
                 disabled
