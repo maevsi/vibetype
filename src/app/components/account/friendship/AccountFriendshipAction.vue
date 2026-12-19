@@ -9,6 +9,14 @@
     >
       {{ t('friendAdd') }}
     </AppButton>
+    <NotificationFriendRequest
+      v-else-if="friendshipState === 'requestReceived'"
+      :account-id
+      :is-pending="isBusy"
+      :username
+      @accept="accept"
+      @decline="remove(t('requestDeclined'))"
+    />
     <div
       v-else
       class="flex flex-wrap items-center justify-between gap-3 rounded-large bg-surface-raised p-3"
@@ -16,49 +24,29 @@
       <span class="text-headline">
         {{ friendshipStateDescription }}
       </span>
-      <div class="flex gap-2">
-        <template v-if="friendshipState === 'requestReceived'">
-          <AppButton
-            :aria-label="t('requestAccept')"
-            :disabled="isBusy"
-            :loading="isPending"
-            size="small"
-            @click="accept"
-          >
-            {{ t('requestAccept') }}
-          </AppButton>
-          <AppButton
-            :aria-label="t('requestDecline')"
-            :disabled="isBusy"
-            size="small"
-            variant="secondary"
-            @click="remove(t('requestDeclined'))"
-          >
-            {{ t('requestDecline') }}
-          </AppButton>
-        </template>
-        <AppButton
-          v-else-if="friendshipState === 'requestSent'"
-          :aria-label="t('requestWithdraw')"
-          :disabled="isBusy"
-          :loading="isPending"
-          size="small"
-          variant="secondary"
-          @click="remove(t('requestWithdrawn'))"
-        >
-          {{ t('requestWithdraw') }}
-        </AppButton>
-        <AppButton
-          v-else
-          :aria-label="t('friendRemove')"
-          :disabled="isBusy"
-          size="small"
-          variant="secondary-critical"
-          @click="isRemoveDrawerOpen = true"
-        >
-          {{ t('friendRemove') }}
-        </AppButton>
-      </div>
+      <AppButton
+        v-if="friendshipState === 'requestSent'"
+        :aria-label="t('requestWithdraw')"
+        class="data-[size=small]:h-11"
+        :disabled="isBusy"
+        :loading="isPending"
+        size="small"
+        variant="secondary"
+        @click="remove(t('requestWithdrawn'))"
+      >
+        {{ t('requestWithdraw') }}
+      </AppButton>
+      <AppButton
+        v-else
+        :aria-label="t('friendRemove')"
+        class="data-[size=small]:h-11"
+        :disabled="isBusy"
+        size="small"
+        variant="secondary-critical"
+        @click="isRemoveDrawerOpen = true"
+      >
+        {{ t('friendRemove') }}
+      </AppButton>
     </div>
     <AccountFriendshipRemoveDrawer
       v-model:open="isRemoveDrawerOpen"
@@ -116,8 +104,6 @@ const isBusy = computed(() => isPending.value || friendshipQuery.fetching.value)
 const { t } = useI18n()
 const friendshipStateDescription = computed(() => {
   if (friendshipState.value === 'accepted') return t('accepted', { username })
-  if (friendshipState.value === 'requestReceived')
-    return t('requestReceived', { username })
   if (friendshipState.value === 'requestSent') return t('requestSent')
 
   return undefined
@@ -191,11 +177,8 @@ de:
   errorRemove: Die Freundschaftsanfrage konnte nicht entfernt werden!
   friendAdd: Als Freund hinzufügen
   friendRemove: Freund entfernen
-  requestAccept: Annehmen
   requestAccepted: Du bist jetzt mit {username} befreundet.
-  requestDecline: Ablehnen
   requestDeclined: Freundschaftsanfrage abgelehnt
-  requestReceived: '{username} möchte mit dir befreundet sein'
   requestSent: Freundschaftsanfrage gesendet
   requestWithdraw: Anfrage zurückziehen
   requestWithdrawn: Freundschaftsanfrage zurückgezogen
@@ -206,11 +189,8 @@ en:
   errorRemove: The friend request could not be removed!
   friendAdd: Add friend
   friendRemove: Remove friend
-  requestAccept: Accept
   requestAccepted: You are now friends with {username}.
-  requestDecline: Decline
   requestDeclined: Friend request declined
-  requestReceived: '{username} wants to be friends with you'
   requestSent: Friend request sent
   requestWithdraw: Withdraw request
   requestWithdrawn: Friend request withdrawn
