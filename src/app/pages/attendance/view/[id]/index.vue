@@ -324,7 +324,29 @@ const dateTimeFormat = (dateTime: string) =>
   }).format(new Date(dateTime))
 
 // tag
+const { isAndroid } = usePlatform()
 const isTagVerifying = ref(false)
+// a copied link on another tag, or a tag whose serial number cannot be read, both fail here
+const tagVerifyAnswer = (serialNumber?: string) => {
+  if (serialNumber === attendance.value?.tagSerialNumber) {
+    toast.success(t('tagVerifySuccess'))
+  } else {
+    toast.error(t('tagVerifyMismatch'))
+  }
+}
+// the answer of the app's NFC screen, see `onTagVerify`
+onMounted(async () => {
+  const { nfcError, nfcSerialNumber, ...query } = route.query
+  if (nfcError === undefined && nfcSerialNumber === undefined) return
+
+  await navigateTo({ query }, { replace: true })
+
+  if (typeof nfcError === 'string') {
+    toast.error(t('errorTagVerify'), { description: nfcError })
+  } else if (typeof nfcSerialNumber === 'string') {
+    tagVerifyAnswer(nfcSerialNumber)
+  }
+})
 const onTagVerify = async () => {
   if (!attendance.value) return
 
@@ -334,7 +356,12 @@ const onTagVerify = async () => {
   }
 
   if (!('NDEFReader' in window)) {
-    toast.error(t('errorNfcNotSupported'))
+    // browsers other than Chrome lack Web NFC, which the Android app makes up for with a screen of its own that loads this page again with the answer
+    if (isAndroid) {
+      location.href = nfcAppUrl({ returnUrl: location.href })
+    } else {
+      toast.error(t('errorNfcNotSupported'))
+    }
     return
   }
 
@@ -347,12 +374,7 @@ const onTagVerify = async () => {
       signal: controller.signal,
     })
 
-    // a copied link on another tag, or a tag whose serial number cannot be read, both fail here
-    if (serialNumber === attendance.value.tagSerialNumber) {
-      toast.success(t('tagVerifySuccess'))
-    } else {
-      toast.error(t('tagVerifyMismatch'))
-    }
+    tagVerifyAnswer(serialNumber)
   } catch (error) {
     toast.error(t('errorTagVerify'), {
       description: error instanceof Error ? error.message : undefined,
