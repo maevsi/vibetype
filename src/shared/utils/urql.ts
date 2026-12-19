@@ -119,6 +119,7 @@ const QUERY_FIELDS_PAGINATED = [
   'allContactGroups',
   'allContacts',
   'allEvents',
+  'allFriendships',
   'allGuests',
   'allUploads',
 ] as const
@@ -150,8 +151,15 @@ const invalidateCache = (
           cache.invalidate('Query', field.fieldKey)
         })
 
+const FRIENDSHIP_QUERY_NAMES = [
+  'allFriendships',
+  'friendshipByAAccountIdAndBAccountId',
+  'friendshipStatusByAttendance',
+]
+
 // The database's row level security hides a blocked account's accounts,
-// contacts, events and guests, so every list of them changes with a block
+// contacts, events, friendships and guests, so every list of them changes
+// with a block
 const invalidateAccountBlockDependents = (cache: Cache) =>
   [
     'accountBlockAccounts',
@@ -160,6 +168,7 @@ const invalidateAccountBlockDependents = (cache: Cache) =>
     'allEvents',
     'allGuests',
     'eventSearch',
+    ...FRIENDSHIP_QUERY_NAMES,
   ].forEach((name) => invalidateCache(cache, name))
 
 // A membership is only reachable through its contact, so the lists and details of contacts are refetched when memberships change
@@ -167,6 +176,11 @@ const invalidateContactGroupMemberDependents = (cache: Cache) =>
   ['allContacts', 'contactByRowId'].forEach((name) =>
     invalidateCache(cache, name),
   )
+
+// A friendship shows up in the lists and counts of both of its accounts, so
+// every query for friendships changes with one of them
+const invalidateFriendships = (cache: Cache) =>
+  FRIENDSHIP_QUERY_NAMES.forEach((name) => invalidateCache(cache, name))
 
 export const getUrqlClient = async ({
   clientOptions,
@@ -344,6 +358,12 @@ export const getUrqlClient = async ({
           invalidateCache(cache, 'allEvents')
           invalidateCache(cache, 'eventSearch')
         },
+        deleteFriendshipByAAccountIdAndBAccountId: (
+          _result,
+          _args,
+          cache,
+          _info,
+        ) => invalidateFriendships(cache),
         deleteGuestByRowId: (_result, args, cache, _info) =>
           invalidateCache(cache, 'Guest', args),
         deleteEventFavoriteByRowId: (result, args, cache, _info) => {
@@ -490,6 +510,18 @@ export const getUrqlClient = async ({
           UPLOAD_USAGE_QUERY_FIELDS.forEach((name) =>
             invalidateCache(cache, name),
           ),
+
+        // update
+        friendshipRequest: (_result, _args, cache, _info) =>
+          invalidateFriendships(cache),
+        friendshipRequestByAttendance: (_result, _args, cache, _info) =>
+          invalidateFriendships(cache),
+        updateFriendshipByAAccountIdAndBAccountId: (
+          _result,
+          _args,
+          cache,
+          _info,
+        ) => invalidateFriendships(cache),
       },
     },
   }

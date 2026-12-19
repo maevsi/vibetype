@@ -4961,6 +4961,52 @@ export type FriendshipPatch = {
   readonly status?: InputMaybe<FriendshipStatus>
 }
 
+/** All input for the `friendshipRequestByAttendance` mutation. */
+export type FriendshipRequestByAttendanceInput = {
+  readonly attendanceId: Scalars['UUID']['input']
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+}
+
+/** The output of our `friendshipRequestByAttendance` mutation. */
+export type FriendshipRequestByAttendancePayload = {
+  readonly __typename?: 'FriendshipRequestByAttendancePayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<FriendshipStatus>
+}
+
+/** All input for the `friendshipRequest` mutation. */
+export type FriendshipRequestInput = {
+  readonly accountId: Scalars['UUID']['input']
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+}
+
+/** The output of our `friendshipRequest` mutation. */
+export type FriendshipRequestPayload = {
+  readonly __typename?: 'FriendshipRequestPayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<FriendshipStatus>
+}
+
 /**
  * Possible status values of a friend relation.
  * There is no status `rejected` because friendship records will be deleted when a friendship request is rejected.
@@ -5446,6 +5492,8 @@ export type Mutation = {
   /**
    * Creates a contact and registers an account referencing it.
    *
+   * An unverified account whose email address verification expired is replaced when its email address or username is registered again.
+   *
    * Error codes:
    * - **VTBDA** when the birth date is not at least 18 years old.
    * - **VTPLL** when the password length does not reach its minimum.
@@ -5658,6 +5706,10 @@ export type Mutation = {
    * - **VTGCM** when the event's maximum guest count is reached.
    */
   readonly eventInvitationLinkRedeem?: Maybe<EventInvitationLinkRedeemPayload>
+  /** Requests a friendship with the given account, or accepts the account's own request to the invoker, and returns the resulting status. Returns `NULL` without creating anything when either side blocked the other.\n\nError codes:\n- **VTFSR** when the account is the invoker. */
+  readonly friendshipRequest?: Maybe<FriendshipRequestPayload>
+  /** Requests a friendship with the guest behind an attendance of the session's attendance claims, without revealing the guest's contact. Stores a pending request when the guest has no account yet, which becomes a friendship request once the contact is linked to an account. Returns `NULL` for a pending request or when either side blocked the other.\n\nError codes:\n- **P0002** when the attendance is not in the attendance claims.\n- **VTFSR** when the guest is the invoker. */
+  readonly friendshipRequestByAttendance?: Maybe<FriendshipRequestByAttendancePayload>
   /**
    * Creates a JWT token that will securely identify an account and give it certain permissions.
    *
@@ -6247,6 +6299,16 @@ export type MutationEventDeleteArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationEventInvitationLinkRedeemArgs = {
   input: EventInvitationLinkRedeemInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationFriendshipRequestArgs = {
+  input: FriendshipRequestInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationFriendshipRequestByAttendanceArgs = {
+  input: FriendshipRequestByAttendanceInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -7106,6 +7168,8 @@ export type Query = Node & {
   readonly friendshipByAAccountIdAndBAccountId?: Maybe<Friendship>
   /** Get a single `Friendship`. */
   readonly friendshipByRowId?: Maybe<Friendship>
+  /** Returns the invoker's friendship status with the guest behind an attendance of the session's attendance claims, `requested` for a pending request and `NULL` otherwise.\n\nError codes:\n- **P0002** when the attendance is not in the attendance claims. */
+  readonly friendshipStatusByAttendance?: Maybe<FriendshipStatus>
   /** Reads a single `Guest` using its globally unique `ID`. */
   readonly guest?: Maybe<Guest>
   /** Get a single `Guest`. */
@@ -7885,6 +7949,11 @@ export type QueryFriendshipByAAccountIdAndBAccountIdArgs = {
 /** The root query type which gives access points into the data universe. */
 export type QueryFriendshipByRowIdArgs = {
   rowId: Scalars['UUID']['input']
+}
+
+/** The root query type which gives access points into the data universe. */
+export type QueryFriendshipStatusByAttendanceArgs = {
+  attendanceId: Scalars['UUID']['input']
 }
 
 /** The root query type which gives access points into the data universe. */
@@ -9293,6 +9362,12 @@ export type GraphCacheKeysConfig = {
     data: WithTypename<FriendshipConnection>,
   ) => null | string
   FriendshipEdge?: (data: WithTypename<FriendshipEdge>) => null | string
+  FriendshipRequestByAttendancePayload?: (
+    data: WithTypename<FriendshipRequestByAttendancePayload>,
+  ) => null | string
+  FriendshipRequestPayload?: (
+    data: WithTypename<FriendshipRequestPayload>,
+  ) => null | string
   GeographyPoint?: (data: WithTypename<GeographyPoint>) => null | string
   Guest?: (data: WithTypename<Guest>) => null | string
   GuestConnection?: (data: WithTypename<GuestConnection>) => null | string
@@ -9922,6 +9997,11 @@ export type GraphCacheResolvers = {
       WithTypename<Query>,
       QueryFriendshipByRowIdArgs,
       WithTypename<Friendship> | string
+    >
+    friendshipStatusByAttendance?: GraphCacheResolver<
+      WithTypename<Query>,
+      QueryFriendshipStatusByAttendanceArgs,
+      FriendshipStatus | string
     >
     guest?: GraphCacheResolver<
       WithTypename<Query>,
@@ -13564,6 +13644,40 @@ export type GraphCacheResolvers = {
       WithTypename<Friendship> | string
     >
   }
+  FriendshipRequestByAttendancePayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<FriendshipRequestByAttendancePayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<FriendshipRequestByAttendancePayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<FriendshipRequestByAttendancePayload>,
+      Record<string, never>,
+      FriendshipStatus | string
+    >
+  }
+  FriendshipRequestPayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<FriendshipRequestPayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<FriendshipRequestPayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<FriendshipRequestPayload>,
+      Record<string, never>,
+      FriendshipStatus | string
+    >
+  }
   GeographyPoint?: {
     geojson?: GraphCacheResolver<
       WithTypename<GeographyPoint>,
@@ -15218,6 +15332,14 @@ export type GraphCacheOptimisticUpdaters = {
     MutationEventInvitationLinkRedeemArgs,
     Maybe<WithTypename<EventInvitationLinkRedeemPayload>>
   >
+  friendshipRequest?: GraphCacheOptimisticMutationResolver<
+    MutationFriendshipRequestArgs,
+    Maybe<WithTypename<FriendshipRequestPayload>>
+  >
+  friendshipRequestByAttendance?: GraphCacheOptimisticMutationResolver<
+    MutationFriendshipRequestByAttendanceArgs,
+    Maybe<WithTypename<FriendshipRequestByAttendancePayload>>
+  >
   jwtCreate?: GraphCacheOptimisticMutationResolver<
     MutationJwtCreateArgs,
     Maybe<WithTypename<JwtCreatePayload>>
@@ -15863,6 +15985,10 @@ export type GraphCacheUpdaters = {
     friendshipByRowId?: GraphCacheUpdateResolver<
       { friendshipByRowId: Maybe<WithTypename<Friendship>> },
       QueryFriendshipByRowIdArgs
+    >
+    friendshipStatusByAttendance?: GraphCacheUpdateResolver<
+      { friendshipStatusByAttendance: Maybe<FriendshipStatus> },
+      QueryFriendshipStatusByAttendanceArgs
     >
     guest?: GraphCacheUpdateResolver<
       { guest: Maybe<WithTypename<Guest>> },
@@ -16697,6 +16823,18 @@ export type GraphCacheUpdaters = {
         >
       },
       MutationEventInvitationLinkRedeemArgs
+    >
+    friendshipRequest?: GraphCacheUpdateResolver<
+      { friendshipRequest: Maybe<WithTypename<FriendshipRequestPayload>> },
+      MutationFriendshipRequestArgs
+    >
+    friendshipRequestByAttendance?: GraphCacheUpdateResolver<
+      {
+        friendshipRequestByAttendance: Maybe<
+          WithTypename<FriendshipRequestByAttendancePayload>
+        >
+      },
+      MutationFriendshipRequestByAttendanceArgs
     >
     jwtCreate?: GraphCacheUpdateResolver<
       { jwtCreate: Maybe<WithTypename<JwtCreatePayload>> },
@@ -19699,6 +19837,34 @@ export type GraphCacheUpdaters = {
     >
     node?: GraphCacheUpdateResolver<
       Maybe<WithTypename<FriendshipEdge>>,
+      Record<string, never>
+    >
+  }
+  FriendshipRequestByAttendancePayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestByAttendancePayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestByAttendancePayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestByAttendancePayload>>,
+      Record<string, never>
+    >
+  }
+  FriendshipRequestPayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestPayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestPayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestPayload>>,
       Record<string, never>
     >
   }

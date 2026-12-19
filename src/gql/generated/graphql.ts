@@ -656,6 +656,19 @@ export type DeleteEventUploadByRowIdInput = {
   readonly rowId: string
 }
 
+/** All input for the `deleteFriendshipByAAccountIdAndBAccountId` mutation. */
+export type DeleteFriendshipByAAccountIdAndBAccountIdInput = {
+  /** The 'left' side of the friend relation. It must be lexically less than the 'right' side. */
+  readonly aAccountId: string
+  /** The 'right' side of the friend relation. It must be lexically greater than the 'left' side. */
+  readonly bAccountId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+}
+
 /** All input for the `deleteGuestByRowId` mutation. */
 export type DeleteGuestByRowIdInput = {
   /**
@@ -938,6 +951,38 @@ export type EventUploadInput = {
 /** Possible visibilities of events and event groups: public and private. */
 export type EventVisibility = 'private' | 'public'
 
+/** Represents an update to a `Friendship`. Fields that are set will be updated. */
+export type FriendshipPatch = {
+  /** The status of the friend relation. */
+  readonly status?: FriendshipStatus | null | undefined
+}
+
+/** All input for the `friendshipRequestByAttendance` mutation. */
+export type FriendshipRequestByAttendanceInput = {
+  readonly attendanceId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+}
+
+/** All input for the `friendshipRequest` mutation. */
+export type FriendshipRequestInput = {
+  readonly accountId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+}
+
+/**
+ * Possible status values of a friend relation.
+ * There is no status `rejected` because friendship records will be deleted when a friendship request is rejected.
+ */
+export type FriendshipStatus = 'accepted' | 'requested'
+
 /** An input for mutations affecting `Guest` */
 export type GuestInput = {
   /** The internal id of the guest's contact. */
@@ -1160,6 +1205,21 @@ export type UpdateEventByRowIdInput = {
   readonly rowId: string
 }
 
+/** All input for the `updateFriendshipByAAccountIdAndBAccountId` mutation. */
+export type UpdateFriendshipByAAccountIdAndBAccountIdInput = {
+  /** The 'left' side of the friend relation. It must be lexically less than the 'right' side. */
+  readonly aAccountId: string
+  /** The 'right' side of the friend relation. It must be lexically greater than the 'left' side. */
+  readonly bAccountId: string
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: string | null | undefined
+  /** An object where the defined keys will be set on the `Friendship` being updated. */
+  readonly friendshipPatch: FriendshipPatch
+}
+
 /** All input for the `updateGuestByRowId` mutation. */
 export type UpdateGuestByRowIdInput = {
   /**
@@ -1309,6 +1369,66 @@ export type DeleteAccountBlockMutationVariables = Exact<{
 export type DeleteAccountBlockMutation = {
   readonly deleteAccountBlockByCreatedByAndBlockedAccountId: {
     readonly clientMutationId: string | null
+  } | null
+}
+
+export type FriendshipQueryVariables = Exact<{
+  aAccountId: string
+  bAccountId: string
+}>
+
+export type FriendshipQuery = {
+  readonly friendshipByAAccountIdAndBAccountId: {
+    readonly createdBy: string
+    readonly id: string
+    readonly status: FriendshipStatus
+  } | null
+}
+
+export type FriendshipCountQueryVariables = Exact<{
+  first: number
+}>
+
+export type FriendshipCountQuery = {
+  readonly allFriendships: {
+    readonly nodes: ReadonlyArray<{
+      readonly aAccountId: string
+      readonly bAccountId: string
+      readonly id: string
+      readonly status: FriendshipStatus
+    }>
+  } | null
+}
+
+export type AccountFriendshipsQueryVariables = Exact<{
+  after?: string | null | undefined
+  first: number
+}>
+
+export type AccountFriendshipsQuery = {
+  readonly allFriendships: {
+    readonly nodes: ReadonlyArray<{
+      readonly aAccountId: string
+      readonly createdBy: string
+      readonly id: string
+      readonly status: FriendshipStatus
+      readonly accountByAAccountId: {
+        readonly displayName: string | null
+        readonly id: string
+        readonly rowId: string
+        readonly username: string
+      } | null
+      readonly accountByBAccountId: {
+        readonly displayName: string | null
+        readonly id: string
+        readonly rowId: string
+        readonly username: string
+      } | null
+    }>
+    readonly pageInfo: {
+      readonly endCursor: string | null
+      readonly hasNextPage: boolean
+    }
   } | null
 }
 
@@ -2709,6 +2829,36 @@ export type AllContactGroupsQuery = {
   } | null
 }
 
+export type FriendshipRequestMutationVariables = Exact<{
+  input: FriendshipRequestInput
+}>
+
+export type FriendshipRequestMutation = {
+  readonly friendshipRequest: {
+    readonly result: FriendshipStatus | null
+  } | null
+}
+
+export type DeleteFriendshipByAAccountIdAndBAccountIdMutationVariables = Exact<{
+  input: DeleteFriendshipByAAccountIdAndBAccountIdInput
+}>
+
+export type DeleteFriendshipByAAccountIdAndBAccountIdMutation = {
+  readonly deleteFriendshipByAAccountIdAndBAccountId: {
+    readonly clientMutationId: string | null
+  } | null
+}
+
+export type UpdateFriendshipByAAccountIdAndBAccountIdMutationVariables = Exact<{
+  input: UpdateFriendshipByAAccountIdAndBAccountIdInput
+}>
+
+export type UpdateFriendshipByAAccountIdAndBAccountIdMutation = {
+  readonly updateFriendshipByAAccountIdAndBAccountId: {
+    readonly clientMutationId: string | null
+  } | null
+}
+
 export type OwnContactQueryVariables = Exact<{
   accountId: string
 }>
@@ -2741,6 +2891,21 @@ export type JwtUpdateGuestAddGuestMutationVariables = Exact<{
 
 export type JwtUpdateGuestAddGuestMutation = {
   readonly jwtUpdateGuestAdd: { readonly result: string | null } | null
+}
+
+export type AttendanceTagSerialNumberUpdateMutationVariables = Exact<{
+  id: string
+  attendancePatch: AttendancePatch
+}>
+
+export type AttendanceTagSerialNumberUpdateMutation = {
+  readonly updateAttendanceByRowId: {
+    readonly attendance: {
+      readonly id: string
+      readonly rowId: string
+      readonly tagSerialNumber: string | null
+    } | null
+  } | null
 }
 
 export type UserPrefillQueryVariables = Exact<{
@@ -3131,6 +3296,14 @@ export type AttendanceQuery = {
   } | null
 }
 
+export type FriendshipStatusByAttendanceQueryVariables = Exact<{
+  id: string
+}>
+
+export type FriendshipStatusByAttendanceQuery = {
+  readonly friendshipStatusByAttendance: FriendshipStatus | null
+}
+
 export type AttendanceCheckOutMutationVariables = Exact<{
   id: string
   attendancePatch: AttendancePatch
@@ -3144,6 +3317,16 @@ export type AttendanceCheckOutMutation = {
       readonly rowId: string
       readonly updatedAt: string | null
     } | null
+  } | null
+}
+
+export type FriendshipRequestByAttendanceMutationVariables = Exact<{
+  input: FriendshipRequestByAttendanceInput
+}>
+
+export type FriendshipRequestByAttendanceMutation = {
+  readonly friendshipRequestByAttendance: {
+    readonly result: FriendshipStatus | null
   } | null
 }
 
@@ -3466,21 +3649,6 @@ export type EventEditQuery = {
         }
       }>
     }
-  } | null
-}
-
-export type AttendanceTagSerialNumberUpdateMutationVariables = Exact<{
-  id: string
-  attendancePatch: AttendancePatch
-}>
-
-export type AttendanceTagSerialNumberUpdateMutation = {
-  readonly updateAttendanceByRowId: {
-    readonly attendance: {
-      readonly id: string
-      readonly rowId: string
-      readonly tagSerialNumber: string | null
-    } | null
   } | null
 }
 
@@ -5263,6 +5431,305 @@ export const DeleteAccountBlockDocument = {
 } as unknown as DocumentNode<
   DeleteAccountBlockMutation,
   DeleteAccountBlockMutationVariables
+>
+export const FriendshipDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'Friendship' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'aAccountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'bAccountId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'friendshipByAAccountIdAndBAccountId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'aAccountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'aAccountId' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'bAccountId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'bAccountId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'createdBy' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<FriendshipQuery, FriendshipQueryVariables>
+export const FriendshipCountDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FriendshipCount' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'first' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allFriendships' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'first' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'aAccountId' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'bAccountId' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'status' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  FriendshipCountQuery,
+  FriendshipCountQueryVariables
+>
+export const AccountFriendshipsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AccountFriendships' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'after' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Cursor' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'first' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'allFriendships' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'after' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'after' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'first' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'aAccountId' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'accountByAAccountId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'displayName' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'rowId' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'username' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'accountByBAccountId' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'displayName' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'rowId' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'username' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'createdBy' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'status' },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'endCursor' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'hasNextPage' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AccountFriendshipsQuery,
+  AccountFriendshipsQueryVariables
 >
 export const DeleteContactByRowIdDocument = {
   kind: 'Document',
@@ -13357,6 +13824,192 @@ export const AllContactGroupsDocument = {
   AllContactGroupsQuery,
   AllContactGroupsQueryVariables
 >
+export const FriendshipRequestDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'FriendshipRequest' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'FriendshipRequestInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'friendshipRequest' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'result' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  FriendshipRequestMutation,
+  FriendshipRequestMutationVariables
+>
+export const DeleteFriendshipByAAccountIdAndBAccountIdDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: {
+        kind: 'Name',
+        value: 'DeleteFriendshipByAAccountIdAndBAccountId',
+      },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'DeleteFriendshipByAAccountIdAndBAccountIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'deleteFriendshipByAAccountIdAndBAccountId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteFriendshipByAAccountIdAndBAccountIdMutation,
+  DeleteFriendshipByAAccountIdAndBAccountIdMutationVariables
+>
+export const UpdateFriendshipByAAccountIdAndBAccountIdDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: {
+        kind: 'Name',
+        value: 'UpdateFriendshipByAAccountIdAndBAccountId',
+      },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'UpdateFriendshipByAAccountIdAndBAccountIdInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: {
+              kind: 'Name',
+              value: 'updateFriendshipByAAccountIdAndBAccountId',
+            },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'clientMutationId' },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateFriendshipByAAccountIdAndBAccountIdMutation,
+  UpdateFriendshipByAAccountIdAndBAccountIdMutationVariables
+>
 export const OwnContactDocument = {
   kind: 'Document',
   definitions: [
@@ -13536,6 +14189,99 @@ export const JwtUpdateGuestAddGuestDocument = {
 } as unknown as DocumentNode<
   JwtUpdateGuestAddGuestMutation,
   JwtUpdateGuestAddGuestMutationVariables
+>
+export const AttendanceTagSerialNumberUpdateDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'AttendanceTagSerialNumberUpdate' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'attendancePatch' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'AttendancePatch' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateAttendanceByRowId' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'rowId' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'id' },
+                      },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'attendancePatch' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'attendancePatch' },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'attendance' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'tagSerialNumber' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AttendanceTagSerialNumberUpdateMutation,
+  AttendanceTagSerialNumberUpdateMutationVariables
 >
 export const UserPrefillDocument = {
   kind: 'Document',
@@ -15448,6 +16194,48 @@ export const AttendanceDocument = {
     },
   ],
 } as unknown as DocumentNode<AttendanceQuery, AttendanceQueryVariables>
+export const FriendshipStatusByAttendanceDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FriendshipStatusByAttendance' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'friendshipStatusByAttendance' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'attendanceId' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  FriendshipStatusByAttendanceQuery,
+  FriendshipStatusByAttendanceQueryVariables
+>
 export const AttendanceCheckOutDocument = {
   kind: 'Document',
   definitions: [
@@ -15544,6 +16332,63 @@ export const AttendanceCheckOutDocument = {
 } as unknown as DocumentNode<
   AttendanceCheckOutMutation,
   AttendanceCheckOutMutationVariables
+>
+export const FriendshipRequestByAttendanceDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'FriendshipRequestByAttendance' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: {
+                kind: 'Name',
+                value: 'FriendshipRequestByAttendanceInput',
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'friendshipRequestByAttendance' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'result' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  FriendshipRequestByAttendanceMutation,
+  FriendshipRequestByAttendanceMutationVariables
 >
 export const ContactByRowIdDocument = {
   kind: 'Document',
@@ -17295,99 +18140,6 @@ export const EventEditDocument = {
     },
   ],
 } as unknown as DocumentNode<EventEditQuery, EventEditQueryVariables>
-export const AttendanceTagSerialNumberUpdateDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'mutation',
-      name: { kind: 'Name', value: 'AttendanceTagSerialNumberUpdate' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
-          type: {
-            kind: 'NonNullType',
-            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UUID' } },
-          },
-        },
-        {
-          kind: 'VariableDefinition',
-          variable: {
-            kind: 'Variable',
-            name: { kind: 'Name', value: 'attendancePatch' },
-          },
-          type: {
-            kind: 'NonNullType',
-            type: {
-              kind: 'NamedType',
-              name: { kind: 'Name', value: 'AttendancePatch' },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'updateAttendanceByRowId' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'input' },
-                value: {
-                  kind: 'ObjectValue',
-                  fields: [
-                    {
-                      kind: 'ObjectField',
-                      name: { kind: 'Name', value: 'rowId' },
-                      value: {
-                        kind: 'Variable',
-                        name: { kind: 'Name', value: 'id' },
-                      },
-                    },
-                    {
-                      kind: 'ObjectField',
-                      name: { kind: 'Name', value: 'attendancePatch' },
-                      value: {
-                        kind: 'Variable',
-                        name: { kind: 'Name', value: 'attendancePatch' },
-                      },
-                    },
-                  ],
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'attendance' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'tagSerialNumber' },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  AttendanceTagSerialNumberUpdateMutation,
-  AttendanceTagSerialNumberUpdateMutationVariables
->
 export const EventGuestsDocument = {
   kind: 'Document',
   definitions: [

@@ -11131,6 +11131,70 @@ export default {
         interfaces: [],
       },
       {
+        kind: 'OBJECT',
+        name: 'FriendshipRequestByAttendancePayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
+        kind: 'OBJECT',
+        name: 'FriendshipRequestPayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
         kind: 'INTERFACE',
         name: 'GeographyGeometry',
         fields: [
@@ -14178,6 +14242,46 @@ export default {
             ],
           },
           {
+            name: 'friendshipRequest',
+            type: {
+              kind: 'OBJECT',
+              name: 'FriendshipRequestPayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'friendshipRequestByAttendance',
+            type: {
+              kind: 'OBJECT',
+              name: 'FriendshipRequestByAttendancePayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
             name: 'jwtCreate',
             type: {
               kind: 'OBJECT',
@@ -14258,6 +14362,26 @@ export default {
             ],
           },
           {
+            name: 'jwtUpdateGuestRemove',
+            type: {
+              kind: 'OBJECT',
+              name: 'JwtUpdateGuestRemovePayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
             name: 'notificationAcknowledge',
             type: {
               kind: 'OBJECT',
@@ -14302,26 +14426,6 @@ export default {
             type: {
               kind: 'OBJECT',
               name: 'UpdateAccountPayload',
-              ofType: null,
-            },
-            args: [
-              {
-                name: 'input',
-                type: {
-                  kind: 'NON_NULL',
-                  ofType: {
-                    kind: 'SCALAR',
-                    name: 'Any',
-                  },
-                },
-              },
-            ],
-          },
-          {
-            name: 'jwtUpdateGuestRemove',
-            type: {
-              kind: 'OBJECT',
-              name: 'JwtUpdateGuestRemovePayload',
               ofType: null,
             },
             args: [
@@ -19694,6 +19798,25 @@ export default {
             args: [
               {
                 name: 'rowId',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'friendshipStatusByAttendance',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [
+              {
+                name: 'attendanceId',
                 type: {
                   kind: 'NON_NULL',
                   ofType: {
