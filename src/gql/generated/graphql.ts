@@ -1413,11 +1413,13 @@ export type AccountFriendshipsQuery = {
       readonly id: string
       readonly status: FriendshipStatus
       readonly accountByAAccountId: {
+        readonly displayName: string | null
         readonly id: string
         readonly rowId: string
         readonly username: string
       } | null
       readonly accountByBAccountId: {
+        readonly displayName: string | null
         readonly id: string
         readonly rowId: string
         readonly username: string
@@ -5647,6 +5649,10 @@ export const AccountFriendshipsDocument = {
                           selections: [
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'displayName' },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'id' },
                             },
                             {
@@ -5666,6 +5672,10 @@ export const AccountFriendshipsDocument = {
                         selectionSet: {
                           kind: 'SelectionSet',
                           selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'displayName' },
+                            },
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'id' },

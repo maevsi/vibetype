@@ -22,10 +22,15 @@
       variant="ghost"
     >
       <span class="absolute inset-0 z-10" />
-      <span class="text-heading-medium text-balance">
-        {{
-          account.displayName || t('username', { username: account.username })
-        }}
+      <span class="flex flex-col">
+        <span class="text-heading-medium text-balance">
+          {{
+            account.displayName || t('username', { username: account.username })
+          }}
+        </span>
+        <span v-if="account.displayName" class="text-body-small text-fg-2">
+          {{ t('username', { username: account.username }) }}
+        </span>
       </span>
     </AppButton>
   </div>

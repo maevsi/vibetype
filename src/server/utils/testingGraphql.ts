@@ -16,6 +16,7 @@ const ACCOUNT = {
 const FRIENDSHIP_ACCOUNTS = Object.entries(TESTING_FRIENDSHIP_ACCOUNTS).map(
   ([friendshipState, account]) => ({
     ...account,
+    displayName: friendshipState === 'accepted' ? 'E2E Friend' : null,
     friendshipState,
     id: getNodeId('Account', account.rowId),
     __typename: 'Account',

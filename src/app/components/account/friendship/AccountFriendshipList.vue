@@ -10,35 +10,14 @@
           {{ t('requests') }}
         </span>
         <ul class="flex flex-col gap-3">
-          <li
-            v-for="account in friendshipRequests"
-            :key="account.rowId"
-            class="flex flex-col gap-2"
-          >
-            <AccountCard :account />
-            <div class="flex gap-2">
-              <AppButton
-                :aria-label="t('requestAccept', { username: account.username })"
-                class="flex-1"
-                :disabled="isPending"
-                size="small"
-                @click="accept(account)"
-              >
-                {{ t('accept') }}
-              </AppButton>
-              <AppButton
-                :aria-label="
-                  t('requestDecline', { username: account.username })
-                "
-                class="flex-1"
-                :disabled="isPending"
-                size="small"
-                variant="secondary"
-                @click="decline(account)"
-              >
-                {{ t('decline') }}
-              </AppButton>
-            </div>
+          <li v-for="account in friendshipRequests" :key="account.rowId">
+            <NotificationFriendRequest
+              :account-id="account.rowId"
+              :is-pending
+              :username="account.username"
+              @accept="accept(account)"
+              @decline="decline(account)"
+            />
           </li>
         </ul>
       </section>
@@ -58,6 +37,7 @@
             <AccountCard :account class="min-w-0 flex-1" />
             <AppButton
               :aria-label="t('friendRemove', { username: account.username })"
+              class="data-[size=small]:h-11"
               :disabled="isPending"
               size="small"
               variant="secondary-critical"
@@ -67,10 +47,17 @@
             </AppButton>
           </li>
         </ul>
-        <span v-else-if="!canLoadMore" class="text-body">
-          {{ t('friendsNone') }}
-        </span>
+        <AppEmptyState v-else-if="!canLoadMore" :title="t('friendsNone')">
+          <AppButton
+            :aria-label="t('friendsFind')"
+            :to="localePath({ name: 'account' })"
+          >
+            <AppIconSearch />
+            {{ t('friendsFind') }}
+          </AppButton>
+        </AppEmptyState>
         <AppButton
+          v-if="friends.length"
           :aria-label="t('friendsFind')"
           :to="localePath({ name: 'account' })"
           variant="secondary"
@@ -112,11 +99,13 @@ const friendshipsQuery = useApiQuery({
         nodes {
           aAccountId
           accountByAAccountId {
+            displayName
             id
             rowId
             username
           }
           accountByBAccountId {
+            displayName
             id
             rowId
             username
@@ -235,9 +224,7 @@ const localePath = useLocalePath()
 
 <i18n lang="yaml">
 de:
-  accept: Annehmen
   accepted: Du bist jetzt mit {username} befreundet.
-  decline: Ablehnen
   declined: Die Freundschaftsanfrage von {username} wurde abgelehnt.
   errorAccept: Die Freundschaftsanfrage konnte nicht angenommen werden!
   errorDecline: Die Freundschaftsanfrage konnte nicht abgelehnt werden!
@@ -246,13 +233,9 @@ de:
   friendsFind: Freunde finden
   friendsNone: Du hast noch keine Freunde hinzugefügt.
   remove: Entfernen
-  requestAccept: Anfrage von {username} annehmen
-  requestDecline: Anfrage von {username} ablehnen
   requests: Freundschaftsanfragen
 en:
-  accept: Accept
   accepted: You are now friends with {username}.
-  decline: Decline
   declined: The friend request from {username} was declined.
   errorAccept: The friend request could not be accepted!
   errorDecline: The friend request could not be declined!
@@ -261,7 +244,5 @@ en:
   friendsFind: Find friends
   friendsNone: You have not added any friends yet.
   remove: Remove
-  requestAccept: Accept {username}'s request
-  requestDecline: Decline {username}'s request
   requests: Friend requests
 </i18n>

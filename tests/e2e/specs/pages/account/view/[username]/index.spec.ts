@@ -85,9 +85,9 @@ authenticatedTest.describe('friendship', () => {
     },
     {
       account: TESTING_FRIENDSHIP_ACCOUNTS.requestReceived,
-      button: 'Accept',
+      button: `Accept ${TESTING_FRIENDSHIP_ACCOUNTS.requestReceived.username}'s request`,
       operationName: 'UpdateFriendshipByAAccountIdAndBAccountId',
-      state: `${TESTING_FRIENDSHIP_ACCOUNTS.requestReceived.username} wants to be friends with you`,
+      state: `@${TESTING_FRIENDSHIP_ACCOUNTS.requestReceived.username} wants to be your friend`,
       variables: (accountIds: object) => ({
         ...accountIds,
         friendshipPatch: { status: 'accepted' },
@@ -95,9 +95,9 @@ authenticatedTest.describe('friendship', () => {
     },
     {
       account: TESTING_FRIENDSHIP_ACCOUNTS.requestReceived,
-      button: 'Decline',
+      button: `Decline ${TESTING_FRIENDSHIP_ACCOUNTS.requestReceived.username}'s request`,
       operationName: 'DeleteFriendshipByAAccountIdAndBAccountId',
-      state: `${TESTING_FRIENDSHIP_ACCOUNTS.requestReceived.username} wants to be friends with you`,
+      state: `@${TESTING_FRIENDSHIP_ACCOUNTS.requestReceived.username} wants to be your friend`,
       variables: (accountIds: object) => accountIds,
     },
   ]) {
