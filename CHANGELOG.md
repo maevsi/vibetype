@@ -14,6 +14,12 @@
 
 * **friendship:** add friend requests and notifications ([#3153](https://github.com/maevsi/vibetype/issues/3153)) ([4c015bf](https://github.com/maevsi/vibetype/commit/4c015bfe5b847249ff9da27d0fdfb64ee6188a76))
 
+## [24.3.0](https://github.com/maevsi/vibetype/compare/24.2.0...24.3.0) (2026-12-19)
+
+### Features
+
+* **event:** link to the guest page whenever the viewer is a guest ([#3152](https://github.com/maevsi/vibetype/issues/3152)) ([58d8891](https://github.com/maevsi/vibetype/commit/58d88913c2d5969488da30ef7ea95363a9a1d474))
+
 ## [24.2.0](https://github.com/maevsi/vibetype/compare/24.1.6...24.2.0) (2026-12-19)
 
 ### Features
