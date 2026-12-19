@@ -1,5 +1,5 @@
 <template>
-  <div class="prose self-center prose-a:wrap-anywhere">
+  <div class="prose self-center wrap-anywhere">
     <slot />
   </div>
 </template>
