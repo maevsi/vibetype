@@ -1,3 +1,9 @@
+## [25.0.1](https://github.com/maevsi/vibetype/compare/25.0.0...25.0.1) (2026-12-19)
+
+### Bug Fixes
+
+* **attendance:** show the guest's name and confirm checking out ([#3160](https://github.com/maevsi/vibetype/issues/3160)) ([6e27766](https://github.com/maevsi/vibetype/commit/6e277667721891273e8dffb82d5ca202648d72c0))
+
 ## [25.0.0](https://github.com/maevsi/vibetype/compare/24.4.0...25.0.0) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
