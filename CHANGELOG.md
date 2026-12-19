@@ -1,3 +1,13 @@
+## [25.0.0-beta.1](https://github.com/maevsi/vibetype/compare/24.2.0...25.0.0-beta.1) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* **friendship:** add friend requests and notifications (#3153)
+
+### Features
+
+* **friendship:** add friend requests and notifications ([#3153](https://github.com/maevsi/vibetype/issues/3153)) ([4c015bf](https://github.com/maevsi/vibetype/commit/4c015bfe5b847249ff9da27d0fdfb64ee6188a76))
+
 ## [24.2.0](https://github.com/maevsi/vibetype/compare/24.1.6...24.2.0) (2026-12-19)
 
 ### Features
