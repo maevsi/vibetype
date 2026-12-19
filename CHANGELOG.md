@@ -1,3 +1,9 @@
+## [25.0.0-beta.2](https://github.com/maevsi/vibetype/compare/25.0.0-beta.1...25.0.0-beta.2) (2026-12-19)
+
+### Features
+
+* **friendship:** follow the design system for friends ([#3156](https://github.com/maevsi/vibetype/issues/3156)) ([6bd44a8](https://github.com/maevsi/vibetype/commit/6bd44a80b7d03b0f958443e4e94cab695ff0816b))
+
 ## [25.0.0-beta.1](https://github.com/maevsi/vibetype/compare/24.2.0...25.0.0-beta.1) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
