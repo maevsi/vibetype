@@ -45,9 +45,6 @@
               </span>
             </div>
           </header>
-          <AppAlert v-if="!contact">
-            {{ t('errorContactNone') }}
-          </AppAlert>
         </template>
 
         <!-- organizer -->
@@ -190,15 +187,20 @@
             /></template>
           </AppCardButton>
           <AppButton
-            :aria-label="t('leave')"
+            :aria-label="t('checkOut')"
             class="w-full"
             :disabled="!canCheckOut"
             :loading="checkOutMutation.fetching.value"
             variant="secondary-critical"
-            @click="onCheckOut"
+            @click="isCheckOutOpen = true"
           >
-            {{ t('leave') }}
+            {{ t('checkOut') }}
           </AppButton>
+          <AttendanceCheckOutDrawer
+            v-model:open="isCheckOutOpen"
+            :is-pending="checkOutMutation.fetching.value"
+            @confirm="onCheckOutConfirm"
+          />
         </template>
       </div>
     </LayoutPage>
@@ -257,8 +259,18 @@ const queryAttendance = useApiQuery({
         createdAt
         guestByGuestId {
           contactByContactId {
+            accountByAccountId {
+              id
+              rowId
+              username
+            }
             accountId
+            firstName
             id
+            lastName
+            language
+            nickname
+            rowId
           }
           id
           rowId
@@ -313,7 +325,12 @@ const queryFriendshipStatus = useApiQuery({
 const api = await useApiData([queryAttendance, queryFriendshipStatus])
 const attendance = computed(() => api.value.data.attendanceByRowId)
 const guest = computed(() => attendance.value?.guestByGuestId)
-const contact = computed(() => attendance.value?.contactByContactId)
+// check-in only stores the guest, so the attendance has no contact of its own
+const contact = computed(
+  () =>
+    attendance.value?.contactByContactId ??
+    attendance.value?.guestByGuestId?.contactByContactId,
+)
 const contactName = computed(() =>
   contact.value ? getContactName({ contact: contact.value }) : undefined,
 )
@@ -388,6 +405,12 @@ const dateTimeFormat = (dateTime: string) =>
     timeStyle: 'short',
     timeZone,
   }).format(new Date(dateTime))
+
+const isCheckOutOpen = ref(false)
+const onCheckOutConfirm = async () => {
+  await onCheckOut()
+  isCheckOutOpen.value = false
+}
 
 // tag
 const isTagVerifying = ref(false)
@@ -539,21 +562,19 @@ de:
   checkedIn: Du bist eingecheckt
   checkedInLabel: Eingecheckt
   checkOut: Auschecken
-  contactNameUnknown: einen unbenannten Kontakt
-  contactNameUnknownShort: Unbenannter Kontakt
+  contactNameUnknown: einen Gast
+  contactNameUnknownShort: Ein Gast
   errorAttendanceCheckOut: Auschecken nicht möglich. Bitte erneut versuchen.
-  errorContactNone: Für diesen Gast gibt es noch keine Kontaktinformationen. Bitte die Person gern darum, welche zu ergänzen.
   errorFriendshipRequest: Die Freundschaftsanfrage konnte nicht gesendet werden.
   errorNfcNotSupported: Es wurde kein kompatibler NFC-Adapter gefunden. Versuche deinen Browser zu aktualisieren oder Google Chrome zu verwenden.
   errorTagVerify: Das Armband konnte nicht gelesen werden.
   friends: Befreundet
   guestView: Einladung anzeigen
-  leave: Veranstaltung verlassen
   requestSent: Anfrage gesendet
   statusCheckedIn: Eingecheckt am {time}
-  statusCheckedOut: Verlassen am {time}
+  statusCheckedOut: Ausgecheckt am {time}
   statusHere: Hier seit {time}
-  statusLeft: Gegangen am {time}
+  statusLeft: Ausgecheckt am {time}
   tagVerify: Armband prüfen
   tagVerifyHint: Bestätigt, dass es das originale Armband ist und keine Kopie seines Links
   tagVerifyMismatch: Dieses Armband ist nicht das für diese Anwesenheit beschriebene. Prüfe die Einladung des Gastes stattdessen von Hand.
@@ -574,21 +595,19 @@ en:
   checkedIn: You're checked in
   checkedInLabel: Checked in
   checkOut: Check out
-  contactNameUnknown: an unnamed contact
-  contactNameUnknownShort: Unnamed contact
+  contactNameUnknown: a guest
+  contactNameUnknownShort: A guest
   errorAttendanceCheckOut: Could not check out. Please try again.
-  errorContactNone: There's no contact information for this guest yet. Feel free to ask them to add some.
   errorFriendshipRequest: The friend request could not be sent.
   errorNfcNotSupported: No compatible NFC adapter was found. Try updating your browser or use Google Chrome.
   errorTagVerify: Could not read the wristband.
   friends: Friends
   guestView: Show invitation
-  leave: Leave event
   requestSent: Request sent
   statusCheckedIn: Checked in on {time}
-  statusCheckedOut: Left on {time}
+  statusCheckedOut: Checked out on {time}
   statusHere: Here since {time}
-  statusLeft: Left at {time}
+  statusLeft: Checked out on {time}
   tagVerify: Check wristband
   tagVerifyHint: Confirms it's the original wristband, not a copy of its link
   tagVerifyMismatch: This wristband is not the one written for this attendance. Check the guest's invitation by hand instead.

@@ -3265,7 +3265,17 @@ export type AttendanceQuery = {
       readonly rowId: string
       readonly contactByContactId: {
         readonly accountId: string | null
+        readonly firstName: string | null
         readonly id: string
+        readonly lastName: string | null
+        readonly language: Language | null
+        readonly nickname: string | null
+        readonly rowId: string
+        readonly accountByAccountId: {
+          readonly id: string
+          readonly rowId: string
+          readonly username: string
+        } | null
       } | null
     } | null
   } | null
@@ -16065,11 +16075,55 @@ export const AttendanceDocument = {
                           selections: [
                             {
                               kind: 'Field',
+                              name: {
+                                kind: 'Name',
+                                value: 'accountByAccountId',
+                              },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'rowId' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'username' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'accountId' },
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'firstName' },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'id' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'lastName' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'language' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nickname' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'rowId' },
                             },
                           ],
                         },
