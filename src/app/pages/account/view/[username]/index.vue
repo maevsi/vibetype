@@ -71,72 +71,64 @@
               {{ t('username', { username: route.params.username }) }}
             </span>
           </div>
-          <!-- the stat cards only fill the row once friends exist, before that the event list below covers the same -->
-          <AppFeature feature="friends">
-            <div
-              class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4"
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4"
+          >
+            <AccountFriendshipCard
+              v-if="isOwnProfile && store.signedInAccountId"
+              :signed-in-account-id="store.signedInAccountId"
+              :username="route.params.username"
+            />
+            <AppCard
+              class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
+              data-testid="events-card"
             >
-              <!-- no friendship count exists in the API yet, so the count is omitted and the avatars are the same placeholders as before -->
-              <AppCard
-                class="flex h-full flex-col items-center gap-1 p-5"
-                data-testid="friends-card"
+              <div class="mb-3 flex h-16 items-center justify-center">
+                <AppIconToday class="size-10 text-fg-2" />
+              </div>
+              <span class="text-heading-large">
+                {{ account.eventsByCreatedBy.totalCount }}
+              </span>
+              <AppButton
+                :aria-label="t('events')"
+                class="focus-visible:ring-0"
+                size="none"
+                :to="
+                  localePath({
+                    name: 'event-view-username',
+                    params: { username: route.params.username },
+                  })
+                "
+                variant="ghost"
               >
-                <div class="relative mb-3 h-16 w-20">
-                  <AccountProfilePicture
-                    v-for="(avatar, index) in previewStyles"
-                    :key="index"
-                    account-id="d3d7f2d0-bbf5-46aa-84ba-82ccf3c6af6b"
-                    class="absolute size-10 rounded-medium border-2 border-surface-raised"
-                    height="40"
-                    :style="avatar"
-                    width="40"
-                  />
-                </div>
+                <!-- the overlay stretches the link over the whole card -->
+                <span class="absolute inset-0 z-10" />
                 <span class="text-body-small text-link">
-                  {{ t('friends') }}
+                  {{ t('events') }}
                 </span>
-              </AppCard>
-              <AppCard
-                class="relative flex flex-col items-center gap-1 p-5 has-focus-visible:focus-ring"
-                data-testid="events-card"
-              >
-                <div class="mb-3 flex h-16 items-center justify-center">
-                  <AppIconToday class="size-10 text-fg-2" />
-                </div>
-                <span class="text-heading-large">
-                  {{ account.eventsByCreatedBy.totalCount }}
-                </span>
-                <AppButton
-                  :aria-label="t('events')"
-                  class="focus-visible:ring-0"
-                  size="none"
-                  :to="
-                    localePath({
-                      name: 'event-view-username',
-                      params: { username: route.params.username },
-                    })
-                  "
-                  variant="ghost"
-                >
-                  <!-- the overlay stretches the link over the whole card -->
-                  <span class="absolute inset-0 z-10" />
-                  <span class="text-body-small text-link">
-                    {{ t('events') }}
-                  </span>
-                </AppButton>
-              </AppCard>
-            </div>
-          </AppFeature>
-          <AppFeature feature="friends">
+              </AppButton>
+            </AppCard>
+          </div>
+          <template v-if="!isOwnProfile">
+            <AccountFriendshipAction
+              v-if="store.signedInAccountId"
+              :account-id="account.rowId"
+              :signed-in-account-id="store.signedInAccountId"
+              :username="route.params.username"
+            />
             <AppButton
-              v-if="store.signedInUsername !== route.params.username"
+              v-else
               :aria-label="t('friendAdd')"
-              disabled
-              variant="secondary"
+              :to="
+                localePath({
+                  name: 'session-create',
+                  query: { to: route.fullPath },
+                })
+              "
             >
               {{ t('friendAdd') }}
             </AppButton>
-          </AppFeature>
+          </template>
           <div
             v-if="isOwnProfile"
             class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4"
@@ -230,30 +222,6 @@
             <span class="text-body">
               {{ accountDescription }}
             </span>
-          </div>
-          <!-- with friends on, the events card above links to the same list -->
-          <div
-            v-if="events?.length && !isFeatureEnabled('friends').value"
-            class="flex flex-col gap-3 py-1.5"
-          >
-            <div class="flex items-center justify-between pl-2">
-              <h2 class="text-title3 text-balance">
-                {{ t('events') }}
-              </h2>
-              <AppLink
-                v-if="account.eventsByCreatedBy.totalCount > 3"
-                class="text-body-small hover:text-link-hover"
-                :to="
-                  localePath({
-                    name: 'event-view-username',
-                    params: { username: route.params.username },
-                  })
-                "
-              >
-                {{ t('eventMore') }}
-              </AppLink>
-            </div>
-            <EventCard v-for="event in events" :key="event.rowId" :event />
           </div>
           <div class="flex flex-col gap-3">
             <h2 class="px-2 text-title3 text-balance">
@@ -430,7 +398,6 @@ const isOwnProfile = computed(
   () => store.signedInUsername === route.params.username,
 )
 const { t } = useI18n()
-const { isFeatureEnabled } = useFeatureFlags()
 const title = computed(() =>
   isOwnProfile.value ? t('myProfile') : t('profile'),
 )
@@ -559,11 +526,9 @@ de:
   blockAccount: Konto blockieren
   contactBook: Kontaktbuch
   errorAccountMissing: Dieses Konto existiert nicht. Es wurde möglicherweise gelöscht oder der Nutzername hat sich geändert.
-  eventMore: Alle ansehen
   events: Veranstaltungen
   files: Dateien
-  friendAdd: Freundschaftsanfrage senden
-  friends: Freundschaften
+  friendAdd: Als Freund hinzufügen
   imprint: Impressum
   myProfile: Mein Profil
   ogImageAlt: Das Profilbild des Kontos.
@@ -579,11 +544,9 @@ en:
   blockAccount: Block Account
   contactBook: Contact Book
   errorAccountMissing: This account doesn't exist. It may have been deleted, or the username changed.
-  eventMore: See all
   events: Events
   files: Files
-  friendAdd: Send friend request
-  friends: Friends
+  friendAdd: Add friend
   imprint: Imprint
   myProfile: My Profile
   ogImageAlt: The account's profile picture.

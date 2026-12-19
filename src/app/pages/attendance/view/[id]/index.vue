@@ -47,16 +47,15 @@
             {{ t('errorContactNone') }}
           </AppAlert>
           <div class="flex">
-            <AppFeature feature="friends">
-              <AppButton
-                v-if="authentication.isSignedIn"
-                :aria-label="t('addFriend')"
-                :title="t('addFriend')"
-                @click="friendAdd"
-              >
-                {{ t('addFriend') }}
-              </AppButton>
-            </AppFeature>
+            <AppButton
+              :aria-label="friendLabel"
+              :disabled="friendshipStatus === FriendshipStatus.Accepted"
+              :loading="friendshipRequestMutation.fetching.value"
+              :title="friendLabel"
+              @click="friendAdd"
+            >
+              {{ friendLabel }}
+            </AppButton>
           </div>
         </section>
         <section v-if="eventApps.length" class="flex flex-col gap-4">
@@ -155,6 +154,7 @@
 import { useMutation } from '@urql/vue'
 
 import { graphql } from '~~/gql/generated'
+import { FriendshipStatus } from '~~/gql/generated/graphcache'
 
 const route = useRoute()
 const { locale, t } = useI18n()
@@ -244,7 +244,18 @@ const queryAttendance = useApiQuery({
     id: route.params.id,
   },
 })
-const api = await useApiData([queryAttendance])
+const queryFriendshipStatus = useApiQuery({
+  pause: computed(() => !store.signedInAccountId),
+  query: graphql(`
+    query FriendshipStatusByAttendance($id: UUID!) {
+      friendshipStatusByAttendance(attendanceId: $id)
+    }
+  `),
+  variables: {
+    id: route.params.id,
+  },
+})
+const api = await useApiData([queryAttendance, queryFriendshipStatus])
 const attendance = computed(() => api.value.data.attendanceByRowId)
 const guest = computed(() => attendance.value?.guestByGuestId)
 const contact = computed(() => attendance.value?.contactByContactId)
@@ -363,21 +374,52 @@ const onTagVerify = async () => {
   }
 }
 
-// contact
+// friendship
 const localePath = useLocalePath()
+const friendshipStatus = computed(
+  () => queryFriendshipStatus.data.value?.friendshipStatusByAttendance,
+)
+const friendLabel = computed(() =>
+  friendshipStatus.value === FriendshipStatus.Accepted
+    ? t('friends')
+    : t('addFriend'),
+)
+const friendshipRequestMutation = useMutation(
+  graphql(`
+    mutation FriendshipRequestByAttendance(
+      $input: FriendshipRequestByAttendanceInput!
+    ) {
+      friendshipRequestByAttendance(input: $input) {
+        result
+      }
+    }
+  `),
+)
 const friendAdd = async () => {
-  if (!contact.value?.accountByAccountId?.rowId) {
-    toast.info(t('errorContactNoAccount'))
+  if (!authentication.value.isSignedIn) {
+    await navigateTo(
+      localePath({ name: 'session-create', query: { to: route.fullPath } }),
+    )
     return
   }
 
-  await navigateTo(
-    localePath({
-      name: 'account-view-username',
-      params: { username: contact.value.accountByAccountId.username },
-      query: { action: 'add-friend' },
+  const result = await executeUrqlRequest({
+    errorMessageI18n: t('errorFriendshipRequest'),
+    request: friendshipRequestMutation.executeMutation({
+      input: { attendanceId: route.params.id },
     }),
-  )
+  })
+
+  if (!result) return
+
+  const status = result.data?.friendshipRequestByAttendance?.result
+
+  if (status === FriendshipStatus.Accepted) toast.success(t('toastAccepted'))
+  else if (status === FriendshipStatus.Requested)
+    toast.success(t('toastRequested'))
+  else toast.info(t('toastPending'))
+
+  await queryFriendshipStatus.executeQuery({ requestPolicy: 'network-only' })
 }
 
 // page
@@ -405,10 +447,11 @@ de:
   contactNameUnknown: einen unbenannten Kontakt
   errorAttendanceCheckOut: Auschecken nicht möglich. Bitte erneut versuchen.
   errorContactNone: Für diesen Gast gibt es noch keine Kontaktinformationen. Bitte die Person gern darum, welche zu ergänzen.
-  errorContactNoAccount: Diese Person hat ihr Konto noch nicht mit ihren Kontaktinformationen verknüpft. Bitte sie gern darum.
+  errorFriendshipRequest: Die Freundschaftsanfrage konnte nicht gesendet werden.
   errorNfcNotSupported: Es wurde kein kompatibler NFC-Adapter gefunden. Versuche deinen Browser zu aktualisieren oder Google Chrome zu verwenden.
   errorTagVerify: Der Tag konnte nicht gelesen werden.
   event: Veranstaltung
+  friends: Befreundet
   guest: Gast
   guestView: Einladung anzeigen
   leave: Veranstaltung verlassen
@@ -420,6 +463,9 @@ de:
   tagVerifySuccess: Dieser Tag ist der für diese Anwesenheit beschriebene.
   title: Anwesenheitsdetails für {name}
   titleOwn: Deine Anwesenheit
+  toastAccepted: Ihr seid jetzt befreundet.
+  toastPending: Die Person erhält deine Freundschaftsanfrage, sobald sie @:{'globalSiteName'} beitritt.
+  toastRequested: Freundschaftsanfrage gesendet.
 en:
   addFriend: Add friend
   apps: Apps
@@ -429,10 +475,11 @@ en:
   contactNameUnknown: an unnamed contact
   errorAttendanceCheckOut: Could not check out. Please try again.
   errorContactNone: There's no contact information for this guest yet. Feel free to ask them to add some.
-  errorContactNoAccount: This guest hasn't linked their account to their contact information yet. Feel free to ask them to.
+  errorFriendshipRequest: The friend request could not be sent.
   errorNfcNotSupported: No compatible NFC adapter was found. Try updating your browser or use Google Chrome.
   errorTagVerify: Could not read the tag.
   event: Event
+  friends: Friends
   guest: Guest
   guestView: Show invitation
   leave: Leave event
@@ -444,4 +491,7 @@ en:
   tagVerifySuccess: This tag is the one written for this attendance.
   title: Attendance Details for {name}
   titleOwn: Your Attendance
+  toastAccepted: You are now friends.
+  toastPending: They will get your friend request once they join @:{'globalSiteName'}.
+  toastRequested: Friend request sent.
 </i18n>

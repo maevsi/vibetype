@@ -4961,6 +4961,52 @@ export type FriendshipPatch = {
   readonly status?: InputMaybe<FriendshipStatus>
 }
 
+/** All input for the `friendshipRequestByAttendance` mutation. */
+export type FriendshipRequestByAttendanceInput = {
+  readonly attendanceId: Scalars['UUID']['input']
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+}
+
+/** The output of our `friendshipRequestByAttendance` mutation. */
+export type FriendshipRequestByAttendancePayload = {
+  readonly __typename?: 'FriendshipRequestByAttendancePayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<FriendshipStatus>
+}
+
+/** All input for the `friendshipRequest` mutation. */
+export type FriendshipRequestInput = {
+  readonly accountId: Scalars['UUID']['input']
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+}
+
+/** The output of our `friendshipRequest` mutation. */
+export type FriendshipRequestPayload = {
+  readonly __typename?: 'FriendshipRequestPayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<FriendshipStatus>
+}
+
 /**
  * Possible status values of a friend relation.
  * There is no status `rejected` because friendship records will be deleted when a friendship request is rejected.
@@ -4978,6 +5024,62 @@ export type GeographyGeometry = {
   readonly srid: Scalars['Int']['output']
 }
 
+export type GeographyGeometryCollection = GeographyGeometry &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyGeometryCollection'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly geometries?: Maybe<ReadonlyArray<Maybe<GeographyGeometry>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyGeometryCollectionM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyGeometryCollectionM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly geometries?: Maybe<ReadonlyArray<Maybe<GeographyGeometryM>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyGeometryCollectionZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyGeometryCollectionZ'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly geometries?: Maybe<ReadonlyArray<Maybe<GeographyGeometryZ>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyGeometryCollectionZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyGeometryCollectionZM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly geometries?: Maybe<ReadonlyArray<Maybe<GeographyGeometryZm>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+/** All geography XYM types implement this interface */
+export type GeographyGeometryM = {
+  /** Converts the object to GeoJSON */
+  readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+  /** Spatial reference identifier (SRID) */
+  readonly srid: Scalars['Int']['output']
+}
+
+/** All geography XYZ types implement this interface */
+export type GeographyGeometryZ = {
+  /** Converts the object to GeoJSON */
+  readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+  /** Spatial reference identifier (SRID) */
+  readonly srid: Scalars['Int']['output']
+}
+
+/** All geography XYZM types implement this interface */
+export type GeographyGeometryZm = {
+  /** Converts the object to GeoJSON */
+  readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+  /** Spatial reference identifier (SRID) */
+  readonly srid: Scalars['Int']['output']
+}
+
 /** All geography types implement this interface */
 export type GeographyInterface = {
   /** Converts the object to GeoJSON */
@@ -4986,12 +5088,205 @@ export type GeographyInterface = {
   readonly srid: Scalars['Int']['output']
 }
 
+export type GeographyLineString = GeographyGeometry &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyLineString'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPoint>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyLineStringM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyLineStringM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPointM>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyLineStringZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyLineStringZ'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPointZ>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyLineStringZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyLineStringZM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPointZm>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiLineString = GeographyGeometry &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiLineString'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly lines?: Maybe<ReadonlyArray<Maybe<GeographyLineString>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiLineStringM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiLineStringM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly lines?: Maybe<ReadonlyArray<Maybe<GeographyLineStringM>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiLineStringZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiLineStringZ'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly lines?: Maybe<ReadonlyArray<Maybe<GeographyLineStringZ>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiLineStringZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiLineStringZM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly lines?: Maybe<ReadonlyArray<Maybe<GeographyLineStringZm>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPoint = GeographyGeometry &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPoint'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPoint>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPointM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPointM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPointM>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPointZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPointZ'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPointZ>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPointZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPointZM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly points?: Maybe<ReadonlyArray<Maybe<GeographyPointZm>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPolygon = GeographyGeometry &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPolygon'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly polygons?: Maybe<ReadonlyArray<Maybe<GeographyPolygon>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPolygonM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPolygonM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly polygons?: Maybe<ReadonlyArray<Maybe<GeographyPolygonM>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPolygonZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPolygonZ'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly polygons?: Maybe<ReadonlyArray<Maybe<GeographyPolygonZ>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyMultiPolygonZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyMultiPolygonZM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly polygons?: Maybe<ReadonlyArray<Maybe<GeographyPolygonZm>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
 export type GeographyPoint = GeographyGeometry &
   GeographyInterface & {
     readonly __typename?: 'GeographyPoint'
     readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
     readonly latitude: Scalars['Float']['output']
     readonly longitude: Scalars['Float']['output']
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPointM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPointM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly latitude: Scalars['Float']['output']
+    readonly longitude: Scalars['Float']['output']
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPointZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPointZ'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly height: Scalars['Float']['output']
+    readonly latitude: Scalars['Float']['output']
+    readonly longitude: Scalars['Float']['output']
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPointZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPointZM'
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly height: Scalars['Float']['output']
+    readonly latitude: Scalars['Float']['output']
+    readonly longitude: Scalars['Float']['output']
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPolygon = GeographyGeometry &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPolygon'
+    readonly exterior?: Maybe<GeographyLineString>
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly interiors?: Maybe<ReadonlyArray<Maybe<GeographyLineString>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPolygonM = GeographyGeometryM &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPolygonM'
+    readonly exterior?: Maybe<GeographyLineStringM>
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly interiors?: Maybe<ReadonlyArray<Maybe<GeographyLineStringM>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPolygonZ = GeographyGeometryZ &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPolygonZ'
+    readonly exterior?: Maybe<GeographyLineStringZ>
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly interiors?: Maybe<ReadonlyArray<Maybe<GeographyLineStringZ>>>
+    readonly srid: Scalars['Int']['output']
+  }
+
+export type GeographyPolygonZm = GeographyGeometryZm &
+  GeographyInterface & {
+    readonly __typename?: 'GeographyPolygonZM'
+    readonly exterior?: Maybe<GeographyLineStringZm>
+    readonly geojson?: Maybe<Scalars['GeoJSON']['output']>
+    readonly interiors?: Maybe<ReadonlyArray<Maybe<GeographyLineStringZm>>>
     readonly srid: Scalars['Int']['output']
   }
 
@@ -5446,6 +5741,8 @@ export type Mutation = {
   /**
    * Creates a contact and registers an account referencing it.
    *
+   * An unverified account whose email address verification expired is replaced when its email address or username is registered again.
+   *
    * Error codes:
    * - **VTBDA** when the birth date is not at least 18 years old.
    * - **VTPLL** when the password length does not reach its minimum.
@@ -5658,6 +5955,10 @@ export type Mutation = {
    * - **VTGCM** when the event's maximum guest count is reached.
    */
   readonly eventInvitationLinkRedeem?: Maybe<EventInvitationLinkRedeemPayload>
+  /** Requests a friendship with the given account, or accepts the account's own request to the invoker, and returns the resulting status. Returns `NULL` without creating anything when either side blocked the other.\n\nError codes:\n- **VTFSR** when the account is the invoker. */
+  readonly friendshipRequest?: Maybe<FriendshipRequestPayload>
+  /** Requests a friendship with the guest behind an attendance of the session's attendance claims, without revealing the guest's contact. Stores a pending request when the guest has no account yet, which becomes a friendship request once the contact is linked to an account. Returns `NULL` for a pending request or when either side blocked the other.\n\nError codes:\n- **P0002** when the attendance is not in the attendance claims.\n- **VTFSR** when the guest is the invoker. */
+  readonly friendshipRequestByAttendance?: Maybe<FriendshipRequestByAttendancePayload>
   /**
    * Creates a JWT token that will securely identify an account and give it certain permissions.
    *
@@ -6247,6 +6548,16 @@ export type MutationEventDeleteArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationEventInvitationLinkRedeemArgs = {
   input: EventInvitationLinkRedeemInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationFriendshipRequestArgs = {
+  input: FriendshipRequestInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationFriendshipRequestByAttendanceArgs = {
+  input: FriendshipRequestByAttendanceInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -7106,6 +7417,8 @@ export type Query = Node & {
   readonly friendshipByAAccountIdAndBAccountId?: Maybe<Friendship>
   /** Get a single `Friendship`. */
   readonly friendshipByRowId?: Maybe<Friendship>
+  /** Returns the invoker's friendship status with the guest behind an attendance of the session's attendance claims, `requested` for a pending request and `NULL` otherwise.\n\nError codes:\n- **P0002** when the attendance is not in the attendance claims. */
+  readonly friendshipStatusByAttendance?: Maybe<FriendshipStatus>
   /** Reads a single `Guest` using its globally unique `ID`. */
   readonly guest?: Maybe<Guest>
   /** Get a single `Guest`. */
@@ -7885,6 +8198,11 @@ export type QueryFriendshipByAAccountIdAndBAccountIdArgs = {
 /** The root query type which gives access points into the data universe. */
 export type QueryFriendshipByRowIdArgs = {
   rowId: Scalars['UUID']['input']
+}
+
+/** The root query type which gives access points into the data universe. */
+export type QueryFriendshipStatusByAttendanceArgs = {
+  attendanceId: Scalars['UUID']['input']
 }
 
 /** The root query type which gives access points into the data universe. */
@@ -9293,7 +9611,80 @@ export type GraphCacheKeysConfig = {
     data: WithTypename<FriendshipConnection>,
   ) => null | string
   FriendshipEdge?: (data: WithTypename<FriendshipEdge>) => null | string
+  FriendshipRequestByAttendancePayload?: (
+    data: WithTypename<FriendshipRequestByAttendancePayload>,
+  ) => null | string
+  FriendshipRequestPayload?: (
+    data: WithTypename<FriendshipRequestPayload>,
+  ) => null | string
+  GeographyGeometryCollection?: (
+    data: WithTypename<GeographyGeometryCollection>,
+  ) => null | string
+  GeographyGeometryCollectionM?: (
+    data: WithTypename<GeographyGeometryCollectionM>,
+  ) => null | string
+  GeographyGeometryCollectionZ?: (
+    data: WithTypename<GeographyGeometryCollectionZ>,
+  ) => null | string
+  GeographyGeometryCollectionZM?: (
+    data: WithTypename<GeographyGeometryCollectionZm>,
+  ) => null | string
+  GeographyLineString?: (
+    data: WithTypename<GeographyLineString>,
+  ) => null | string
+  GeographyLineStringM?: (
+    data: WithTypename<GeographyLineStringM>,
+  ) => null | string
+  GeographyLineStringZ?: (
+    data: WithTypename<GeographyLineStringZ>,
+  ) => null | string
+  GeographyLineStringZM?: (
+    data: WithTypename<GeographyLineStringZm>,
+  ) => null | string
+  GeographyMultiLineString?: (
+    data: WithTypename<GeographyMultiLineString>,
+  ) => null | string
+  GeographyMultiLineStringM?: (
+    data: WithTypename<GeographyMultiLineStringM>,
+  ) => null | string
+  GeographyMultiLineStringZ?: (
+    data: WithTypename<GeographyMultiLineStringZ>,
+  ) => null | string
+  GeographyMultiLineStringZM?: (
+    data: WithTypename<GeographyMultiLineStringZm>,
+  ) => null | string
+  GeographyMultiPoint?: (
+    data: WithTypename<GeographyMultiPoint>,
+  ) => null | string
+  GeographyMultiPointM?: (
+    data: WithTypename<GeographyMultiPointM>,
+  ) => null | string
+  GeographyMultiPointZ?: (
+    data: WithTypename<GeographyMultiPointZ>,
+  ) => null | string
+  GeographyMultiPointZM?: (
+    data: WithTypename<GeographyMultiPointZm>,
+  ) => null | string
+  GeographyMultiPolygon?: (
+    data: WithTypename<GeographyMultiPolygon>,
+  ) => null | string
+  GeographyMultiPolygonM?: (
+    data: WithTypename<GeographyMultiPolygonM>,
+  ) => null | string
+  GeographyMultiPolygonZ?: (
+    data: WithTypename<GeographyMultiPolygonZ>,
+  ) => null | string
+  GeographyMultiPolygonZM?: (
+    data: WithTypename<GeographyMultiPolygonZm>,
+  ) => null | string
   GeographyPoint?: (data: WithTypename<GeographyPoint>) => null | string
+  GeographyPointM?: (data: WithTypename<GeographyPointM>) => null | string
+  GeographyPointZ?: (data: WithTypename<GeographyPointZ>) => null | string
+  GeographyPointZM?: (data: WithTypename<GeographyPointZm>) => null | string
+  GeographyPolygon?: (data: WithTypename<GeographyPolygon>) => null | string
+  GeographyPolygonM?: (data: WithTypename<GeographyPolygonM>) => null | string
+  GeographyPolygonZ?: (data: WithTypename<GeographyPolygonZ>) => null | string
+  GeographyPolygonZM?: (data: WithTypename<GeographyPolygonZm>) => null | string
   Guest?: (data: WithTypename<Guest>) => null | string
   GuestConnection?: (data: WithTypename<GuestConnection>) => null | string
   GuestContactIdsConnection?: (
@@ -9922,6 +10313,11 @@ export type GraphCacheResolvers = {
       WithTypename<Query>,
       QueryFriendshipByRowIdArgs,
       WithTypename<Friendship> | string
+    >
+    friendshipStatusByAttendance?: GraphCacheResolver<
+      WithTypename<Query>,
+      QueryFriendshipStatusByAttendanceArgs,
+      FriendshipStatus | string
     >
     guest?: GraphCacheResolver<
       WithTypename<Query>,
@@ -13564,6 +13960,416 @@ export type GraphCacheResolvers = {
       WithTypename<Friendship> | string
     >
   }
+  FriendshipRequestByAttendancePayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<FriendshipRequestByAttendancePayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<FriendshipRequestByAttendancePayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<FriendshipRequestByAttendancePayload>,
+      Record<string, never>,
+      FriendshipStatus | string
+    >
+  }
+  FriendshipRequestPayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<FriendshipRequestPayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<FriendshipRequestPayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<FriendshipRequestPayload>,
+      Record<string, never>,
+      FriendshipStatus | string
+    >
+  }
+  GeographyGeometryCollection?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollection>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    geometries?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollection>,
+      Record<string, never>,
+      Array<
+        | WithTypename<GeographyGeometryCollection>
+        | WithTypename<GeographyLineString>
+        | WithTypename<GeographyMultiLineString>
+        | WithTypename<GeographyMultiPoint>
+        | WithTypename<GeographyMultiPolygon>
+        | WithTypename<GeographyPoint>
+        | WithTypename<GeographyPolygon>
+        | string
+      >
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollection>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyGeometryCollectionM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    geometries?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionM>,
+      Record<string, never>,
+      Array<
+        | WithTypename<GeographyGeometryCollectionM>
+        | WithTypename<GeographyLineStringM>
+        | WithTypename<GeographyMultiLineStringM>
+        | WithTypename<GeographyMultiPointM>
+        | WithTypename<GeographyMultiPolygonM>
+        | WithTypename<GeographyPointM>
+        | WithTypename<GeographyPolygonM>
+        | string
+      >
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyGeometryCollectionZ?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    geometries?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionZ>,
+      Record<string, never>,
+      Array<
+        | WithTypename<GeographyGeometryCollectionZ>
+        | WithTypename<GeographyLineStringZ>
+        | WithTypename<GeographyMultiLineStringZ>
+        | WithTypename<GeographyMultiPointZ>
+        | WithTypename<GeographyMultiPolygonZ>
+        | WithTypename<GeographyPointZ>
+        | WithTypename<GeographyPolygonZ>
+        | string
+      >
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyGeometryCollectionZM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    geometries?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionZm>,
+      Record<string, never>,
+      Array<
+        | WithTypename<GeographyGeometryCollectionZm>
+        | WithTypename<GeographyLineStringZm>
+        | WithTypename<GeographyMultiLineStringZm>
+        | WithTypename<GeographyMultiPointZm>
+        | WithTypename<GeographyMultiPolygonZm>
+        | WithTypename<GeographyPointZm>
+        | WithTypename<GeographyPolygonZm>
+        | string
+      >
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyGeometryCollectionZm>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyLineString?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyLineString>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyLineString>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPoint> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyLineString>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyLineStringM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyLineStringM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyLineStringM>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPointM> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyLineStringM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyLineStringZ?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyLineStringZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyLineStringZ>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPointZ> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyLineStringZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyLineStringZM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyLineStringZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyLineStringZm>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPointZm> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyLineStringZm>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiLineString?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineString>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    lines?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineString>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineString> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineString>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiLineStringM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    lines?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringM>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineStringM> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiLineStringZ?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    lines?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringZ>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineStringZ> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiLineStringZM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    lines?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringZm>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineStringZm> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiLineStringZm>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPoint?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPoint>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyMultiPoint>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPoint> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPoint>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPointM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointM>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPointM> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPointZ?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointZ>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPointZ> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPointZM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    points?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointZm>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPointZm> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPointZm>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPolygon?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygon>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    polygons?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygon>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPolygon> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygon>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPolygonM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    polygons?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonM>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPolygonM> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPolygonZ?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    polygons?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonZ>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPolygonZ> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyMultiPolygonZM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    polygons?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonZm>,
+      Record<string, never>,
+      Array<WithTypename<GeographyPolygonZm> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyMultiPolygonZm>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
   GeographyPoint?: {
     geojson?: GraphCacheResolver<
       WithTypename<GeographyPoint>,
@@ -13582,6 +14388,170 @@ export type GraphCacheResolvers = {
     >
     srid?: GraphCacheResolver<
       WithTypename<GeographyPoint>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPointM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPointM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    latitude?: GraphCacheResolver<
+      WithTypename<GeographyPointM>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    longitude?: GraphCacheResolver<
+      WithTypename<GeographyPointM>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPointM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPointZ?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPointZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    height?: GraphCacheResolver<
+      WithTypename<GeographyPointZ>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    latitude?: GraphCacheResolver<
+      WithTypename<GeographyPointZ>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    longitude?: GraphCacheResolver<
+      WithTypename<GeographyPointZ>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPointZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPointZM?: {
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPointZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    height?: GraphCacheResolver<
+      WithTypename<GeographyPointZm>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    latitude?: GraphCacheResolver<
+      WithTypename<GeographyPointZm>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    longitude?: GraphCacheResolver<
+      WithTypename<GeographyPointZm>,
+      Record<string, never>,
+      Scalars['Float']['output'] | string
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPointZm>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPolygon?: {
+    exterior?: GraphCacheResolver<
+      WithTypename<GeographyPolygon>,
+      Record<string, never>,
+      WithTypename<GeographyLineString> | string
+    >
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPolygon>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    interiors?: GraphCacheResolver<
+      WithTypename<GeographyPolygon>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineString> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPolygon>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPolygonM?: {
+    exterior?: GraphCacheResolver<
+      WithTypename<GeographyPolygonM>,
+      Record<string, never>,
+      WithTypename<GeographyLineStringM> | string
+    >
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPolygonM>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    interiors?: GraphCacheResolver<
+      WithTypename<GeographyPolygonM>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineStringM> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPolygonM>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPolygonZ?: {
+    exterior?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZ>,
+      Record<string, never>,
+      WithTypename<GeographyLineStringZ> | string
+    >
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZ>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    interiors?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZ>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineStringZ> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZ>,
+      Record<string, never>,
+      Scalars['Int']['output'] | string
+    >
+  }
+  GeographyPolygonZM?: {
+    exterior?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZm>,
+      Record<string, never>,
+      WithTypename<GeographyLineStringZm> | string
+    >
+    geojson?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZm>,
+      Record<string, never>,
+      Scalars['GeoJSON']['output'] | string
+    >
+    interiors?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZm>,
+      Record<string, never>,
+      Array<WithTypename<GeographyLineStringZm> | string>
+    >
+    srid?: GraphCacheResolver<
+      WithTypename<GeographyPolygonZm>,
       Record<string, never>,
       Scalars['Int']['output'] | string
     >
@@ -15218,6 +16188,14 @@ export type GraphCacheOptimisticUpdaters = {
     MutationEventInvitationLinkRedeemArgs,
     Maybe<WithTypename<EventInvitationLinkRedeemPayload>>
   >
+  friendshipRequest?: GraphCacheOptimisticMutationResolver<
+    MutationFriendshipRequestArgs,
+    Maybe<WithTypename<FriendshipRequestPayload>>
+  >
+  friendshipRequestByAttendance?: GraphCacheOptimisticMutationResolver<
+    MutationFriendshipRequestByAttendanceArgs,
+    Maybe<WithTypename<FriendshipRequestByAttendancePayload>>
+  >
   jwtCreate?: GraphCacheOptimisticMutationResolver<
     MutationJwtCreateArgs,
     Maybe<WithTypename<JwtCreatePayload>>
@@ -15863,6 +16841,10 @@ export type GraphCacheUpdaters = {
     friendshipByRowId?: GraphCacheUpdateResolver<
       { friendshipByRowId: Maybe<WithTypename<Friendship>> },
       QueryFriendshipByRowIdArgs
+    >
+    friendshipStatusByAttendance?: GraphCacheUpdateResolver<
+      { friendshipStatusByAttendance: Maybe<FriendshipStatus> },
+      QueryFriendshipStatusByAttendanceArgs
     >
     guest?: GraphCacheUpdateResolver<
       { guest: Maybe<WithTypename<Guest>> },
@@ -16697,6 +17679,18 @@ export type GraphCacheUpdaters = {
         >
       },
       MutationEventInvitationLinkRedeemArgs
+    >
+    friendshipRequest?: GraphCacheUpdateResolver<
+      { friendshipRequest: Maybe<WithTypename<FriendshipRequestPayload>> },
+      MutationFriendshipRequestArgs
+    >
+    friendshipRequestByAttendance?: GraphCacheUpdateResolver<
+      {
+        friendshipRequestByAttendance: Maybe<
+          WithTypename<FriendshipRequestByAttendancePayload>
+        >
+      },
+      MutationFriendshipRequestByAttendanceArgs
     >
     jwtCreate?: GraphCacheUpdateResolver<
       { jwtCreate: Maybe<WithTypename<JwtCreatePayload>> },
@@ -19702,6 +20696,314 @@ export type GraphCacheUpdaters = {
       Record<string, never>
     >
   }
+  FriendshipRequestByAttendancePayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestByAttendancePayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestByAttendancePayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestByAttendancePayload>>,
+      Record<string, never>
+    >
+  }
+  FriendshipRequestPayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestPayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestPayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<FriendshipRequestPayload>>,
+      Record<string, never>
+    >
+  }
+  GeographyGeometryCollection?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollection>>,
+      Record<string, never>
+    >
+    geometries?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollection>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollection>>,
+      Record<string, never>
+    >
+  }
+  GeographyGeometryCollectionM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionM>>,
+      Record<string, never>
+    >
+    geometries?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionM>>,
+      Record<string, never>
+    >
+  }
+  GeographyGeometryCollectionZ?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionZ>>,
+      Record<string, never>
+    >
+    geometries?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyGeometryCollectionZM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionZm>>,
+      Record<string, never>
+    >
+    geometries?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyGeometryCollectionZm>>,
+      Record<string, never>
+    >
+  }
+  GeographyLineString?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineString>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineString>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineString>>,
+      Record<string, never>
+    >
+  }
+  GeographyLineStringM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringM>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringM>>,
+      Record<string, never>
+    >
+  }
+  GeographyLineStringZ?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringZ>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyLineStringZM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringZm>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyLineStringZm>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiLineString?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineString>>,
+      Record<string, never>
+    >
+    lines?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineString>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineString>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiLineStringM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringM>>,
+      Record<string, never>
+    >
+    lines?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringM>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiLineStringZ?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringZ>>,
+      Record<string, never>
+    >
+    lines?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiLineStringZM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringZm>>,
+      Record<string, never>
+    >
+    lines?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiLineStringZm>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPoint?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPoint>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPoint>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPoint>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPointM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointM>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointM>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPointZ?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointZ>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPointZM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointZm>>,
+      Record<string, never>
+    >
+    points?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPointZm>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPolygon?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygon>>,
+      Record<string, never>
+    >
+    polygons?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygon>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygon>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPolygonM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonM>>,
+      Record<string, never>
+    >
+    polygons?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonM>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPolygonZ?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonZ>>,
+      Record<string, never>
+    >
+    polygons?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyMultiPolygonZM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonZm>>,
+      Record<string, never>
+    >
+    polygons?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyMultiPolygonZm>>,
+      Record<string, never>
+    >
+  }
   GeographyPoint?: {
     geojson?: GraphCacheUpdateResolver<
       Maybe<WithTypename<GeographyPoint>>,
@@ -19717,6 +21019,140 @@ export type GraphCacheUpdaters = {
     >
     srid?: GraphCacheUpdateResolver<
       Maybe<WithTypename<GeographyPoint>>,
+      Record<string, never>
+    >
+  }
+  GeographyPointM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointM>>,
+      Record<string, never>
+    >
+    latitude?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointM>>,
+      Record<string, never>
+    >
+    longitude?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointM>>,
+      Record<string, never>
+    >
+  }
+  GeographyPointZ?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZ>>,
+      Record<string, never>
+    >
+    height?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZ>>,
+      Record<string, never>
+    >
+    latitude?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZ>>,
+      Record<string, never>
+    >
+    longitude?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyPointZM?: {
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZm>>,
+      Record<string, never>
+    >
+    height?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZm>>,
+      Record<string, never>
+    >
+    latitude?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZm>>,
+      Record<string, never>
+    >
+    longitude?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPointZm>>,
+      Record<string, never>
+    >
+  }
+  GeographyPolygon?: {
+    exterior?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygon>>,
+      Record<string, never>
+    >
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygon>>,
+      Record<string, never>
+    >
+    interiors?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygon>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygon>>,
+      Record<string, never>
+    >
+  }
+  GeographyPolygonM?: {
+    exterior?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonM>>,
+      Record<string, never>
+    >
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonM>>,
+      Record<string, never>
+    >
+    interiors?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonM>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonM>>,
+      Record<string, never>
+    >
+  }
+  GeographyPolygonZ?: {
+    exterior?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZ>>,
+      Record<string, never>
+    >
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZ>>,
+      Record<string, never>
+    >
+    interiors?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZ>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZ>>,
+      Record<string, never>
+    >
+  }
+  GeographyPolygonZM?: {
+    exterior?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZm>>,
+      Record<string, never>
+    >
+    geojson?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZm>>,
+      Record<string, never>
+    >
+    interiors?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZm>>,
+      Record<string, never>
+    >
+    srid?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<GeographyPolygonZm>>,
       Record<string, never>
     >
   }

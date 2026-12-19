@@ -13,6 +13,51 @@ const ACCOUNT = {
   username: TESTING_ACCOUNT_USERNAME,
   __typename: 'Account',
 }
+const FRIENDSHIP_ACCOUNTS = Object.entries(TESTING_FRIENDSHIP_ACCOUNTS).map(
+  ([friendshipState, account]) => ({
+    ...account,
+    friendshipState,
+    id: getNodeId('Account', account.rowId),
+    __typename: 'Account',
+  }),
+)
+// the testing account requested every friendship but the one it received
+const getFriendship = (account: (typeof FRIENDSHIP_ACCOUNTS)[number]) => {
+  if (account.friendshipState === 'none') return null
+
+  const isAccepted = account.friendshipState === 'accepted'
+  const isReceived = account.friendshipState === 'requestReceived'
+  const accountIds = getFriendshipAccountIds(ACCOUNT.rowId, account.rowId)
+
+  return {
+    ...accountIds,
+    accountByAAccountId:
+      accountIds.aAccountId === ACCOUNT.rowId ? ACCOUNT : account,
+    accountByBAccountId:
+      accountIds.bAccountId === ACCOUNT.rowId ? ACCOUNT : account,
+    createdBy: isReceived ? account.rowId : ACCOUNT.rowId,
+    id: getNodeId('Friendship', account.rowId),
+    status: isAccepted ? 'accepted' : 'requested',
+    __typename: 'Friendship',
+  }
+}
+// every friendship is between the testing account and another account
+const getFriendshipConnection = () => {
+  const nodes = FRIENDSHIP_ACCOUNTS.map(getFriendship).filter(
+    (friendship) => friendship !== null,
+  )
+
+  return {
+    nodes,
+    pageInfo: {
+      endCursor: null,
+      hasNextPage: false,
+      __typename: 'PageInfo',
+    },
+    totalCount: nodes.length,
+    __typename: 'FriendshipConnection',
+  }
+}
 const EVENT_CATEGORY = {
   id: getNodeId('EventCategory', '11111111-1111-1111-1111-111111111111'),
   name: 'music-and-entertainment',
@@ -370,12 +415,21 @@ export const getTestingGraphqlResult = async ({
   }
 
   // any other account or event does not exist, so that pages can be checked for missing data
-  const { slug, username } = (variables ?? {}) as {
+  const { aAccountId, bAccountId, slug, username } = (variables ?? {}) as {
+    aAccountId?: unknown
+    bAccountId?: unknown
     slug?: unknown
     username?: unknown
   }
+  // the accounts with a friendship state exist for the profile and its friends only
+  const account =
+    (['Account', 'AccountByUsername'].includes(String(operationName)) &&
+      FRIENDSHIP_ACCOUNTS.find(
+        (friendshipAccount) => friendshipAccount.username === username,
+      )) ||
+    ACCOUNT
 
-  if (username !== undefined && username !== TESTING_ACCOUNT_USERNAME)
+  if (username !== undefined && username !== account.username)
     return { data: { accountByUsername: null } }
 
   // only operations that look an event up below `accountByUsername` take this
@@ -410,11 +464,11 @@ export const getTestingGraphqlResult = async ({
               totalCount: 1,
               __typename: 'EventConnection',
             },
-            id: ACCOUNT.id,
+            id: account.id,
             imprintUrl: null,
             isDiscoverable: false,
             profilePictureByAccountId: null,
-            rowId: ACCOUNT.rowId,
+            rowId: account.rowId,
             __typename: 'Account',
           },
         },
@@ -449,12 +503,14 @@ export const getTestingGraphqlResult = async ({
       return {
         data: {
           accountByUsername: {
-            id: ACCOUNT.id,
-            rowId: ACCOUNT.rowId,
+            id: account.id,
+            rowId: account.rowId,
             __typename: 'Account',
           },
         },
       }
+    case 'AccountFriendships':
+      return { data: { allFriendships: getFriendshipConnection() } }
     case 'AccountEdit':
       return {
         data: {
@@ -930,6 +986,15 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'DeleteFriendshipByAAccountIdAndBAccountId':
+      return {
+        data: {
+          deleteFriendshipByAAccountIdAndBAccountId: {
+            clientMutationId: null,
+            __typename: 'DeleteFriendshipPayload',
+          },
+        },
+      }
     case 'Event':
       return {
         data: {
@@ -1179,6 +1244,41 @@ export const getTestingGraphqlResult = async ({
           },
         },
       }
+    case 'Friendship': {
+      const friendshipAccount = FRIENDSHIP_ACCOUNTS.find((friendshipAccount) =>
+        [aAccountId, bAccountId].includes(friendshipAccount.rowId),
+      )
+
+      return {
+        data: {
+          friendshipByAAccountIdAndBAccountId: friendshipAccount
+            ? getFriendship(friendshipAccount)
+            : null,
+        },
+      }
+    }
+    case 'FriendshipCount':
+      return { data: { allFriendships: getFriendshipConnection() } }
+    case 'FriendshipRequest':
+      return {
+        data: {
+          friendshipRequest: {
+            result: 'requested',
+            __typename: 'FriendshipRequestPayload',
+          },
+        },
+      }
+    case 'FriendshipRequestByAttendance':
+      return {
+        data: {
+          friendshipRequestByAttendance: {
+            result: 'requested',
+            __typename: 'FriendshipRequestByAttendancePayload',
+          },
+        },
+      }
+    case 'FriendshipStatusByAttendance':
+      return { data: { friendshipStatusByAttendance: null } }
     case 'GuestEvent':
       return {
         data: {
@@ -1373,6 +1473,15 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
+    case 'UpdateFriendshipByAAccountIdAndBAccountId':
+      return {
+        data: {
+          updateFriendshipByAAccountIdAndBAccountId: {
+            clientMutationId: null,
+            __typename: 'UpdateFriendshipPayload',
+          },
+        },
+      }
     // echoes the patch like the real api would
     case 'UpdateGuestByRowId': {
       const { input } = z

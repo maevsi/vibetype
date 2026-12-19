@@ -10,6 +10,8 @@ export const CHANNEL_NAME_ACCOUNT_PASSWORD_RESET =
   'account_password_reset_request'
 export const CHANNEL_NAME_ACCOUNT_REGISTRATION = 'account_registration'
 export const CHANNEL_NAME_EVENT_INVITATION = 'event_invitation'
+export const CHANNEL_NAME_FRIENDSHIP_ACCEPTED = 'friendship_accepted'
+export const CHANNEL_NAME_FRIENDSHIP_REQUESTED = 'friendship_requested'
 
 export type Account = {
   email_address: string
@@ -79,10 +81,40 @@ type EventInvitationEvent = {
   }
 }
 
+type FriendshipPayload = {
+  data: {
+    friendship_id: string
+    recipient: {
+      account_id: string
+      email_address: string
+      username: string
+    }
+    sender: {
+      account_id: string
+      username: string
+    }
+  }
+  template: {
+    language: AppLocale
+  }
+}
+
+type FriendshipAcceptedEvent = {
+  channel: 'friendship_accepted'
+  payload: FriendshipPayload
+}
+
+type FriendshipRequestedEvent = {
+  channel: 'friendship_requested'
+  payload: FriendshipPayload
+}
+
 type ChannelEvent =
   | AccountPasswordResetRequestEvent
   | AccountRegistrationEvent
   | EventInvitationEvent
+  | FriendshipAcceptedEvent
+  | FriendshipRequestedEvent
 
 const locales = {
   [CHANNEL_NAME_ACCOUNT_PASSWORD_RESET]: {
@@ -117,6 +149,30 @@ const locales = {
       eventVisibilityIsPrivate: 'a private',
       eventVisibilityIsPublic: 'a public',
       subject: (eventName: string) => `Invitation: ${eventName}`,
+    },
+  },
+  [CHANNEL_NAME_FRIENDSHIP_ACCEPTED]: {
+    de: {
+      pushBody: (username: string) =>
+        `${username} hat deine Freundschaftsanfrage angenommen.`,
+      subject: 'Freundschaftsanfrage angenommen',
+    },
+    en: {
+      pushBody: (username: string) =>
+        `${username} accepted your friend request.`,
+      subject: 'Friend request accepted',
+    },
+  },
+  [CHANNEL_NAME_FRIENDSHIP_REQUESTED]: {
+    de: {
+      pushBody: (username: string) =>
+        `${username} möchte mit dir befreundet sein.`,
+      subject: 'Neue Freundschaftsanfrage',
+    },
+    en: {
+      pushBody: (username: string) =>
+        `${username} wants to be friends with you.`,
+      subject: 'New friend request',
     },
   },
 } as const
@@ -233,6 +289,37 @@ export const processNotification = async ({
         tusdFilesUrl,
       })
       break
+    case CHANNEL_NAME_FRIENDSHIP_ACCEPTED:
+    case CHANNEL_NAME_FRIENDSHIP_REQUESTED: {
+      const { recipient, sender } = payload.data
+      const { pushBody, subject } = locales[channel][locale]
+
+      await sendEmail({
+        mailOptions: {
+          subject,
+          to: recipient.email_address,
+        },
+        name: channel,
+        props: {
+          emailAddress: recipient.email_address,
+          friendshipLink: `${siteUrl}${getLocalePrefix(locale)}/account/view/${
+            channel === CHANNEL_NAME_FRIENDSHIP_REQUESTED
+              ? `${recipient.username}/friend`
+              : sender.username
+          }`,
+          locale,
+          senderUsername: sender.username,
+        },
+        rateLimitPerDay,
+        rateLimitPerSecond,
+        redis,
+      })
+      await sendPushNotification({
+        accountId: recipient.account_id,
+        notification: { body: pushBody(sender.username), title: subject },
+      })
+      break
+    }
     default:
       throw new Error(`Unexpected channel: ${channel}`)
   }
@@ -262,6 +349,8 @@ export type NotificationMessageValue = {
         | typeof CHANNEL_NAME_ACCOUNT_PASSWORD_RESET
         | typeof CHANNEL_NAME_ACCOUNT_REGISTRATION
         | typeof CHANNEL_NAME_EVENT_INVITATION
+        | typeof CHANNEL_NAME_FRIENDSHIP_ACCEPTED
+        | typeof CHANNEL_NAME_FRIENDSHIP_REQUESTED
       is_acknowledged: boolean | null
       payload: string
     }

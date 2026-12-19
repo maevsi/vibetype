@@ -273,7 +273,6 @@ const { t } = useI18n()
 const featureFlagDescriptions = computed<Record<FeatureFlag, string>>(() => ({
   'calendar-google': t('featureFlagCalendarGoogle'),
   'developer-tools': t('featureFlagDeveloperTools'),
-  friends: t('featureFlagFriends'),
   'guest-selection': t('featureFlagGuestSelection'),
   'location-live': t('featureFlagLocationLive'),
   notifications: t('featureFlagNotifications'),
@@ -454,7 +453,6 @@ de:
   fcmTokenUndefined: Das FCM-Token ist nicht verfügbar
   featureFlagCalendarGoogle: Option „Zu Google Kalender hinzufügen“ auf Einladungen
   featureFlagDeveloperTools: Eintrag zu dieser Seite in den Einstellungen
-  featureFlagFriends: Freundschaften und Statistikkarten im Profil, Freundschaft hinzufügen in Profil und Teilnahme
   featureFlagGuestSelection: Mehrfachauswahl und Sammelaktionen in der Gästeliste
   featureFlagLocationLive: Knopf zum Orten auf Karten
   featureFlagNotifications: Benachrichtigungsseite und ihr Knopf im Dashboard
@@ -502,7 +500,6 @@ en:
   fcmTokenUndefined: The FCM token is not available
   featureFlagCalendarGoogle: Add to Google Calendar option on invitations
   featureFlagDeveloperTools: Entry to this page in the settings
-  featureFlagFriends: Friends and stat cards on profiles, adding friends on profiles and attendances
   featureFlagGuestSelection: Multi-select and bulk actions in the guest list
   featureFlagLocationLive: Locate button on maps
   featureFlagNotifications: Notifications page and its button on the dashboard
