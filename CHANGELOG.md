@@ -1,3 +1,9 @@
+## [24.2.0](https://github.com/maevsi/vibetype/compare/24.1.6...24.2.0) (2026-12-19)
+
+### Features
+
+* **event:** cluster map markers ([#3151](https://github.com/maevsi/vibetype/issues/3151)) ([0286fb2](https://github.com/maevsi/vibetype/commit/0286fb2db87cdb52d3921739010359c54a1b8f9c))
+
 ## [24.1.6](https://github.com/maevsi/vibetype/compare/24.1.5...24.1.6) (2026-12-19)
 
 ### Bug Fixes
