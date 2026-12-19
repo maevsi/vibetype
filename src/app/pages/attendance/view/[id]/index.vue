@@ -7,7 +7,7 @@
       <div class="flex flex-col gap-6">
         <!-- own -->
         <header v-if="isOwn" class="flex flex-col gap-1">
-          <h1 class="text-heading-large">{{ t('checkedIn') }}</h1>
+          <p class="text-heading-large">{{ t('checkedIn') }}</p>
           <p v-if="event" class="font-medium">{{ event.name }}</p>
           <p class="text-body-small text-fg-2">{{ statusText }}</p>
         </header>
@@ -28,9 +28,9 @@
             />
             <div class="flex min-w-0 flex-col items-start gap-1.5">
               <div class="flex max-w-full flex-col">
-                <h1 class="text-heading-large text-balance">
+                <p class="text-heading-large text-balance">
                   {{ contactName || t('contactNameUnknownShort') }}
-                </h1>
+                </p>
                 <span
                   v-if="contact?.accountByAccountId"
                   class="text-body-small text-fg-2"
