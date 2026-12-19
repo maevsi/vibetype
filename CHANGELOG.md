@@ -1,3 +1,9 @@
+## [25.0.2](https://github.com/maevsi/vibetype/compare/25.0.1...25.0.2) (2026-12-19)
+
+### Bug Fixes
+
+* **jwt:** send cookies renewed during rendering with server-side requests ([#3161](https://github.com/maevsi/vibetype/issues/3161)) ([2e2fe03](https://github.com/maevsi/vibetype/commit/2e2fe0393b2ab0617d32401be361fca42111005d))
+
 ## [25.0.1](https://github.com/maevsi/vibetype/compare/25.0.0...25.0.1) (2026-12-19)
 
 ### Bug Fixes
