@@ -73,23 +73,6 @@
         <h1 class="m-0 text-title3">{{ t('title') }}</h1>
         <p class="m-0 text-body-small text-white/75">{{ t('hint') }}</p>
       </div>
-      <div
-        v-if="!result"
-        class="absolute inset-x-4 bottom-[max(2rem,env(safe-area-inset-bottom))] flex justify-center"
-      >
-        <AppButton
-          :aria-label="t('findByName')"
-          class="h-11 rounded-full bg-black/45 px-4 backdrop-blur-md"
-          size="none"
-          variant="ghost"
-          @click="store.navigateBack(attendancePath)"
-        >
-          {{ t('findByName') }}
-          <template #prefix>
-            <AppIconSearch class="size-5" />
-          </template>
-        </AppButton>
-      </div>
       <section
         v-if="result"
         aria-live="polite"
@@ -175,12 +158,6 @@
     <AppError v-else :error="{ status: 403 }" />
   </Loader>
 </template>
-
-<script lang="ts">
-import { useMutation } from '@urql/vue'
-
-import { graphql } from '~~/gql/generated'
-</script>
 
 <script setup lang="ts">
 import type { DetectedBarcode } from 'vue-qrcode-reader'
@@ -383,32 +360,8 @@ const onCheckOut = () =>
 const onUndo = () => resultCheckOut(t('undone'))
 
 // nfc
-// tags carry a link to the check-in, which wristbands at the door can open
-const isNfcSupported = ref(false)
-onMounted(() => {
-  isNfcSupported.value = 'NDEFReader' in window
-})
+const { attendanceTagWrite, isNfcSupported } = useAttendanceTag()
 const isTagWriting = ref(false)
-const { siteUrlTyped: siteUrl } = useSiteUrl()
-const executeUrqlRequest = useExecuteUrqlRequest()
-const tagSerialNumberUpdateMutation = useMutation(
-  graphql(`
-    mutation AttendanceTagSerialNumberUpdate(
-      $id: UUID!
-      $attendancePatch: AttendancePatch!
-    ) {
-      updateAttendanceByRowId(
-        input: { rowId: $id, attendancePatch: $attendancePatch }
-      ) {
-        attendance {
-          id
-          rowId
-          tagSerialNumber
-        }
-      }
-    }
-  `),
-)
 const onTagWrite = async () => {
   const attendanceRowId = result.value?.attendanceRowId
   if (!attendanceRowId) return
@@ -416,65 +369,9 @@ const onTagWrite = async () => {
   isTagWriting.value = true
 
   try {
-    const serialNumber = await tagWrite({
-      records: [
-        {
-          recordType: 'url',
-          data: `https://${siteUrl.host}${localePath({
-            name: 'attendance-view-id',
-            params: { id: attendanceRowId },
-          })}`,
-        },
-      ],
-    })
-    if (serialNumber === null) return
-
-    toast.success(t('tagWritten'))
-
-    if (!serialNumber) return
-
-    await executeUrqlRequest({
-      errorMessageI18n: t('errorTagSerialNumberSave'),
-      request: tagSerialNumberUpdateMutation.executeMutation({
-        id: attendanceRowId,
-        attendancePatch: { tagSerialNumber: serialNumber },
-      }),
-    })
+    await attendanceTagWrite(attendanceRowId)
   } finally {
     isTagWriting.value = false
-  }
-}
-// resolves with the tag's serial number, `undefined` when it has none, or `null` when writing failed
-const tagWrite = async (data: NDEFMessageSource) => {
-  const controller = new AbortController()
-
-  try {
-    const reader = new NDEFReader()
-    // reading the tag first keeps its serial number, which tells this tag apart from a copy of its link later
-    const serialNumber = await nfcTagSerialNumberRead({
-      reader,
-      signal: controller.signal,
-    })
-    await reader.write(data)
-    return serialNumber
-  } catch (error) {
-    const errorMessages: Record<string, string> = {
-      AbortError: t('errorNfcAbort'),
-      NetworkError: t('errorNfcNetwork'),
-      NotAllowedError: t('errorNfcNotAllowed'),
-      NotReadableError: t('errorNfcNotReadable'),
-      NotSupportedError: t('errorNfcNotSupported'),
-    }
-
-    toast.warning(t('globalError'), {
-      description:
-        error instanceof DOMException
-          ? (errorMessages[error.name] ?? error.message)
-          : String(error),
-    })
-    return null
-  } finally {
-    controller.abort()
   }
 }
 </script>
@@ -493,13 +390,6 @@ de:
   errorCheckIn: Der Gast konnte nicht eingecheckt werden.
   errorCheckOut: Der Gast konnte nicht ausgecheckt werden.
   errorEventMissing: Diese Veranstaltung ist nicht verfügbar. Wenn Dir jemand einen Link geschickt hat, frage nach einem neuen.
-  errorNfcAbort: Das Schreiben wurde unterbrochen. Versuch es noch einmal.
-  errorNfcNetwork: Die Verbindung zum Tag ist abgebrochen. Halte es still an das Gerät und versuch es noch einmal.
-  errorNfcNotAllowed: Der Zugriff auf NFC ist nicht erlaubt. Sieh in Deinen Browser-Einstellungen nach.
-  errorNfcNotReadable: Auf NFC kann gerade nicht zugegriffen werden. Wird es von einer anderen App verwendet?
-  errorNfcNotSupported: Dieses Gerät kann keine NFC-Tags beschreiben.
-  errorTagSerialNumberSave: Die Seriennummer des Tags konnte nicht gespeichert werden.
-  findByName: Nach Namen suchen
   headcount: '{here} von {total} da'
   hereDetail: Dieses Ticket wurde schon gescannt. Prüfe, ob es der Person vor Dir gehört.
   hereSince: Schon da seit {time}
@@ -507,7 +397,6 @@ de:
   next: Nächster Gast
   note: 'Nachricht:'
   tagWrite: Tag schreiben
-  tagWritten: Tag beschrieben
   title: Ticket scannen
   torch: Taschenlampe
   undo: Check-in rückgängig machen
@@ -528,13 +417,6 @@ en:
   errorCheckIn: Failed to check the guest in.
   errorCheckOut: Failed to check the guest out.
   errorEventMissing: This event isn't available. If someone sent you a link, ask them for a new one.
-  errorNfcAbort: Writing was interrupted. Try again.
-  errorNfcNetwork: The connection to the tag dropped. Hold it still against the device and try again.
-  errorNfcNotAllowed: NFC access isn't allowed. Check your browser settings.
-  errorNfcNotReadable: NFC can't be accessed right now. Is another app using it?
-  errorNfcNotSupported: This device can't write NFC tags.
-  errorTagSerialNumberSave: Failed to save the tag's serial number.
-  findByName: Find by name
   headcount: '{here} of {total} here'
   hereDetail: This ticket was scanned before. Check that it belongs to the person in front of you.
   hereSince: Already here since {time}
@@ -542,7 +424,6 @@ en:
   next: Next guest
   note: 'Note:'
   tagWrite: Write tag
-  tagWritten: Tag written
   title: Scan ticket
   torch: Flashlight
   undo: Undo check-in
