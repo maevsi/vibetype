@@ -1,3 +1,9 @@
+## [24.1.6](https://github.com/maevsi/vibetype/compare/24.1.5...24.1.6) (2026-12-19)
+
+### Bug Fixes
+
+* **map:** keep markers in place when zooming ([#3150](https://github.com/maevsi/vibetype/issues/3150)) ([11221e4](https://github.com/maevsi/vibetype/commit/11221e43db3f6af3524bd5d9d94e9f58ad9bfca1))
+
 ## [24.1.5](https://github.com/maevsi/vibetype/compare/24.1.4...24.1.5) (2026-12-18)
 
 ### Bug Fixes
