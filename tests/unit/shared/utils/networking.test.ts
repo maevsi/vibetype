@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { SITE_NAME, SITE_URL_TYPED } from '#src/node/static'
 import {
+  getCookieHeaderCurrent,
   getFetchRetryingRateLimit,
   getFetchWithStatusText,
   getIsSitePath,
@@ -121,6 +122,85 @@ describe('getServiceHref', () => {
     expect(() =>
       getServiceHref({ isServer: false, name: 'postgraphile' }),
     ).toThrowError('Could not get service href!')
+  })
+})
+
+describe('getCookieHeaderCurrent', () => {
+  const getRequestEvent = ({
+    cookie,
+    setCookies = [],
+    setCookiesContext,
+  }: {
+    cookie?: string
+    setCookies?: string[]
+    setCookiesContext?: string[]
+  }) => {
+    const responseHeaders = new Headers()
+    for (const setCookie of setCookies)
+      responseHeaders.append('set-cookie', setCookie)
+    return {
+      context: { $setCookies: setCookiesContext },
+      req: { headers: new Headers(cookie ? { cookie } : {}) },
+      res: { headers: responseHeaders },
+    }
+  }
+
+  test('forwards the request cookies when the response sets none', () => {
+    expect(
+      getCookieHeaderCurrent({
+        requestEvent: getRequestEvent({ cookie: 'a=1; jwt=old' }),
+      }),
+    ).toBe('a=1; jwt=old')
+  })
+
+  test('replaces a request cookie with the one the response just set', () => {
+    expect(
+      getCookieHeaderCurrent({
+        requestEvent: getRequestEvent({
+          cookie: 'a=1; jwt=old',
+          setCookies: ['jwt=new; Path=/; HttpOnly'],
+        }),
+      }),
+    ).toBe('a=1; jwt=new')
+  })
+
+  test('adds cookies that only the response carries, the later one winning', () => {
+    expect(
+      getCookieHeaderCurrent({
+        requestEvent: getRequestEvent({
+          setCookies: ['csrf=x', 'jwt=first'],
+          setCookiesContext: ['jwt=second'],
+        }),
+      }),
+    ).toBe('csrf=x; jwt=second')
+  })
+
+  test('drops cookies the response removes', () => {
+    expect(
+      getCookieHeaderCurrent({
+        requestEvent: getRequestEvent({
+          cookie: 'a=1; jwt=old',
+          setCookies: ['jwt=; Max-Age=0'],
+        }),
+      }),
+    ).toBe('a=1')
+  })
+
+  test('keeps encoded values as they are', () => {
+    expect(
+      getCookieHeaderCurrent({
+        requestEvent: getRequestEvent({
+          cookie: 'a=%7B%7D',
+          setCookies: ['b=%20x'],
+        }),
+      }),
+    ).toBe('a=%7B%7D; b=%20x')
+  })
+
+  test('returns nothing without any cookie', () => {
+    expect(
+      getCookieHeaderCurrent({ requestEvent: getRequestEvent({}) }),
+    ).toBeUndefined()
   })
 })
 

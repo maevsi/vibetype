@@ -1,5 +1,6 @@
 export { getIsSecure } from '~~/node/static'
 export {
+  getCookieHeaderCurrent,
   getHost,
   getResponseCookie,
   getRootHost,
