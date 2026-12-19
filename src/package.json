@@ -96,6 +96,7 @@
     "kafkajs": "2.2.4",
     "leaflet": "2.0.0-beta.6",
     "leaflet-geosearch": "5.4.0",
+    "leaflet.markercluster": "2.0.0",
     "libphonenumber-js": "1.13.18",
     "lodash-es": "4.18.1",
     "lru-cache": "11.6.0",

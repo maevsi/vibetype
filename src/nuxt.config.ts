@@ -317,6 +317,7 @@ export default defineNuxtConfig({
         'js-confetti',
         'leaflet',
         'leaflet-geosearch',
+        'leaflet.markercluster',
         'libphonenumber-js/min',
         'lodash-es',
         'pretty-bytes',

@@ -43,7 +43,7 @@ import {
   useTimeoutFn,
 } from '@vueuse/core'
 
-import type { Control, FullscreenControl, Map, LatLng } from 'leaflet'
+import type { Control, FullscreenControl, Map, LatLng, Marker } from 'leaflet'
 import type { DeepReadonly, HtmlHTMLAttributes, WatchStopHandle } from 'vue'
 
 import type { GeocodeResult } from '#shared/utils/address'
@@ -296,12 +296,12 @@ const initialize = async () => {
     DomEvent,
     DomUtil,
     FullscreenControl,
-    LayerGroup,
     Map: LeafletMap,
     Marker,
     TileLayer,
     ZoomControl,
   } = await import('leaflet')
+  const { MarkerClusterGroup } = await import('leaflet.markercluster')
   map.value = new LeafletMap(templateIdMap, {
     ...(isPreview
       ? {
@@ -497,12 +497,24 @@ const initialize = async () => {
     iconSize: [30, 30],
     popupAnchor: [0, -22],
   })
-  const markerLayer = new LayerGroup().addTo(map.value)
+  // nearby markers merge into one that shows their count when zooming out, as overlapping pins would hide each other
+  const markerLayer = new MarkerClusterGroup({
+    clusterLabel: (cluster) => t('cluster', { count: cluster.getChildCount() }),
+    iconCreateFunction: (cluster) =>
+      new DivIcon({
+        className:
+          'flex! items-center justify-center rounded-full bg-error text-body-small text-white ring-4 ring-error/30',
+        html: String(cluster.getChildCount()),
+        iconSize: [32, 32],
+      }),
+    showCoverageOnHover: false,
+  }).addTo(map.value)
   // events load page by page, so the markers follow the prop
   stopMarkerWatch = watch(
     () => events,
     (eventsCurrent) => {
       markerLayer.clearLayers()
+      const markers: Marker[] = []
       const positions: [number, number][] = []
       for (const event of eventsCurrent ?? []) {
         const location = event.addressByAddressId?.location
@@ -514,9 +526,11 @@ const initialize = async () => {
           interactive: !isPreview,
           keyboard: !isPreview,
           title: event.name,
-        }).addTo(markerLayer)
+        })
         if (!isPreview) marker.bindPopup(() => getMarkerPopup(event))
+        markers.push(marker)
       }
+      markerLayer.addLayers(markers)
       if (!positions.length) return
       isFitting = true
       map.value?.fitBounds(positions, { maxZoom: 15, padding: [30, 30] })
@@ -583,6 +597,7 @@ defineExpose({ isPositionSet, map, mapCenter, mapZoom })
 <i18n lang="yaml">
 de:
   clearSearch: Suche leeren
+  cluster: '{count} Veranstaltungen'
   enterFullscreen: Vollbild öffnen
   fullscreenOpen: Karte im Vollbild öffnen
   exitFullscreen: Vollbild beenden
@@ -602,6 +617,7 @@ de:
   zoomOut: Verkleinern
 en:
   clearSearch: Clear search
+  cluster: '{count} events'
   enterFullscreen: Enter fullscreen
   fullscreenOpen: Open the map in fullscreen
   exitFullscreen: Exit fullscreen
