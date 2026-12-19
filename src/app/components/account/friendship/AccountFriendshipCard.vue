@@ -71,6 +71,9 @@ const friendshipCountQuery = useApiQuery({
         totalCount
       }
       friendshipsRequested: allFriendships(condition: { updatedBy: null }) {
+        nodes {
+          id
+        }
         totalCount
       }
     }

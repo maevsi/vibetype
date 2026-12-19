@@ -1397,7 +1397,10 @@ export type FriendshipCountQuery = {
       readonly status: FriendshipStatus
     }>
   } | null
-  readonly friendshipsRequested: { readonly totalCount: number } | null
+  readonly friendshipsRequested: {
+    readonly totalCount: number
+    readonly nodes: ReadonlyArray<{ readonly id: string }>
+  } | null
 }
 
 export type AccountFriendshipsQueryVariables = Exact<{
@@ -5574,6 +5577,16 @@ export const FriendshipCountDocument = {
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                    ],
+                  },
+                },
                 { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
