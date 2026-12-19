@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const CLIENT_ID = '4b6c1b3e-6f6a-4b64-8f4d-0c4e0f5f3c11'
 const CLIENT_SECRET = 'secret'
+const INSTALLATION_ID = '9a1d2c3e-1b2c-4d5e-8f90-1a2b3c4d5e6f'
+const SCOPE = `installation:${INSTALLATION_ID}`
 
 const mutationMock = vi.fn()
 
@@ -73,6 +75,7 @@ describe('oauth token.post', () => {
         client_id: CLIENT_ID,
         client_secret: CLIENT_SECRET,
         grant_type: 'client_credentials',
+        scope: SCOPE,
       },
     })
 
@@ -86,7 +89,11 @@ describe('oauth token.post', () => {
     expect(event.res.headers.get('cache-control')).toBe('no-store')
     expect(event.res.headers.get('pragma')).toBe('no-cache')
     expect(mutationMock).toHaveBeenCalledWith(expect.anything(), {
-      input: { clientId: CLIENT_ID, clientSecret: CLIENT_SECRET },
+      input: {
+        clientId: CLIENT_ID,
+        clientSecret: CLIENT_SECRET,
+        installationId: INSTALLATION_ID,
+      },
     })
   })
 
@@ -97,6 +104,7 @@ describe('oauth token.post', () => {
           client_id: CLIENT_ID,
           client_secret: CLIENT_SECRET,
           grant_type: 'client_credentials',
+          scope: SCOPE,
         },
         headers: FORM,
       }),
@@ -108,14 +116,18 @@ describe('oauth token.post', () => {
   test('accepts client_secret_basic with form-encoded parts', async () => {
     const response = await handler(
       createEvent({
-        body: { grant_type: 'client_credentials' },
+        body: { grant_type: 'client_credentials', scope: SCOPE },
         headers: { ...FORM, ...basic(CLIENT_ID, 'se:cret/+ü') },
       }),
     )
 
     expect(response).toMatchObject({ token_type: 'Bearer' })
     expect(mutationMock).toHaveBeenCalledWith(expect.anything(), {
-      input: { clientId: CLIENT_ID, clientSecret: 'se:cret/+ü' },
+      input: {
+        clientId: CLIENT_ID,
+        clientSecret: 'se:cret/+ü',
+        installationId: INSTALLATION_ID,
+      },
     })
   })
 
@@ -175,6 +187,7 @@ describe('oauth token.post', () => {
         client_id: CLIENT_ID,
         client_secret: CLIENT_SECRET,
         grant_type: 'client_credentials',
+        scope: SCOPE,
       },
       headers: { ...FORM, ...basic(CLIENT_ID, CLIENT_SECRET) },
     })
@@ -185,13 +198,18 @@ describe('oauth token.post', () => {
     expect(mutationMock).not.toHaveBeenCalled()
   })
 
-  test('answers 400 invalid_scope for a scope', async () => {
+  test.each([
+    ['without a scope', undefined],
+    ['for another scope', 'read'],
+    ['for an installation that is no uuid', 'installation:1'],
+    ['for two scopes', `${SCOPE} ${SCOPE}`],
+  ])('answers 400 invalid_scope %s', async (_, scope) => {
     const event = createEvent({
       body: {
         client_id: CLIENT_ID,
         client_secret: CLIENT_SECRET,
         grant_type: 'client_credentials',
-        scope: 'read',
+        ...(scope === undefined ? {} : { scope }),
       },
     })
 
@@ -199,6 +217,7 @@ describe('oauth token.post', () => {
       error: 'invalid_scope',
     })
     expect(event.res.status).toBe(400)
+    expect(mutationMock).not.toHaveBeenCalled()
   })
 
   test.each<Record<string, string>>([
@@ -209,7 +228,11 @@ describe('oauth token.post', () => {
     'answers 401 invalid_client for incomplete credentials %j',
     async (credentials) => {
       const event = createEvent({
-        body: { grant_type: 'client_credentials', ...credentials },
+        body: {
+          grant_type: 'client_credentials',
+          scope: SCOPE,
+          ...credentials,
+        },
       })
 
       await expect(handler(event)).resolves.toMatchObject({
@@ -227,7 +250,7 @@ describe('oauth token.post', () => {
         Promise.resolve({ data: { jwtCreateApp: { result: null } } }),
     })
     const event = createEvent({
-      body: { grant_type: 'client_credentials' },
+      body: { grant_type: 'client_credentials', scope: SCOPE },
       headers: { ...FORM, ...basic(CLIENT_ID, 'wrong') },
     })
 
@@ -250,6 +273,7 @@ describe('oauth token.post', () => {
         client_id: CLIENT_ID,
         client_secret: CLIENT_SECRET,
         grant_type: 'client_credentials',
+        scope: SCOPE,
       },
     })
 

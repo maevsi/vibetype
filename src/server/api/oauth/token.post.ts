@@ -136,10 +136,12 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // access depends on the installations of the app, which a scope could only narrow further
-  if (body.data.scope) {
+  // a token covers exactly one installation of the app, named by the only scope there is
+  const installationId = /^installation:(\S+)$/.exec(body.data.scope ?? '')?.[1]
+
+  if (!installationId || !z.uuid().safeParse(installationId).success) {
     return answerError({
-      description: 'Scopes are not supported.',
+      description: 'Name one installation as the scope `installation:<id>`.',
       error: 'invalid_scope',
       event,
       status: 400,
@@ -164,7 +166,7 @@ export default defineEventHandler(async (event) => {
   // not through `urqlMutate`, which would forward the caller's cookie and so run the exchange as a signed-in account
   const result = await event.context.$urql.value
     .mutation(jwtCreateAppMutation, {
-      input: { clientId, clientSecret },
+      input: { clientId, clientSecret, installationId },
     })
     .toPromise()
 
@@ -177,7 +179,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // `jwt_create_app` returns null for an unknown app and a wrong secret alike
+  // `jwt_create_app` returns null for an unknown app, a wrong secret and an installation of another app alike
   const accessToken = result.data?.jwtCreateApp?.result
 
   if (!accessToken) {

@@ -5175,6 +5175,7 @@ export type JwtCreateAppInput = {
    */
   readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
   readonly clientSecret: Scalars['String']['input']
+  readonly installationId: Scalars['UUID']['input']
 }
 
 /** The output of our `jwtCreateApp` mutation. */
@@ -5722,9 +5723,9 @@ export type Mutation = {
    */
   readonly jwtCreate?: Maybe<JwtCreatePayload>
   /**
-   * Creates a JWT that lets an app read the guests and attendances of the events it is installed on, in exchange for its client credentials (OAuth 2.0 client credentials grant). The token expires after an hour, carries the role `vibetype_app` and has the app's id as its subject.
+   * Creates a JWT that lets an app read the guests and attendances of the event of one of its installations, in exchange for its client credentials (OAuth 2.0 client credentials grant). The token expires after an hour, carries the role `vibetype_app` and has the installation's id as its subject.
    *
-   * Returns nothing when the credentials are wrong.
+   * Returns nothing when the credentials are wrong or the installation does not belong to the app.
    */
   readonly jwtCreateApp?: Maybe<JwtCreateAppPayload>
   /** Refreshes a JWT. */

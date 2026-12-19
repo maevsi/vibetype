@@ -980,6 +980,7 @@ export type JwtCreateAppInput = {
    */
   readonly clientMutationId?: string | null | undefined
   readonly clientSecret: string
+  readonly installationId: string
 }
 
 /** All input for the `jwtCreate` mutation. */
