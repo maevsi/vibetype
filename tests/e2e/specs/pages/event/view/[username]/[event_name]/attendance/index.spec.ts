@@ -19,7 +19,7 @@ authenticatedTest(
     await defaultPage.goto(PAGE_PATH)
     await PAGE_READY({ page })
 
-    await page.getByRole('button', { name: 'Open Jane Doe' }).click()
+    await page.getByRole('button', { name: /^Jane Doe/ }).click()
 
     const [requestCreate] = await Promise.all([
       page.waitForRequest(
@@ -49,9 +49,7 @@ authenticatedTest(
       attendancePatch: { checkedOut: true },
       rowId: TESTING_ATTENDANCE_ROW_ID,
     })
-    await expect(
-      page.getByRole('button', { name: 'Open Jane Doe' }),
-    ).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Jane Doe/ })).toBeVisible()
   },
 )
 

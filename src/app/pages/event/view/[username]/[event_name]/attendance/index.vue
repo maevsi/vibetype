@@ -73,7 +73,6 @@
             <button
               v-for="guest in guestsShown"
               :key="guest.rowId"
-              :aria-label="t('guestOpen', { name: guest.name })"
               class="flex min-h-16 w-full cursor-pointer items-center gap-3 py-2 pr-3 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
               type="button"
               @click="onGuestOpen(guest)"
@@ -84,12 +83,12 @@
               >
                 {{ getInitials(guest.name) }}
               </span>
-              <div class="flex min-w-0 flex-1 flex-col">
+              <span class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate">{{ guest.name }}</span>
                 <span class="text-body-small text-fg-2">
                   {{ getGuestDetail(guest) }}
                 </span>
-              </div>
+              </span>
               <span
                 v-if="guest.hereSince"
                 class="flex shrink-0 items-center gap-1 text-body-small text-link"
@@ -388,7 +387,6 @@ de:
   feedbackAccepted: Kommt
   feedbackCanceled: Abgesagt
   feedbackNone: Noch keine Antwort
-  guestOpen: '{name} öffnen'
   headcount: '{here} von {total} da'
   headcountTitle: Anwesende Gäste
   here: Da seit
@@ -419,7 +417,6 @@ en:
   feedbackAccepted: Going
   feedbackCanceled: Declined
   feedbackNone: No reply yet
-  guestOpen: 'Open {name}'
   headcount: '{here} of {total} here'
   headcountTitle: Guests here
   here: Here since
