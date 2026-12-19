@@ -135,7 +135,7 @@
             />
           </div>
           <AppButtonGroup
-            v-if="!routeQueryIc && event.createdBy === store.signedInAccountId"
+            v-if="event.createdBy === store.signedInAccountId"
             class="grid grid-cols-3 gap-2 lg:gap-2"
           >
             <AppButton
@@ -200,7 +200,7 @@
             </AppButton>
           </AppButtonGroup>
           <AppButtonGroup
-            v-else-if="!routeQueryIc && guestOwn"
+            v-if="guestOwn"
             class="grid auto-cols-fr grid-flow-col gap-2 lg:gap-2"
           >
             <AppButton
@@ -237,7 +237,7 @@
           </AppButtonGroup>
           <AppFeature
             v-else-if="
-              !routeQueryIc &&
+              event.createdBy !== store.signedInAccountId &&
               eventState !== 'ended' &&
               event.visibility === EventVisibility.Public
             "
@@ -544,7 +544,6 @@ const eventDescriptionTemplate = computed(() => {
 
   return descriptionNoTemplates
 })
-const routeQueryIc = computed(() => route.query.ic)
 const now = useNow()
 const eventState = computed(() =>
   event.value ? getEventState(event.value, now.value) : undefined,
