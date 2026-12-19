@@ -88,7 +88,7 @@
                     <span class="flex flex-col items-center gap-2">
                       <!-- eslint-disable vue/no-v-html -->
                       <span
-                        class="size-32"
+                        class="size-32 [&>svg]:size-full"
                         v-html="eventApp.appByAppId.iconSvg"
                       />
                       <!-- eslint-enable vue/no-v-html -->
