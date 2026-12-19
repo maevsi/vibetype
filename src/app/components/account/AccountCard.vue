@@ -10,7 +10,7 @@
     />
 
     <AppButton
-      :aria-label="t('link', { username: account.username })"
+      :aria-label="label"
       class="block focus-visible:ring-0"
       size="none"
       :to="
@@ -49,13 +49,17 @@ const { account } = defineProps<{
 // template
 const localePath = useLocalePath()
 const { t } = useI18n()
+// the visible name and username, so speech input can target the link by what it shows
+const label = computed(() =>
+  [account.displayName, t('username', { username: account.username })]
+    .filter(Boolean)
+    .join(' '),
+)
 </script>
 
 <i18n lang="yaml">
 de:
-  link: Zum Profil von ${username}
   username: "{'@'}{username}"
 en:
-  link: View {username}'s profile
   username: "{'@'}{username}"
 </i18n>

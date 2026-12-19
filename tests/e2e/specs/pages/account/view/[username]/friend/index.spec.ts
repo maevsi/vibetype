@@ -45,7 +45,7 @@ authenticatedTest.describe('own friends', () => {
       await expect(friends.getByRole('listitem')).toHaveCount(1)
       await expect(
         friends.getByRole('link', {
-          name: `View ${accepted.username}'s profile`,
+          name: `@${accepted.username}`,
         }),
       ).toHaveAttribute('href', `/account/view/${accepted.username}`)
       await expect(requests.getByRole('listitem')).toHaveCount(1)
