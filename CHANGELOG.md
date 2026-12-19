@@ -1,3 +1,16 @@
+## [25.0.0-beta.3](https://github.com/maevsi/vibetype/compare/25.0.0-beta.2...25.0.0-beta.3) (2026-12-19)
+
+### Features
+
+* **attendance:** open a guest drawer from the check-in list ([#3155](https://github.com/maevsi/vibetype/issues/3155)) ([0cd1730](https://github.com/maevsi/vibetype/commit/0cd1730a383b6e27cfdf019e1c6dad2c585d8d20))
+* **attendance:** redesign the attendance page ([#3158](https://github.com/maevsi/vibetype/issues/3158)) ([6af64e7](https://github.com/maevsi/vibetype/commit/6af64e74749179e9105648901d3961af6b181472))
+* **event:** link organizers to their own guest page ([#3159](https://github.com/maevsi/vibetype/issues/3159)) ([0161fa8](https://github.com/maevsi/vibetype/commit/0161fa8c9a148fc004a0898a1e2d491c4969d56e))
+* **event:** link to the guest page whenever the viewer is a guest ([#3152](https://github.com/maevsi/vibetype/issues/3152)) ([58d8891](https://github.com/maevsi/vibetype/commit/58d88913c2d5969488da30ef7ea95363a9a1d474))
+
+### Bug Fixes
+
+* **attendance:** fit app icons into their box ([#3157](https://github.com/maevsi/vibetype/issues/3157)) ([24eb7e6](https://github.com/maevsi/vibetype/commit/24eb7e604aaefd5c2d0b5a3791144ba53c3d2307))
+
 ## [25.0.0-beta.2](https://github.com/maevsi/vibetype/compare/25.0.0-beta.1...25.0.0-beta.2) (2026-12-19)
 
 ### Features
