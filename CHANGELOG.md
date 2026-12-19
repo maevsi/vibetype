@@ -1,3 +1,15 @@
+## [25.0.0](https://github.com/maevsi/vibetype/compare/24.4.0...25.0.0) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* **friendship:** add friend requests and notifications (#3153)
+
+### Features
+
+* **attendance:** redesign the attendance page ([#3158](https://github.com/maevsi/vibetype/issues/3158)) ([6af64e7](https://github.com/maevsi/vibetype/commit/6af64e74749179e9105648901d3961af6b181472))
+* **friendship:** add friend requests and notifications ([#3153](https://github.com/maevsi/vibetype/issues/3153)) ([4c015bf](https://github.com/maevsi/vibetype/commit/4c015bfe5b847249ff9da27d0fdfb64ee6188a76))
+* **friendship:** follow the design system for friends ([#3156](https://github.com/maevsi/vibetype/issues/3156)) ([6bd44a8](https://github.com/maevsi/vibetype/commit/6bd44a80b7d03b0f958443e4e94cab695ff0816b))
+
 ## [25.0.0-beta.3](https://github.com/maevsi/vibetype/compare/25.0.0-beta.2...25.0.0-beta.3) (2026-12-19)
 
 ### Features

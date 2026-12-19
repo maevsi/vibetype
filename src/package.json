@@ -186,5 +186,5 @@
     "supportedBrowsers": "echo \"export default $(browserslist-useragent-regexp --allowHigherVersions)\" > app/supportedBrowsers.js"
   },
   "type": "module",
-  "version": "25.0.0-beta.3"
+  "version": "25.0.0"
 }
