@@ -1,4 +1,4 @@
-import { parseSetCookie } from 'cookie-es'
+import { parseCookie, parseSetCookie } from 'cookie-es'
 
 import { SITE_NAME, SITE_URL_TYPED } from './static/index.ts'
 import { SERVICES } from './services.ts'
@@ -97,4 +97,44 @@ export const getResponseCookie = ({
     .map((header) => parseSetCookie(header))
     .filter((header) => header && header.name === name)
   return cookieMatches[0]
+}
+
+// Cookies set while a page renders, such as a new CSRF cookie or a JWT
+// renewed by a server-side request, exist only in the response until the
+// browser stores them. A later server-side request of the same render must
+// send them in place of the request's own, or it acts with the outdated JWT.
+export const getCookieHeaderCurrent = ({
+  requestEvent,
+}: {
+  requestEvent: {
+    context: { $setCookies?: string[] }
+    req: { headers: Pick<Headers, 'get'> }
+    res: { headers: Pick<Headers, 'getSetCookie'> }
+  }
+}) => {
+  const cookies: Record<string, string | undefined> = parseCookie(
+    requestEvent.req.headers.get('cookie') ?? '',
+    { decode: (value) => value },
+  )
+
+  // later headers overwrite earlier ones, as the browser applies them in order
+  for (const header of [
+    ...requestEvent.res.headers.getSetCookie(),
+    ...(requestEvent.context.$setCookies ?? []),
+  ]) {
+    const cookie = parseSetCookie(header, { decode: false })
+    if (!cookie?.name) continue
+
+    const isRemoved =
+      cookie.value === '' ||
+      cookie.maxAge === 0 ||
+      (cookie.expires !== undefined && cookie.expires.getTime() <= Date.now())
+    cookies[cookie.name] = isRemoved ? undefined : cookie.value
+  }
+
+  const header = Object.entries(cookies)
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `${name}=${value}`)
+    .join('; ')
+  return header || undefined
 }

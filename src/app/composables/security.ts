@@ -29,23 +29,12 @@ export const useCsrfImmediately = () => {
   )
 }
 
-// a csrf cookie created for the current request exists only in the response,
-// so server-side requests must add it to the forwarded cookies or the token
-// mismatches
+// a csrf cookie or jwt created for the current request exists only in the
+// response, so server-side requests must forward it, or the csrf token
+// mismatches and the jwt's new claims are missing
 export const useCsrfCookieHeader = () => {
-  const cookie = useRequestHeader('cookie')
-  if (cookie?.includes(`${CSRF_COOKIE_NAME}=`)) return cookie
-
-  const csrfCookie = getResponseCookie({
-    name: CSRF_COOKIE_NAME,
-    requestEvent: useRequestEvent(),
-  })
-  if (!csrfCookie) return cookie
-
-  return [
-    `${CSRF_COOKIE_NAME}=${csrfCookie.value}`,
-    ...(cookie ? [cookie] : []),
-  ].join('; ')
+  const requestEvent = useRequestEvent()
+  return requestEvent ? getCookieHeaderCurrent({ requestEvent }) : undefined
 }
 
 export const useCsrfRequestFetch = createUseFetch((currentOptions) => {

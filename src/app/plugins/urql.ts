@@ -8,17 +8,23 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   const isTesting = useIsTesting()
   const getServiceHref = useGetServiceHref()
   const { csrf } = useCsrf()
-  const cookie = import.meta.server ? useCsrfCookieHeader() : undefined
+  const requestEvent = import.meta.server ? useRequestEvent() : undefined
 
   const baseUrl = getServiceHref({
     name: SITE_NAME,
   })
   const clientOptions: Partial<ClientOptions> = {
-    fetchOptions: {
-      headers: {
-        [CSRF_HEADER_NAME]: csrf,
-        ...(cookie ? { cookie } : {}),
-      },
+    // read per request, as a page may renew the jwt while rendering, e.g. to add an attendance claim, and its later queries must carry it
+    fetchOptions: () => {
+      const cookie = requestEvent
+        ? getCookieHeaderCurrent({ requestEvent })
+        : undefined
+      return {
+        headers: {
+          [CSRF_HEADER_NAME]: csrf,
+          ...(cookie ? { cookie } : {}),
+        },
+      }
     },
   }
 
