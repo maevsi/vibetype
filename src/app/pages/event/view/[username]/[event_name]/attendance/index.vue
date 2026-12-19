@@ -70,10 +70,13 @@
             v-if="guestsShown.length"
             class="flex flex-col items-stretch divide-y-2 divide-surface p-0"
           >
-            <div
+            <button
               v-for="guest in guestsShown"
               :key="guest.rowId"
-              class="flex min-h-16 items-center gap-3 py-2 pr-3 pl-4"
+              :aria-label="t('guestOpen', { name: guest.name })"
+              class="flex min-h-16 w-full cursor-pointer items-center gap-3 py-2 pr-3 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
+              type="button"
+              @click="onGuestOpen(guest)"
             >
               <span
                 aria-hidden="true"
@@ -98,22 +101,62 @@
                   :options="{ timeStyle: 'short' }"
                 />
               </span>
-              <AppButton
-                v-else
-                :aria-label="t('checkInName', { name: guest.name })"
-                class="shrink-0 data-[variant=secondary]:bg-surface"
-                :loading="pending.includes(guest.rowId)"
-                size="small"
-                variant="secondary"
-                @click="onCheckIn(guest)"
-              >
-                {{ t('checkIn') }}
-              </AppButton>
-            </div>
+            </button>
           </AppCard>
           <p v-else class="m-0 text-center text-fg-2">
             {{ emptyText }}
           </p>
+          <AppDrawer v-model="isDrawerOpen">
+            <template #title>{{ guestSelected?.name }}</template>
+            <template #description>{{ t('drawerDescription') }}</template>
+            <p v-if="guestSelected" class="m-0 text-fg-2">
+              {{ getGuestDetail(guestSelected) }}
+            </p>
+            <template v-if="guestSelected" #footer>
+              <template v-if="guestSelected.isHere">
+                <AppButton
+                  v-if="isNfcSupported"
+                  :aria-label="t('tagWrite')"
+                  :disabled="isActing"
+                  :on-click="() => onTagWrite(guestSelected!)"
+                >
+                  {{ t('tagWrite') }}
+                  <template #prefix>
+                    <AppIconUserTag />
+                  </template>
+                </AppButton>
+                <AppButton
+                  :aria-label="t('checkOut')"
+                  :disabled="isActing"
+                  :on-click="() => onCheckOut(guestSelected!)"
+                  variant="secondary"
+                >
+                  {{ t('checkOut') }}
+                </AppButton>
+              </template>
+              <template v-else>
+                <AppButton
+                  :aria-label="t('checkIn')"
+                  :disabled="isActing"
+                  :on-click="() => onCheckIn(guestSelected!)"
+                >
+                  {{ t('checkIn') }}
+                </AppButton>
+                <AppButton
+                  v-if="isNfcSupported"
+                  :aria-label="t('checkInTagWrite')"
+                  :disabled="isActing"
+                  :on-click="() => onCheckIn(guestSelected!, true)"
+                  variant="secondary"
+                >
+                  {{ t('checkInTagWrite') }}
+                  <template #prefix>
+                    <AppIconUserTag />
+                  </template>
+                </AppButton>
+              </template>
+            </template>
+          </AppDrawer>
         </div>
         <template #bottom>
           <AppButton
@@ -270,14 +313,32 @@ const getGuestDetail = (guest: AttendanceGuest) => {
     : reply
 }
 
-// check-in
-const pending = ref<string[]>([])
-const onCheckIn = async (guest: AttendanceGuest) => {
-  pending.value.push(guest.rowId)
+// guest drawer
+const { attendanceTagWrite, isNfcSupported } = useAttendanceTag()
+const isDrawerOpen = ref(false)
+const isActing = ref(false)
+const guestSelectedRowId = ref<string>()
+const guestSelected = computed(() =>
+  guests.value.find((guest) => guest.rowId === guestSelectedRowId.value),
+)
+const onGuestOpen = (guest: AttendanceGuest) => {
+  guestSelectedRowId.value = guest.rowId
+  isDrawerOpen.value = true
+}
+// the drawer stays open while an action runs, and closes once it completed
+const onAction = async (action: () => Promise<boolean>) => {
+  isActing.value = true
 
   try {
+    if (await action()) isDrawerOpen.value = false
+  } finally {
+    isActing.value = false
+  }
+}
+const onCheckIn = (guest: AttendanceGuest, isTagWritten = false) =>
+  onAction(async () => {
     const attendanceRowId = await checkIn(guest, t('errorCheckIn'))
-    if (!attendanceRowId) return
+    if (!attendanceRowId) return false
 
     toast.success(t('checkedIn', { name: guest.name }), {
       action: {
@@ -285,19 +346,37 @@ const onCheckIn = async (guest: AttendanceGuest) => {
         onClick: () => checkOut(attendanceRowId, t('errorCheckOut')),
       },
     })
-  } finally {
-    pending.value = pending.value.filter((rowId) => rowId !== guest.rowId)
-  }
-}
+
+    return isTagWritten ? await attendanceTagWrite(attendanceRowId) : true
+  })
+const onCheckOut = (guest: AttendanceGuest) =>
+  onAction(async () => {
+    if (
+      !guest.attendance ||
+      !(await checkOut(guest.attendance.rowId, t('errorCheckOut')))
+    )
+      return false
+
+    toast.success(t('checkedOut', { name: guest.name }))
+
+    return true
+  })
+const onTagWrite = (guest: AttendanceGuest) =>
+  onAction(async () =>
+    guest.attendance ? await attendanceTagWrite(guest.attendance.rowId) : false,
+  )
 </script>
 
 <i18n lang="yaml">
 de:
   checkedIn: '{name} ist eingecheckt'
+  checkedOut: '{name} ist ausgecheckt'
   checkIn: Einchecken
-  checkInName: Einchecken von {name}
+  checkInTagWrite: Einchecken und Tag schreiben
+  checkOut: Auschecken
   companionCount: Inklusive {count} Begleitperson | Inklusive {count} Begleitpersonen
   detailCompanions: '{reply} · +{count}'
+  drawerDescription: Aktionen für diesen Gast
   emptyExpected: Alle sind da.
   emptyHere: Noch ist niemand da.
   emptySearch: Kein Gast passt zu Deiner Suche.
@@ -309,6 +388,7 @@ de:
   feedbackAccepted: Kommt
   feedbackCanceled: Abgesagt
   feedbackNone: Noch keine Antwort
+  guestOpen: '{name} öffnen'
   headcount: '{here} von {total} da'
   headcountTitle: Anwesende Gäste
   here: Da seit
@@ -316,14 +396,18 @@ de:
   listLabel: Gästeliste
   scan: Ticket scannen
   search: Gast finden
+  tagWrite: Tag schreiben
   title: Check-in
   undo: Rückgängig
 en:
   checkedIn: '{name} is checked in'
+  checkedOut: '{name} is checked out'
   checkIn: Check in
-  checkInName: Check in {name}
+  checkInTagWrite: Check in and write tag
+  checkOut: Check out
   companionCount: Including {count} companion | Including {count} companions
   detailCompanions: '{reply} · +{count}'
+  drawerDescription: Actions for this guest
   emptyExpected: Everyone is here.
   emptyHere: Nobody is here yet.
   emptySearch: No guest matches your search.
@@ -335,6 +419,7 @@ en:
   feedbackAccepted: Going
   feedbackCanceled: Declined
   feedbackNone: No reply yet
+  guestOpen: 'Open {name}'
   headcount: '{here} of {total} here'
   headcountTitle: Guests here
   here: Here since
@@ -342,6 +427,7 @@ en:
   listLabel: Guest list
   scan: Scan ticket
   search: Find a guest
+  tagWrite: Write tag
   title: Check in
   undo: Undo
 </i18n>

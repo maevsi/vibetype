@@ -19,13 +19,15 @@ authenticatedTest(
     await defaultPage.goto(PAGE_PATH)
     await PAGE_READY({ page })
 
+    await page.getByRole('button', { name: 'Open Jane Doe' }).click()
+
     const [requestCreate] = await Promise.all([
       page.waitForRequest(
         (request) =>
           request.method() === 'POST' &&
           request.postDataJSON()?.operationName === 'AttendanceCreate',
       ),
-      page.getByRole('button', { name: 'Check in Jane Doe' }).click(),
+      page.getByRole('button', { name: 'Check in', exact: true }).click(),
     ])
 
     expect(requestCreate.postDataJSON().variables.input).toMatchObject({
@@ -48,7 +50,7 @@ authenticatedTest(
       rowId: TESTING_ATTENDANCE_ROW_ID,
     })
     await expect(
-      page.getByRole('button', { name: 'Check in Jane Doe' }),
+      page.getByRole('button', { name: 'Open Jane Doe' }),
     ).toBeVisible()
   },
 )
