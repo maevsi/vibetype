@@ -168,17 +168,6 @@ export default defineEventHandler(async (event) => {
     })
     .toPromise()
 
-  const errorCodes = result.error?.graphQLErrors.map(getGraphQLErrorCode)
-
-  if (errorCodes?.includes('VTRLE')) {
-    return answerError({
-      description: 'Too many failed attempts, try again later.',
-      error: 'temporarily_unavailable',
-      event,
-      status: 429,
-    })
-  }
-
   if (result.error) {
     return answerError({
       description: 'The token could not be issued.',

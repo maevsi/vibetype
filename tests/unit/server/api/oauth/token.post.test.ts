@@ -6,11 +6,6 @@ const CLIENT_SECRET = 'secret'
 const mutationMock = vi.fn()
 
 vi.mock('~~/gql/generated', () => ({ graphql: () => ({}) }))
-vi.stubGlobal(
-  'getGraphQLErrorCode',
-  (graphqlError: { extensions?: { errcode?: string } }) =>
-    graphqlError.extensions?.errcode,
-)
 
 // the handler relies on Nuxt auto-imports, stubbed above, that the type checker can't resolve outside of Nuxt either, so the import path is kept opaque to it
 const TOKEN_POST_MODULE_PATH = '#src/server/api/oauth/token.post'
@@ -241,27 +236,6 @@ describe('oauth token.post', () => {
     })
     expect(event.res.status).toBe(401)
     expect(event.res.headers.get('www-authenticate')).toMatch(/^Basic/)
-  })
-
-  test('answers 429 when attempts are rate limited', async () => {
-    mutationMock.mockReturnValue({
-      toPromise: () =>
-        Promise.resolve({
-          error: { graphQLErrors: [{ extensions: { errcode: 'VTRLE' } }] },
-        }),
-    })
-    const event = createEvent({
-      body: {
-        client_id: CLIENT_ID,
-        client_secret: CLIENT_SECRET,
-        grant_type: 'client_credentials',
-      },
-    })
-
-    await expect(handler(event)).resolves.toMatchObject({
-      error: 'temporarily_unavailable',
-    })
-    expect(event.res.status).toBe(429)
   })
 
   test('answers 503 when the exchange fails otherwise', async () => {
