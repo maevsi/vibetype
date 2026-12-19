@@ -1257,23 +1257,8 @@ export const getTestingGraphqlResult = async ({
         },
       }
     }
-    case 'FriendshipCount': {
-      const friendships = getFriendshipConnection()
-      const friendshipsRequested = friendships.nodes.filter(
-        (friendship) => friendship.status === 'requested',
-      )
-
-      return {
-        data: {
-          allFriendships: friendships,
-          friendshipsRequested: {
-            nodes: friendshipsRequested,
-            totalCount: friendshipsRequested.length,
-            __typename: 'FriendshipConnection',
-          },
-        },
-      }
-    }
+    case 'FriendshipCount':
+      return { data: { allFriendships: getFriendshipConnection() } }
     case 'FriendshipRequest':
       return {
         data: {

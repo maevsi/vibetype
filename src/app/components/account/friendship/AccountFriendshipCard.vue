@@ -9,7 +9,7 @@
       class="relative mb-3 h-16 w-20"
     >
       <AccountProfilePicture
-        v-for="(friendAccountId, index) in friendAccountIds"
+        v-for="(friendAccountId, index) in friendAccountIds.slice(0, 3)"
         :key="friendAccountId"
         :account-id="friendAccountId"
         class="absolute size-10 rounded-medium border-2 border-surface-raised"
@@ -56,38 +56,26 @@ const { signedInAccountId, username } = defineProps<{
 }>()
 
 // api data
-// Row level security only shows the friendships of the signed in account, and
-// a requested friendship is the only one that was never updated.
+// Row level security only shows the friendships of the signed in account. The
+// count is the accepted ones of the first page, as friendships cannot be
+// filtered by status and a separately conditioned query for requested ones
+// would merge into this one in the cache, as both are `allFriendships`.
 const friendshipCountQuery = useApiQuery({
   query: graphql(`
-    query FriendshipCount {
-      allFriendships(first: 6) {
+    query FriendshipCount($first: Int!) {
+      allFriendships(first: $first) {
         nodes {
           aAccountId
           bAccountId
           id
           status
         }
-        totalCount
-      }
-      friendshipsRequested: allFriendships(condition: { updatedBy: null }) {
-        nodes {
-          id
-        }
-        totalCount
       }
     }
   `),
+  variables: { first: ITEMS_PER_PAGE_LARGE },
 })
 await useApiData([friendshipCountQuery])
-const friendCount = computed(() => {
-  const data = friendshipCountQuery.data.value
-
-  return data?.allFriendships
-    ? data.allFriendships.totalCount -
-        (data.friendshipsRequested?.totalCount ?? 0)
-    : undefined
-})
 const friendAccountIds = computed(() =>
   (friendshipCountQuery.data.value?.allFriendships?.nodes ?? [])
     .filter((friendship) => friendship.status === FriendshipStatus.Accepted)
@@ -95,9 +83,9 @@ const friendAccountIds = computed(() =>
       friendship.aAccountId === signedInAccountId
         ? friendship.bAccountId
         : friendship.aAccountId,
-    )
-    .slice(0, 3),
+    ),
 )
+const friendCount = computed(() => friendAccountIds.value.length)
 
 // template
 const localePath = useLocalePath()

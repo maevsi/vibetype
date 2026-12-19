@@ -1385,21 +1385,18 @@ export type FriendshipQuery = {
   } | null
 }
 
-export type FriendshipCountQueryVariables = Exact<{ [key: string]: never }>
+export type FriendshipCountQueryVariables = Exact<{
+  first: number
+}>
 
 export type FriendshipCountQuery = {
   readonly allFriendships: {
-    readonly totalCount: number
     readonly nodes: ReadonlyArray<{
       readonly aAccountId: string
       readonly bAccountId: string
       readonly id: string
       readonly status: FriendshipStatus
     }>
-  } | null
-  readonly friendshipsRequested: {
-    readonly totalCount: number
-    readonly nodes: ReadonlyArray<{ readonly id: string }>
   } | null
 }
 
@@ -5512,6 +5509,19 @@ export const FriendshipCountDocument = {
       kind: 'OperationDefinition',
       operation: 'query',
       name: { kind: 'Name', value: 'FriendshipCount' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'first' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
@@ -5522,7 +5532,10 @@ export const FriendshipCountDocument = {
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'first' },
-                value: { kind: 'IntValue', value: '6' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'first' },
+                },
               },
             ],
             selectionSet: {
@@ -5550,44 +5563,6 @@ export const FriendshipCountDocument = {
                     ],
                   },
                 },
-                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
-              ],
-            },
-          },
-          {
-            kind: 'Field',
-            alias: { kind: 'Name', value: 'friendshipsRequested' },
-            name: { kind: 'Name', value: 'allFriendships' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'condition' },
-                value: {
-                  kind: 'ObjectValue',
-                  fields: [
-                    {
-                      kind: 'ObjectField',
-                      name: { kind: 'Name', value: 'updatedBy' },
-                      value: { kind: 'NullValue' },
-                    },
-                  ],
-                },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'nodes' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                    ],
-                  },
-                },
-                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
               ],
             },
           },

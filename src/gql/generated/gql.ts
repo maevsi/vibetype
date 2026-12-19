@@ -22,7 +22,7 @@ type Documents = {
   '\n    mutation CreateAccountBlock($input: CreateAccountBlockInput!) {\n      createAccountBlock(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.CreateAccountBlockDocument
   '\n    mutation DeleteAccountBlock(\n      $input: DeleteAccountBlockByCreatedByAndBlockedAccountIdInput!\n    ) {\n      deleteAccountBlockByCreatedByAndBlockedAccountId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteAccountBlockDocument
   '\n    query Friendship($aAccountId: UUID!, $bAccountId: UUID!) {\n      friendshipByAAccountIdAndBAccountId(\n        aAccountId: $aAccountId\n        bAccountId: $bAccountId\n      ) {\n        createdBy\n        id\n        status\n      }\n    }\n  ': typeof types.FriendshipDocument
-  '\n    query FriendshipCount {\n      allFriendships(first: 6) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n        totalCount\n      }\n      friendshipsRequested: allFriendships(condition: { updatedBy: null }) {\n        nodes {\n          id\n        }\n        totalCount\n      }\n    }\n  ': typeof types.FriendshipCountDocument
+  '\n    query FriendshipCount($first: Int!) {\n      allFriendships(first: $first) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n      }\n    }\n  ': typeof types.FriendshipCountDocument
   '\n    query AccountFriendships($after: Cursor, $first: Int!) {\n      allFriendships(after: $after, first: $first) {\n        nodes {\n          aAccountId\n          accountByAAccountId {\n            id\n            rowId\n            username\n          }\n          accountByBAccountId {\n            id\n            rowId\n            username\n          }\n          createdBy\n          id\n          status\n        }\n        pageInfo {\n          endCursor\n          hasNextPage\n        }\n      }\n    }\n  ': typeof types.AccountFriendshipsDocument
   '\n    mutation DeleteContactByRowId($input: DeleteContactByRowIdInput!) {\n      deleteContactByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteContactByRowIdDocument
   '\n    mutation DeleteContactGroupByRowId(\n      $input: DeleteContactGroupByRowIdInput!\n    ) {\n      deleteContactGroupByRowId(input: $input) {\n        clientMutationId\n      }\n    }\n  ': typeof types.DeleteContactGroupByRowIdDocument
@@ -182,7 +182,7 @@ const documents: Documents = {
     types.DeleteAccountBlockDocument,
   '\n    query Friendship($aAccountId: UUID!, $bAccountId: UUID!) {\n      friendshipByAAccountIdAndBAccountId(\n        aAccountId: $aAccountId\n        bAccountId: $bAccountId\n      ) {\n        createdBy\n        id\n        status\n      }\n    }\n  ':
     types.FriendshipDocument,
-  '\n    query FriendshipCount {\n      allFriendships(first: 6) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n        totalCount\n      }\n      friendshipsRequested: allFriendships(condition: { updatedBy: null }) {\n        nodes {\n          id\n        }\n        totalCount\n      }\n    }\n  ':
+  '\n    query FriendshipCount($first: Int!) {\n      allFriendships(first: $first) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n      }\n    }\n  ':
     types.FriendshipCountDocument,
   '\n    query AccountFriendships($after: Cursor, $first: Int!) {\n      allFriendships(after: $after, first: $first) {\n        nodes {\n          aAccountId\n          accountByAAccountId {\n            id\n            rowId\n            username\n          }\n          accountByBAccountId {\n            id\n            rowId\n            username\n          }\n          createdBy\n          id\n          status\n        }\n        pageInfo {\n          endCursor\n          hasNextPage\n        }\n      }\n    }\n  ':
     types.AccountFriendshipsDocument,
@@ -534,8 +534,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n    query FriendshipCount {\n      allFriendships(first: 6) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n        totalCount\n      }\n      friendshipsRequested: allFriendships(condition: { updatedBy: null }) {\n        nodes {\n          id\n        }\n        totalCount\n      }\n    }\n  ',
-): (typeof documents)['\n    query FriendshipCount {\n      allFriendships(first: 6) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n        totalCount\n      }\n      friendshipsRequested: allFriendships(condition: { updatedBy: null }) {\n        nodes {\n          id\n        }\n        totalCount\n      }\n    }\n  ']
+  source: '\n    query FriendshipCount($first: Int!) {\n      allFriendships(first: $first) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n      }\n    }\n  ',
+): (typeof documents)['\n    query FriendshipCount($first: Int!) {\n      allFriendships(first: $first) {\n        nodes {\n          aAccountId\n          bAccountId\n          id\n          status\n        }\n      }\n    }\n  ']
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
