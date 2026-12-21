@@ -24,6 +24,7 @@
       {{ t('private') }}
     </span>
     <span v-else class="block">{{ t('bug') }}</span>
+    <template #description>{{ t('visibility') }}</template>
     <template #icon>
       <EventIconVisibility
         :is-archived="event.isArchived"
@@ -49,17 +50,19 @@ const publicationState = computed(() => getEventPublicationState(event))
 
 <i18n lang="yaml">
 de:
-  archived: archiviert
+  archived: Archiviert
   bug: Bug
   draft: Entwurf
-  private: privat
-  public: öffentlich
-  scheduledAt: geplant für {date}
+  private: Privat
+  public: Öffentlich
+  scheduledAt: Geplant für {date}
+  visibility: Sichtbarkeit
 en:
-  archived: archived
-  bug: bug
-  draft: draft
-  private: private
-  public: public
-  scheduledAt: scheduled for {date}
+  archived: Archived
+  bug: Bug
+  draft: Draft
+  private: Private
+  public: Public
+  scheduledAt: Scheduled for {date}
+  visibility: Visibility
 </i18n>

@@ -9,53 +9,67 @@
           :items="tabItems"
         />
         <div v-show="tab === 'event'" class="flex flex-col gap-4">
+          <!-- the cover photo comes first: a gray box to add one, then the photo with its actions in the corner -->
           <Field>
-            <FieldLabel>{{ t('headerImage') }}</FieldLabel>
+            <FieldLabel class="sr-only">{{ t('headerImage') }}</FieldLabel>
             <FieldContent>
               <div
-                class="flex items-center justify-between gap-4 rounded-medium bg-surface-raised p-3"
+                v-if="headerImageStorageKey"
+                class="relative h-32 overflow-hidden rounded-card bg-surface-raised"
               >
                 <AppImage
-                  v-if="headerImageStorageKey"
                   :alt="t('headerImage')"
                   aspect="aspect-[3/2]"
-                  class="h-15 rounded-small"
+                  class="size-full"
                   height="2"
                   :src="TUSD_FILES_URL + headerImageStorageKey"
                   width="3"
                 />
-                <span v-else class="text-body-small text-fg-2">
-                  {{ t('headerImageNone') }}
-                </span>
-                <div class="flex gap-3">
+                <div class="absolute right-3 bottom-3 flex gap-2">
+                  <AppButton
+                    v-if="headerImageUploadId"
+                    :aria-label="t('headerImageRemove')"
+                    class="data-[variant=secondary]:bg-surface-glass"
+                    size="small"
+                    variant="secondary"
+                    @click="removeHeaderImage"
+                  >
+                    {{ t('headerImageRemove') }}
+                  </AppButton>
                   <AppButton
                     :aria-label="
                       headerImageUploadId
                         ? t('headerImageReplace')
                         : t('headerImageSelect')
                     "
+                    class="data-[variant=secondary]:bg-surface-glass"
+                    size="small"
+                    variant="secondary"
                     @click="selectHeaderImage"
                   >
-                    <span class="text-caption">
-                      {{
-                        headerImageUploadId
-                          ? t('headerImageReplace')
-                          : t('headerImageSelect')
-                      }}
-                    </span>
-                  </AppButton>
-                  <AppButton
-                    v-if="headerImageUploadId"
-                    :aria-label="t('headerImageRemove')"
-                    variant="secondary"
-                    @click="removeHeaderImage"
-                  >
-                    <span class="text-caption">
-                      {{ t('headerImageRemove') }}
-                    </span>
+                    <template #prefix>
+                      <AppIconImage aria-hidden="true" class="size-5" />
+                    </template>
+                    {{
+                      headerImageUploadId
+                        ? t('headerImageReplace')
+                        : t('headerImageSelect')
+                    }}
                   </AppButton>
                 </div>
               </div>
+              <!-- the picture icon stands in for the design's picture drawing until the drawings exist in the app -->
+              <AppButton
+                v-else
+                :aria-label="t('headerImageAdd')"
+                class="h-32 w-full flex-col justify-center gap-2 rounded-card text-button"
+                size="none"
+                variant="secondary"
+                @click="selectHeaderImage"
+              >
+                <AppIconImage aria-hidden="true" class="size-12" />
+                {{ t('headerImageAdd') }}
+              </AppButton>
             </FieldContent>
           </Field>
           <form.Field v-slot="{ field: nameField }" name="name">
@@ -2046,9 +2060,9 @@ de:
   feedbackDeadlineHint: Ab diesem Zeitpunkt können Gäste ihre Rückmeldung nicht mehr ändern.
   formats: Formate
   headerImage: Titelbild
-  headerImageNone: Kein Titelbild ausgewählt
+  headerImageAdd: Titelbild hinzufügen
   headerImageRemove: Entfernen
-  headerImageReplace: Ersetzen
+  headerImageReplace: Ändern
   headerImageSelect: Titelbild auswählen
   invitationText: Einladungstext
   invitationTextHint: Ersetzt beim Teilen einer Einladung den Standardtext. Platzhalter werden für jeden Gast ausgefüllt, und der Einladungslink wird angehängt, sofern der Text ihn nicht enthält.
@@ -2130,9 +2144,9 @@ en:
   feedbackDeadlineHint: From this point in time on, guests can no longer change their response.
   formats: Formats
   headerImage: Cover image
-  headerImageNone: No cover image selected
+  headerImageAdd: Add a cover photo
   headerImageRemove: Remove
-  headerImageReplace: Replace
+  headerImageReplace: Change
   headerImageSelect: Select a cover image
   invitationText: Invitation text
   invitationTextHint: Replaces the default text when you share an invitation. Placeholders are filled in for each guest, and the invitation link is appended unless the text contains it.

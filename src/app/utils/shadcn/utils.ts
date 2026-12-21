@@ -6,7 +6,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ['large', 'medium', 'pill', 'small'],
+      radius: ['card', 'inner', 'large', 'medium', 'pill', 'small'],
       shadow: ['bubble'],
       text: [
         'body',

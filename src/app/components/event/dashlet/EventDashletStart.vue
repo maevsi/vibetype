@@ -1,17 +1,12 @@
 <template>
   <EventDashlet v-if="event.start">
-    <div class="flex flex-col">
-      <i18n-t keypath="startFull" tag="span">
-        <template #date>
-          <EventTime :datetime="event.start" :time-zone="event.timeZone" />
-        </template>
-        <template #relative>
-          <AppTime :datetime="event.start" relative />
-        </template>
-      </i18n-t>
+    <EventTime :datetime="event.start" :time-zone="event.timeZone" />
+    <slot />
+    <template #description>
+      <AppTime class="block" :datetime="event.start" relative />
       <i18n-t
         v-if="isViewerTimeShown"
-        class="text-body-small text-fg-3"
+        class="block"
         keypath="startViewer"
         tag="span"
       >
@@ -26,10 +21,9 @@
           />
         </template>
       </i18n-t>
-    </div>
-    <slot />
+    </template>
     <template #icon>
-      <AppIconCalendar :title="t('start')" />
+      <AppIconCalendar />
     </template>
   </EventDashlet>
 </template>
@@ -42,7 +36,7 @@ const { event } = defineProps<{
   }
 }>()
 
-const { t } = useI18n()
+useI18n()
 const timeZoneViewer = useTimeZoneHydrated()
 const isViewerTimeShown = computed(
   () =>
@@ -56,11 +50,7 @@ const isViewerTimeShown = computed(
 
 <i18n lang="yaml">
 de:
-  start: Beginn
-  startFull: '{date} ({relative})'
   startViewer: '{date} Deiner Zeit'
 en:
-  start: start
-  startFull: '{date} ({relative})'
   startViewer: '{date} your time'
 </i18n>

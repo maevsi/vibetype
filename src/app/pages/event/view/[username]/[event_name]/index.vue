@@ -14,11 +14,11 @@
         <template #actions>
           <div class="flex items-center gap-2">
             <EventShareButton
-              class="flex size-12 items-center justify-center rounded-full bg-surface-raised"
+              class="flex size-11 items-center justify-center rounded-full bg-surface-raised"
               :event
             />
             <EventFavoriteButton
-              class="flex size-12 items-center justify-center rounded-full bg-surface-raised"
+              class="flex size-11 items-center justify-center rounded-full bg-surface-raised"
               :event
             />
             <template v-if="store.signedInAccountId">
@@ -40,7 +40,7 @@
                 </AppDropdownItem>
                 <template #trigger>
                   <span
-                    class="flex size-12 items-center justify-center rounded-full bg-surface-raised"
+                    class="flex size-11 items-center justify-center rounded-full bg-surface-raised"
                   >
                     <AppIconMoreVertical />
                   </span>
@@ -62,46 +62,28 @@
           </div>
         </template>
       </LayoutTopBar>
-      <LayoutPage>
+      <!-- the photo goes to the edges, the page lies over it as a sheet -->
+      <EventHeroImage :event />
+      <LayoutPage class="relative -mt-36 rounded-t-hero bg-surface">
         <div class="flex flex-col gap-6">
-          <AppAlert v-if="publicationState === 'draft'">
-            {{ t('draftNotice') }}
-          </AppAlert>
-          <AppAlert v-else-if="publicationState === 'scheduled'">
-            <i18n-t keypath="scheduledNotice" tag="span">
-              <template #date>
-                <AppTime :datetime="event.publishedAt!" />
-              </template>
-            </i18n-t>
-          </AppAlert>
-          <NotificationPromptCard
-            v-if="
-              store.signedInAccountId &&
-              event.createdBy === store.signedInAccountId
-            "
-          />
-          <div class="relative">
-            <EventHeroImage class="h-64 rounded-large" :event />
-            <div
-              aria-hidden="true"
-              class="absolute bottom-3 left-3 flex flex-col items-center rounded-medium bg-surface px-4 py-2"
-            >
-              <AppTime
-                class="text-body-small text-link"
-                :datetime="event.start"
-                :options="{ month: 'short', timeZone: event.timeZone }"
-              />
-              <AppTime
-                class="text-headline text-fg-1"
-                :datetime="event.start"
-                :options="{ day: 'numeric', timeZone: event.timeZone }"
-              />
-            </div>
+          <div
+            v-if="event?.accountByCreatedBy"
+            class="flex flex-col items-center gap-2 px-4 pt-2 text-center"
+          >
+            <h1 class="m-0 text-heading-large text-balance">
+              {{ event.name }}
+            </h1>
+            <EventOwner
+              class="text-body-small text-fg-2"
+              :display-name="event.accountByCreatedBy.displayName"
+              link
+              :username="event.accountByCreatedBy.username"
+            />
             <span
               v-if="eventState"
               :class="
                 cn(
-                  'absolute right-3 bottom-3 flex items-center gap-1.5 rounded-pill px-3 py-1 text-caption text-fg-1',
+                  'flex items-center gap-1.5 rounded-pill px-3 py-1 text-caption text-fg-1',
                   eventState === 'upcoming'
                     ? 'bg-info-tint'
                     : eventState === 'ongoing'
@@ -124,16 +106,22 @@
               }}
             </span>
           </div>
-          <div v-if="event?.accountByCreatedBy" class="flex flex-col gap-1">
-            <h1 class="m-0 text-title3">
-              {{ event.name }}
-            </h1>
-            <EventOwner
-              :display-name="event.accountByCreatedBy.displayName"
-              link
-              :username="event.accountByCreatedBy.username"
-            />
-          </div>
+          <AppAlert v-if="publicationState === 'draft'">
+            {{ t('draftNotice') }}
+          </AppAlert>
+          <AppAlert v-else-if="publicationState === 'scheduled'">
+            <i18n-t keypath="scheduledNotice" tag="span">
+              <template #date>
+                <AppTime :datetime="event.publishedAt!" />
+              </template>
+            </i18n-t>
+          </AppAlert>
+          <NotificationPromptCard
+            v-if="
+              store.signedInAccountId &&
+              event.createdBy === store.signedInAccountId
+            "
+          />
           <AppButtonGroup
             v-if="event.createdBy === store.signedInAccountId"
             class="grid grid-cols-3 gap-2 lg:gap-2"
@@ -295,7 +283,7 @@
           <div v-if="event?.accountByCreatedBy" class="flex flex-col gap-6">
             <section class="flex flex-col gap-2">
               <h2 class="text-headline">{{ t('details') }}</h2>
-              <div class="flex flex-col gap-2">
+              <div class="flex flex-col">
                 <EventDashletStart :event />
                 <EventDashletDuration :event />
                 <EventDashletVisibility :event with-text />

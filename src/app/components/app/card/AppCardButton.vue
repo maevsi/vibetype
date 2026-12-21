@@ -1,21 +1,22 @@
 <template>
+  <!-- a tile: gray, icon on top, then the title and a gray value -->
   <AppCard
     :class="
       cn(
-        'relative isolate flex items-center gap-3 p-2 has-focus-visible:focus-ring',
+        'relative isolate flex flex-col items-start gap-3 rounded-inner p-4 text-start text-fg-1 hover:bg-surface-raised-hover has-focus-visible:focus-ring',
         classProps,
       )
     "
     data-slot="card-button"
   >
-    <div class="flex items-center p-2">
+    <div class="flex [&>svg]:size-10">
       <slot />
     </div>
-    <div class="flex flex-1 flex-col">
+    <div class="flex max-w-full flex-col gap-0.5">
       <!-- the overlay stretches the link over the whole card, so the card is clickable while its text stays a single link -->
       <AppButton
         :aria-label="title"
-        class="focus-visible:ring-0"
+        class="text-start focus-visible:ring-0"
         :disabled
         :is-external
         size="none"
@@ -23,19 +24,23 @@
         variant="ghost"
       >
         <span class="absolute inset-0 z-10" />
-        <span class="font-bold">
+        <span class="text-headline">
           {{ title }}
         </span>
       </AppButton>
-      <span v-if="description" class="opacity-60">
+      <span
+        v-if="description"
+        class="line-clamp-3 text-body-small text-balance text-fg-2"
+      >
         {{ description }}
       </span>
     </div>
-    <div class="p-2">
+    <div
+      v-if="$slots.suffix || to"
+      class="absolute top-4 right-4 text-fg-3 [&_svg]:size-4"
+    >
       <slot v-if="$slots.suffix" name="suffix" />
-      <div v-else-if="to">
-        <AppIconArrowForward />
-      </div>
+      <AppIconArrowForward v-else />
     </div>
   </AppCard>
 </template>
