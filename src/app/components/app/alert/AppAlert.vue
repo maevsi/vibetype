@@ -1,20 +1,39 @@
 <template>
+  <!-- a gray box with one sign, as color alone would carry the meaning: only an error's sign is red -->
   <div
     :class="
       cn(
-        'overflow-x-hidden rounded-large p-4 text-center text-body',
-        'data-[variant=error]:bg-danger-tint data-[variant=error]:text-fg-1',
-        'data-[variant=info]:bg-info-tint data-[variant=info]:text-info',
-        'data-[variant=success]:bg-success-tint data-[variant=success]:text-fg-1',
-        'data-[variant=warning]:bg-warning-tint data-[variant=warning]:text-fg-1',
+        'flex items-start gap-3 overflow-x-hidden rounded-card bg-surface-raised px-4 py-3 text-body-small text-fg-1',
         classProps,
       )
     "
     data-slot="alert"
     :data-variant="variant"
-    :role="variant === 'error' || variant === 'success' ? 'alert' : undefined"
+    :role="variant === 'error' ? 'alert' : undefined"
   >
-    <slot />
+    <IHeroiconsExclamationCircle
+      v-if="variant === 'error'"
+      aria-hidden="true"
+      class="size-6 shrink-0 text-error"
+    />
+    <IHeroiconsCheckCircle
+      v-else-if="variant === 'success'"
+      aria-hidden="true"
+      class="size-6 shrink-0"
+    />
+    <IHeroiconsExclamationTriangle
+      v-else-if="variant === 'warning'"
+      aria-hidden="true"
+      class="size-6 shrink-0"
+    />
+    <IHeroiconsInformationCircle
+      v-else
+      aria-hidden="true"
+      class="size-6 shrink-0"
+    />
+    <div class="min-w-0 flex-1 self-center">
+      <slot />
+    </div>
   </div>
 </template>
 
