@@ -5,10 +5,8 @@
       class="flex flex-1 flex-col"
     >
       <LayoutTopBar>
-        <span class="block truncate">{{ t('title') }}</span>
-        <span class="block truncate text-body-small text-fg-2">
-          {{ event.name }}
-        </span>
+        {{ t('title') }}
+        <template #description>{{ event.name }}</template>
       </LayoutTopBar>
       <LayoutPage>
         <div class="flex flex-col gap-6">
