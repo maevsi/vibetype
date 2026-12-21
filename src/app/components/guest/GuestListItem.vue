@@ -1,9 +1,10 @@
 <template>
+  <!-- the row covers the swipe's background, so the line between rows lies above it -->
   <AppListItem
     v-if="contact"
     :id="`guest-${guest.rowId}`"
     :class="[
-      'relative py-0',
+      'before:z-1',
       {
         'animate-pulse': pending.deletions.includes(guest.rowId),
         'overflow-hidden': swipeDistance > 0,
@@ -13,25 +14,19 @@
     <div
       v-if="swipeDistance > 0"
       aria-hidden="true"
-      class="absolute inset-y-0 left-0 flex w-full items-center gap-2 bg-info pl-4 text-body-small text-white"
+      class="absolute inset-y-0 left-0 flex w-full items-center gap-2 bg-surface-raised pl-5 text-body-small-emphasized text-fg-1"
     >
       <AppIconPaperAirplane class="size-5" />
       {{ t('guestInvited') }}
     </div>
     <div
       ref="swipeElement"
-      class="relative flex min-h-16 w-full touch-pan-y items-center gap-4 bg-surface py-1"
+      class="relative flex min-h-16 w-full touch-pan-y items-center gap-3 bg-surface py-2"
       :class="
         isSwiping ? '' : 'transition-transform motion-reduce:transition-none'
       "
       :style="{ transform: `translateX(${swipeDistance}px)` }"
     >
-      <Checkbox
-        v-if="isSelectionEnabled"
-        v-model="isSelected"
-        :aria-label="t('guestSelect', { name: contactName })"
-        class="ml-2"
-      />
       <ContactPreview
         :contact
         :feedback="getGuestFeedback(guest)"
@@ -44,7 +39,7 @@
           <span v-if="status === 'uninvited'" class="text-fg-2">
             {{ t('statusUninvited') }}
           </span>
-          <span v-else class="inline-flex items-center gap-1 text-info">
+          <span v-else class="inline-flex items-center gap-1 text-fg-2">
             <AppIconPaperAirplane aria-hidden="true" class="size-4" />
             {{ t('statusInvited', { timeAgo: invitedTimeAgo }) }}
           </span>
@@ -312,6 +307,12 @@
             }}</span>
           </template>
         </AppDropdown>
+        <!-- while selecting, the tick stands on the right -->
+        <Checkbox
+          v-if="isSelectionEnabled"
+          v-model="isSelected"
+          :aria-label="t('guestSelect', { name: contactName })"
+        />
       </div>
     </div>
   </AppListItem>

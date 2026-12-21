@@ -1,14 +1,11 @@
 <template>
   <div
-    class="relative isolate flex items-center gap-3 rounded-medium bg-surface-raised p-3 has-focus-visible:focus-ring"
+    class="relative isolate flex min-w-0 flex-1 items-center gap-3 self-stretch rounded-control has-focus-visible:focus-ring"
   >
     <AccountProfilePicture
       :account-id="account.rowId"
-      class="size-15 rounded-full"
-      height="60"
-      width="60"
+      :name="account.displayName || undefined"
     />
-
     <AppButton
       :aria-label="label"
       class="block focus-visible:ring-0"
@@ -23,7 +20,7 @@
     >
       <span class="absolute inset-0 z-10" />
       <span class="flex flex-col">
-        <span class="text-heading-medium text-balance">
+        <span class="text-headline text-balance">
           {{
             account.displayName || t('username', { username: account.username })
           }}

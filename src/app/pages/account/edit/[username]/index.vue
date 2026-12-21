@@ -12,9 +12,7 @@
           <div class="relative size-42 self-start">
             <AccountProfilePicture
               :account-id="account.rowId"
-              class="size-full overflow-hidden rounded-medium"
-              height="168"
-              width="168"
+              class="size-full rounded-medium text-heading-large"
             />
             <button
               :aria-label="t('replace')"

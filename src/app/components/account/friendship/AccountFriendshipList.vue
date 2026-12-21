@@ -28,13 +28,9 @@
         >
           {{ t('friends') }}
         </span>
-        <ul v-if="friends.length" class="flex flex-col gap-3">
-          <li
-            v-for="account in friends"
-            :key="account.rowId"
-            class="flex items-center gap-2"
-          >
-            <AccountCard :account class="min-w-0 flex-1" />
+        <AppList v-if="friends.length">
+          <AppListItem v-for="account in friends" :key="account.rowId">
+            <AccountCard :account />
             <AppButton
               :aria-label="t('friendRemove', { username: account.username })"
               class="data-[size=small]:h-11"
@@ -45,8 +41,8 @@
             >
               {{ t('remove') }}
             </AppButton>
-          </li>
-        </ul>
+          </AppListItem>
+        </AppList>
         <AppEmptyState v-else-if="!canLoadMore" :title="t('friendsNone')">
           <AppButton
             :aria-label="t('friendsFind')"

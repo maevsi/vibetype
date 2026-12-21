@@ -54,9 +54,11 @@
             <!-- TODO: pass in data to make subcomponent api requests unnecessary -->
             <AccountProfilePicture
               :account-id="account.rowId"
-              class="size-32 rounded-large"
-              height="128"
-              width="128"
+              :name="
+                accountDisplayName ||
+                t('username', { username: route.params.username })
+              "
+              size="large"
             />
             <h1 class="text-center text-heading-medium text-balance">
               {{
@@ -141,17 +143,26 @@
               <div
                 v-if="contacts?.length"
                 aria-hidden="true"
-                class="relative mb-3 h-16 w-20"
+                class="mb-3 flex h-16 items-center justify-center"
               >
-                <ContactAvatar
-                  v-for="(contact, index) in contacts"
-                  :key="contact.rowId"
-                  class="absolute size-10 rounded-medium border-2 border-surface-raised"
-                  :email-address="contact.emailAddresses?.[0]"
-                  :email-address-hash="contact.emailAddressHash"
-                  size="40"
-                  :style="previewStyles[index]"
-                />
+                <AppAvatarGroup class="*:ring-surface-raised">
+                  <AppAvatar
+                    v-for="contact in contacts"
+                    :key="contact.rowId"
+                    :name="
+                      getContactName({ contact }) ||
+                      contact.emailAddresses?.[0] ||
+                      ''
+                    "
+                    :seed="contact.accountId ?? contact.rowId"
+                    size="small"
+                    :src="
+                      contact.emailAddressHash
+                        ? `/api/service/gravatar/${contact.emailAddressHash}?s=80`
+                        : undefined
+                    "
+                  />
+                </AppAvatarGroup>
               </div>
               <div v-else class="mb-3 flex h-16 items-center justify-center">
                 <AppIconContacts class="size-10 text-fg-2" />
@@ -280,6 +291,7 @@
 <script setup lang="ts">
 import { AchievementType } from '~~/gql/generated/graphcache'
 import { graphql } from '~~/gql/generated'
+import { getContactName } from '~~/shared/utils/model'
 
 const queryAccount = graphql(`
   query Account($username: String!) {
@@ -373,9 +385,12 @@ const queryAccountPreview = graphql(`
       orderBy: [PRIMARY_KEY_ASC]
     ) {
       nodes {
+        accountId
         emailAddresses
         emailAddressHash
+        firstName
         id
+        lastName
         rowId
       }
       totalCount

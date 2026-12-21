@@ -1,36 +1,35 @@
 <template>
-  <AppImage
-    :alt="t('profilePictureAlt', { username: account?.username })"
-    :aspect
+  <AppAvatar
+    :alt
     :class="classProps"
-    :height
-    :src="profilePictureUrl || blankProfilePicture"
-    :width
+    :name="name || account?.displayName || `@${account?.username ?? ''}`"
+    :seed="accountId"
+    :size
+    :src="profilePictureUrl"
   />
 </template>
 
 <script setup lang="ts">
 import type { HtmlHTMLAttributes } from 'vue'
 
-import blankProfilePicture from '~/assets/images/blank-profile-picture.svg'
 import { graphql } from '~~/gql/generated'
 
 const {
   accountId,
-  aspect = 'aspect-square',
+  alt = undefined,
   class: classProps = undefined,
-  height,
-  width,
+  name = undefined,
+  size = undefined,
 } = defineProps<
   {
     accountId: string
-    aspect?: string
-    height: string
-    width: string
+    alt?: string
+    // the name shown beside the picture, whose initials stand in for a missing photo, else the account's own
+    name?: string
+    size?: 'default' | 'large' | 'small'
   } & { class?: HtmlHTMLAttributes['class'] }
 >()
 
-const { t } = useI18n()
 const TUSD_FILES_URL = useTusdFilesUrl()
 
 // api data
@@ -38,6 +37,7 @@ const query = useApiQuery({
   query: graphql(`
     query AccountByRowId($id: UUID!) {
       accountByRowId(rowId: $id) {
+        displayName
         id
         profilePictureByAccountId {
           id
@@ -70,10 +70,3 @@ const profilePictureUrl = computed(() =>
     : undefined,
 )
 </script>
-
-<i18n lang="yaml">
-de:
-  profilePictureAlt: Profilbild von {'@'}{username}.
-en:
-  profilePictureAlt: "{'@'}{username}'s profile picture."
-</i18n>

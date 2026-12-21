@@ -17,14 +17,14 @@
             <AccountProfilePicture
               v-if="contact?.accountByAccountId"
               :account-id="contact.accountByAccountId.rowId"
-              class="size-18 shrink-0 rounded-full"
-              height="72"
-              width="72"
+              :name="contactName"
+              size="large"
             />
-            <ContactAvatar
+            <AppAvatar
               v-else
-              class="size-18 shrink-0 rounded-full"
-              size="72"
+              :name="contactName || ''"
+              :seed="contact?.rowId ?? ''"
+              size="large"
             />
             <div class="flex min-w-0 flex-col items-start gap-1.5">
               <div class="flex max-w-full flex-col">

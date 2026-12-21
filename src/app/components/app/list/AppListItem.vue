@@ -1,6 +1,12 @@
 <template>
+  <!-- the line between rows starts at the name, past the 40 wide face and the gap -->
   <li
-    :class="cn('flex min-h-15 items-center gap-3 py-1', classProps)"
+    :class="
+      cn(
+        'relative flex min-h-16 items-center gap-3 before:absolute before:top-0 before:right-0 before:left-13 before:h-px before:bg-border first:before:hidden',
+        classProps,
+      )
+    "
     data-slot="list-item"
   >
     <slot />

@@ -59,15 +59,11 @@
             <AccountProfilePicture
               v-if="contactCreationCandidate.accountId"
               :account-id="contactCreationCandidate.accountId"
-              class="size-12 rounded-full"
-              height="48"
-              width="48"
             />
-            <ContactAvatar
+            <AppAvatar
               v-else
-              class="size-12 rounded-full"
-              :email-address="contactCreationCandidate.emailAddress"
-              size="48"
+              :name="contactCreationCandidate.emailAddress ?? ''"
+              :seed="contactCreationCandidate.emailAddress ?? ''"
             />
             <div class="flex min-w-0 flex-col items-start">
               <span class="truncate font-medium">
