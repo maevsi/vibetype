@@ -353,6 +353,9 @@ export default defineNuxtConfig({
           [`${SITE_NAME}-colored`]: iconCollectionOptimization({
             isColored: true,
           }),
+          [`${SITE_NAME}-drawing`]: iconCollectionOptimization({
+            isDrawing: true,
+          }),
         },
         scale: 1.5,
       }),

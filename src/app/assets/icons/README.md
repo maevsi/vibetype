@@ -4,3 +4,4 @@
 - for monocolor icons, set the `path`'s fill color to `currentColor`
 - remove any unnecessary `mask` and `g` elements
 - run `pnpx svgo --multipass <name>.svg` for each added icon to optimize it
+- place the design system's half-green drawings into the `drawing` subdirectory, drawn on 48x48 px in black, `#15852a` and white, which the `AppDrawing` component turns into the text color, `action-primary` and the color on it
