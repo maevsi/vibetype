@@ -6,7 +6,7 @@
     "@aws-sdk/credential-providers": "3.1189.0",
     "@comark/vue": "0.10.1",
     "@dargmuesli/nuxt-cookie-control": "10.0.3",
-    "@dargmuesli/nuxt-vio": "23.2.0",
+    "@dargmuesli/nuxt-vio": "23.2.3",
     "@fontsource-variable/raleway": "5.3.1",
     "@graphql-codegen/add": "8.0.0",
     "@graphql-codegen/cli": "8.0.0",
