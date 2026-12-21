@@ -1,53 +1,32 @@
 <template>
   <OgFrame>
-    <img
-      alt=""
-      class="absolute"
-      height="560"
-      src="/assets/static/logos/app_icon.svg"
-      style="
-        top: -40px;
-        right: -70px;
-        transform: rotate(-12deg);
-        filter: drop-shadow(0 30px 80px rgb(0 0 0 / 60%));
-      "
-      width="560"
-    />
-    <div
-      class="relative flex max-w-[720px] flex-1 flex-col justify-center gap-8"
-    >
-      <div class="flex gap-2">
-        <div class="h-2.5 w-16 rounded-full bg-[#0467f1]" />
-        <div class="h-2.5 w-10 rounded-full bg-[#ff3167]" />
-        <div class="h-2.5 w-6 rounded-full bg-[#ffe504]" />
-        <div class="h-2.5 w-3 rounded-full bg-[#70e884]" />
-      </div>
-      <span
-        class="font-extrabold tracking-tight"
-        :style="[
-          getOgImageLineClamp(2),
-          {
-            fontSize: `${getOgImageTitleSize({ text: title, width: 720 })}px`,
-            lineHeight: 1.05,
-          },
-        ]"
-      >
-        {{ title }}
-      </span>
-      <span
-        v-if="description"
-        class="text-[34px] leading-snug text-white/70"
-        :style="getOgImageLineClamp(2)"
-      >
-        {{ description }}
-      </span>
+    <div class="flex gap-[24px]">
+      <img
+        v-for="photo in ['conference', 'party', 'crowd']"
+        :key="photo"
+        alt=""
+        class="rounded-[32px] bg-[#1c3326] object-cover"
+        :height="isTitleLong ? 228 : 300"
+        :src="`/assets/static/images/event/${photo}.jpg`"
+        width="341"
+      />
     </div>
+    <span
+      class="mt-10 text-[60px] leading-[72px] font-extrabold tracking-[-0.02em]"
+      :style="getOgImageLineClamp(isTitleLong ? 2 : 1)"
+    >
+      {{ title }}
+    </span>
   </OgFrame>
 </template>
 
 <script setup lang="ts">
-const { title, description = undefined } = defineProps<{
+const { title } = defineProps<{
   title: string
-  description?: string
 }>()
+
+// a title that needs a second line takes its room from the photos, in the
+// frame's width without its edges
+const isTitleLong =
+  getOgImageTitleLineCount({ fontSize: 60, text: title, width: 1072 }) > 1
 </script>
