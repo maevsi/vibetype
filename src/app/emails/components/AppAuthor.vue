@@ -31,24 +31,26 @@ const t = locales[locale]
 </script>
 
 <template>
-  <ESection style="padding-top: 20px">
+  <ESection style="padding-top: 32px">
     <ERow>
-      <EColumn width="12%">
+      <EColumn style="width: 52px">
         <ELink :href="authorWebsite">
           <EImg
             :alt="t.profilePicture"
             class="profile-picture"
-            height="50"
+            height="40"
             :src="profilePictureSrc"
-            width="50"
+            style="border-radius: 9999px"
+            width="40"
           />
         </ELink>
       </EColumn>
-      <EColumn style="vertical-align: middle" width="88%">
-        <AppText style="line-height: 20px; margin: 0">
+      <EColumn style="vertical-align: middle">
+        <AppText style="font-weight: 600; line-height: 20px; margin: 0">
           {{ authorName }}
-          <br />
-          <span style="font-style: italic">{{ t.author(t.siteName) }}</span>
+        </AppText>
+        <AppText style="margin: 0" variant="note">
+          {{ t.author(t.siteName) }}
         </AppText>
       </EColumn>
     </ERow>
