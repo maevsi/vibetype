@@ -221,7 +221,7 @@
           variant="ghost"
           @click="setLink"
         >
-          <IFa6SolidLink />
+          <IHeroiconsLink />
         </AppButton>
         <AppButton
           :aria-label="t('linkRemove')"

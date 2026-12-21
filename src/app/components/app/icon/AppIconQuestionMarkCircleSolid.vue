@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsQuestionMarkCircleSolid
+    <IHeroiconsQuestionMarkCircle
       v-bind="attributes"
       :aria-label="t('ariaLabel')"
     />

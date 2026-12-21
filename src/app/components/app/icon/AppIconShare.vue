@@ -4,7 +4,10 @@
     class="motion-safe:group-hover/button:translate-x-0.5 motion-safe:group-hover/button:-translate-y-0.5"
     data-motion
   >
-    <IHeroiconsShare v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsArrowUpOnSquare
+      v-bind="attributes"
+      :aria-label="t('ariaLabel')"
+    />
   </AppIcon>
 </template>
 

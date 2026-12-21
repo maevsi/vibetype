@@ -1,9 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsCheckCircleSolid
-      v-bind="attributes"
-      :aria-label="t('ariaLabel')"
-    />
+    <IHeroiconsCheckCircle v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 

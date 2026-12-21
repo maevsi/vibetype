@@ -1,9 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsClipboardDocumentCheck
-      v-bind="attributes"
-      :aria-label="t('ariaLabel')"
-    />
+    <IHeroiconsClipboard v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 
