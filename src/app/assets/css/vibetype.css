@@ -9,9 +9,11 @@
   redesign renamed stay as aliases of the new roles (`line` is `border`,
   `glass` is `surface-glass` …) until their components move. Link, info,
   warning, pink and the tints keep their values until their components become
-  the redesign's text links and notices.
+  the redesign's text links and notices. `.light` repeats the light values,
+  so a part can show the light scheme inside the dark one.
 */
-:root {
+:root,
+.light {
   --accent-pink: #ff3167;
   --action-danger-hover: #a3002c;
   --action-danger: #c20034;

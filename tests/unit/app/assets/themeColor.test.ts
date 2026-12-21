@@ -15,7 +15,7 @@ const getSurface = (selector: string) =>
   css
     .match(
       new RegExp(
-        `^${selector.replace('.', '\\.')} \\{[^}]*?\\n  --surface: (#[0-9a-f]+);`,
+        `^${selector.replace('.', '\\.')}(?:,\\n[^{]*)? \\{[^}]*?\\n  --surface: (#[0-9a-f]+);`,
         'm',
       ),
     )?.[1]

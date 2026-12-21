@@ -1,41 +1,19 @@
 <template>
+  <!-- each picture carries its own scheme, so the tokens resolve to it whatever scheme is active -->
   <span
     :class="
       cn(
-        'flex size-full flex-col gap-2 p-2',
-        isDark ? 'bg-[#000]' : 'bg-white',
+        'flex size-full flex-col gap-2 bg-surface p-2',
+        isDark ? 'dark' : 'light',
         props.class,
       )
     "
   >
-    <span
-      :class="
-        cn('h-2 w-2/3 rounded-full', isDark ? 'bg-[#333533]' : 'bg-[#e3e4e3]')
-      "
-    />
-    <span
-      :class="
-        cn('h-2 w-1/2 rounded-full', isDark ? 'bg-[#333533]' : 'bg-[#e3e4e3]')
-      "
-    />
-    <span
-      :class="
-        cn('h-1/4 rounded-small', isDark ? 'bg-[#191a19]' : 'bg-[#eff0ef]')
-      "
-    />
-    <span
-      :class="
-        cn('h-1/4 rounded-small', isDark ? 'bg-[#191a19]' : 'bg-[#eff0ef]')
-      "
-    />
-    <span
-      :class="
-        cn(
-          'mt-auto h-2 w-full rounded-full',
-          isDark ? 'bg-[#158428]' : 'bg-[#15852a]',
-        )
-      "
-    />
+    <span class="h-2 w-2/3 rounded-full bg-border" />
+    <span class="h-2 w-1/2 rounded-full bg-border" />
+    <span class="h-1/4 rounded-small bg-surface-raised" />
+    <span class="h-1/4 rounded-small bg-surface-raised" />
+    <span class="mt-auto h-2 w-full rounded-full bg-action-primary" />
   </span>
 </template>
 
