@@ -7,7 +7,6 @@
         :description="t('ideaDescription')"
         :title="t('idea')"
         :to="localePath('support-idea')"
-        tone="success"
       >
         <AppIconIdea />
       </AppMenuItem>
@@ -15,7 +14,6 @@
         :description="t('issueDescription')"
         :title="t('issue')"
         :to="localePath('support-issue')"
-        tone="danger"
       >
         <AppIconBug />
       </AppMenuItem>
@@ -23,7 +21,6 @@
         :description="t('contactDescription')"
         :title="t('contact')"
         :to="localePath('support-contact')"
-        tone="warning"
       >
         <AppIconMail />
       </AppMenuItem>
