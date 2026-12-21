@@ -439,16 +439,47 @@
             </template>
           </AppDrawer>
           <AppDrawer v-model="isDrawerGuestQrCodeOpen">
-            <div v-if="guest" class="flex flex-col items-center gap-2 pb-4">
-              <QrcodeVue
-                id="qrCode"
-                :margin="4"
-                :size="232"
-                :value="guest.rowId"
-              />
-              <p class="text-body-small text-fg-2">
-                {{ t('hintQrCode') }}
+            <div v-if="guest" class="flex flex-col items-center gap-6 pb-4">
+              <p class="m-0 self-stretch text-body text-fg-2">
+                <span class="block font-bold text-fg-1">{{ event.name }}</span>
+                <i18n-t
+                  v-if="isLocationShown"
+                  keypath="ticketWhenWhere"
+                  tag="span"
+                >
+                  <template #start>
+                    <EventTime
+                      :datetime="event.start"
+                      :options="{ dateStyle: 'medium', timeStyle: 'short' }"
+                      :time-zone="event.timeZone"
+                    />
+                  </template>
+                  <template #place>{{ address?.name }}</template>
+                </i18n-t>
+                <EventTime
+                  v-else
+                  :datetime="event.start"
+                  :options="{ dateStyle: 'medium', timeStyle: 'short' }"
+                  :time-zone="event.timeZone"
+                />
               </p>
+              <div class="flex flex-col items-center gap-3">
+                <!-- black on white in dark mode too, so every scanner reads it -->
+                <div class="rounded-inner bg-surface-fixed p-4">
+                  <QrcodeVue
+                    id="qrCode"
+                    :margin="2"
+                    :size="232"
+                    :value="guest.rowId"
+                  />
+                </div>
+                <p v-if="contactName" class="m-0 text-heading-medium">
+                  {{ contactName }}
+                </p>
+                <p class="m-0 text-center text-body-small text-fg-2">
+                  {{ t('hintQrCode') }}
+                </p>
+              </div>
             </div>
             <template #title>{{ t('qrCode') }}</template>
             <template #footer>
@@ -1232,6 +1263,7 @@ de:
   ticketDownload: Ticket herunterladen (PDF)
   ticketError: Das Ticket konnte nicht erstellt werden.
   ticketShow: Ticket anzeigen
+  ticketWhenWhere: '{start} · {place}'
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
   undo: Rückgängig
@@ -1298,6 +1330,7 @@ en:
   ticketDownload: Download ticket (PDF)
   ticketError: The ticket could not be created.
   ticketShow: Show ticket
+  ticketWhenWhere: '{start} · {place}'
   timeRange: '{start}–{end} · {relative}'
   timeStart: '{start} · {relative}'
   undo: Undo
