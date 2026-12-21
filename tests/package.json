@@ -2,7 +2,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@urql/core": "6.0.4",
     "@urql/exchange-graphcache": "9.0.3",
@@ -23,7 +23,7 @@
     "node": "^26.0.0"
   },
   "peerDependencies": {
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.1"
   },
   "scripts": {
     "lint": "pnpm run lint:js && pnpm run lint:ts",
