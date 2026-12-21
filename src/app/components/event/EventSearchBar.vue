@@ -1,11 +1,11 @@
 <template>
   <div
-    class="sticky top-0 z-10 -mx-4 -mt-4 flex items-center gap-2 bg-glass px-4 py-4 backdrop-blur-xl"
+    class="sticky top-0 z-10 -mx-4 -mt-4 flex items-center gap-2 bg-surface px-4 py-4"
   >
     <slot name="back" />
     <div class="min-w-0 flex-1">
       <slot>
-        <AppInputSearch v-model="searchQuery" class="h-12" :placeholder />
+        <AppInputSearch v-model="searchQuery" :placeholder />
       </slot>
     </div>
     <AppButton
