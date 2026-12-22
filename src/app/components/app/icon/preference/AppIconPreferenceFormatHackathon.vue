@@ -1,8 +1,11 @@
 <template>
   <AppIconPreference v-slot="attributes">
-    <IVibetypeColoredFormatHackathon
+    <img
       v-bind="attributes"
-      :aria-label="t('ariaLabel')"
+      :alt="t('ariaLabel')"
+      height="128"
+      src="/assets/static/pictures/format-hackathon.webp"
+      width="128"
     />
   </AppIconPreference>
 </template>
