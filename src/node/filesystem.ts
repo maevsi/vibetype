@@ -13,12 +13,20 @@ import {
 
 const currentDir = dirname(fileURLToPath(import.meta.url))
 
+// the half-green drawings follow the theme: black lines take the text color, the green half the primary action color and white details the color on it
+const drawingColors = [
+  ['black', 'currentColor'],
+  ['#15852a', 'var(--action-primary)'],
+  ['white', 'var(--on-action-primary)'],
+] as const
+
 export const iconCollectionOptimization =
-  ({ isColored }: { isColored?: boolean }) =>
+  ({ isColored, isDrawing }: { isColored?: boolean; isDrawing?: boolean }) =>
   async (name: string) => {
+    const directory = isColored ? 'colored/' : isDrawing ? 'drawing/' : ''
     const filePath = join(
       currentDir,
-      `../app/assets/icons/${isColored ? 'colored/' : ''}${name}.svg`,
+      `../app/assets/icons/${directory}${name}.svg`,
     )
     const content = await fs.readFile(filePath, 'utf8')
     const svg = new SVG(content)
@@ -29,6 +37,20 @@ export const iconCollectionOptimization =
       defaultColor: 'currentColor',
       callback: (attr, colorStr, color) => {
         if (!color) return colorStr
+
+        if (isDrawing) {
+          if (['none', 'current'].includes(color.type)) return color
+
+          const drawingColor = drawingColors.find(([source]) => {
+            const sourceColor = stringToColor(source)
+
+            return sourceColor && compareColors(color, sourceColor)
+          })
+
+          if (drawingColor) return drawingColor[1]
+
+          throw new Error(`Unexpected color "${colorStr}" in attribute ${attr}`)
+        }
 
         if (!isColored) {
           if (blackColor && compareColors(color, blackColor))
