@@ -1,6 +1,9 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsWifi v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsComputerDesktop
+      v-bind="attributes"
+      :aria-label="t('ariaLabel')"
+    />
   </AppIcon>
 </template>
 

@@ -354,6 +354,10 @@ export default defineNuxtConfig({
             isColored: true,
           }),
         },
+        // marks Heroicons so `app.css` can draw their outlines as bold as the design system's
+        iconCustomizer: (collection, _icon, props) => {
+          if (collection === 'heroicons') props['data-heroicon'] = ''
+        },
         scale: 1.5,
       }),
       tailwindcss(),

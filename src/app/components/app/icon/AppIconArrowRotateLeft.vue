@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IFa6SolidArrowRotateLeft
+    <IHeroiconsArrowUturnLeft
       v-bind="attributes"
       :aria-label="t('ariaLabel')"
     />

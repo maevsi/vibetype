@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsMapPinSolid v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsMapPin v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 

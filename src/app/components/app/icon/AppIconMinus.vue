@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IFa6SolidMinus v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsMinus v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 
