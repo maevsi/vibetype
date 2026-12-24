@@ -21,7 +21,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
         : undefined
       return {
         headers: {
-          [CSRF_HEADER_NAME]: csrf,
+          ...(csrf ? { [CSRF_HEADER_NAME]: csrf } : {}),
           ...(cookie ? { cookie } : {}),
         },
       }

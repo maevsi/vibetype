@@ -389,7 +389,7 @@ const submit = async () => {
     {
       fetchOptions: {
         headers: {
-          [CSRF_HEADER_NAME]: csrf,
+          ...(csrf ? { [CSRF_HEADER_NAME]: csrf } : {}),
           ...(passwordData.value.captcha && {
             [TURNSTILE_HEADER_KEY]: passwordData.value.captcha,
           }),

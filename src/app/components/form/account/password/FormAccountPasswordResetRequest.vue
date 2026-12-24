@@ -138,7 +138,7 @@ const form = useForm({
         // Replaces the client's fetch options, so the CSRF header has to be repeated.
         fetchOptions: {
           headers: {
-            [CSRF_HEADER_NAME]: csrf,
+            ...(csrf ? { [CSRF_HEADER_NAME]: csrf } : {}),
             ...(value.captcha && { [TURNSTILE_HEADER_KEY]: value.captcha }),
           },
         },
