@@ -8,8 +8,8 @@
       <template v-if="step !== 'default'" #back>
         <AppButton
           :aria-label="t('back')"
-          size="none"
-          variant="ghost"
+          size="icon"
+          variant="secondary"
           @click="toForm"
         >
           <AppIconBack />

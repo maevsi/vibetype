@@ -17,18 +17,14 @@
       :aria-labelledby="templateIdInvitations"
       class="flex flex-col gap-2"
     >
-      <div class="flex items-center justify-between gap-2">
-        <h2 :id="templateIdInvitations" class="py-1 text-title3 text-balance">
-          {{ t('invitationsTitle') }}
-        </h2>
-        <AppLink
-          v-if="isInvitedMore"
-          class="text-body-small"
-          :to="localePath('guest')"
-        >
-          {{ t('seeAll') }}
-        </AppLink>
-      </div>
+      <AppSectionTitle :id="templateIdInvitations">
+        {{ t('invitationsTitle') }}
+        <template v-if="isInvitedMore" #action>
+          <AppLink class="text-body-small" :to="localePath('guest')">
+            {{ t('seeAll') }}
+          </AppLink>
+        </template>
+      </AppSectionTitle>
       <p v-if="countAwaitingReply" class="text-body-small text-fg-2">
         {{ t('invitationsAwaitingReply', countAwaitingReply) }}
       </p>
@@ -64,18 +60,14 @@
       :aria-labelledby="templateIdWeek"
       class="flex flex-col gap-2"
     >
-      <div class="flex items-center justify-between gap-2">
-        <h2 :id="templateIdWeek" class="py-1 text-title3 text-balance">
-          {{ t('weekTitle') }}
-        </h2>
-        <AppLink
-          v-if="isWeekMore"
-          class="text-body-small"
-          :to="localePath('discover')"
-        >
-          {{ t('seeAll') }}
-        </AppLink>
-      </div>
+      <AppSectionTitle :id="templateIdWeek">
+        {{ t('weekTitle') }}
+        <template v-if="isWeekMore" #action>
+          <AppLink class="text-body-small" :to="localePath('discover')">
+            {{ t('seeAll') }}
+          </AppLink>
+        </template>
+      </AppSectionTitle>
       <EventList :events="eventsWeek" />
       <div
         class="mt-2 flex items-center justify-between gap-3 rounded-medium bg-surface-raised p-4"

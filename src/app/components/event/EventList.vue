@@ -13,15 +13,15 @@
         </p>
       </div>
     </AppMap>
-    <div v-if="isGroupedByDay" class="flex w-full flex-col gap-8">
+    <div v-if="isGroupedByDay" class="flex w-full flex-col gap-10">
       <section
         v-for="eventGroup in eventGroups"
         :key="eventGroup.key"
         class="flex flex-col gap-4"
       >
-        <h2 class="text-title3">
+        <AppSectionTitle>
           {{ eventGroup.heading }}
-        </h2>
+        </AppSectionTitle>
         <ul class="flex flex-col gap-3">
           <li v-for="event in eventGroup.events" :key="event.rowId">
             <EventCard
