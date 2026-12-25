@@ -1,126 +1,96 @@
 <template>
   <OgFrame>
-    <div class="relative flex flex-1 items-center gap-16">
-      <div class="flex w-[620px] flex-col justify-center gap-7">
-        <span
-          class="font-extrabold tracking-tight"
-          :style="[
-            getOgImageLineClamp(2),
-            {
-              fontSize: `${getOgImageTitleSize({ max: 84, text: title, width: 620 })}px`,
-              lineHeight: 1.05,
-            },
-          ]"
+    <span
+      class="font-extrabold tracking-[-0.02em]"
+      :class="
+        isTitleLong
+          ? 'text-[60px] leading-[72px]'
+          : 'text-[88px] leading-[96px]'
+      "
+      :style="getOgImageLineClamp(isTitleLong ? 3 : 2)"
+    >
+      {{ title }}
+    </span>
+    <div
+      v-if="dateText || location || username"
+      class="mt-8 flex flex-col gap-[16px] text-[40px] leading-[56px] font-semibold text-[#aec0b3]"
+    >
+      <div v-if="dateText" class="flex items-center gap-[24px]">
+        <svg
+          fill="none"
+          height="48"
+          stroke="#aec0b3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+          width="48"
         >
-          {{ title }}
-        </span>
-        <div
-          v-if="dateText || location || username"
-          class="flex flex-col gap-4"
-        >
-          <div v-if="dateText" class="flex items-center gap-4">
-            <svg
-              fill="none"
-              height="36"
-              stroke="#70e884"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.25"
-              viewBox="0 0 24 24"
-              width="36"
-            >
-              <rect height="18" rx="2" width="18" x="3" y="4" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg>
-            <span
-              class="text-[32px] font-semibold"
-              :style="getOgImageLineClamp(1)"
-            >
-              {{ dateText }}
-            </span>
-          </div>
-          <div v-if="location" class="flex items-center gap-4">
-            <svg
-              fill="none"
-              height="36"
-              stroke="#ff3167"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.25"
-              viewBox="0 0 24 24"
-              width="36"
-            >
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            <span
-              class="text-[32px] text-white/80"
-              :style="getOgImageLineClamp(1)"
-            >
-              {{ location }}
-            </span>
-          </div>
-          <div v-if="username" class="flex items-center gap-4">
-            <svg
-              fill="none"
-              height="36"
-              stroke="#68a6fd"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.25"
-              viewBox="0 0 24 24"
-              width="36"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21a8 8 0 0 1 16 0" />
-            </svg>
-            <span
-              class="text-[32px] text-white/80"
-              :style="getOgImageLineClamp(1)"
-            >
-              {{ displayName || `@${username}` }}
-            </span>
-          </div>
-        </div>
-        <span
-          v-else-if="description"
-          class="text-[34px] leading-snug text-white/70"
-          :style="getOgImageLineClamp(3)"
-        >
-          {{ description }}
+          <path
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+          />
+        </svg>
+        <span class="font-bold text-white" :style="getOgImageLineClamp(1)">
+          {{ dateText }}
         </span>
       </div>
-      <div class="relative flex" style="transform: rotate(4deg)">
-        <img
-          alt=""
-          class="rounded-[40px] border-[6px] border-white/90 object-cover"
-          height="400"
-          :src="image || '/assets/static/images/event/party.jpg'"
-          style="box-shadow: 0 40px 100px rgb(0 0 0 / 70%)"
-          width="340"
-        />
-        <div
-          v-if="day && month"
-          class="absolute flex flex-col items-center overflow-hidden rounded-3xl bg-white text-black"
-          style="
-            top: -28px;
-            left: -44px;
-            width: 132px;
-            transform: rotate(-10deg);
-            box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
-          "
+      <div v-if="location" class="flex items-center gap-[24px]">
+        <svg
+          fill="none"
+          height="48"
+          stroke="#aec0b3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+          width="48"
         >
-          <span
-            class="flex w-full justify-center bg-[#ff3167] py-1.5 text-2xl font-extrabold tracking-widest text-white uppercase"
-          >
-            {{ month }}
-          </span>
-          <span class="py-1 text-[68px] leading-none font-black">
-            {{ day }}
-          </span>
-        </div>
+          <path d="M15 10.5a3 3 0 1 1-6 0a3 3 0 0 1 6 0" />
+          <path
+            d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0"
+          />
+        </svg>
+        <span :style="getOgImageLineClamp(1)">{{ location }}</span>
+      </div>
+      <div
+        v-if="username && !(isTitleLong && dateText && location)"
+        class="flex items-center gap-[24px]"
+      >
+        <svg
+          fill="none"
+          height="48"
+          stroke="#aec0b3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+          width="48"
+        >
+          <path
+            d="M15.75 6a3.75 3.75 0 1 1-7.5 0a3.75 3.75 0 0 1 7.5 0M4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.9 17.9 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632"
+          />
+        </svg>
+        <span :style="getOgImageLineClamp(1)">
+          {{ displayName || `@${username}` }}
+        </span>
       </div>
     </div>
+    <span
+      v-else-if="description"
+      class="mt-6 text-[40px] leading-[56px] font-medium text-[#aec0b3]"
+      :style="getOgImageLineClamp(3)"
+    >
+      {{ description }}
+    </span>
+    <template #end>
+      <img
+        alt=""
+        class="rounded-[64px] bg-[#1c3326] object-cover"
+        height="502"
+        :src="image || '/assets/static/images/event/party.jpg'"
+        width="352"
+      />
+    </template>
   </OgFrame>
 </template>
 
@@ -155,16 +125,12 @@ const getDatePart = (options: Intl.DateTimeFormatOptions) =>
       )
     : undefined
 
-const dateText = getDatePart({
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  month: 'long',
-  timeZoneName: 'short',
-  weekday: 'short',
-})
-const day = getDatePart({ day: 'numeric' })
-const month = getDatePart({ month: 'short' })?.replace('.', '')
+const dateText = start
+  ? `${getDatePart({ day: 'numeric', month: 'short', weekday: 'short' })} · ${getDatePart({ hour: 'numeric', minute: '2-digit' })}`
+  : undefined
+
+// the left column is the frame's width without its edges, gap and photo
+const isTitleLong = getOgImageTitleLineCount({ text: title, width: 672 }) > 2
 </script>
 
 <script lang="ts">

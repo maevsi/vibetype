@@ -91,7 +91,7 @@ export const testMetadata = async ({
           key: 'property',
           value: 'og:image:height',
         },
-        { key: 'content', value: '600' },
+        { key: 'content', value: '630' },
       ],
     },
     {
