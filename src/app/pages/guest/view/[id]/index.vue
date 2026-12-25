@@ -610,6 +610,7 @@ const jwtUpdateGuestAdd = import.meta.server
   : undefined
 const jwt = jwtUpdateGuestAdd ? await jwtUpdateGuestAdd() : undefined
 const cookie = jwt ? useCsrfCookieHeader() : undefined
+const { csrf } = useCsrf()
 const eventQuery = useApiQuery({
   query: graphql(`
     query GuestEvent($id: UUID!) {
@@ -726,7 +727,7 @@ const eventQuery = useApiQuery({
           fetchOptions: {
             headers: {
               Authorization: `Bearer ${jwt}`,
-              [CSRF_HEADER_NAME]: useCsrf().csrf,
+              ...(csrf ? { [CSRF_HEADER_NAME]: csrf } : {}),
               ...(cookie ? { cookie } : {}),
             },
           },
@@ -908,7 +909,7 @@ const ticketFetch = async () => {
   isTicketFetching.value = true
 
   try {
-    const blob = await $csrfFetch('/api/model/guest/ticket', {
+    const blob = await $csrfFetch<Blob>('/api/model/guest/ticket', {
       body: { guestId: guest.value.rowId, locale: locale.value },
       method: 'POST',
       responseType: 'blob',

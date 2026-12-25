@@ -1,9 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import { createResolver } from 'nuxt/kit'
-import type {
-  ModuleOptions as SecurityModuleOptions,
-  NuxtSecurityRouteRules,
-} from 'nuxt-security'
+import type { NuxtSecurityRouteRules } from 'nuxt-security'
 import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -111,10 +108,10 @@ export default defineNuxtConfig({
       headers: { 'Content-Type': 'application/json' },
     },
     '/__nuxt_content/content/query': {
-      csurf: { enabled: false }, // Nitro v3 reads `csurf: false` as unsetting the rule, which would enable the check again
+      csurf: false,
     },
     '/api/model/event/ical': {
-      csurf: { enabled: false },
+      csurf: false,
     },
     '/api/model/event/ingest/image': {
       security: {
@@ -124,10 +121,10 @@ export default defineNuxtConfig({
       },
     },
     '/api/internal/service/tusd': {
-      csurf: { enabled: false }, // tusd's http hooks carry no csrf token
+      csurf: false, // tusd's http hooks carry no csrf token
     },
     '/api/service/firebase/notification': {
-      csurf: { enabled: false }, // called by services, authenticated by secret
+      csurf: false, // called by services, authenticated by secret
     },
     '/contact/**': {
       robots: false, // pages for signed-in users only have nothing for search engines to index
@@ -364,10 +361,9 @@ export default defineNuxtConfig({
   ...environmentsConfig,
 })
 
-// both modules type their route rules for Nitro v2 only // TODO: remove once they type them for Nitro v3 (https://github.com/Morgbn/nuxt-csurf/issues/68, https://github.com/Baroshem/nuxt-security/issues/782)
+// nuxt-security types its route rules for Nitro v2 only // TODO: remove once it types them for Nitro v3 (https://github.com/Baroshem/nuxt-security/pull/769)
 declare module 'nitro/types' {
   interface RouteRuleConfig {
-    csurf?: Partial<Exclude<SecurityModuleOptions['csrf'], boolean>> | false
     security?: NuxtSecurityRouteRules
   }
 }
