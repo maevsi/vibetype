@@ -38,17 +38,10 @@ const t = locales[locale]
 
 <template>
   <Email :locale :title="t.title">
-    <ESection style="padding-top: 30px">
-      <ERow style="width: 45%">
+    <ESection>
+      <ERow>
         <EColumn>
-          <AppText
-            style="
-              font-weight: 700;
-              line-height: 54px;
-              font-size: 36px;
-              text-align: center;
-            "
-          >
+          <AppText variant="title">
             {{ t.header }}
           </AppText>
         </EColumn>
@@ -63,7 +56,7 @@ const t = locales[locale]
           <AppText>
             {{ t.paragraph2 }}
           </AppText>
-          <AppText style="margin: 0; margin-top: 32px; text-align: center">
+          <AppText style="margin-top: 24px">
             <AppButton :href="friendshipLink">
               {{ t.button }}
             </AppButton>
@@ -72,6 +65,6 @@ const t = locales[locale]
       </ERow>
     </ESection>
     <AppAuthor :locale />
-    <AppFooter :email-address :locale />
+    <AppFooter :email-address has-unsubscribe :locale />
   </Email>
 </template>

@@ -2,7 +2,6 @@
 import { getEmailDateTimeFormatter } from '#shared/utils/dateTime'
 import AppButton from './components/base/AppButton.vue'
 import AppText from './components/base/AppText.vue'
-import AppAuthor from './components/AppAuthor.vue'
 import AppFooter from './components/AppFooter.vue'
 import Email from './components/Email.vue'
 
@@ -25,28 +24,23 @@ const {
 const dateTimeFormatter = getEmailDateTimeFormatter(locale, timeZone)
 const locales = {
   de: {
-    button: 'Registrierung abschließen',
+    button: 'E-Mail-Adresse bestätigen',
     header: (username: string) => `Willkommen, ${username}!`,
-    paragraph1: (siteName: string) =>
-      `Vielen Dank für deine Anmeldung bei ${siteName} - wir freuen uns, dass du dabei bist!`,
-    paragraph2:
-      'Bitte klicke auf den unten stehenden Button, um die Registrierung abzuschließen und dein Profil einzurichten.',
-    siteName: 'Vibetype'.toUpperCase(),
+    ignore:
+      'Du hast Dich nicht registriert? Dann ignoriere diese E-Mail, und es entsteht kein Konto.',
+    paragraph: 'Bestätige Deine E-Mail-Adresse. Dann ist Dein Konto fertig.',
     title: 'Willkommen',
     validUntil: (validUntil: string) =>
-      `Diese Anfrage ist bis zum ${dateTimeFormatter.format(new Date(validUntil))} gültig.`,
+      `Dieser Link ist bis zum ${dateTimeFormatter.format(new Date(validUntil))} gültig.`,
   },
   en: {
-    button: 'Complete registration',
+    button: 'Confirm your email',
     header: (username: string) => `Welcome, ${username}!`,
-    paragraph1: (siteName: string) =>
-      `Thanks so much for joining ${siteName} — we're thrilled to have you!`,
-    paragraph2:
-      'Please click on the button below to complete your registration and set up your profile.',
-    siteName: 'Vibetype'.toUpperCase(),
+    ignore: 'Didn’t sign up? Ignore this email and no account is created.',
+    paragraph: 'Confirm your email. Then your account is ready.',
     title: 'Welcome',
     validUntil: (validUntil: string) =>
-      `This request is valid until ${dateTimeFormatter.format(new Date(validUntil))}.`,
+      `This link is valid until ${dateTimeFormatter.format(new Date(validUntil))}.`,
   },
 }
 const t = locales[locale]
@@ -54,51 +48,29 @@ const t = locales[locale]
 
 <template>
   <Email :locale :title="t.title">
-    <ESection style="padding-top: 30px">
-      <ERow style="width: 45%">
-        <EColumn>
-          <AppText
-            style="
-              font-weight: 700;
-              line-height: 54px;
-              font-size: 36px;
-              text-align: center;
-            "
-          >
-            {{ t.header(username) }}
-          </AppText>
-        </EColumn>
-      </ERow>
-    </ESection>
     <ESection>
       <ERow>
         <EColumn>
-          <AppText>
-            {{ t.paragraph1(t.siteName) }}
+          <AppText variant="title">
+            {{ t.header(username) }}
           </AppText>
-          <AppText>
-            {{ t.paragraph2 }}
+          <AppText variant="lead">
+            {{ t.paragraph }}
           </AppText>
-          <AppText style="margin: 0; margin-top: 32px; text-align: center">
+          <AppText style="margin-top: 24px">
             <AppButton :href="emailAddressVerificationLink">
               {{ t.button }}
             </AppButton>
           </AppText>
-          <AppText
-            class="text-secondary"
-            style="
-              color: #5f6461;
-              font-size: 13px;
-              margin-top: 8px;
-              text-align: center;
-            "
-          >
+          <AppText style="margin-top: 16px" variant="note">
             {{ t.validUntil(validUntil) }}
+          </AppText>
+          <AppText variant="note">
+            {{ t.ignore }}
           </AppText>
         </EColumn>
       </ERow>
     </ESection>
-    <AppAuthor :locale />
     <AppFooter :email-address :locale />
   </Email>
 </template>

@@ -127,10 +127,10 @@ const locales = {
   },
   [CHANNEL_NAME_ACCOUNT_REGISTRATION]: {
     de: {
-      subject: 'Registrierung abschließen',
+      subject: 'E-Mail-Adresse bestätigen',
     },
     en: {
-      subject: 'Complete registration',
+      subject: 'Confirm your email',
     },
   },
   [CHANNEL_NAME_EVENT_INVITATION]: {
@@ -250,6 +250,7 @@ export const processNotification = async ({
             payload.account.password_reset_verification
           }`,
           timeZone: payload.template.time_zone ?? undefined,
+          username: payload.account.username,
           validUntil: payload.account.password_reset_verification_valid_until,
         },
         rateLimitPerDay,
