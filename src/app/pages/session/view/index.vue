@@ -134,7 +134,6 @@
             <AppMenuItem
               :disabled="!isNotificationPermissionRequestPossible"
               :title="t('notificationPermit')"
-              tone="success"
               @click="requestNotificationPermission(notificationStore)"
             >
               <AppIconShieldCheck />
@@ -142,14 +141,12 @@
             <AppMenuItem
               v-if="isAndroid"
               :title="t('notificationAppSettings')"
-              tone="info"
               @click="openNotificationSettings"
             >
               <AppIconSettings />
             </AppMenuItem>
             <AppMenuItem
               :title="t('notificationSend')"
-              tone="warning"
               @click="sendNotification"
             >
               <AppIconBellAlert />
@@ -157,7 +154,6 @@
             <AppMenuItem
               :loading="isFcmTokenLoading"
               :title="t('showFcmToken')"
-              tone="info"
               @click="showFcmToken"
             >
               <AppIconClipboard />
@@ -230,7 +226,6 @@
           <div class="flex flex-col">
             <AppMenuItem
               :title="t('userAgentStringCopy')"
-              tone="info"
               @click="copyUserAgentString"
             >
               <AppIconClipboard />
@@ -239,17 +234,12 @@
               <AppMenuItem
                 :disabled="!$urqlCache"
                 :title="t('apiClientCacheClear')"
-                tone="danger"
                 @click="apiClientCacheClear"
               >
                 <AppIconTrash />
               </AppMenuItem>
               <template #fallback>
-                <AppMenuItem
-                  disabled
-                  :title="t('apiClientCacheClear')"
-                  tone="danger"
-                >
+                <AppMenuItem disabled :title="t('apiClientCacheClear')">
                   <AppIconTrash />
                 </AppMenuItem>
               </template>

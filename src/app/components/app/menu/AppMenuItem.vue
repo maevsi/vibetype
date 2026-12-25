@@ -1,9 +1,11 @@
 <template>
+  <!-- the line between rows starts at the title, also for a row whose feature wrapper keeps it from being a sibling of the row above -->
   <AppButton
     :aria-label="ariaLabel || title"
     :class="
       cn(
-        'flex min-h-12 w-full items-center gap-4 rounded-medium p-2 text-start hover:bg-surface-raised/50',
+        'relative flex min-h-15 w-full items-center gap-3 rounded-none py-2 text-start text-fg-1',
+        'before:absolute before:inset-x-0 before:top-0 before:hidden before:h-px before:bg-border not-first:before:block has-data-[slot=menu-item-icon]:before:left-8 [.feature-preview:not(:first-child)>&]:before:block',
         classProps,
       )
     "
@@ -12,26 +14,29 @@
     :to
     :variant="variant === 'critical' ? 'tertiary-critical' : 'ghost'"
   >
-    <!-- the icon keeps the default foreground, as the dark error color reaches only 4.23:1 on the raised surface -->
     <span
-      :class="
-        cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-medium bg-surface-raised [&>svg]:size-5',
-          tone ? toneClasses[tone] : 'text-fg-1',
-        )
-      "
+      v-if="$slots.default"
+      class="flex size-5 shrink-0 items-center justify-center [&>svg]:size-5"
+      data-slot="menu-item-icon"
     >
       <slot />
     </span>
     <span class="flex min-w-0 flex-1 flex-col">
-      <span class="text-body">{{ title }}</span>
-      <span v-if="description" class="text-body-small text-fg-2">
+      <span class="text-headline text-pretty">{{ title }}</span>
+      <span v-if="description" class="text-body-small text-pretty text-fg-2">
         {{ description }}
       </span>
     </span>
     <!-- accessibility checks join text nodes without spaces, so without one the title and the suffix read as a single word that the accessible name does not contain -->
-    <template v-if="$slots.suffix">{{ ' ' }}<slot name="suffix" /></template>
-    <AppIconChevronRight v-else-if="to" class="size-5 shrink-0 text-fg-2" />
+    <template v-if="$slots.suffix">
+      {{ ' ' }}
+      <span
+        class="flex max-w-[56%] shrink-0 items-center gap-3 text-body-small text-fg-2 [&>span]:truncate"
+      >
+        <slot name="suffix" />
+      </span>
+    </template>
+    <AppIconChevronRight v-else-if="to" class="size-4 shrink-0 text-fg-3" />
   </AppButton>
 </template>
 
@@ -49,7 +54,6 @@ const {
   class: classProps = undefined,
   description = undefined,
   to = undefined,
-  tone = undefined,
   variant = 'default',
 } = defineProps<{
   // a suffix with text has to be part of the accessible name, which is the title otherwise
@@ -59,16 +63,9 @@ const {
   title: string
   // an optional prop typed with all routes exceeds the union size Vue's prop types can represent (https://github.com/vuejs/core/issues/10514), so links take untyped route locations until that is fixed
   to?: string | RouteLocationAsPathGeneric | RouteLocationAsRelativeGeneric
-  tone?: 'danger' | 'info' | 'success' | 'warning'
+  // a critical row takes something away
   variant?: 'critical' | 'default'
 }>()
-
-const toneClasses = {
-  danger: 'text-error',
-  info: 'text-info',
-  success: 'text-link',
-  warning: 'text-warning',
-} as const
 
 defineSlots<{
   default?: () => unknown

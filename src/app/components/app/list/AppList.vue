@@ -1,6 +1,6 @@
 <template>
   <ul
-    :class="cn('flex flex-col divide-y divide-line', classProps)"
+    :class="cn('flex flex-col divide-y divide-border', classProps)"
     data-slot="list"
   >
     <slot />
