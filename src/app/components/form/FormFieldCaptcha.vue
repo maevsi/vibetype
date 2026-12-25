@@ -36,7 +36,9 @@ const { form } = defineProps<{
   form: AnyVueForm
 }>()
 
-const modelCaptchaIsUsed = defineModel<boolean>('captchaIsUsed')
+const modelCaptchaIsUsed = defineModel<boolean>('captchaIsUsed', {
+  default: false,
+})
 
 const { isCaptchaLoading, isCaptchaVisible, themeColor } = useCaptcha()
 

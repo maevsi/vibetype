@@ -126,7 +126,7 @@ const tusdFilesUrl = useTusdFilesUrl()
 
 // data
 const error = ref<Error>()
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 const name = ref(upload.name ?? '')
 const pixels = ref<string>()
 

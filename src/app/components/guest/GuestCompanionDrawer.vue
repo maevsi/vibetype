@@ -45,7 +45,7 @@ const emit = defineEmits<{
   confirm: [count: number]
 }>()
 
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 

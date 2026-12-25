@@ -50,13 +50,13 @@ const typeOptions = computed(() => [
     color: 'text-accent-pink',
     icon: resolveComponent('AppIconCalendar'),
     label: t('events'),
-    value: 'events',
+    value: 'events' as const,
   },
   {
     color: 'text-info',
     icon: resolveComponent('AppIconUsers'),
     label: t('people'),
-    value: 'people',
+    value: 'people' as const,
   },
 ])
 

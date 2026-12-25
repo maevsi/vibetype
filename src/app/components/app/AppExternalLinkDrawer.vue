@@ -25,7 +25,7 @@ const { url } = defineProps<{
   url: string
 }>()
 
-const open = defineModel<boolean>()
+const open = defineModel<boolean>({ default: false })
 const { t } = useI18n()
 
 // methods

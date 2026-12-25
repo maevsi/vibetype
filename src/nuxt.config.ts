@@ -259,6 +259,7 @@ export default defineNuxtConfig({
     appTsConfig: {
       vueCompilerOptions: {
         htmlAttributes: [], // https://github.com/johnsoncodehk/volar/issues/1970#issuecomment-1276994634
+        strictVModel: true,
       },
     },
     nodeTsConfig: {

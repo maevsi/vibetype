@@ -67,7 +67,7 @@ const emit = defineEmits<{
   sent: []
 }>()
 
-const isOpen = defineModel<boolean>()
+const isOpen = defineModel<boolean>({ default: false })
 
 const { t } = useI18n()
 const alertError = useAlertError()

@@ -55,7 +55,7 @@ const { t } = useI18n()
 const bytesLabel = useUploadBytesLabel()
 
 // data
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 // api data
 const deleteUploadByRowIdMutation = useMutation(

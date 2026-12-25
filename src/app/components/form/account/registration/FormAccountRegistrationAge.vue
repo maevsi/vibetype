@@ -67,6 +67,7 @@ import {
   parseDate,
   today,
 } from '@internationalized/date'
+import type { DateValue } from '@internationalized/date'
 import { toDate } from 'reka-ui/date'
 import { useForm } from '@tanstack/vue-form'
 import { z } from 'zod'
@@ -115,7 +116,7 @@ const dateFormatter = new DateFormatter(locale.value, {
   dateStyle: 'long',
 })
 // opens on a typical age instead of today, which no registration can pick
-const placeholder = shallowRef(
+const placeholder = shallowRef<DateValue>(
   today(getLocalTimeZone()).subtract({ years: 20 }),
 )
 </script>

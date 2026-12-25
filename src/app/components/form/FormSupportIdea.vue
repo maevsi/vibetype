@@ -118,7 +118,7 @@ const prefill = await useUserPrefill()
 
 // form
 const modelError = defineModel<Error>('error')
-const isSubmitting = defineModel<boolean>('isSubmitting')
+const isSubmitting = defineModel<boolean>('isSubmitting', { default: false })
 const captchaIsUsed = ref<boolean>()
 
 const formSchema = z.object({

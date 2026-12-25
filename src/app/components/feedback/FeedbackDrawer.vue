@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-const isOpen = defineModel<boolean>()
+const isOpen = defineModel<boolean>({ default: false })
 
 const { t } = useI18n()
 const localePath = useLocalePath()

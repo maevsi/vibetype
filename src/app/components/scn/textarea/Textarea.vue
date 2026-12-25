@@ -1,19 +1,19 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string | number">
 import type { HTMLAttributes } from 'vue'
 import { cn } from '@/utils/shadcn'
 import { useVModel } from '@vueuse/core'
 
 const props = defineProps<{
   class?: HTMLAttributes['class']
-  defaultValue?: string | number
-  modelValue?: string | number
+  defaultValue?: T
+  modelValue?: T
 }>()
 
 const emits = defineEmits<{
-  (e: 'update:modelValue', payload: string | number): void
+  (e: 'update:modelValue', payload: T): void
 }>()
 
-const modelValue = useVModel(props, 'modelValue', emits, {
+const modelValue = useVModel(props as { modelValue?: T }, 'modelValue', emits, {
   passive: true,
   defaultValue: props.defaultValue,
 })

@@ -30,25 +30,25 @@
   </TabsRoot>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string">
 import type { Component } from 'vue'
 
 import { TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
 import { cn } from '@/utils/shadcn'
 
-export interface AppTabsItem {
+export interface AppTabsItem<T extends string = string> {
   icon?: Component | string
   iconClass?: string
   label: string
-  value: string
+  value: T
 }
 
 const { isFilled = false } = defineProps<{
   ariaLabel: string
   isFilled?: boolean
-  items: AppTabsItem[]
+  items: AppTabsItem<T>[]
 }>()
 
-const model = defineModel<string>({ required: true })
+const model = defineModel<T>({ required: true })
 </script>

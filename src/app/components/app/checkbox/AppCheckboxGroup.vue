@@ -32,9 +32,13 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends AcceptableValue">
 import { CheckboxGroupRoot, useForwardPropsEmits } from 'reka-ui'
-import type { CheckboxGroupRootEmits, CheckboxGroupRootProps } from 'reka-ui'
+import type {
+  AcceptableValue,
+  CheckboxGroupRootEmits,
+  CheckboxGroupRootProps,
+} from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 
 import type { SelectionItem, SelectionVariant } from '~/types/selection'
@@ -47,7 +51,7 @@ const props = withDefaults(
     {
       items?: SelectionItem[]
       variant?: SelectionVariant
-    } & CheckboxGroupRootProps & { class?: HTMLAttributes['class'] }
+    } & CheckboxGroupRootProps<T> & { class?: HTMLAttributes['class'] }
   >(),
   {
     class: undefined,
@@ -57,7 +61,7 @@ const props = withDefaults(
     variant: undefined,
   },
 )
-const emit = defineEmits<CheckboxGroupRootEmits>()
+const emit = defineEmits<CheckboxGroupRootEmits<T>>()
 
 const templateIdLegend = useId()
 
