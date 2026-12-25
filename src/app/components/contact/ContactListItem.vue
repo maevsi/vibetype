@@ -4,7 +4,7 @@
     :class="{ 'animate-pulse': isDeleting }"
   >
     <a
-      class="flex min-w-0 flex-1 items-center gap-4 rounded-medium p-2 hover:bg-surface-raised/50"
+      class="flex min-w-0 flex-1 items-center gap-3 self-stretch rounded-control"
       :href="editPath"
       @click="onLinkClick"
     >
@@ -14,7 +14,6 @@
       <span v-if="guestCount" class="shrink-0 text-body-small text-fg-2">
         {{ t('guestCount', { count: guestCount }) }}
       </span>
-      <AppIconChevronRight class="size-5 shrink-0 text-fg-2" />
     </a>
     <AppDropdown>
       <AppDropdownItem

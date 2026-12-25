@@ -14,9 +14,11 @@
       :messages="errorMessages"
       @retry="retry"
     />
-    <div v-if="accounts?.length" class="flex flex-col gap-2">
-      <AccountCard v-for="account in accounts" :key="account.rowId" :account />
-    </div>
+    <AppList v-if="accounts?.length">
+      <AppListItem v-for="account in accounts" :key="account.rowId">
+        <AccountCard :account />
+      </AppListItem>
+    </AppList>
     <AppEmptyState
       v-else-if="!searchQueryDebouncedTrimmed"
       :description="t('emptyDescription')"

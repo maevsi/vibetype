@@ -9,15 +9,9 @@
             <AppListItem
               v-for="blockedAccount in blockedAccountsFiltered"
               :key="blockedAccount.id"
-              class="px-2"
             >
-              <AccountProfilePicture
-                :account-id="blockedAccount.id"
-                class="size-12 shrink-0 rounded-full"
-                height="48"
-                width="48"
-              />
-              <span class="min-w-0 flex-1 truncate font-medium">
+              <AccountProfilePicture :account-id="blockedAccount.id" />
+              <span class="min-w-0 flex-1 truncate text-headline">
                 {{ `@${blockedAccount.username}` }}
               </span>
               <AppButton

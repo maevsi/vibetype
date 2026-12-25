@@ -1306,6 +1306,7 @@ export type AccountByRowIdQueryVariables = Exact<{
 
 export type AccountByRowIdQuery = {
   readonly accountByRowId: {
+    readonly displayName: string | null
     readonly id: string
     readonly rowId: string
     readonly username: string
@@ -3219,9 +3220,12 @@ export type AccountPreviewQuery = {
   readonly allContacts: {
     readonly totalCount: number
     readonly nodes: ReadonlyArray<{
+      readonly accountId: string | null
       readonly emailAddresses: ReadonlyArray<string> | null
       readonly emailAddressHash: string | null
+      readonly firstName: string | null
       readonly id: string
+      readonly lastName: string | null
       readonly rowId: string
     }>
   } | null
@@ -5110,6 +5114,7 @@ export const AccountByRowIdDocument = {
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'id' } },
                 {
                   kind: 'Field',
@@ -15906,13 +15911,25 @@ export const AccountPreviewDocument = {
                     selections: [
                       {
                         kind: 'Field',
+                        name: { kind: 'Name', value: 'accountId' },
+                      },
+                      {
+                        kind: 'Field',
                         name: { kind: 'Name', value: 'emailAddresses' },
                       },
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'emailAddressHash' },
                       },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'firstName' },
+                      },
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'lastName' },
+                      },
                       { kind: 'Field', name: { kind: 'Name', value: 'rowId' } },
                     ],
                   },

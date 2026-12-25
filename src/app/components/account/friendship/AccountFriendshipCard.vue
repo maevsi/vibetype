@@ -6,17 +6,16 @@
     <div
       v-if="friendAccountIds.length"
       aria-hidden="true"
-      class="relative mb-3 h-16 w-20"
+      class="mb-3 flex h-16 items-center justify-center"
     >
-      <AccountProfilePicture
-        v-for="(friendAccountId, index) in friendAccountIds.slice(0, 3)"
-        :key="friendAccountId"
-        :account-id="friendAccountId"
-        class="absolute size-10 rounded-medium border-2 border-surface-raised"
-        height="40"
-        :style="previewStyles[index]"
-        width="40"
-      />
+      <AppAvatarGroup class="*:ring-surface-raised">
+        <AccountProfilePicture
+          v-for="friendAccountId in friendAccountIds.slice(0, 3)"
+          :key="friendAccountId"
+          :account-id="friendAccountId"
+          size="small"
+        />
+      </AppAvatarGroup>
     </div>
     <div v-else class="mb-3 flex h-16 items-center justify-center">
       <AppIconUsers class="size-10 text-fg-2" />
@@ -90,11 +89,6 @@ const friendCount = computed(() => friendAccountIds.value.length)
 // template
 const localePath = useLocalePath()
 const { t } = useI18n()
-const previewStyles = [
-  { left: '10px', top: '0px', transform: 'rotate(-8deg)' },
-  { left: '28px', top: '5px', transform: 'rotate(5deg)' },
-  { left: '0px', top: '24px', transform: 'rotate(12deg)' },
-]
 </script>
 
 <i18n lang="yaml">

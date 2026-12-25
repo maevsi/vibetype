@@ -28,12 +28,7 @@
         class="justify-start gap-3 rounded-medium px-3 py-2"
         :value="account.username"
       >
-        <AccountProfilePicture
-          :account-id="account.rowId"
-          class="size-8 rounded-full"
-          height="32"
-          width="32"
-        />
+        <AccountProfilePicture :account-id="account.rowId" size="small" />
         <span class="text-body">{{ `@${account.username}` }}</span>
       </ComboboxItem>
     </ComboboxList>

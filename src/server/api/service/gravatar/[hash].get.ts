@@ -44,7 +44,8 @@ const fetchAvatar = defineCachedFunction(
           'User-Agent': `${SITE_NAME}/${packageJson.version} (${SITE_URL})`,
         },
         ignoreResponseError: true,
-        query: { d: 'mp', s: size },
+        // without a photo Gravatar answers 404, so the app shows the person's initials instead of a placeholder
+        query: { d: '404', s: size },
         responseType: 'blob',
         timeout: 5000,
       },

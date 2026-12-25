@@ -1,19 +1,20 @@
 <template>
-  <div v-if="contact" class="flex min-w-0 flex-1 gap-4">
+  <div v-if="contact" class="flex min-w-0 flex-1 gap-3">
     <div class="relative shrink-0 self-start">
       <AccountProfilePicture
         v-if="contact.accountId"
         :account-id="contact.accountId"
-        class="size-12 rounded-full"
-        height="48"
-        width="48"
+        :name
       />
-      <ContactAvatar
+      <AppAvatar
         v-else
-        class="size-12 rounded-full"
-        :email-address="contact.emailAddresses?.[0]"
-        :email-address-hash="contact.emailAddressHash"
-        size="48"
+        :name
+        :seed="contact.rowId ?? name"
+        :src="
+          contact.emailAddressHash
+            ? `/api/service/gravatar/${contact.emailAddressHash}?s=80`
+            : undefined
+        "
       />
       <GuestFeedbackIcon
         v-if="feedback"
@@ -23,10 +24,13 @@
       />
     </div>
     <div class="flex min-w-0 flex-1 flex-col items-start justify-center">
-      <span class="max-w-full truncate font-medium">
+      <span class="max-w-full truncate text-headline">
         {{ name }}
       </span>
-      <div v-if="fullName || username" class="max-w-full truncate text-fg-2">
+      <div
+        v-if="fullName || username"
+        class="max-w-full truncate text-body-small text-fg-2"
+      >
         <span v-if="fullName">{{ fullName }}</span>
         <span
           v-if="username"
@@ -82,6 +86,7 @@ const {
       | 'lastName'
       | 'nickname'
       | 'phoneNumber'
+      | 'rowId'
     >,
     | 'accountId'
     | 'accountByCreatedBy'
@@ -89,6 +94,7 @@ const {
     | 'emailAddressHash'
     | 'nickname'
     | 'phoneNumber'
+    | 'rowId'
   >
   feedback?: GuestItemFragment['feedback']
   isFeedbackOverride?: boolean

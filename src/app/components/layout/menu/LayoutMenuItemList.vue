@@ -36,9 +36,7 @@
     <AccountProfilePicture
       v-if="store.signedInAccountId"
       :account-id="store.signedInAccountId"
-      class="size-6 rounded-full group-aria-[current=page]:outline-2 group-aria-[current=page]:outline-offset-2 group-aria-[current=page]:outline-fg-1"
-      height="24"
-      width="24"
+      class="size-6 rounded-full text-initials-xs group-aria-[current=page]:outline-2 group-aria-[current=page]:outline-offset-2 group-aria-[current=page]:outline-fg-1"
     />
     <AppIconAccount v-else />
   </LayoutMenuItem>

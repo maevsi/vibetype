@@ -1,12 +1,7 @@
 <template>
   <AppCard class="flex flex-wrap items-center gap-4">
     <div class="px-2">
-      <AccountProfilePicture
-        :account-id
-        class="size-12 rounded-full"
-        height="48"
-        width="48"
-      />
+      <AccountProfilePicture :account-id />
     </div>
     <i18n-t class="min-w-40 flex-1" keypath="message" tag="span">
       <template #username>
