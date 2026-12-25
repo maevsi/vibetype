@@ -77,7 +77,9 @@
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string">
+import type { StepValue } from '~/composables/stepper'
+
 defineProps<{
   errorButton: string
   errorDescription: string
@@ -90,7 +92,7 @@ defineProps<{
 }>()
 
 const error = defineModel<Error>('error')
-const step = defineModel<string>('step', { required: true })
+const step = defineModel<StepValue<T>>('step', { required: true })
 
 const store = useStore()
 const { t } = useI18n()

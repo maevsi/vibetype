@@ -37,7 +37,7 @@ const contactName = computed(
     t('contactNameUnknown'),
 )
 
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 const deleteGuestByRowIdMutation = useMutation(
   graphql(`

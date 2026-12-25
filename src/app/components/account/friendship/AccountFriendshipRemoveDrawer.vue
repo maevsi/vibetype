@@ -20,7 +20,7 @@ const { accountId, username } = defineProps<{
 }>()
 
 const emit = defineEmits<{ error: [] }>()
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 const { deleteFriendship, isPending } = useFriendshipMutations()
 const { confirm, error, restart } = useMutationConfirmation()

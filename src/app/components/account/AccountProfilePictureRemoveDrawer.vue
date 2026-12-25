@@ -25,7 +25,7 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 const deleteProfilePictureByRowIdMutation = useMutation(
   graphql(`

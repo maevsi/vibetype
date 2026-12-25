@@ -71,7 +71,7 @@ const { t } = useI18n()
 // data
 const groupToDelete = ref<ContactGroupDrawerGroup>()
 const isDeleteDrawerOpen = ref(false)
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 const names = ref<Record<string, string>>({})
 
 // api data

@@ -25,7 +25,7 @@ const { group } = defineProps<{
 const { t } = useI18n()
 
 // data
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 // api data
 const deleteContactGroupByRowIdMutation = useMutation(

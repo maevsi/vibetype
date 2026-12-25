@@ -59,8 +59,8 @@ const redirectPath = getRedirectPath(
 const title = t('title')
 const tab = ref<'contact' | 'invitations'>('contact')
 const tabItems = computed(() => [
-  { label: t('tabContact'), value: 'contact' },
-  { label: t('tabInvitations'), value: 'invitations' },
+  { label: t('tabContact'), value: 'contact' as const },
+  { label: t('tabInvitations'), value: 'invitations' as const },
 ])
 
 // api data

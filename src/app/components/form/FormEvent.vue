@@ -971,8 +971,8 @@ const isGuestCountMaximumInvalid = () => {
 const isTimeZoneShown = ref(false)
 const tab = ref<'event' | 'invitation'>('event')
 const tabItems = computed(() => [
-  { label: t('tabEvent'), value: 'event' },
-  { label: t('tabInvitation'), value: 'invitation' },
+  { label: t('tabEvent'), value: 'event' as const },
+  { label: t('tabInvitation'), value: 'invitation' as const },
 ])
 // the disclosure's row names what's set inside, so nothing set is out of sight
 const getMoreSummary = (slug: string) => {

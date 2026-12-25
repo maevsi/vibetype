@@ -1,5 +1,5 @@
 type StepKey<T extends string> = T | 'default'
-type StepValue<T extends string> = T | 'default' | 'error'
+export type StepValue<T extends string> = T | 'default' | 'error'
 
 export const useStepper = <T extends string>(options?: {
   initial?: StepKey<T>

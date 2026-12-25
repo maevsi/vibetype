@@ -71,7 +71,7 @@ const emit = defineEmits<{
   restart: []
 }>()
 
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 const onAnimationEnd = (isOpenValue: boolean) => {
   if (isOpenValue) return
 

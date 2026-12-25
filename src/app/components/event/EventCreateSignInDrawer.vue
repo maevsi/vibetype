@@ -29,7 +29,7 @@ defineProps<{
   reason: 'photo' | 'save'
 }>()
 
-const isOpen = defineModel<boolean>()
+const isOpen = defineModel<boolean>({ default: false })
 
 const { t } = useI18n()
 const localePath = useLocalePath()
