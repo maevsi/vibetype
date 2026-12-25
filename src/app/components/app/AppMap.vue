@@ -50,10 +50,24 @@ import type { GeocodeResult } from '#shared/utils/address'
 
 import { cn } from '@/utils/shadcn'
 
-import markerIcon from '~/assets/icons/map-pin.svg?raw'
-
-const locateIcon =
-  '<svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="8"/></svg>'
+// leaflet takes its control and marker icons as markup, so these are Heroicons' outline paths
+const getIcon = (path: string, className = 'size-6') =>
+  `<svg aria-hidden="true" class="${className}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24"><path d="${path}"/></svg>`
+const iconBack = getIcon('M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18')
+const iconFullscreen = getIcon(
+  'M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15',
+)
+const iconLocate = getIcon(
+  'M7.5 3.75H6A2.25 2.25 0 0 0 3.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0 1 20.25 6v1.5m0 9V18A2.25 2.25 0 0 1 18 20.25h-1.5m-9 0H6A2.25 2.25 0 0 1 3.75 18v-1.5M15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+)
+const iconPin = getIcon(
+  'M15 10.5a3 3 0 1 1-6 0a3 3 0 0 1 6 0M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0',
+  'size-5 -rotate-45',
+)
+const zoomControlOptions = {
+  zoomInText: getIcon('M12 4.5v15m7.5-7.5h-15'),
+  zoomOutText: getIcon('M5 12h14'),
+}
 
 export type AppMapEvent = {
   accountByCreatedBy?: { username: string } | null
@@ -327,7 +341,7 @@ const initialize = async () => {
           'Zoom out': t('zoomOut'),
         }) as Record<string, string>
       )[text] ?? text,
-    zoomControl: !isZoomControlHidden && !isPreview,
+    zoomControl: false,
   }).setView(
     [positionInitial.latitude, positionInitial.longitude],
     positionInitial.zoomLevel,
@@ -341,9 +355,18 @@ const initialize = async () => {
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map.value)
+  if (!isZoomControlHidden && !isPreview)
+    map.value.zoomControl = new ZoomControl(zoomControlOptions).addTo(map.value)
   // the native fullscreen API cannot keep the map while it moves to the body, so leaflet only fills the window
-  fullscreenControl = new FullscreenControl({ pseudo: true }).addTo(map.value)
-  if (isPreview) previewZoomControl = new ZoomControl()
+  // the map's credit stands in the lower left corner, below the controls
+  map.value.attributionControl?.setPosition('bottomleft')
+  fullscreenControl = new FullscreenControl({
+    enterText: iconFullscreen,
+    // a back arrow, as a back navigation closes the fullscreen map too
+    exitText: iconBack,
+    pseudo: true,
+  }).addTo(map.value)
+  if (isPreview) previewZoomControl = new ZoomControl(zoomControlOptions)
 
   if (geocoder) {
     const { GeoSearchControl, OpenStreetMapProvider } =
@@ -408,16 +431,12 @@ const initialize = async () => {
     locateControl = new Control({ position: 'topleft' })
     locateControl.onAdd = () => {
       const container = DomUtil.create('div', 'leaflet-bar feature-preview')
-      const button = DomUtil.create(
-        'a',
-        'flex! items-center justify-center',
-        container,
-      )
+      const button = DomUtil.create('a', '', container)
       button.href = '#'
       button.role = 'button'
       button.title = t('locate')
       button.setAttribute('aria-label', t('locate'))
-      button.innerHTML = locateIcon
+      button.innerHTML = iconLocate
       const onActivate = (activateEvent: Event) => {
         activateEvent.preventDefault()
         locate()
@@ -490,12 +509,13 @@ const initialize = async () => {
     mapZoom.value = map.value?.getZoom()
   })
 
+  // a drop turned so that its sharp corner points at the place
   const icon = new DivIcon({
-    className: 'text-error',
-    html: markerIcon,
-    iconAnchor: [15, 25],
-    iconSize: [30, 30],
-    popupAnchor: [0, -22],
+    className: '',
+    html: `<span class="flex size-11 rotate-45 items-center justify-center rounded-[50%_50%_0_50%] bg-inverse text-on-inverse shadow-float">${iconPin}</span>`,
+    iconAnchor: [22, 53],
+    iconSize: [44, 44],
+    popupAnchor: [0, -56],
   })
   // nearby markers merge into one that shows their count when zooming out, as overlapping pins would hide each other
   const markerLayer = new MarkerClusterGroup({
@@ -503,9 +523,9 @@ const initialize = async () => {
     iconCreateFunction: (cluster) =>
       new DivIcon({
         className:
-          'flex! items-center justify-center rounded-full bg-error text-body-small text-white ring-4 ring-error/30',
+          'flex! items-center justify-center rounded-full bg-surface text-body-small-emphasized text-fg-1 shadow-float tabular-nums dark:shadow-none dark:inset-ring dark:inset-ring-border',
         html: String(cluster.getChildCount()),
-        iconSize: [32, 32],
+        iconSize: [36, 36],
       }),
     showCoverageOnHover: false,
   }).addTo(map.value)
@@ -563,34 +583,155 @@ defineExpose({ isPositionSet, map, mapCenter, mapZoom })
 @import url('leaflet/dist/leaflet.css');
 @import url('leaflet-geosearch/assets/css/leaflet.css');
 
-/* leaflet styles its buttons and attribution only light, so dark mode takes the search control's dark colors */
-.dark .leaflet-control-attribution {
-  background-color: #2b2b2be6;
-  color: #e8e8e8;
+/* the controls are round buttons floating on the map, the credit a pill in its corner and the tiles darkened in dark mode, as leaflet styles them only light */
+.leaflet-container {
+  background-color: var(--surface-raised);
+  font: inherit;
 }
 
-.dark .leaflet-control-attribution a {
-  color: #8cc8ff;
+.dark .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.8) brightness(0.95);
 }
 
-.dark .leaflet-bar,
-.dark .leaflet-bar a {
-  border-color: #555;
+.leaflet-container .leaflet-top .leaflet-control {
+  margin: 12px 12px 0;
 }
 
-.dark .leaflet-bar a {
-  background-color: #2b2b2b;
-  color: #e8e8e8;
+.leaflet-container .leaflet-bottom .leaflet-control {
+  margin: 0 12px 12px;
 }
 
-.dark .leaflet-bar a:hover,
-.dark .leaflet-bar a:focus {
-  background-color: #3a3a3a;
+.leaflet-container .leaflet-top .leaflet-control + .leaflet-control {
+  margin-top: 8px;
 }
 
-.dark .leaflet-bar a.leaflet-disabled {
-  background-color: #2b2b2b;
-  color: #777;
+.leaflet-container .leaflet-bar {
+  border: none;
+  border-radius: 9999px;
+}
+
+.leaflet-container .leaflet-bar:not(.leaflet-control-geosearch) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  border-radius: 9999px;
+  background-color: var(--surface-glass);
+  padding: 2px 8px;
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: inherit;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background-color: var(--surface-sheet);
+  box-shadow: var(--shadow-float-value);
+  color: var(--fg-1);
+}
+
+.leaflet-container .leaflet-popup-content-wrapper {
+  border-radius: 16px;
+}
+
+.leaflet-container .leaflet-popup-content {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.leaflet-container .leaflet-popup-content a {
+  color: var(--fg-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the search bar takes the app's roles in light and dark, while its theme class keeps setting the color scheme */
+.leaflet-container .leaflet-control-geosearch {
+  --geosearch-background: var(--surface-sheet);
+  --geosearch-border: var(--border);
+  --geosearch-button-hover: var(--surface-sheet-raised-hover);
+  --geosearch-divider: var(--border);
+  --geosearch-hover: var(--surface-sheet-raised-hover);
+  --geosearch-icon: var(--fg-2);
+  --geosearch-muted: var(--fg-3);
+  --geosearch-strong: var(--fg-1);
+  --geosearch-text: var(--fg-1);
+}
+
+.leaflet-container .leaflet-geosearch-bar {
+  margin-top: 12px;
+}
+
+.leaflet-container .leaflet-geosearch-bar form {
+  border: none;
+  border-radius: 16px;
+  box-shadow: var(--shadow-float-value);
+  padding: 0 16px;
+}
+
+/* 16px keeps phones from zooming into the field, and a transparent field and button keep the bar's corners and dark edge visible */
+.leaflet-container .leaflet-geosearch-bar form input {
+  height: 44px;
+  background-color: transparent;
+  font-size: 16px;
+}
+
+.leaflet-container .leaflet-geosearch-bar button.reset {
+  background-color: transparent;
+  line-height: 44px;
+}
+
+.leaflet-container .leaflet-bar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-float-value);
+  color: var(--fg-1);
+  transition: background-color 100ms ease;
+}
+
+.dark .leaflet-container .leaflet-bar a {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.leaflet-container .leaflet-bar a:focus {
+  background-color: var(--surface);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+  background-color: var(--surface);
+  color: var(--fg-3);
+}
+
+@media (hover: hover) {
+  .leaflet-container .leaflet-bar a:hover:not(.leaflet-disabled) {
+    background-color: var(--surface-raised-hover);
+  }
+}
+
+.leaflet-container .leaflet-bar a:active:not(.leaflet-disabled) {
+  transform: scale(0.97);
+}
+
+.dark .leaflet-container .leaflet-popup-content-wrapper {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.dark .leaflet-container .leaflet-geosearch-bar form {
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 </style>
 

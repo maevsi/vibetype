@@ -24,10 +24,7 @@
         </template>
       </LayoutPageResult>
     </LayoutPage>
-    <canvas
-      ref="canvas"
-      class="pointer-events-none fixed inset-0 h-full w-full"
-    />
+    <AppCelebration ref="celebration" />
   </div>
   <div v-else class="flex flex-1 flex-col">
     <AppAlert v-if="querySignOut" class="rounded-none">
@@ -156,23 +153,14 @@ if ((achievement.value === null || error.value) && store.signedInAccountId) {
   })
 }
 
-// confetti
-const templateCanvas = useTemplateRef('canvas')
+// celebration
+const templateCelebration = useTemplateRef('celebration')
 const loadingId = Math.random()
 const loadingIds = useState(STATE_LOADING_IDS_NAME, () => [loadingId])
-onMounted(async () => {
+onMounted(() => {
   loadingIds.value.splice(loadingIds.value.indexOf(loadingId), 1)
 
-  if (achievement.value) {
-    if (!templateCanvas.value) {
-      showAppError({ message: 'Could not get canvas', status: 500 })
-      return
-    }
-
-    const JSConfetti = (await import('js-confetti')).default
-    const confetti = new JSConfetti({ canvas: templateCanvas.value })
-    confetti.addConfetti()
-  }
+  if (achievement.value) templateCelebration.value?.play()
 })
 
 // template

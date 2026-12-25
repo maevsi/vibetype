@@ -9,16 +9,21 @@
       <span class="text-heading-large text-balance">
         {{ t('title') }}
       </span>
-      <div class="overflow-hidden rounded-large bg-surface-raised">
+      <div class="overflow-hidden rounded-card bg-surface-raised">
         <AppMap
           v-if="!hidden"
           ref="map"
+          class="rounded-none"
           geocoder
           is-zoom-control-hidden
           :position-initial
         >
+          <!-- the area's border, its diameter twice `MAP_CUTOUT_RADIUS_PIXELS` -->
           <div
-            class="absolute inset-0 bg-[#14132699] mask-[radial-gradient(circle_140px_at_center,transparent_0,transparent_139px,black_150px)]"
+            class="absolute top-1/2 left-1/2 size-70 -translate-1/2 rounded-full inset-ring-2 inset-ring-fg-1"
+          />
+          <div
+            class="absolute top-1/2 left-1/2 size-4 -translate-1/2 rounded-full bg-inverse ring-3 ring-surface"
           />
         </AppMap>
       </div>
