@@ -2,13 +2,14 @@
   <Loader :api is-page>
     <div
       v-if="event && route.params.username === store.signedInUsername"
-      class="fixed inset-0 z-20 overflow-hidden bg-black text-white"
+      class="fixed inset-0 z-20 overflow-hidden bg-black text-fg-1-on-hero"
     >
       <ClientOnly>
         <LazyAppQrCodeStream
           class="absolute inset-0"
           :paused="!!result"
           :torch="isTorchOn"
+          :variant="resultLook?.variant"
           @camera-on="onCameraOn"
           @detect="onDetect"
         />
@@ -18,7 +19,7 @@
       >
         <AppButton
           :aria-label="t('close')"
-          class="size-11 justify-center rounded-full bg-black/45 backdrop-blur-md"
+          class="size-11 justify-center rounded-full bg-scrim backdrop-blur-md"
           size="none"
           variant="ghost"
           @click="store.navigateBack(attendancePath)"
@@ -26,7 +27,7 @@
           <AppIconClose />
         </AppButton>
         <span
-          class="flex h-8 items-center rounded-full bg-black/45 px-3.5 text-body-small backdrop-blur-md"
+          class="flex h-8 items-center rounded-full bg-scrim px-3.5 text-body-small tabular-nums backdrop-blur-md"
         >
           {{
             t('headcount', {
@@ -40,7 +41,9 @@
           :aria-label="t('torch')"
           :aria-pressed="isTorchOn"
           class="size-11 justify-center rounded-full backdrop-blur-md"
-          :class="isTorchOn ? 'bg-white text-black' : 'bg-black/45'"
+          :class="
+            isTorchOn ? 'bg-surface-fixed text-on-surface-fixed' : 'bg-scrim'
+          "
           size="none"
           variant="ghost"
           @click="isTorchOn = !isTorchOn"
@@ -50,53 +53,23 @@
         <span v-else class="size-11" />
       </div>
       <div
-        aria-hidden="true"
-        class="pointer-events-none absolute top-1/2 left-1/2 size-64 -translate-x-1/2 -translate-y-[60%]"
-      >
-        <span
-          class="absolute top-0 left-0 size-12 rounded-tl-3xl border-t-4 border-l-4"
-        />
-        <span
-          class="absolute top-0 right-0 size-12 rounded-tr-3xl border-t-4 border-r-4"
-        />
-        <span
-          class="absolute bottom-0 left-0 size-12 rounded-bl-3xl border-b-4 border-l-4"
-        />
-        <span
-          class="absolute right-0 bottom-0 size-12 rounded-br-3xl border-r-4 border-b-4"
-        />
-      </div>
-      <div
         v-if="!result"
-        class="absolute inset-x-8 top-[calc(50%+7.5rem)] flex flex-col items-center gap-1 text-center"
+        class="absolute inset-x-8 top-[calc(50%+6rem)] mx-auto flex w-fit flex-col items-center gap-0.5 rounded-pill bg-scrim px-4 py-2 text-center backdrop-blur-md"
       >
-        <h1 class="m-0 text-title3">{{ t('title') }}</h1>
-        <p class="m-0 text-body-small text-white/75">{{ t('hint') }}</p>
+        <h1 class="m-0 text-headline">{{ t('title') }}</h1>
+        <p class="m-0 text-body-small">{{ t('hint') }}</p>
       </div>
-      <section
-        v-if="result"
-        aria-live="polite"
-        class="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] mx-auto flex max-w-lg flex-col items-center gap-5 rounded-[32px] bg-surface px-6 pt-8 pb-6 text-fg-1"
+      <AppScanResult
+        v-if="result && resultLook"
+        class="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] mx-auto max-w-lg"
+        :description="resultDetail"
+        :status="resultStatus"
+        :title="result.guest?.name ?? t('unknownTitle')"
+        :variant="resultLook.variant"
       >
-        <span
-          aria-hidden="true"
-          class="flex size-18 items-center justify-center rounded-full"
-          :class="resultLook.circle"
-        >
-          <component :is="resultLook.icon" class="size-10" />
-        </span>
-        <div class="flex flex-col items-center gap-1 text-center">
-          <p class="m-0 text-body-small font-semibold" :class="resultLook.text">
-            {{ resultStatus }}
-          </p>
-          <h1 class="m-0 text-heading-large text-balance">
-            {{ result.guest?.name ?? t('unknownTitle') }}
-          </h1>
-          <p class="m-0 text-fg-2">{{ resultDetail }}</p>
-        </div>
         <div
           v-if="result.kind === 'checkedIn' && result.guest?.feedbackReason"
-          class="flex items-start gap-3 self-stretch rounded-medium bg-surface-raised px-4 py-3 text-body-small"
+          class="flex items-start gap-3 rounded-inner bg-surface-raised px-4 py-3 text-body-small"
         >
           <AppIconChatBubbleBottomCenterText
             aria-hidden="true"
@@ -107,17 +80,11 @@
             {{ result.guest.feedbackReason }}
           </p>
         </div>
-        <div class="grid auto-cols-fr grid-flow-col gap-2 self-stretch">
-          <AppButton
-            v-if="result.kind === 'checkedIn' && isNfcSupported"
-            :aria-label="t('tagWrite')"
-            :loading="isTagWriting"
-            variant="secondary"
-            @click="onTagWrite"
-          >
-            {{ t('tagWrite') }}
+        <div class="flex flex-col gap-2">
+          <AppButton :aria-label="t('next')" @click="result = undefined">
+            {{ t('next') }}
             <template #prefix>
-              <AppIconUserTag />
+              <AppIconQrCode />
             </template>
           </AppButton>
           <AppButton
@@ -138,22 +105,40 @@
           >
             {{ t('checkInAnyway') }}
           </AppButton>
-          <AppButton :aria-label="t('next')" @click="result = undefined">
-            {{ t('next') }}
+        </div>
+        <div
+          v-if="result.kind === 'checkedIn'"
+          class="flex flex-wrap items-center justify-between gap-x-4"
+        >
+          <AppButton
+            v-if="isNfcSupported"
+            :aria-label="t('tagWrite')"
+            class="min-h-11 text-body underline underline-offset-3"
+            :loading="isTagWriting"
+            size="none"
+            variant="ghost"
+            @click="onTagWrite"
+          >
+            {{ t('tagWrite') }}
+            <template #prefix>
+              <AppIconUserTag aria-hidden="true" class="size-5" />
+            </template>
+          </AppButton>
+          <AppButton
+            :aria-label="t('undo')"
+            class="ml-auto min-h-11 text-body underline underline-offset-3"
+            :loading="isUpdating"
+            size="none"
+            variant="ghost"
+            @click="onUndo"
+          >
+            {{ t('undo') }}
+            <template #prefix>
+              <AppIconArrowRotateLeft aria-hidden="true" class="size-5" />
+            </template>
           </AppButton>
         </div>
-        <AppButton
-          v-if="result.kind === 'checkedIn'"
-          :aria-label="t('undo')"
-          class="text-body-small text-fg-2"
-          :loading="isUpdating"
-          size="none"
-          variant="ghost"
-          @click="onUndo"
-        >
-          {{ t('undo') }}
-        </AppButton>
-      </section>
+      </AppScanResult>
     </div>
     <AppError v-else :error="{ status: 403 }" />
   </Loader>
@@ -162,14 +147,9 @@
 <script setup lang="ts">
 import type { DetectedBarcode } from 'vue-qrcode-reader'
 
+import type { AppScanResultVariant } from '~/components/app/AppScanResult.vue'
 import type { AttendanceGuest } from '~/utils/attendance'
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
-
-import {
-  AppIconCheckCircleSolid,
-  AppIconHourglassOutline,
-  AppIconStateError,
-} from '#components'
 
 const { locale, t } = useI18n()
 const store = useStore()
@@ -238,29 +218,15 @@ type Result = {
 }
 const result = ref<Result>()
 const isUpdating = ref(false)
-const resultLooks = {
-  checkedIn: {
-    circle: 'bg-success-tint text-link',
-    icon: AppIconCheckCircleSolid,
-    text: 'text-link',
-  },
-  declined: {
-    circle: 'bg-danger-tint text-error',
-    icon: AppIconStateError,
-    text: 'text-error',
-  },
-  here: {
-    circle: 'bg-warning-tint text-fg-1',
-    icon: AppIconHourglassOutline,
-    text: 'text-fg-1',
-  },
-  unknown: {
-    circle: 'bg-danger-tint text-error',
-    icon: AppIconStateError,
-    text: 'text-error',
-  },
+const resultLooks: Record<Result['kind'], { variant: AppScanResultVariant }> = {
+  checkedIn: { variant: 'going' },
+  declined: { variant: 'error' },
+  here: { variant: 'pending' },
+  unknown: { variant: 'error' },
 }
-const resultLook = computed(() => resultLooks[result.value?.kind ?? 'unknown'])
+const resultLook = computed(() =>
+  result.value ? resultLooks[result.value.kind] : undefined,
+)
 const timeFormat = computed(
   () => new Intl.DateTimeFormat(locale.value, { timeStyle: 'short', timeZone }),
 )
