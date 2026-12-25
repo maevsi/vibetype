@@ -7,6 +7,7 @@
       <AppButton
         :aria-label="t('visibilityToggle')"
         :aria-pressed="isVisible"
+        class="size-11 justify-center text-fg-1"
         size="none"
         variant="ghost"
         @click="isVisible = !isVisible"

@@ -2,7 +2,7 @@
   <div class="relative w-full" data-slot="input-group">
     <div
       v-if="$slots.prefix"
-      class="pointer-events-none absolute top-1/2 left-4 flex -translate-y-1/2 text-fg-2"
+      class="pointer-events-none absolute top-1/2 left-4 flex -translate-y-1/2 text-fg-3"
       data-slot="input-prefix"
     >
       <slot name="prefix" />
