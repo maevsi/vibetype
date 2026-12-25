@@ -1,9 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import { createResolver } from 'nuxt/kit'
-import type {
-  ModuleOptions as SecurityModuleOptions,
-  NuxtSecurityRouteRules,
-} from 'nuxt-security'
+import type { NuxtSecurityRouteRules } from 'nuxt-security'
 import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -364,10 +361,9 @@ export default defineNuxtConfig({
   ...environmentsConfig,
 })
 
-// Nuxt 4 applies nuxt-csurf's `RouteRuleConfigExtensions` to Nitro v2 only, and nuxt-security types its route rules for Nitro v2 only // TODO: remove `csurf` with Nuxt 5 and `security` once nuxt-security types it for Nitro v3 (https://github.com/Baroshem/nuxt-security/issues/782)
+// nuxt-security types its route rules for Nitro v2 only // TODO: remove once it types them for Nitro v3 (https://github.com/Baroshem/nuxt-security/pull/769)
 declare module 'nitro/types' {
   interface RouteRuleConfig {
-    csurf?: Partial<Exclude<SecurityModuleOptions['csrf'], boolean>> | false
     security?: NuxtSecurityRouteRules
   }
 }
