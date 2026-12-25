@@ -109,7 +109,7 @@ const { blockedAccountId, blockedUsername, blockingAccountId } = defineProps<{
 const { error, restart, step } = useStepper<'success'>()
 
 // drawer
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 const closeDrawer = () => {
   isOpen.value = false
 }

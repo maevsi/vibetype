@@ -86,7 +86,7 @@ const cropSrc = ref<string>()
 const errorMessage = ref<string>()
 const isAwaitingUpload = ref(false)
 const isCropOpen = ref(false)
-const isOpen = defineModel<boolean>()
+const isOpen = defineModel<boolean>({ default: false })
 const isPreparing = ref(false)
 const selected = ref<string[]>([])
 

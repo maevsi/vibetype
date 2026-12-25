@@ -2,11 +2,11 @@
 # check=skip=SecretsUsedInArgOrEnv
 
 # the image whose skew protection storage seeds this build
-ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest@sha256:add4bea0adb01aefce22ea9f99b80d3c3f091c8ed2acc335badfefa389697847
+ARG SKEW_PROTECTION_SOURCE_IMAGE=ghcr.io/maevsi/vibetype:latest@sha256:d59c7f3b4bf03431203733886d0869279c5eb94fa6c80300eb107843f7500e08
 
 # <DEPENDENCIES>
-FROM ghcr.io/maevsi/postgraphile:3.9.6@sha256:7863d185c44d876918f722710624360ec66082efec9b82a7aa90c5195e94d1a6
-FROM ghcr.io/maevsi/sqitch:15.8@sha256:e6d530f281b745db67b9f3577e7b64b1a6f81a8e1d324e7361a158bc85bd59cf
+FROM ghcr.io/maevsi/postgraphile:3.9.9@sha256:7a4e7e20c43ff44902aa92ce130bab41af2cad2982258fa147e43a2b0b8497b9
+FROM ghcr.io/maevsi/sqitch:15.10@sha256:e255d2951278a4f74df06848c0467db118169021f919f5d3c1254cbaf61395e9
 # </DEPENDENCIES>
 
 FROM ${SKEW_PROTECTION_SOURCE_IMAGE} AS skew-protection-source
@@ -14,7 +14,7 @@ FROM ${SKEW_PROTECTION_SOURCE_IMAGE} AS skew-protection-source
 #############
 # Create base image.
 
-FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS base-image
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base-image
 
 # The `CI` environment variable must be set for pnpm to run in headless mode
 ENV CI=true

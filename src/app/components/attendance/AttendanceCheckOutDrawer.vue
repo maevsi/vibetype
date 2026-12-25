@@ -17,7 +17,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ confirm: [] }>()
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 // template
 const { t } = useI18n()

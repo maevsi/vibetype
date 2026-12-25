@@ -28,9 +28,10 @@
     >
       <Checkbox
         v-if="isSelectionEnabled"
-        v-model="isSelected"
         :aria-label="t('guestSelect', { name: contactName })"
         class="ml-2"
+        :model-value="isSelected"
+        @update:model-value="isSelected = $event === true"
       />
       <ContactPreview
         :contact
@@ -385,7 +386,7 @@ const { copy } = useCopy()
 const { shift } = useMagicKeys()
 const isSelectionEnabled = useFeatureFlags().isFeatureEnabled('guest-selection')
 
-const isSelected = defineModel<boolean>('selected')
+const isSelected = defineModel<boolean>('selected', { default: false })
 
 // data
 const isCompanionDrawerOpen = ref(false)

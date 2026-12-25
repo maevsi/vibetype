@@ -40,7 +40,9 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const captchaIsUsed = defineModel<boolean>('captcha-is-used')
+const captchaIsUsed = defineModel<boolean>('captcha-is-used', {
+  default: false,
+})
 
 const passwordMessages = computed(() => ({
   minimumLength: t('passwordMinLength'),

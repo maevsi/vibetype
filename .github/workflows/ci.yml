@@ -20,14 +20,14 @@ concurrency:
 jobs:
   ci-optimization:
     name: CI optimization
-    uses: dargmuesli/github-actions/.github/workflows/ci-optimization.yml@9615ddefd98b99cdc3a04ee122f6d93bcdd62d77 # 6.0.0-beta.11
+    uses: dargmuesli/github-actions/.github/workflows/ci-optimization.yml@99c251134c4ae8ee36b05fec7616abbd83d1ebe7 # 6.0.0-beta.12
     permissions:
       pull-requests: read
   release_semantic_dry:
     needs: ci-optimization
     if: needs.ci-optimization.outputs.continue == 'true'
     name: Release (semantic, dry)
-    uses: dargmuesli/github-actions/.github/workflows/release-semantic.yml@9615ddefd98b99cdc3a04ee122f6d93bcdd62d77 # 6.0.0-beta.11
+    uses: dargmuesli/github-actions/.github/workflows/release-semantic.yml@99c251134c4ae8ee36b05fec7616abbd83d1ebe7 # 6.0.0-beta.12
     permissions:
       contents: write
       id-token: write
@@ -51,7 +51,7 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
   build:
     name: Build
-    uses: dargmuesli/github-actions/.github/workflows/docker.yml@9615ddefd98b99cdc3a04ee122f6d93bcdd62d77 # 6.0.0-beta.11
+    uses: dargmuesli/github-actions/.github/workflows/docker.yml@99c251134c4ae8ee36b05fec7616abbd83d1ebe7 # 6.0.0-beta.12
     needs: [release_semantic_dry, skew_protection_source]
     permissions:
       attestations: write
@@ -71,7 +71,7 @@ jobs:
   release_semantic:
     needs: build
     name: Release (semantic)
-    uses: dargmuesli/github-actions/.github/workflows/release-semantic.yml@9615ddefd98b99cdc3a04ee122f6d93bcdd62d77 # 6.0.0-beta.11
+    uses: dargmuesli/github-actions/.github/workflows/release-semantic.yml@99c251134c4ae8ee36b05fec7616abbd83d1ebe7 # 6.0.0-beta.12
     permissions:
       contents: write
       id-token: write

@@ -30,10 +30,14 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends AcceptableValue">
 import { useForwardPropsEmits } from 'reka-ui'
-import type { RadioGroupRootEmits, RadioGroupRootProps } from 'reka-ui'
-import type { HTMLAttributes } from 'vue'
+import type {
+  AcceptableValue,
+  RadioGroupRootEmits,
+  RadioGroupRootProps,
+} from 'reka-ui'
+import type { EmitFn, HTMLAttributes } from 'vue'
 
 import type { SelectionItem, SelectionVariant } from '~/types/selection'
 import { cn } from '@/utils/shadcn'
@@ -43,10 +47,13 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<
   {
     items?: SelectionItem[]
+    modelValue?: T
     variant?: SelectionVariant
-  } & RadioGroupRootProps & { class?: HTMLAttributes['class'] }
+  } & Omit<RadioGroupRootProps, 'modelValue'> & {
+      class?: HTMLAttributes['class']
+    }
 >()
-const emit = defineEmits<RadioGroupRootEmits>()
+const emit = defineEmits<{ 'update:modelValue': [payload: T] }>()
 
 const templateIdLegend = useId()
 
@@ -56,5 +63,9 @@ const delegatedProps = computed(() => {
   return delegated
 })
 
-const forwarded = useForwardPropsEmits(delegatedProps, emit)
+// reka-ui's RadioGroupRoot is not generic, so its AcceptableValue payload is asserted to be T
+const forwarded = useForwardPropsEmits(
+  delegatedProps,
+  emit as EmitFn<RadioGroupRootEmits>,
+)
 </script>

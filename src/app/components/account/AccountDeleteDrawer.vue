@@ -116,7 +116,7 @@ const { error, restart, step } = useStepper<'password' | 'success'>()
 
 // drawer
 const jwtDelete = useJwtDelete()
-const isOpen = defineModel<boolean>('isOpen')
+const isOpen = defineModel<boolean>('isOpen', { default: false })
 const closeDrawer = () => {
   isOpen.value = false
 }

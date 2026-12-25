@@ -137,7 +137,7 @@ const store = useStore()
 const choices = ref<ContactMergeChoices>({})
 const contactIdMerged = ref<string>()
 const emailAddresses = ref<string[]>([])
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 const searchString = ref('')
 
 // api data

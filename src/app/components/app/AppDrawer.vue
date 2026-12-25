@@ -40,7 +40,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const isOpen = defineModel<boolean>()
+const isOpen = defineModel<boolean>({ default: false })
 
 provide(drawerLinkReplaceKey, !isWithoutHistoryEntry)
 

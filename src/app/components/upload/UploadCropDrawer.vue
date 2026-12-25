@@ -55,7 +55,7 @@ const templateCropper = useTemplateRef('cropper')
 
 // data
 const isCropping = ref(false)
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 const zoom = ref(ZOOM_MINIMUM)
 
 // methods

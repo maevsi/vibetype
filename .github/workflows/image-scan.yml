@@ -10,7 +10,7 @@ on:
 jobs:
   image-scan:
     name: Image scan
-    uses: dargmuesli/github-actions/.github/workflows/image-scan.yml@03564fa089f5e088bdc242f4151f80fabccfd3d4 # 5.12.0
+    uses: dargmuesli/github-actions/.github/workflows/image-scan.yml@d0c281129a3773ad560687f17cf00200a2d2c00a # 5.12.1
     permissions:
       contents: read
       packages: read

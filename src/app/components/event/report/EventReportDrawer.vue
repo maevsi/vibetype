@@ -156,7 +156,7 @@ const templateForm = useTemplateRef('form')
 const templateIdForm = useId()
 
 // drawer
-const isOpen = defineModel<boolean>('open')
+const isOpen = defineModel<boolean>('open', { default: false })
 
 // stepper
 const { error, restart, step } = useStepper<
