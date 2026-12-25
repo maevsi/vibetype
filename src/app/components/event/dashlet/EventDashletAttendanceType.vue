@@ -4,13 +4,13 @@
       [
         ...(isInPersonShown ? [t('inPerson')] : []),
         ...(event.isRemote ? [t('remote')] : []),
-      ].join(', ')
+      ].join(' · ')
     }}
+    <template #description>{{ t('attendance') }}</template>
+    <!-- one icon keeps the fact in line with the others -->
     <template #icon>
-      <span class="flex gap-2">
-        <AppIconMap v-if="isInPersonShown" :title="t('inPerson')" />
-        <AppIconWifi v-if="event.isRemote" :title="t('remote')" />
-      </span>
+      <AppIconMap v-if="isInPersonShown" />
+      <AppIconWifi v-else />
     </template>
   </EventDashlet>
 </template>
@@ -32,9 +32,11 @@ const isInPersonShown = computed(() => event.isInPerson && !address?.name)
 
 <i18n lang="yaml">
 de:
-  inPerson: vor Ort
-  remote: digital
+  attendance: Teilnahme
+  inPerson: Vor Ort
+  remote: Digital
 en:
-  inPerson: in person
-  remote: remote
+  attendance: Attendance
+  inPerson: In person
+  remote: Remote
 </i18n>

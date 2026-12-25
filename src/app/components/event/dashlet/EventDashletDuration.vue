@@ -1,8 +1,9 @@
 <template>
   <EventDashlet v-if="duration">
     {{ duration }}
+    <template #description>{{ t('duration') }}</template>
     <template #icon>
-      <AppIconHourglassOutline :title="t('duration')" />
+      <AppIconHourglassOutline />
     </template>
   </EventDashlet>
 </template>
@@ -40,5 +41,5 @@ const duration =
 de:
   duration: Dauer
 en:
-  duration: duration
+  duration: Duration
 </i18n>
