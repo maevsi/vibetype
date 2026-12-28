@@ -214,8 +214,8 @@ importers:
         specifier: 23.2.3
         version: 23.2.3(318e0d5c5a399694487b34268c02a1d7)
       '@fontsource-variable/raleway':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@graphql-codegen/add':
         specifier: 8.0.0
         version: 8.0.0(graphql@17.1.0)
@@ -1830,8 +1830,8 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@fontsource-variable/raleway@5.3.1':
-    resolution: {integrity: sha512-TGHi5mqPBSOYs4SwDNbrcwxbDRiLAx2EJSLKtSQKYCcClB+MLKIDWm7SIpurYlxOCB1cJnfTxlDx5JQblqIh8A==}
+  '@fontsource-variable/raleway@6.0.0':
+    resolution: {integrity: sha512-3b8HhTqLe+cNPMlXOMSXTXvhmAKKSbBD2FQmfCPXxbYruXlbRc+xbiTzTu6JlFyoWJDbQwgdWbANJF1Fr/xvoQ==}
 
   '@google-cloud/firestore-api@0.7.1':
     resolution: {integrity: sha512-CM6Xm8P/eU59AgH94whcJxA4jaUUgH8Lj4Ki425yFlICEsOaw7Sc6XuezvrZGoXec+W5iVsQgPrZHnwF5g98Kg==}
@@ -13532,7 +13532,7 @@ snapshots:
       '@floating-ui/utils': 0.2.13
       vue: 3.5.48(typescript@6.0.3)
 
-  '@fontsource-variable/raleway@5.3.1': {}
+  '@fontsource-variable/raleway@6.0.0': {}
 
   '@google-cloud/firestore-api@0.7.1(supports-color@10.2.2)':
     dependencies:
