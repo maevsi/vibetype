@@ -101,7 +101,7 @@
     "lodash-es": "4.18.1",
     "lru-cache": "11.6.6",
     "nitro": "3.0.261211-rc",
-    "nodemailer": "10.6.10",
+    "nodemailer": "11.1.0",
     "nuxt": "4.7.1",
     "nuxt-email-renderer": "4.2.2",
     "nuxt-og-image": "7.4.1",
