@@ -149,7 +149,12 @@ export const sendEmail = async <T extends EmailName>({
   await new Promise<void>((resolve, reject) => {
     transporter.sendMail(mailOptionsWithDefaults, (err, info) => {
       if (err) {
-        reject(err)
+        // addresses are stored unvalidated, and one that nodemailer refuses stays refused on every retry
+        reject(
+          'code' in err && err.code === 'EENVELOPE'
+            ? new PermanentProcessingError(err.message, { cause: err })
+            : err,
+        )
       } else {
         console.log('Email sent:', info.response)
         resolve()
