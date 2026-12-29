@@ -1161,6 +1161,29 @@ export enum AppOrderBy {
   RowIdDesc = 'ROW_ID_DESC',
 }
 
+/** All input for the `appSecretCreate` mutation. */
+export type AppSecretCreateInput = {
+  readonly appId: Scalars['UUID']['input']
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+}
+
+/** The output of our `appSecretCreate` mutation. */
+export type AppSecretCreatePayload = {
+  readonly __typename?: 'AppSecretCreatePayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<Scalars['String']['output']>
+}
+
 /** Keeps track of when someone arrives and leaves an event. Each person can only be checked in once. */
 export type Attendance = Node & {
   readonly __typename?: 'Attendance'
@@ -5189,6 +5212,31 @@ export enum InvitationFeedback {
   Canceled = 'canceled',
 }
 
+/** All input for the `jwtCreateApp` mutation. */
+export type JwtCreateAppInput = {
+  readonly clientId: Scalars['UUID']['input']
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  readonly clientMutationId?: InputMaybe<Scalars['String']['input']>
+  readonly clientSecret: Scalars['String']['input']
+  readonly installationId: Scalars['UUID']['input']
+}
+
+/** The output of our `jwtCreateApp` mutation. */
+export type JwtCreateAppPayload = {
+  readonly __typename?: 'JwtCreateAppPayload'
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  readonly clientMutationId?: Maybe<Scalars['String']['output']>
+  /** Our root query field type. Allows us to run any query from our mutation payload. */
+  readonly query?: Maybe<Query>
+  readonly result?: Maybe<Scalars['Jwt']['output']>
+}
+
 /** All input for the `jwtCreate` mutation. */
 export type JwtCreateInput = {
   /**
@@ -5505,6 +5553,12 @@ export type Mutation = {
   /** Inserts an achievement unlock for the user that gave an existing achievement code.\n\nError codes:\n- **P0002** when the achievement or the account is unknown. */
   readonly achievementUnlock?: Maybe<AchievementUnlockPayload>
   /**
+   * Generates the client secret of an app and returns it, which is the only time it is readable.
+   *
+   * Only the creator of the app may call it. Calling it again replaces the secret, so the previous one stops working.
+   */
+  readonly appSecretCreate?: Maybe<AppSecretCreatePayload>
+  /**
    * Merges a contact into another one of yours and returns the kept contact. The kept contact takes over the given contact's account, address, email addresses, names, language, note, phone number, time zone and URL, so the caller picks each value. The merged contact's guests, attendances and group memberships move to the kept contact, so existing invitations stay valid, and the merged contact is deleted.
    *
    * Error codes:
@@ -5718,6 +5772,12 @@ export type Mutation = {
    * - **VTRLE** when too many sign-in attempts failed recently and the next one has to wait.
    */
   readonly jwtCreate?: Maybe<JwtCreatePayload>
+  /**
+   * Creates a JWT that lets an app read the guests and attendances of the event of one of its installations, in exchange for its client credentials (OAuth 2.0 client credentials grant). The token expires after an hour, carries the role `vibetype_app` and has the installation's id as its subject.
+   *
+   * Returns nothing when the credentials are wrong or the installation does not belong to the app.
+   */
+  readonly jwtCreateApp?: Maybe<JwtCreateAppPayload>
   /** Refreshes a JWT. */
   readonly jwtUpdate?: Maybe<JwtUpdatePayload>
   /** Adds an attendance claim to the current session. */
@@ -5836,6 +5896,11 @@ export type MutationAccountRegistrationRefreshArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationAchievementUnlockArgs = {
   input: AchievementUnlockInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationAppSecretCreateArgs = {
+  input: AppSecretCreateInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -6314,6 +6379,11 @@ export type MutationFriendshipRequestByAttendanceArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationJwtCreateArgs = {
   input: JwtCreateInput
+}
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationJwtCreateAppArgs = {
+  input: JwtCreateAppInput
 }
 
 /** The root mutation type which contains root level fields which mutate data. */
@@ -9122,6 +9192,9 @@ export type GraphCacheKeysConfig = {
   App?: (data: WithTypename<App>) => null | string
   AppConnection?: (data: WithTypename<AppConnection>) => null | string
   AppEdge?: (data: WithTypename<AppEdge>) => null | string
+  AppSecretCreatePayload?: (
+    data: WithTypename<AppSecretCreatePayload>,
+  ) => null | string
   Attendance?: (data: WithTypename<Attendance>) => null | string
   AttendanceConnection?: (
     data: WithTypename<AttendanceConnection>,
@@ -9378,6 +9451,9 @@ export type GraphCacheKeysConfig = {
     data: WithTypename<GuestContactIdsEdge>,
   ) => null | string
   GuestEdge?: (data: WithTypename<GuestEdge>) => null | string
+  JwtCreateAppPayload?: (
+    data: WithTypename<JwtCreateAppPayload>,
+  ) => null | string
   JwtCreatePayload?: (data: WithTypename<JwtCreatePayload>) => null | string
   JwtUpdateAttendanceAddPayload?: (
     data: WithTypename<JwtUpdateAttendanceAddPayload>,
@@ -11008,6 +11084,23 @@ export type GraphCacheResolvers = {
       WithTypename<AppEdge>,
       Record<string, never>,
       WithTypename<App> | string
+    >
+  }
+  AppSecretCreatePayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<AppSecretCreatePayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<AppSecretCreatePayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<AppSecretCreatePayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
     >
   }
   Attendance?: {
@@ -13855,6 +13948,23 @@ export type GraphCacheResolvers = {
       WithTypename<Guest> | string
     >
   }
+  JwtCreateAppPayload?: {
+    clientMutationId?: GraphCacheResolver<
+      WithTypename<JwtCreateAppPayload>,
+      Record<string, never>,
+      Scalars['String']['output'] | string
+    >
+    query?: GraphCacheResolver<
+      WithTypename<JwtCreateAppPayload>,
+      Record<string, never>,
+      WithTypename<Query> | string
+    >
+    result?: GraphCacheResolver<
+      WithTypename<JwtCreateAppPayload>,
+      Record<string, never>,
+      Scalars['Jwt']['output'] | string
+    >
+  }
   JwtCreatePayload?: {
     clientMutationId?: GraphCacheResolver<
       WithTypename<JwtCreatePayload>,
@@ -14964,6 +15074,10 @@ export type GraphCacheOptimisticUpdaters = {
     MutationAchievementUnlockArgs,
     Maybe<WithTypename<AchievementUnlockPayload>>
   >
+  appSecretCreate?: GraphCacheOptimisticMutationResolver<
+    MutationAppSecretCreateArgs,
+    Maybe<WithTypename<AppSecretCreatePayload>>
+  >
   contactMerge?: GraphCacheOptimisticMutationResolver<
     MutationContactMergeArgs,
     Maybe<WithTypename<ContactMergePayload>>
@@ -15343,6 +15457,10 @@ export type GraphCacheOptimisticUpdaters = {
   jwtCreate?: GraphCacheOptimisticMutationResolver<
     MutationJwtCreateArgs,
     Maybe<WithTypename<JwtCreatePayload>>
+  >
+  jwtCreateApp?: GraphCacheOptimisticMutationResolver<
+    MutationJwtCreateAppArgs,
+    Maybe<WithTypename<JwtCreateAppPayload>>
   >
   jwtUpdate?: GraphCacheOptimisticMutationResolver<
     MutationJwtUpdateArgs,
@@ -16254,6 +16372,10 @@ export type GraphCacheUpdaters = {
       { achievementUnlock: Maybe<WithTypename<AchievementUnlockPayload>> },
       MutationAchievementUnlockArgs
     >
+    appSecretCreate?: GraphCacheUpdateResolver<
+      { appSecretCreate: Maybe<WithTypename<AppSecretCreatePayload>> },
+      MutationAppSecretCreateArgs
+    >
     contactMerge?: GraphCacheUpdateResolver<
       { contactMerge: Maybe<WithTypename<ContactMergePayload>> },
       MutationContactMergeArgs
@@ -16839,6 +16961,10 @@ export type GraphCacheUpdaters = {
     jwtCreate?: GraphCacheUpdateResolver<
       { jwtCreate: Maybe<WithTypename<JwtCreatePayload>> },
       MutationJwtCreateArgs
+    >
+    jwtCreateApp?: GraphCacheUpdateResolver<
+      { jwtCreateApp: Maybe<WithTypename<JwtCreateAppPayload>> },
+      MutationJwtCreateAppArgs
     >
     jwtUpdate?: GraphCacheUpdateResolver<
       { jwtUpdate: Maybe<WithTypename<JwtUpdatePayload>> },
@@ -17689,6 +17815,20 @@ export type GraphCacheUpdaters = {
     >
     node?: GraphCacheUpdateResolver<
       Maybe<WithTypename<AppEdge>>,
+      Record<string, never>
+    >
+  }
+  AppSecretCreatePayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<AppSecretCreatePayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<AppSecretCreatePayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<AppSecretCreatePayload>>,
       Record<string, never>
     >
   }
@@ -20009,6 +20149,20 @@ export type GraphCacheUpdaters = {
     >
     node?: GraphCacheUpdateResolver<
       Maybe<WithTypename<GuestEdge>>,
+      Record<string, never>
+    >
+  }
+  JwtCreateAppPayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<JwtCreateAppPayload>>,
+      Record<string, never>
+    >
+    query?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<JwtCreateAppPayload>>,
+      Record<string, never>
+    >
+    result?: GraphCacheUpdateResolver<
+      Maybe<WithTypename<JwtCreateAppPayload>>,
       Record<string, never>
     >
   }

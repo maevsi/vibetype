@@ -3721,6 +3721,38 @@ export default {
       },
       {
         kind: 'OBJECT',
+        name: 'AppSecretCreatePayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
+        kind: 'OBJECT',
         name: 'Attendance',
         fields: [
           {
@@ -11662,6 +11694,38 @@ export default {
       },
       {
         kind: 'OBJECT',
+        name: 'JwtCreateAppPayload',
+        fields: [
+          {
+            name: 'clientMutationId',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+          {
+            name: 'query',
+            type: {
+              kind: 'OBJECT',
+              name: 'Query',
+              ofType: null,
+            },
+            args: [],
+          },
+          {
+            name: 'result',
+            type: {
+              kind: 'SCALAR',
+              name: 'Any',
+            },
+            args: [],
+          },
+        ],
+        interfaces: [],
+      },
+      {
+        kind: 'OBJECT',
         name: 'JwtCreatePayload',
         fields: [
           {
@@ -12386,6 +12450,26 @@ export default {
             type: {
               kind: 'OBJECT',
               name: 'AchievementUnlockPayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'appSecretCreate',
+            type: {
+              kind: 'OBJECT',
+              name: 'AppSecretCreatePayload',
               ofType: null,
             },
             args: [
@@ -14286,6 +14370,26 @@ export default {
             type: {
               kind: 'OBJECT',
               name: 'JwtCreatePayload',
+              ofType: null,
+            },
+            args: [
+              {
+                name: 'input',
+                type: {
+                  kind: 'NON_NULL',
+                  ofType: {
+                    kind: 'SCALAR',
+                    name: 'Any',
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: 'jwtCreateApp',
+            type: {
+              kind: 'OBJECT',
+              name: 'JwtCreateAppPayload',
               ofType: null,
             },
             args: [
