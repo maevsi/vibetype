@@ -11,6 +11,8 @@ allowBuilds:
   unrs-resolver: false
   vue-demi: false
 minimumReleaseAgeExclude:
+  - '@dargmuesli/csp-presets@0.4.0'
+  - '@dargmuesli/nuxt-csp-presets@0.4.0'
   - '@nuxtjs/mdc@0.23.6'
   - nuxt-email-renderer@4.2.0
 overrides:

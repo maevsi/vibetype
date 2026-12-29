@@ -13,7 +13,7 @@ export default defineNuxtPlugin({
     if (window.trustedTypes && !def) {
       window.trustedTypes.createPolicy('default', {
         createHTML: (input) => sanitize(input),
-        // the content security policy's `script-src-elem` and `worker-src` already restrict which urls may load, and an exact list here broke scripts with dynamic urls like Google Analytics' `gtag/js?id=…`
+        // the content security policy's `script-src` and `worker-src` already restrict which urls may load, and an exact list here broke scripts with dynamic urls like Google Analytics' `gtag/js?id=…`
         createScriptURL: (input) => input,
         createScript: (input) => {
           throw new Error(`Creating scripts is not allowed: ${input}`)
