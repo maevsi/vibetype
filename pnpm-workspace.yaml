@@ -24,3 +24,5 @@ patchedDependencies:
   nuxt-security@2.7.0: patches/nuxt-security@2.7.0.patch
   # the shared imports declarations miss `shared/utils/` under Nitro v3 # TODO: remove once Nuxt reads them from the server build (https://github.com/nuxt/nuxt/pull/37470)
   nuxt@4.7.1: patches/nuxt@4.7.1.patch
+  # concurrent server renders share the context that linked messages resolve in, printing raw keys when their locales differ # TODO: remove with vue-i18n v12, which keeps it per instance (https://github.com/intlify/vue-i18n/pull/2542)
+  vue-i18n@11.7.0: patches/vue-i18n@11.7.0.patch

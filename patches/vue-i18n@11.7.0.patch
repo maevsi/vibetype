@@ -1,0 +1,74 @@
+diff --git a/dist/vue-i18n.mjs b/dist/vue-i18n.mjs
+index da732349463f3051d5ecde3be73ee45af0e6056b..6744c4a43085a0a86e99f1466c714ab2b1c4a114 100644
+--- a/dist/vue-i18n.mjs
++++ b/dist/vue-i18n.mjs
+@@ -274,6 +274,7 @@ const NumberPartsSymbol = /* #__PURE__*/ makeSymbol("__numberParts");
+ const EnableEmitter = /* #__PURE__*/ makeSymbol("__enableEmitter");
+ const DisableEmitter = /* #__PURE__*/ makeSymbol("__disableEmitter");
+ const SetPluralRulesSymbol = makeSymbol("__setPluralRules");
++const GlobalContextSymbol = /* @__PURE__ */ makeSymbol("__globalContext");
+ makeSymbol("__intlifyMeta");
+ const InejctWithOptionSymbol = /* #__PURE__*/ makeSymbol("__injectWithOption");
+ const DisposeSymbol = /* #__PURE__*/ makeSymbol("__dispose");
+@@ -824,6 +825,7 @@ function createComposer(options = {}) {
+ 	};
+ 	_context = getCoreContext();
+ 	updateFallbackLocale(_context, _locale.value, _fallbackLocale.value);
++	const _globalContext = _isGlobal ? _context : __root[GlobalContextSymbol];
+ 	function trackReactivityValues() {
+ 		return [
+ 			_locale.value,
+@@ -841,7 +843,7 @@ function createComposer(options = {}) {
+ 		}
+ 	});
+ 	function withRootFallbackContext(fn) {
+-		if (!_isGlobal) _context.fallbackContext = getFallbackContext();
++		if (!_isGlobal) _context.fallbackContext = _globalContext;
+ 		try {
+ 			return fn();
+ 		} finally {
+@@ -1220,6 +1222,7 @@ function createComposer(options = {}) {
+ 	composer.setNumberFormat = setNumberFormat;
+ 	composer.mergeNumberFormat = mergeNumberFormat;
+ 	composer[InejctWithOptionSymbol] = __injectWithOption;
++	composer[GlobalContextSymbol] = _globalContext;
+ 	composer[TranslateVNodeSymbol] = translateVNode;
+ 	composer[DatetimePartsSymbol] = datetimeParts;
+ 	composer[NumberPartsSymbol] = numberParts;
+diff --git a/dist/vue-i18n.node.mjs b/dist/vue-i18n.node.mjs
+index 7102436ea615cf4ca133f102ca3d0d87d5579d2d..e54786ca9c39cb6a2c2df1bbbbf8fa0221b47715 100644
+--- a/dist/vue-i18n.node.mjs
++++ b/dist/vue-i18n.node.mjs
+@@ -273,6 +273,7 @@ const NumberPartsSymbol = /* #__PURE__*/ makeSymbol("__numberParts");
+ const EnableEmitter = /* #__PURE__*/ makeSymbol("__enableEmitter");
+ const DisableEmitter = /* #__PURE__*/ makeSymbol("__disableEmitter");
+ const SetPluralRulesSymbol = makeSymbol("__setPluralRules");
++const GlobalContextSymbol = /* @__PURE__ */ makeSymbol("__globalContext");
+ makeSymbol("__intlifyMeta");
+ const InejctWithOptionSymbol = /* #__PURE__*/ makeSymbol("__injectWithOption");
+ const DisposeSymbol = /* #__PURE__*/ makeSymbol("__dispose");
+@@ -823,6 +824,7 @@ function createComposer(options = {}) {
+ 	};
+ 	_context = getCoreContext();
+ 	updateFallbackLocale(_context, _locale.value, _fallbackLocale.value);
++	const _globalContext = _isGlobal ? _context : __root[GlobalContextSymbol];
+ 	function trackReactivityValues() {
+ 		return [
+ 			_locale.value,
+@@ -840,7 +842,7 @@ function createComposer(options = {}) {
+ 		}
+ 	});
+ 	function withRootFallbackContext(fn) {
+-		if (!_isGlobal) _context.fallbackContext = getFallbackContext();
++		if (!_isGlobal) _context.fallbackContext = _globalContext;
+ 		try {
+ 			return fn();
+ 		} finally {
+@@ -1219,6 +1221,7 @@ function createComposer(options = {}) {
+ 	composer.setNumberFormat = setNumberFormat;
+ 	composer.mergeNumberFormat = mergeNumberFormat;
+ 	composer[InejctWithOptionSymbol] = __injectWithOption;
++	composer[GlobalContextSymbol] = _globalContext;
+ 	composer[TranslateVNodeSymbol] = translateVNode;
+ 	composer[DatetimePartsSymbol] = datetimeParts;
+ 	composer[NumberPartsSymbol] = numberParts;
