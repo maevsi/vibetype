@@ -59,9 +59,6 @@ export const GET_CSP = ({
         : { 'require-trusted-types-for': "'script'" }), // csp-evaluator
       'script-src': [
         "'wasm-unsafe-eval'", // vue-qrcode-reader
-        ...(process.env.NODE_ENV === 'development'
-          ? [`${siteUrl}__devtools/`] // Nuxt DevTools
-          : []),
       ],
     },
     {
@@ -80,15 +77,6 @@ export const GET_CSP = ({
     //       }
     //     : {}),
     // },
-    {
-      // nuxt-og-image
-      ...(process.env.NODE_ENV === 'development'
-        ? {
-            // 'connect-src': [`${siteUrl}__og-image__/`],
-            'frame-ancestors': ["'self'"],
-          }
-        : {}),
-    },
     // {
     //   // nuxt-schema-org
     //   ...(process.env.NODE_ENV === 'development'
@@ -126,49 +114,10 @@ export const GET_CSP = ({
     //     : {}),
     // },
     {
-      // @nuxt/content
-      ...(process.env.NODE_ENV === 'development'
-        ? {
-            'connect-src': [
-              `ws://${siteUrl.hostname}:4000/ws`, // hot reload
-              `wss://${siteUrl.hostname}:4000/ws`, // hot reload
-            ],
-          }
-        : {}),
-    },
-    {
       // nuxt
-      ...(process.env.NODE_ENV === 'development'
-        ? {
-            'frame-src': [`${siteUrl}__nuxt_devtools__/client/`], // devtools
-          }
-        : {}),
-      'connect-src': [
-        ...(process.env.NODE_ENV === 'development'
-          ? [
-              `wss://${siteUrl.hostname}:9777`, // devtools hub (devframe sidecar; next free port if 9777 is busy)
-              `ws://${siteUrl.hostname}:9777`,
-              'https://api.iconify.design/', // devtools icons
-            ]
-          : []),
-        // ...(process.env.NODE_ENV === 'development'
-        //   ? [
-        //       `http://${domainTldPort}/_nuxt/`, // hot reload
-        //       `https://${domainTldPort}/_nuxt/`, // hot reload
-        //       `ws://${domainTldPort}/_nuxt/`, // hot reload
-        //       `wss://${domainTldPort}/_nuxt/`, // hot reload
-        //     ]
-        //   : []),
-      ],
       'img-src': [
         "'self'", // e.g. favicon
         'data:', // external link icon
-        ...(process.env.NODE_ENV === 'development'
-          ? [
-              'https://cdn.jsdelivr.net/gh/nuxt/devtools@main/assets/', // devtools wordmark
-              'https://nuxt.com/assets/design-kit/', // devtools branding icon
-            ]
-          : []),
       ],
       'style-src': [
         "'self'", // TODO: `${siteUrl}_nuxt/`, // bundle
