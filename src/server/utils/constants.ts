@@ -23,9 +23,11 @@ export const GET_CSP = ({
     host: getRootHost(siteUrl.host),
     name: 'postgraphile',
   })
+  // the same host the browser builds image urls from (`useTusdFilesUrl`), which on
+  // `app.localhost` is not the root host `localhost`
   const hrefTusd = getServiceHref({
     ...sharedOptions,
-    host: getRootHost(siteUrl.host),
+    host: siteUrl.host,
     name: 'tusd',
   })
 
