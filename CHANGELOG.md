@@ -1,3 +1,9 @@
+## [25.0.5](https://github.com/maevsi/vibetype/compare/25.0.4...25.0.5) (2026-12-29)
+
+### Bug Fixes
+
+* **csp:** use shared presets ([#3189](https://github.com/maevsi/vibetype/issues/3189)) ([db76aae](https://github.com/maevsi/vibetype/commit/db76aae451af82af12b5b7e914b5b2e20ca3263b))
+
 ## [25.0.4](https://github.com/maevsi/vibetype/compare/25.0.3...25.0.4) (2026-12-29)
 
 ### Bug Fixes
