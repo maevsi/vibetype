@@ -1,3 +1,9 @@
+## [25.0.3](https://github.com/maevsi/vibetype/compare/25.0.2...25.0.3) (2026-12-29)
+
+### Bug Fixes
+
+* **deps:** bump node-forge from 1.4.6 to 1.5.0 ([#3186](https://github.com/maevsi/vibetype/issues/3186)) ([9b7a4c4](https://github.com/maevsi/vibetype/commit/9b7a4c4098af4b9a69b410b059904551010bea9d))
+
 ## [25.0.2](https://github.com/maevsi/vibetype/compare/25.0.1...25.0.2) (2026-12-19)
 
 ### Bug Fixes
