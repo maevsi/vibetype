@@ -52,7 +52,6 @@ export const GET_CSP = ({
         hrefTusd, // users' image uploads
         'https://media3.giphy.com/', // gifs
       ],
-      'manifest-src': ["'self'"],
       // 'prefetch-src': ["'self'"],
       // Nuxt's error badge and vite-plugin-checker's overlay set `innerHTML` without a policy, so in development the console would fill with violations from tooling only
       ...(process.env.NODE_ENV === 'development'
@@ -64,16 +63,9 @@ export const GET_CSP = ({
           ? [`${siteUrl}__devtools/`] // Nuxt DevTools
           : []),
       ],
-      'worker-src': [
-        `${siteUrl}sw.js`, // @vite-pwa/nuxt
-      ],
     },
     {
-      // Firebase (Cloud Messaging)
-      'connect-src': [
-        'https://firebaseinstallations.googleapis.com',
-        'https://fcmregistrations.googleapis.com',
-      ],
+      // @vite-pwa/nuxt
       ...(process.env.NODE_ENV === 'development'
         ? {
             'worker-src': ["'self'"],

@@ -14,7 +14,7 @@ export const securityConfig: ReturnType<DefineNuxtConfig> = {
   cspPresets: {
     presets: {
       cloudflare: IS_IN_PRODUCTION,
-      googleAnalytics: true, // loaded through `@nuxt/scripts`, which the module does not detect
+      firebaseCloudMessaging: true,
     },
     sentry: {
       dsn: `https://${NUXT_PUBLIC_SENTRY_PROJECT_PUBLIC_KEY}@${NUXT_PUBLIC_SENTRY_HOST}/${NUXT_PUBLIC_SENTRY_PROJECT_ID}`,
