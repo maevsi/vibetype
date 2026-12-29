@@ -1,5 +1,5 @@
 diff --git a/dist/vue-i18n.mjs b/dist/vue-i18n.mjs
-index da732349463f3051d5ecde3be73ee45af0e6056b..6744c4a43085a0a86e99f1466c714ab2b1c4a114 100644
+index 3aea721b7949e34b14450cb04efe88a9fd082b52..1737ef74b8f84b240f43dc0cf2716898c2151f75 100644
 --- a/dist/vue-i18n.mjs
 +++ b/dist/vue-i18n.mjs
 @@ -274,6 +274,7 @@ const NumberPartsSymbol = /* #__PURE__*/ makeSymbol("__numberParts");
@@ -36,7 +36,7 @@ index da732349463f3051d5ecde3be73ee45af0e6056b..6744c4a43085a0a86e99f1466c714ab2
  	composer[DatetimePartsSymbol] = datetimeParts;
  	composer[NumberPartsSymbol] = numberParts;
 diff --git a/dist/vue-i18n.node.mjs b/dist/vue-i18n.node.mjs
-index 7102436ea615cf4ca133f102ca3d0d87d5579d2d..e54786ca9c39cb6a2c2df1bbbbf8fa0221b47715 100644
+index c04eba18fa819d4ac7d9bba156ce6f3f51087b33..38b363e07d1927af46c1e202fc6a1198f324b4e8 100644
 --- a/dist/vue-i18n.node.mjs
 +++ b/dist/vue-i18n.node.mjs
 @@ -273,6 +273,7 @@ const NumberPartsSymbol = /* #__PURE__*/ makeSymbol("__numberParts");

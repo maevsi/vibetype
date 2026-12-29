@@ -1,3 +1,9 @@
+## [25.0.4](https://github.com/maevsi/vibetype/compare/25.0.3...25.0.4) (2026-12-29)
+
+### Bug Fixes
+
+* **sentry:** send valid report headers ([#3188](https://github.com/maevsi/vibetype/issues/3188)) ([c9f1c1f](https://github.com/maevsi/vibetype/commit/c9f1c1fa430ff9a24d8b250d3b6d87574d6d9fcf))
+
 ## [25.0.3](https://github.com/maevsi/vibetype/compare/25.0.2...25.0.3) (2026-12-29)
 
 ### Bug Fixes
