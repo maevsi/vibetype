@@ -1,6 +1,9 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IFa6SolidQuoteLeft v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsChatBubbleBottomCenterText
+      v-bind="attributes"
+      :aria-label="t('ariaLabel')"
+    />
   </AppIcon>
 </template>
 

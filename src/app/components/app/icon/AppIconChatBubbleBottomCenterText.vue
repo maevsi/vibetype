@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsChatBubbleBottomCenterText
+    <IHeroiconsChatBubbleLeftRight
       v-bind="attributes"
       :aria-label="t('ariaLabel')"
     />

@@ -1,6 +1,9 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IHeroiconsOutlineLogout v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IHeroiconsArrowRightStartOnRectangle
+      v-bind="attributes"
+      :aria-label="t('ariaLabel')"
+    />
   </AppIcon>
 </template>
 

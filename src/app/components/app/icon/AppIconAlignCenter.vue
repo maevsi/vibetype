@@ -1,6 +1,6 @@
 <template>
   <AppIcon v-slot="attributes">
-    <IFa6SolidAlignCenter v-bind="attributes" :aria-label="t('ariaLabel')" />
+    <IVibetypeAlignCenter v-bind="attributes" :aria-label="t('ariaLabel')" />
   </AppIcon>
 </template>
 
