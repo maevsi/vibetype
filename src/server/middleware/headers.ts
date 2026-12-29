@@ -21,10 +21,10 @@ export default defineEventHandler((event) => {
 
   event.res.headers.append(
     'NEL',
-    '\'{"report_to":"default","max_age":31536000,"include_subdomains":true}\'',
+    '{"report_to":"default","max_age":31536000,"include_subdomains":true}',
   )
   event.res.headers.append(
     'Report-To',
-    `'{"group":"default","max_age":31536000,"endpoints":[{"url":"https://${runtimeConfig.public.sentry.host}/api/${runtimeConfig.public.sentry.project.id}/security/?${securityEndpointParams}"}],"include_subdomains":true}'`,
+    `{"group":"default","max_age":31536000,"endpoints":[{"url":"https://${runtimeConfig.public.sentry.host}/api/${runtimeConfig.public.sentry.project.id}/security/?${securityEndpointParams}"}],"include_subdomains":true}`,
   )
 })
