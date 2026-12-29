@@ -107,7 +107,7 @@
         :description="t('emptyDescription')"
         :title="t('emptyTitle')"
       >
-        <template #icon><AppIconContacts /></template>
+        <template #icon><AppDrawing name="book" /></template>
         <AppButton :aria-label="t('contactAdd')" @click="add">
           {{ t('contactAdd') }}
           <template #prefix>
