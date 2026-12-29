@@ -60,8 +60,6 @@ export const GET_CSP = ({
         : { 'require-trusted-types-for': "'script'" }), // csp-evaluator
       'script-src': [
         "'wasm-unsafe-eval'", // vue-qrcode-reader
-      ],
-      'script-src-elem': [
         ...(process.env.NODE_ENV === 'development'
           ? [`${siteUrl}__devtools/`] // Nuxt DevTools
           : []),
@@ -69,23 +67,6 @@ export const GET_CSP = ({
       'worker-src': [
         `${siteUrl}sw.js`, // @vite-pwa/nuxt
       ],
-    },
-    {
-      // Cloudflare
-      ...(process.env.NODE_ENV === 'production'
-        ? {
-            'connect-src': ['https://cloudflareinsights.com'], // analytics
-            'script-src-elem': [
-              'https://static.cloudflareinsights.com', // analytics
-              `${siteUrl}cdn-cgi/`, // https://developers.cloudflare.com/fundamentals/reference/cdn-cgi-endpoint/
-            ],
-          }
-        : {}),
-    },
-    {
-      // Cloudflare Turnstile
-      'frame-src': ['https://challenges.cloudflare.com'],
-      'script-src-elem': ['https://challenges.cloudflare.com'],
     },
     {
       // Firebase (Cloud Messaging)
@@ -98,19 +79,6 @@ export const GET_CSP = ({
             'worker-src': ["'self'"],
           }
         : {}),
-    },
-    {
-      // Google Analytics 4 (https://developers.google.com/tag-platform/tag-manager/web/csp)
-      'connect-src': [
-        'https://*.analytics.google.com',
-        'https://*.google-analytics.com',
-        'https://*.googletagmanager.com',
-      ],
-      'img-src': [
-        'https://*.google-analytics.com',
-        'https://*.googletagmanager.com',
-      ],
-      'script-src-elem': ['https://*.googletagmanager.com'],
     },
     // {
     //   // nuxt-link-checker
@@ -150,7 +118,7 @@ export const GET_CSP = ({
     // },
     // {
     //   // nuxt-simple-sitemap
-    //   'script-src-elem': [`${SITE_URL}/__sitemap__/style.xsl`],
+    //   'script-src': [`${SITE_URL}/__sitemap__/style.xsl`],
     //   ...(process.env.NODE_ENV === 'development'
     //     ? {
     //         'connect-src': [`${siteUrl}__sitemap__/debug.json`],
@@ -165,22 +133,6 @@ export const GET_CSP = ({
     //       }
     //     : {}),
     // },
-    // sentry
-    {
-      'connect-src': [
-        ...(runtimeConfig
-          ? [
-              `https://${runtimeConfig.public.sentry.host}/api/${runtimeConfig.public.sentry.project.id}/envelope/`,
-              ...(runtimeConfig.public.sentry.features.securityHeaders
-                ? [
-                    `https://${runtimeConfig.public.sentry.host}/api/${runtimeConfig.public.sentry.project.id}/security/`,
-                  ]
-                : []),
-            ]
-          : []),
-      ],
-      'worker-src': ['blob:'],
-    },
     {
       // @nuxt/content
       ...(process.env.NODE_ENV === 'development'
@@ -200,7 +152,6 @@ export const GET_CSP = ({
           }
         : {}),
       'connect-src': [
-        "'self'", // e.g. `/_nuxt/builds/meta/`, `/_payload.json`, `/docs/legal/privacy/_payload.json`
         ...(process.env.NODE_ENV === 'development'
           ? [
               `wss://${siteUrl.hostname}:9777`, // devtools hub (devframe sidecar; next free port if 9777 is busy)
@@ -227,10 +178,6 @@ export const GET_CSP = ({
             ]
           : []),
       ],
-      'script-src-elem': [
-        "'nonce-{{nonce}}'",
-        `${siteUrl}_nuxt/`, // bundle
-      ],
       'style-src': [
         "'self'", // TODO: `${siteUrl}_nuxt/`, // bundle
         "'unsafe-inline'", // TODO: replace with "'nonce-{{nonce}}'" once vue-sonner supports it (+ https://github.com/unjs/nitro/issues/81)
@@ -245,7 +192,7 @@ export const GET_CSP = ({
             // 'connect-src': ["'self'"] /* swagger
             // `${siteUrl}_nitro/openapi.json`,
             // `${siteUrl}_nitro/swagger`, */,
-            // 'script-src-elem': [
+            // 'script-src': [
             //   'https://cdn.jsdelivr.net/npm/', // swagger // TODO: increase precision (https://github.com/unjs/openapi-renderer/issues/4)
             // ],
             // 'style-src': [

@@ -210,6 +210,9 @@ importers:
       '@dargmuesli/nuxt-cookie-control':
         specifier: 10.1.0
         version: 10.1.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0))
+      '@dargmuesli/nuxt-csp-presets':
+        specifier: 0.2.0
+        version: 0.2.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))
       '@dargmuesli/nuxt-vio':
         specifier: 23.2.3
         version: 23.2.3(318e0d5c5a399694487b34268c02a1d7)
@@ -1106,12 +1109,20 @@ packages:
   '@cyberalien/svg-utils@1.2.21':
     resolution: {integrity: sha512-exLnXg7+DfTRHD6Qm0SbWLXAICO0L4SdYevvY3irn3bU6zJ+WvIS6ogomE3T7EXE3krJjCpUKmkiRq4Mp/HoTw==}
 
+  '@dargmuesli/csp-presets@0.2.0':
+    resolution: {integrity: sha512-qYt6jJkbI77EW//W3czIlexO+5m8y6zzlv/150zeP0lsvDBGdid6mnfT7ox8UpaHmo57hC1aCEOcaRA+67k/Jg==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+
   '@dargmuesli/nuxt-cookie-control@10.0.3':
     resolution: {integrity: sha512-yM/25/+csTZgg6j+AKYSKx7FdWr4c5sY+EGrLOv1rUoMfxxonFNZO6Iiw7coLNGlx8mV03colz2QDHg5KKG4Rg==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
   '@dargmuesli/nuxt-cookie-control@10.1.0':
     resolution: {integrity: sha512-A/FjAeDZuA+Vz1qPjrPlflN0uUNwmrDfsiRP4DgQDGlU/et26b2fkgLaWDK6hJYosWMbRHl6edq1RLSVPTgbTg==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+
+  '@dargmuesli/nuxt-csp-presets@0.2.0':
+    resolution: {integrity: sha512-BGOlfZB/jVY1xgxLIN9yHKmr3S8rVrDL5yE0g3UQIPjG/YTtyeofzw9DR27vnPp0BdGkPn917Li6hl/uREO4Pw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
   '@dargmuesli/nuxt-vio@23.2.3':
@@ -12595,6 +12606,8 @@ snapshots:
     dependencies:
       '@iconify/types': 2.0.0
 
+  '@dargmuesli/csp-presets@0.2.0': {}
+
   '@dargmuesli/nuxt-cookie-control@10.0.3(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0))':
     dependencies:
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))
@@ -12632,6 +12645,22 @@ snapshots:
       - rolldown
       - unplugin
       - webpack
+
+  '@dargmuesli/nuxt-csp-presets@0.2.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))':
+    dependencies:
+      '@dargmuesli/csp-presets': 0.2.0
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(webpack@5.114.4(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)))
+    transitivePeerDependencies:
+      - '@nuxt/schema'
+      - confbox
+      - dotenv
+      - giget
+      - jiti
+      - magic-string
+      - mlly
+      - oxc-parser
+      - rolldown
+      - unplugin
 
   '@dargmuesli/nuxt-vio@23.2.3(318e0d5c5a399694487b34268c02a1d7)':
     dependencies:

@@ -67,6 +67,7 @@ export default defineNuxtConfig({
   modules: [
     '@comark/vue',
     '@dargmuesli/nuxt-cookie-control',
+    '@dargmuesli/nuxt-csp-presets',
     // '@nuxt/a11y',
     '@nuxt/eslint',
     '@nuxt/fonts',
