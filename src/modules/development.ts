@@ -12,6 +12,7 @@ export default defineNuxtModule({
     if (IS_IN_FRONTEND_DEVELOPMENT) {
       addServerHandler({
         handler: resolver.resolve('./runtime/development.ts'),
+        middleware: true,
       })
     }
   },
