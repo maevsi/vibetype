@@ -1,3 +1,9 @@
+## [25.0.6](https://github.com/maevsi/vibetype/compare/25.0.5...25.0.6) (2026-12-29)
+
+### Bug Fixes
+
+* **i18n:** resolve linked messages per request ([#3187](https://github.com/maevsi/vibetype/issues/3187)) ([70d672c](https://github.com/maevsi/vibetype/commit/70d672c40d5e44f67bd5b8b62070a69f4e2da89d))
+
 ## [25.0.5](https://github.com/maevsi/vibetype/compare/25.0.4...25.0.5) (2026-12-29)
 
 ### Bug Fixes
