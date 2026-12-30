@@ -1,8 +1,8 @@
 <template>
   <AppButton
     :aria-label="ariaLabel || t('back')"
-    size="none"
-    variant="ghost"
+    size="icon"
+    variant="secondary"
     @click="store.navigateBack(to)"
   >
     <slot>

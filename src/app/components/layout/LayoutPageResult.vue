@@ -23,16 +23,16 @@
       />
       <AppIconStateWarning v-else class="size-8 text-warning" />
     </div>
-    <h2
-      v-if="hasTitle"
-      :id="templateIdTitle"
-      class="mb-2 text-heading-large text-pretty text-fg-1"
-    >
+    <!-- an h2, as a result stands inside a page or pop-up that already has its heading -->
+    <AppPageTitle v-if="hasTitle" :id="templateIdTitle" as="h2">
       <slot name="title">
         {{ t('titleError') }}
       </slot>
-    </h2>
-    <p v-if="$slots.description" class="text-body text-pretty text-fg-2">
+      <template v-if="$slots.description" #description>
+        <slot name="description" />
+      </template>
+    </AppPageTitle>
+    <p v-else-if="$slots.description" class="text-body text-pretty text-fg-2">
       <slot name="description" />
     </p>
     <div
