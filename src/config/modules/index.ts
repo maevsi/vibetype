@@ -63,6 +63,8 @@ export const modulesConfig: ReturnType<DefineNuxtConfig> = {
     codeHighlighting: false,
   },
   ogImage: {
+    // the size the link previews are designed at
+    defaults: { height: 630 },
     // X reads the image from the Open Graph tags, so mirroring them into
     // `twitter:image` tags only grows every page's head
     includeTwitter: false,

@@ -112,8 +112,13 @@ export const useHeadDefault = (
   defineOgImage(
     'Default.takumi',
     {
-      description,
-      title: title.split(' · ')[0],
+      // a page without a title of its own, like the home page, shows what the site is for
+      title:
+        title === siteConfig.name && description
+          ? description
+              .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '')
+              .trim()
+          : title.split(' · ')[0],
       ...ogImageProps,
     },
     {
