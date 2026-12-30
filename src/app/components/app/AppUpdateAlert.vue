@@ -2,7 +2,7 @@
   <SkewNotification v-slot="{ isAppOutdated, reload }">
     <AppAlert
       v-if="isAppOutdated || $pwa?.needRefresh"
-      class="flex shrink-0 flex-wrap items-center justify-center gap-2 rounded-none"
+      class="shrink-0 rounded-none"
       role="status"
     >
       {{ t('updateAvailable') }}
@@ -11,8 +11,10 @@
       </template>
       <AppButton
         :aria-label="t('updateReload')"
+        class="mt-1 -mb-3 flex min-h-11 w-fit text-body-small-emphasized text-fg-1 underline decoration-border underline-offset-3"
         :loading="isReloading"
-        size="small"
+        size="none"
+        variant="ghost"
         @click="update(reload)"
       >
         {{ t('updateReload') }}

@@ -17,6 +17,7 @@ export const useAlertError = () => {
 
     console.error({ errorMessage, ...(error ? { error } : {}) })
     toast.error(t('globalError'), {
+      closeButton: true,
       ...(typeof options !== 'string' ? options.toastOptions || {} : {}),
       description: errorMessage,
     })
@@ -54,6 +55,7 @@ export const useAlertErrorDetails = () => {
 
     console.error({ errors })
     toast.error(messages.join(' ') || t('globalError'), {
+      closeButton: true,
       action: {
         label: t('globalErrorDetailsCopy'),
         onClick: async () => {

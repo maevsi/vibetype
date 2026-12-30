@@ -1,13 +1,14 @@
 <template>
-  <AppAlert class="flex flex-col items-center gap-3" variant="error">
+  <AppAlert variant="error">
     <AppSpanList :span="messages" />
-    <p v-if="!isOnline" class="text-body-small text-fg-2">
+    <p v-if="!isOnline" class="text-fg-2">
       {{ t('offline') }}
     </p>
     <AppButton
       :aria-label="t('retry')"
-      size="small"
-      variant="secondary"
+      class="mt-1 -mb-3 flex min-h-11 w-fit text-body-small-emphasized text-fg-1 underline decoration-border underline-offset-3"
+      size="none"
+      variant="ghost"
       @click="emit('retry')"
     >
       {{ t('retry') }}
