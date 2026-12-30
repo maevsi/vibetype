@@ -16,13 +16,13 @@
       <!-- the event's name below is the page's heading -->
       <LayoutTopBar>
         <template #actions>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-2">
             <EventShareButton
-              class="flex size-12 items-center justify-center rounded-full"
+              class="flex size-11 items-center justify-center rounded-full bg-surface-raised"
               :event
             />
             <EventFavoriteButton
-              class="flex size-12 items-center justify-center rounded-full"
+              class="flex size-11 items-center justify-center rounded-full bg-surface-raised"
               :event
               :is-sign-in-required="!store.signedInAccountId"
             />
@@ -40,7 +40,9 @@
                   {{ t('report') }}
                 </AppDropdownItem>
                 <template #trigger>
-                  <span class="flex size-12 items-center justify-center">
+                  <span
+                    class="flex size-11 items-center justify-center rounded-full bg-surface-raised"
+                  >
                     <AppIconMoreVertical />
                   </span>
                 </template>
@@ -57,10 +59,11 @@
       <AppAlert v-if="isOrganizerPreview" class="rounded-none">
         {{ t('invitationViewFor', { name: contactName }) }}
       </AppAlert>
-      <LayoutPage>
+      <!-- the photo goes to the edges, the page lies over it as a sheet -->
+      <EventHeroImage :event />
+      <LayoutPage class="relative -mt-36 rounded-t-hero bg-surface">
         <div class="flex flex-col gap-8">
-          <EventHeroImage class="h-auto max-h-80 rounded-large" :event />
-          <div class="flex flex-col items-start gap-2">
+          <div class="flex flex-col items-center gap-2 px-4 pt-2 text-center">
             <p v-if="!isOrganizerPreview" class="m-0 text-body-small text-fg-2">
               {{
                 contactName
@@ -68,8 +71,11 @@
                   : t('invited')
               }}
             </p>
-            <h1 class="m-0 text-heading-large">{{ event.name }}</h1>
+            <h1 class="m-0 text-heading-large text-balance">
+              {{ event.name }}
+            </h1>
             <EventOwner
+              class="text-body-small text-fg-2"
               :display-name="event.accountByCreatedBy.displayName"
               link
               :username="event.accountByCreatedBy.username"
@@ -77,7 +83,7 @@
           </div>
           <AppCard class="flex flex-col items-stretch px-4 py-0">
             <div class="flex min-h-18 items-center gap-3 py-3">
-              <AppIconCalendar aria-hidden="true" class="shrink-0" />
+              <AppIconCalendar aria-hidden="true" class="size-5 shrink-0" />
               <div class="flex min-w-0 flex-1 flex-col">
                 <AppTime
                   class="text-headline"
@@ -158,12 +164,12 @@
               </AppButton>
             </div>
             <template v-if="isLocationShown">
-              <div class="ml-9 h-px bg-line" />
+              <div class="ml-8 h-px bg-border" />
               <EventLocation :address class="my-4" :event />
             </template>
             <template v-if="isLinkShown">
-              <div class="ml-9 h-px bg-line" />
-              <div class="flex flex-col gap-3 py-4">
+              <div class="ml-8 h-px bg-border" />
+              <div class="flex flex-col">
                 <EventDashletAttendanceType :address :event />
                 <EventDashletLink :event />
               </div>

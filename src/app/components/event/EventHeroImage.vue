@@ -1,10 +1,11 @@
 <template>
+  <!-- the photo goes to the edges and the page's sheet rises over its lower part (`EventTop`), so the drawings center in what stays visible -->
   <div
     v-if="!headerImageSrc && (categoryName || formatName)"
     :aria-label="t('heroImage')"
     :class="
       cn(
-        'flex aspect-[3/2] h-48 w-full items-center justify-center gap-4 rounded-t-large bg-surface-raised',
+        'flex h-84 w-full items-center justify-center gap-4 bg-surface-raised pb-36',
         classProps,
       )
     "
@@ -21,7 +22,7 @@
     v-else
     :alt="t('heroImage')"
     aspect="aspect-[3/2]"
-    :class="cn('h-48 w-full rounded-t-large', classProps)"
+    :class="cn('h-84 w-full', classProps)"
     height="2"
     :src="
       headerImageSrc ||
