@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 import type { FieldVariants } from '.'
+import { provide, ref } from 'vue'
 import { cn } from '@/utils/shadcn'
-import { fieldVariants } from '.'
+import { fieldDescribedByKey, fieldVariants } from '.'
 
 const props = defineProps<{
   class?: HTMLAttributes['class']
   orientation?: FieldVariants['orientation']
 }>()
+
+provide(fieldDescribedByKey, ref<string[]>([]))
 </script>
 
 <template>

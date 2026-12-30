@@ -13,6 +13,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* a field's label stands inside the box of the text control right after it, alone or first in a wrapper, and stays above any other control */
+@custom-variant field-label-inside (&:has(+ :is([data-slot='input'], [data-slot='input-group'], [data-slot='textarea']), + * > :is([data-slot='input'], [data-slot='input-group'], [data-slot='textarea']):first-child));
+@custom-variant field-control-labelled (&:is([data-slot='field-label'] + *, [data-slot='field-label'] + * > :first-child, [data-slot='field-label'] + [data-slot='input-group'] > *, [data-slot='field-label'] + * > [data-slot='input-group']:first-child > *));
+
 @layer base {
   html,
   body,

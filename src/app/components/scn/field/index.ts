@@ -1,7 +1,9 @@
 import type { VariantProps } from 'class-variance-authority'
+import type { InjectionKey, Ref } from 'vue'
 import { cva } from 'class-variance-authority'
+import { inject, onBeforeUnmount, onMounted } from 'vue'
 
-export const fieldVariants = cva('group/field flex w-full gap-2', {
+export const fieldVariants = cva('group/field relative flex w-full gap-2', {
   variants: {
     orientation: {
       vertical: ['flex-col [&>*]:w-full [&>.sr-only]:w-auto'],
@@ -23,6 +25,30 @@ export const fieldVariants = cva('group/field flex w-full gap-2', {
 })
 
 export type FieldVariants = VariantProps<typeof fieldVariants>
+
+// the ids of the field's hint and error lines, which describe its text control
+export const fieldDescribedByKey: InjectionKey<Ref<string[]>> =
+  Symbol('fieldDescribedBy')
+
+export const useFieldDescribedBy = (id: string) => {
+  const describedBy = inject(fieldDescribedByKey, undefined)
+
+  onMounted(() => describedBy?.value.push(id))
+  onBeforeUnmount(() => {
+    if (!describedBy) return
+
+    describedBy.value = describedBy.value.filter((idOther) => idOther !== id)
+  })
+}
+
+// for a text control: its own `aria-describedby` and its field's hint and error lines, called while rendering as attributes are not reactive
+export const useFieldControlDescribedBy = () => {
+  const describedBy = inject(fieldDescribedByKey, undefined)
+
+  return (describedByOwn: unknown) =>
+    [describedByOwn, ...(describedBy?.value ?? [])].filter(Boolean).join(' ') ||
+    undefined
+}
 
 export { default as Field } from './Field.vue'
 export { default as FieldContent } from './FieldContent.vue'
