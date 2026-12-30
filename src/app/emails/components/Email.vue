@@ -19,20 +19,31 @@ const fontUrl = new URL(
   siteUrl,
 ).href
 
-// inline styles stay the light default for clients that ignore this media query
+// inline styles stay the light default for clients that ignore these media queries
 const colorSchemeStyle = `
   :root {
     color-scheme: light dark;
     supported-color-schemes: light dark;
   }
 
-  @media (prefers-color-scheme: dark) {
+  @media (min-width: 600px) {
     .container {
+      padding: 0 40px !important;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .background {
       background-color: ${THEME_COLOR_DARK} !important;
     }
 
+    .button {
+      background-color: #158428 !important;
+    }
+
     .link {
-      color: #35de51 !important;
+      color: #fff !important;
+      text-decoration-color: #333533 !important;
     }
 
     .logo-dark {
@@ -47,12 +58,16 @@ const colorSchemeStyle = `
       filter: invert(1);
     }
 
+    .rule {
+      border-color: #333533 !important;
+    }
+
     .text {
       color: #fff !important;
     }
 
     .text-secondary {
-      color: #9ca09d !important;
+      color: #a9aeaa !important;
     }
   }
 `
@@ -76,10 +91,10 @@ const colorSchemeStyle = `
         }"
       />
     </EHead>
-    <EBody style="margin: 0">
+    <EBody class="background" style="margin: 0">
       <EContainer
-        class="container"
-        style="background-color: #eff0ef; max-width: 42.5em; padding: 0 2.5em"
+        class="background container"
+        style="background-color: #fff; max-width: 680px; padding: 0 16px"
       >
         <AppLogo :locale />
         <slot />

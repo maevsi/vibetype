@@ -28,25 +28,24 @@ const t = locales[locale]
 </script>
 
 <template>
-  <ESection style="padding-top: 30px">
+  <ESection style="padding-top: 24px">
     <ERow>
       <EColumn>
-        <ELink :href="siteUrl">
+        <ELink :href="siteUrl" style="display: inline-block">
           <EImg
             :alt="t.logo(t.siteName)"
             class="logo-light"
-            height="75"
+            height="22"
             :src="logoSrc"
-            style="margin: auto"
-            width="300"
+            width="115"
           />
           <EImg
             :alt="t.logo(t.siteName)"
             class="logo-dark"
-            height="75"
+            height="22"
             :src="logoDarkSrc"
-            style="display: none; margin: auto; mso-hide: all"
-            width="300"
+            style="display: none; mso-hide: all"
+            width="115"
           />
         </ELink>
       </EColumn>

@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { useSiteUrl } from '#server/utils/networking'
+import AppLink from './base/AppLink.vue'
 import AppText from './base/AppText.vue'
 
-const { emailAddress, locale } = defineProps<{
+const {
+  emailAddress,
+  hasUnsubscribe = false,
+  locale,
+} = defineProps<{
   emailAddress: string
+  hasUnsubscribe?: boolean
   locale: AppLocale
 }>()
 
@@ -39,59 +45,45 @@ const locales = {
   },
 }
 const t = locales[locale]
+// a 44 high hit area for each link
+const linkStyle = {
+  display: 'inline-block',
+  marginRight: '16px',
+  padding: '12px 0',
+}
 const separator = '·'
 </script>
 
 <template>
-  <ESection>
+  <ESection
+    class="rule"
+    style="
+      border-top: 1px solid #e3e4e3;
+      margin-top: 40px;
+      padding: 12px 0 40px;
+    "
+  >
     <ERow>
       <EColumn>
-        <AppText style="font-size: 13px; text-align: center">
-          <ELink
-            class="link"
-            :href="legalUrl('imprint')"
-            style="
-              color: #117a23;
-              text-decoration: underline;
-              white-space: nowrap;
-            "
-          >
+        <AppText v-if="$slots.default" style="margin: 0" variant="note">
+          <slot />
+        </AppText>
+        <AppText style="margin: 0" variant="note">
+          <AppLink :href="legalUrl('imprint')" :style="linkStyle">
             {{ t.imprint }}
-          </ELink>
-          {{ separator }}
-          <ELink
-            class="link"
-            :href="legalUrl('privacy')"
-            style="
-              color: #117a23;
-              text-decoration: underline;
-              white-space: nowrap;
-            "
-          >
+          </AppLink>
+          <AppLink :href="legalUrl('privacy')" :style="linkStyle">
             {{ t.privacy }}
-          </ELink>
-          {{ separator }}
-          <ELink
-            class="link"
+          </AppLink>
+          <AppLink
+            v-if="hasUnsubscribe"
             :href="`mailto:contact+unsubscribe@maev.si?subject=Unsubscribe%20${emailAddress}`"
-            style="
-              color: #117a23;
-              text-decoration: underline;
-              white-space: nowrap;
-            "
+            :style="linkStyle"
           >
             {{ t.unsubscribe }}
-          </ELink>
+          </AppLink>
         </AppText>
-        <AppText
-          class="text-secondary"
-          style="
-            color: #5f6461;
-            font-size: 11px;
-            line-height: 18px;
-            text-align: center;
-          "
-        >
+        <AppText variant="legal">
           {{ t.company.join(` ${separator} `) }}
         </AppText>
       </EColumn>

@@ -1,11 +1,16 @@
 <template>
   <EButton
+    class="button"
     style="
       background-color: #15852a;
-      border-radius: 9999px;
+      border-radius: 16px;
+      box-sizing: border-box;
       color: #fff;
-      font-weight: 700;
-      padding: 10px 25px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 20px;
+      min-height: 44px;
+      padding: 12px 20px;
     "
   >
     <slot />
