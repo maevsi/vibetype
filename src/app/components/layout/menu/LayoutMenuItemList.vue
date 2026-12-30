@@ -1,20 +1,18 @@
 <template>
-  <LayoutMenuItem
-    :title="store.signedInUsername ? t('dashboard') : t('home')"
-    :to="menuTargets.home"
-  >
+  <LayoutMenuItem :title="t('home')" :to="menuTargets.home">
     <AppIconHome />
   </LayoutMenuItem>
   <LayoutMenuItem :title="t('discover')" :to="menuTargets.discover">
     <AppIconSearch />
   </LayoutMenuItem>
+  <!-- on small screens a black square, its touch area as tall as the tabs -->
   <AppLink
     :aria-label="t('create')"
-    class="flex shrink-0 items-center justify-center rounded-medium bg-action-primary text-on-action-primary hover:bg-action-primary-hover max-lg:mx-2 max-lg:size-10 lg:order-last lg:mt-2 lg:gap-2 lg:px-4 lg:py-3"
+    class="flex shrink-0 items-center justify-center max-lg:relative max-lg:mx-2.5 max-lg:size-8 max-lg:self-center max-lg:rounded-tab-create max-lg:bg-inverse max-lg:text-on-inverse max-lg:after:absolute max-lg:after:-inset-x-2.5 max-lg:after:-inset-y-3 lg:order-last lg:mt-2 lg:gap-2 lg:rounded-medium lg:bg-action-primary lg:px-4 lg:py-3 lg:text-on-action-primary lg:hover:bg-action-primary-hover"
     :is-colored="false"
     :to="localePath('event-create')"
   >
-    <AppIconPlus />
+    <AppIconPlus class="max-lg:size-5" />
     <span class="text-body max-lg:hidden">{{ t('createShort') }}</span>
   </AppLink>
   <LayoutMenuItem
@@ -22,7 +20,7 @@
     :title="t('plans')"
     :to="menuTargets.events"
   >
-    <AppIconCalendarCheck />
+    <AppIconTicket />
   </LayoutMenuItem>
   <LayoutMenuItem
     v-if="menuTargets.settings"
@@ -38,7 +36,7 @@
     <AccountProfilePicture
       v-if="store.signedInAccountId"
       :account-id="store.signedInAccountId"
-      class="size-6 rounded-full"
+      class="size-6 rounded-full group-aria-[current=page]:outline-2 group-aria-[current=page]:outline-offset-2 group-aria-[current=page]:outline-fg-1"
       height="24"
       width="24"
     />
@@ -55,20 +53,18 @@ const menuTargets = useMenuTargets()
 
 <i18n lang="yaml">
 de:
-  account: Account
+  account: Profil
   create: Veranstaltung erstellen
   createShort: Erstellen
-  dashboard: Dashboard
   discover: Entdecken
   home: Start
   plans: Pläne
   settings: Einstellungen
   signIn: Anmelden
 en:
-  account: Account
+  account: Profile
   create: Create event
   createShort: Create
-  dashboard: Dashboard
   discover: Discover
   home: Home
   plans: Plans

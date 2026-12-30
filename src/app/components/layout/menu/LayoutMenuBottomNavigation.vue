@@ -1,15 +1,19 @@
 <template>
-  <!-- z-1000 for above map -->
+  <!-- z-1000 for above map; the floating bar sits over a fade into the page and reaches into the home indicator's area by 14px, as the system tab bars do -->
   <nav
     :aria-label="t('nav')"
     :class="
       cn(
-        'sticky bottom-0 z-1000 flex min-h-16 items-center justify-center bg-glass-raised px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-xl',
+        'sticky bottom-0 z-1000 bg-[linear-gradient(var(--surface-fade),var(--surface)_22%)] px-2 pt-2 pb-[max(--spacing(2),calc(env(safe-area-inset-bottom)-14px))]',
         classProps,
       )
     "
   >
-    <LayoutMenuItemList />
+    <div
+      class="mx-auto flex h-16 w-full max-w-lg gap-1 rounded-bar bg-surface-glass p-1 shadow-float backdrop-blur-[20px] backdrop-saturate-140 dark:shadow-[inset_0_0_0_1px_var(--border)]"
+    >
+      <LayoutMenuItemList />
+    </div>
   </nav>
 </template>
 
