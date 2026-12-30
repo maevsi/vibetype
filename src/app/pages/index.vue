@@ -73,7 +73,7 @@
         </AppLink>
         <nav
           :aria-label="t('legal')"
-          class="flex flex-wrap justify-center gap-x-5 text-caption *:inline-flex *:min-h-11 *:items-center *:text-link *:hover:text-link-hover"
+          class="flex flex-wrap justify-center gap-x-5 text-caption *:inline-flex *:min-h-11 *:items-center *:underline *:decoration-border *:underline-offset-3 *:hover:decoration-2"
         >
           <NuxtLinkLocale to="docs-legal-terms">
             {{ t('terms') }}

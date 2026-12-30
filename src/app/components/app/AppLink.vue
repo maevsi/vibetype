@@ -56,12 +56,18 @@ const isDrawerExternalLinkOpen = ref(false)
 const isInDrawer = inject(drawerLinkReplaceKey, false)
 
 // computations
+// a text link is black, so its underline is what sets it apart from the text around it
 const classComputed = computed(() =>
   [
     'rounded',
-    ...(isColored ? ['text-link'] : []),
+    ...(isColored
+      ? [
+          'font-semibold text-fg-1 underline decoration-border underline-offset-3 hover:decoration-2',
+        ]
+      : []),
     ...(isDisabled ? ['disabled'] : []),
-    ...(isUnderlined ? ['underline'] : []),
+    // an uncolored link keeps an underline in its own color, as it sits on a colored background
+    ...(!isColored && isUnderlined ? ['underline'] : []),
   ].join(' '),
 )
 const isLeavingSite = computed(() => /^(ftp|http(s)?):\/\//.test(to.toString()))

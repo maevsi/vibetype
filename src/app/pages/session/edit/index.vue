@@ -14,14 +14,12 @@
                   params: { username: store.signedInUsername },
                 })
               "
-              tone="info"
             >
               <AppIconEdit />
             </AppMenuItem>
             <AppMenuItem
               :aria-label="`${t('language')} ${languageLabel}`"
               :title="t('language')"
-              tone="warning"
               @click="isLanguageOpen = true"
             >
               <AppIconLanguage />
@@ -31,7 +29,7 @@
                 }}</span>
                 <AppIconChevronRight
                   aria-hidden="true"
-                  class="size-5 shrink-0 text-fg-2"
+                  class="size-4 shrink-0 text-fg-3"
                 />
               </template>
             </AppMenuItem>
@@ -40,7 +38,6 @@
                 v-if="isNotificationSupported || isIosBrowserNotInstalled"
                 :aria-label="`${t('notifications')} ${notificationStateLabel}`"
                 :title="t('notifications')"
-                tone="info"
                 @click="onNotificationClick"
               >
                 <AppIconBellAlert />
@@ -54,7 +51,6 @@
             <AppMenuItem
               :title="t('recommendationPreferences')"
               :to="localePath({ name: 'preference-create' })"
-              tone="success"
             >
               <AppIconNetworkIntelligence />
             </AppMenuItem>
@@ -66,22 +62,16 @@
                   params: { username: store.signedInUsername },
                 })
               "
-              tone="danger"
             >
               <AppIconNoSymbol />
             </AppMenuItem>
             <AppMenuItem
               :title="t('earlyBirdStart')"
               :to="localePath({ name: 'early-bird-create' })"
-              tone="success"
             >
               <AppIconEarlyBird />
             </AppMenuItem>
-            <AppMenuItem
-              :title="t('signOut')"
-              tone="danger"
-              @click="signOutToRoot"
-            >
+            <AppMenuItem :title="t('signOut')" @click="signOutToRoot">
               <AppIconOutlineLogout />
             </AppMenuItem>
           </div>
@@ -93,7 +83,6 @@
             <AppMenuItem
               :aria-label="`${t('colorScheme')} ${colorSchemeLabel}`"
               :title="t('colorScheme')"
-              tone="info"
               @click="isColorSchemeOpen = true"
             >
               <AppIconSun />
@@ -103,7 +92,7 @@
                 }}</span>
                 <AppIconChevronRight
                   aria-hidden="true"
-                  class="size-5 shrink-0 text-fg-2"
+                  class="size-4 shrink-0 text-fg-3"
                 />
               </template>
             </AppMenuItem>
@@ -111,7 +100,6 @@
               v-if="!store.signedInUsername"
               :aria-label="`${t('language')} ${languageLabel}`"
               :title="t('language')"
-              tone="warning"
               @click="isLanguageOpen = true"
             >
               <AppIconLanguage />
@@ -121,7 +109,7 @@
                 }}</span>
                 <AppIconChevronRight
                   aria-hidden="true"
-                  class="size-5 shrink-0 text-fg-2"
+                  class="size-4 shrink-0 text-fg-3"
                 />
               </template>
             </AppMenuItem>
@@ -141,7 +129,6 @@
                   name: 'session-view',
                 })
               "
-              tone="success"
             >
               <AppIconWrench />
             </AppMenuItem>
@@ -152,7 +139,6 @@
                   name: 'support-idea',
                 })
               "
-              tone="success"
             >
               <AppIconIdea />
             </AppMenuItem>
@@ -163,7 +149,6 @@
                   name: 'support-issue',
                 })
               "
-              tone="danger"
             >
               <AppIconBug />
             </AppMenuItem>
@@ -174,7 +159,6 @@
                   name: 'support-contact',
                 })
               "
-              tone="warning"
             >
               <AppIconMail />
             </AppMenuItem>
@@ -185,7 +169,6 @@
                   name: 'support-report',
                 })
               "
-              tone="danger"
             >
               <AppIconReport />
             </AppMenuItem>
@@ -200,14 +183,12 @@
             <AppMenuItem
               :title="t('legalNotice')"
               :to="localePath('docs-legal-imprint')"
-              tone="success"
             >
               <AppIconLegal />
             </AppMenuItem>
             <AppMenuItem
               :title="t('privacy')"
               :to="localePath('docs-legal-privacy')"
-              tone="success"
             >
               <AppIconVerifiedUser />
             </AppMenuItem>
@@ -223,7 +204,6 @@
                   name: 'session-edit-privacy',
                 })
               "
-              tone="success"
             >
               <AppIconShieldCheck />
               <template v-if="privacyLabel" #suffix>
@@ -232,14 +212,13 @@
                 }}</span>
                 <AppIconChevronRight
                   aria-hidden="true"
-                  class="size-5 shrink-0 text-fg-2"
+                  class="size-4 shrink-0 text-fg-3"
                 />
               </template>
             </AppMenuItem>
             <AppMenuItem
               :title="t('terms')"
               :to="localePath('docs-legal-terms')"
-              tone="success"
             >
               <AppIconContract />
             </AppMenuItem>

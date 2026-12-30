@@ -23,7 +23,7 @@
         </h2>
         <AppLink
           v-if="isInvitedMore"
-          class="text-body-small hover:text-link-hover"
+          class="text-body-small"
           :to="localePath('guest')"
         >
           {{ t('seeAll') }}
@@ -70,7 +70,7 @@
         </h2>
         <AppLink
           v-if="isWeekMore"
-          class="text-body-small hover:text-link-hover"
+          class="text-body-small"
           :to="localePath('discover')"
         >
           {{ t('seeAll') }}

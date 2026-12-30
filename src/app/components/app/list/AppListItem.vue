@@ -1,6 +1,6 @@
 <template>
   <li
-    :class="cn('flex min-h-16 items-center gap-4 py-1', classProps)"
+    :class="cn('flex min-h-15 items-center gap-3 py-1', classProps)"
     data-slot="list-item"
   >
     <slot />
