@@ -178,7 +178,10 @@
               {{ t('aboutTitle') }}
             </h2>
             <LayoutProse class="w-full">
-              <AppHtml :html="eventDescriptionHtml" />
+              <AppHtml
+                :html="eventDescriptionHtml"
+                @leave="trackOutboundClick"
+              />
             </LayoutProse>
           </section>
           <!-- the reply rises from the bar it was given in, as the guest may be scrolled anywhere in a long description by then -->
@@ -603,6 +606,7 @@ const isDrawerGuestQrCodeOpen = ref<boolean>()
 const isDrawerReplyOpen = ref<boolean>()
 const isOpenReportDrawer = ref<boolean>()
 const alertError = useAlertError()
+const trackOutboundClick = useOutboundClickTracking()
 
 // api data
 const jwtUpdateGuestAdd = import.meta.server

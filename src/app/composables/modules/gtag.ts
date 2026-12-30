@@ -46,3 +46,22 @@ export const useAppGtag = () => {
     { immediate: true },
   )
 }
+
+/**
+ * Google Analytics' own outbound click measurement ignores links whose default action is prevented, as the ones confirmed in `AppExternalLinkDrawer` are.
+ * The event carries the same name and parameters, so both kinds of clicks end up in one report.
+ */
+export const useOutboundClickTracking = () => {
+  const isConsented = useIsCookieConsented(GTAG_COOKIE_ID)
+
+  return (url: string) => {
+    // events queued before consent would be sent once it is given
+    if (!isConsented.value) return
+
+    window.gtag?.('event', 'click', {
+      link_domain: new URL(url).hostname,
+      link_url: url,
+      outbound: true,
+    })
+  }
+}

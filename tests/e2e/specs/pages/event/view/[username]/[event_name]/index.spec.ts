@@ -1,5 +1,6 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
+import { GTAG_COOKIE_ID } from '#src/node/static'
 import {
   TESTING_ACCOUNT_USERNAME,
   TESTING_EVENT_SLUG,
@@ -32,6 +33,61 @@ appTest.describe('address', () => {
       'Vibetype, Virchowstraße 4, 34121 Kassel, Germany',
     )
   })
+})
+
+appTest.describe('link', () => {
+  // a string expression, as the tests are type checked without the DOM library
+  const CLICKS_QUEUED =
+    "Array.from(window.dataLayer ?? [], (entry) => Array.from(entry)).filter(([, name]) => name === 'click')"
+  const URL = 'https://example.com/community-meetup'
+
+  const leave = async (defaultPage: {
+    goto: (url: string) => Promise<void>
+    page: Page
+  }) => {
+    const { page } = defaultPage
+
+    await page.context().route(URL, (route) => route.fulfill({ body: '' }))
+    // keeps test runs out of the production statistics
+    await page.context().route(/\/gtag\/js|\/collect/, (route) => route.abort())
+    await defaultPage.goto(PAGE_PATH)
+    await page.getByRole('link', { name: URL }).click()
+
+    const popup = page.waitForEvent('popup')
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await popup
+
+    return page.evaluate(CLICKS_QUEUED)
+  }
+
+  appTest(
+    'reports leaving to analytics with consent',
+    async ({ context, defaultPage }) => {
+      await context.addCookies([
+        {
+          domain: 'app.localhost',
+          name: 'ncc_e',
+          path: '/',
+          value: GTAG_COOKIE_ID,
+        },
+      ])
+
+      expect(await leave(defaultPage)).toEqual([
+        [
+          'event',
+          'click',
+          { link_domain: 'example.com', link_url: URL, outbound: true },
+        ],
+      ])
+    },
+  )
+
+  appTest(
+    'does not report leaving without consent',
+    async ({ defaultPage }) => {
+      expect(await leave(defaultPage)).toEqual([])
+    },
+  )
 })
 
 appTest.describe('with data', () => {

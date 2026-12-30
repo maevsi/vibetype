@@ -308,7 +308,10 @@
           <section v-if="eventDescriptionTemplate" class="flex flex-col gap-2">
             <h2 class="text-headline">{{ t('about') }}</h2>
             <LayoutProse class="w-full">
-              <AppHtml :html="eventDescriptionTemplate" />
+              <AppHtml
+                :html="eventDescriptionTemplate"
+                @leave="trackOutboundClick"
+              />
             </LayoutProse>
           </section>
         </div>
@@ -334,6 +337,7 @@ const route = useRoute()
 const localePath = useLocalePath()
 const { $urql } = useNuxtApp()
 const alertError = useAlertError()
+const trackOutboundClick = useOutboundClickTracking()
 const executeUrqlRequest = useExecuteUrqlRequest()
 
 const isOpenDeleteDrawer = ref<boolean>()

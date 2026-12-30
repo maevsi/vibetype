@@ -15,6 +15,7 @@
       v-if="isLeavingSiteUntrusted"
       v-model="isDrawerExternalLinkOpen"
       :url="to.toString()"
+      @leave="emit('leave', $event)"
     />
   </NuxtLink>
 </template>
@@ -49,6 +50,7 @@ const {
 
 const emit = defineEmits<{
   click: [event: MouseEvent]
+  leave: [url: string]
 }>()
 
 // data

@@ -25,6 +25,10 @@ const { url } = defineProps<{
   url: string
 }>()
 
+const emit = defineEmits<{
+  leave: [url: string]
+}>()
+
 const open = defineModel<boolean>({ default: false })
 const { t } = useI18n()
 
@@ -34,6 +38,7 @@ const onCancel = () => {
 }
 const onSubmit = () => {
   open.value = false
+  emit('leave', url)
   navigateTo(url, { external: true, open: { target: '_blank' } })
 }
 </script>

@@ -1,12 +1,21 @@
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -->
   <div @click="onClick" v-html="html" />
-  <AppExternalLinkDrawer v-if="url" v-model="isDrawerExternalLinkOpen" :url />
+  <AppExternalLinkDrawer
+    v-if="url"
+    v-model="isDrawerExternalLinkOpen"
+    :url
+    @leave="emit('leave', $event)"
+  />
 </template>
 
 <script setup lang="ts">
 const { html } = defineProps<{
   html: string
+}>()
+
+const emit = defineEmits<{
+  leave: [url: string]
 }>()
 
 // data
