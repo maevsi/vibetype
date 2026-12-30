@@ -142,6 +142,7 @@
           <EventCard
             :event="eventTopPick.event"
             :match-score="eventTopPick.matchScore"
+            :urls="eventTopPick.urls"
             variant="recommendation"
           />
         </section>
@@ -162,10 +163,11 @@
             class="flex flex-col gap-4"
           >
             <EventCard
-              v-for="{ event, matchScore } in eventRecommendationsOther"
+              v-for="{ event, matchScore, urls } in eventRecommendationsOther"
               :key="event.rowId"
               :event
               :match-score
+              :urls
               variant="recommendation"
             />
           </div>
@@ -206,6 +208,8 @@
 <script setup lang="ts">
 import { createReusableTemplate } from '@vueuse/core'
 import { graphql } from '~~/gql/generated'
+
+import type { ReccoomEvent } from '~~/shared/utils/reccoom'
 
 // async data
 const eventQuery = graphql(`
@@ -289,12 +293,12 @@ const { data: eventRecommendations, pending: eventRecommendationsPending } =
   useAsyncData(
     'index-recommendations',
     async () => {
-      const eventIds = await requestFetch(
-        '/api/service/reccoom/recommendations',
-      )
+      const recommendations = await requestFetch<
+        Array<{ event_id: string; score: number; score_type: string }>
+      >('/api/service/reccoom/recommendations')
       return (
         await Promise.all(
-          eventIds.map(async (recommendation) => ({
+          recommendations.map(async (recommendation) => ({
             event: (
               await $urql.value
                 .query(eventQuery, {
@@ -308,6 +312,12 @@ const { data: eventRecommendations, pending: eventRecommendationsPending } =
             )
               ? recommendation.score
               : undefined,
+            urls:
+              (
+                await requestFetch<ReccoomEvent>(
+                  `/api/service/reccoom/events/${recommendation.event_id}`,
+                ).catch(() => null)
+              )?.urls ?? [],
           })),
         )
       ).filter(

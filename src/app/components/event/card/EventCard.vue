@@ -212,6 +212,13 @@
           <span>{{ event.guestCountAccepted }}</span>
         </span>
       </div>
+      <EventDashletDates
+        v-if="dates?.length"
+        :dates
+        :start="event.start"
+        :time-zone="event.timeZone"
+      />
+      <EventDashletLink v-if="urls?.length" class="relative z-20" :urls />
     </div>
   </div>
 </template>
@@ -273,20 +280,24 @@ export type EventCardProps = {
   }>
   // replaces the badge derived from the viewer's relation to the event
   badge?: EventCardBadge
+  dates?: readonly string[]
   distanceKilometers?: number
   // opens the viewer's invitation instead of the event, where they can reply
   isInvitationLinked?: boolean
   // 0..1, only set when the recommendation score is a match
   matchScore?: number
+  urls?: readonly string[]
   // TODO: turn javascript usage into attribute based styles
   variant?: 'highlight' | 'recommendation' // alias for 'large'
 }
 const {
   badge = undefined,
+  dates = undefined,
   distanceKilometers = undefined,
   event,
   isInvitationLinked = false,
   matchScore = undefined,
+  urls = undefined,
   variant = undefined,
 } = defineProps<EventCardProps>()
 

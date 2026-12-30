@@ -165,7 +165,12 @@
               <div class="ml-9 h-px bg-line" />
               <div class="flex flex-col gap-3 py-4">
                 <EventDashletAttendanceType :address :event />
-                <EventDashletLink :event />
+                <EventDashletDates
+                  :dates="groupedEvent?.dates"
+                  :start="event.start"
+                  :time-zone="event.timeZone"
+                />
+                <EventDashletLink :event :urls="groupedEvent?.urls" />
               </div>
             </template>
           </AppCard>
@@ -571,6 +576,7 @@ import QrcodeVue from 'qrcode.vue'
 import { InvitationFeedback } from '~~/gql/generated/graphcache'
 import type { GuestPatch } from '~~/gql/generated/graphql'
 import { graphql } from '~~/gql/generated'
+import type { ReccoomEvent } from '~~/shared/utils/reccoom'
 import { getGuestCompanionPatch, getGuestFeedback } from '~~/shared/utils/guest'
 
 const FEEDBACK_REASON_LENGTH_MAXIMUM = 1000
@@ -598,7 +604,7 @@ const updateGuestByRowIdMutation = useMutation(
   `),
 )
 const store = useStore()
-
+const requestFetch = useRequestFetch()
 const isDrawerGuestQrCodeOpen = ref<boolean>()
 const isDrawerReplyOpen = ref<boolean>()
 const isOpenReportDrawer = ref<boolean>()
@@ -741,6 +747,23 @@ const event = computed(() => guest.value?.eventByEventId)
 const address = computed(() => event.value?.addressByAddressId)
 const account = computed(() => event.value?.accountByCreatedBy)
 const api = await useApiData([eventQuery])
+const { data: groupedEvent } = await useAsyncData(
+  () => `guest-reccoom:${route.path}`,
+  async () => {
+    const eventId = event.value?.rowId
+    if (!eventId) return null
+
+    try {
+      return await requestFetch<ReccoomEvent>(
+        `/api/service/reccoom/events/${eventId}`,
+      )
+    } catch {
+      // the group only supplements the event, so a reccoom failure must not hide it
+      return null
+    }
+  },
+  { watch: [() => event.value?.rowId] },
+)
 // starts from the server's time, so hydration matches, and ticks each minute
 // in the browser, so a page left open closes the response once its deadline
 // passes; tests keep their fixed time
@@ -1075,10 +1098,23 @@ const isEndOnStartDay = computed(() => {
 const isLocationShown = computed(
   () => !!event.value?.isInPerson && !!address.value?.name,
 )
-// mirrors when the attendance type and link dashlets render anything
+// mirrors when the attendance type, dates and link dashlets render anything
+const recurringDates = computed(() =>
+  getRecurringDates({
+    dates: groupedEvent.value?.dates,
+    start: event.value?.start,
+  }),
+)
+const sourceUrls = computed(() =>
+  getReccoomUniqueUrls({
+    fallbackUrl: event.value?.url,
+    urls: groupedEvent.value?.urls,
+  }),
+)
 const isLinkShown = computed(
   () =>
-    !!event.value?.url ||
+    sourceUrls.value.length > 0 ||
+    recurringDates.value.length > 0 ||
     !!event.value?.isRemote ||
     (!!event.value?.isInPerson && !address.value?.name),
 )

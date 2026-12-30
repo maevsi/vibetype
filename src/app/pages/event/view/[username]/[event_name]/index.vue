@@ -297,10 +297,23 @@
               <h2 class="text-headline">{{ t('details') }}</h2>
               <div class="flex flex-col gap-2">
                 <EventDashletStart :event />
+                <EventDashletMoreDates
+                  :dates="groupedEvent?.dates"
+                  :start="event.start"
+                  :to="
+                    localePath({
+                      name: 'event-view-username-event_name-dates',
+                      params: {
+                        event_name: route.params.event_name,
+                        username: route.params.username,
+                      },
+                    })
+                  "
+                />
                 <EventDashletDuration :event />
                 <EventDashletVisibility :event with-text />
                 <EventDashletAttendanceType :address :event />
-                <EventDashletLink :event />
+                <EventDashletLink :event :urls="groupedEvent?.urls" />
               </div>
               <EventLocation :address :event />
             </section>
@@ -328,6 +341,8 @@ import {
   InvitationFeedback,
 } from '~~/gql/generated/graphcache'
 
+import type { ReccoomEvent } from '~~/shared/utils/reccoom'
+
 const { t } = useI18n()
 const store = useStore()
 const route = useRoute()
@@ -335,6 +350,7 @@ const localePath = useLocalePath()
 const { $urql } = useNuxtApp()
 const alertError = useAlertError()
 const executeUrqlRequest = useExecuteUrqlRequest()
+const requestFetch = useRequestFetch()
 
 const isOpenDeleteDrawer = ref<boolean>()
 const isOpenReportDrawer = ref<boolean>()
@@ -463,6 +479,23 @@ const createGuestMutation = useMutation(
   `),
 )
 const api = await useApiData([eventQuery])
+const { data: groupedEvent } = await useAsyncData(
+  () => `event-reccoom:${route.path}`,
+  async () => {
+    const eventId = event.value?.rowId
+    if (!eventId) return null
+
+    try {
+      return await requestFetch<ReccoomEvent>(
+        `/api/service/reccoom/events/${eventId}`,
+      )
+    } catch {
+      // the group only supplements the event, so a reccoom failure must not hide it
+      return null
+    }
+  },
+  { watch: [() => event.value?.rowId] },
+)
 
 const publicationState = computed(() =>
   event.value ? getEventPublicationState(event.value) : undefined,
