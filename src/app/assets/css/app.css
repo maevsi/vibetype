@@ -95,7 +95,7 @@
 }
 
 @utility focus-ring {
-  @apply outline-3 outline-offset-2 outline-link outline-solid;
+  @apply outline-2 outline-offset-2 outline-focus-ring outline-solid;
 }
 
 @utility heading {

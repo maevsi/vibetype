@@ -7,7 +7,6 @@
   --accent: var(--surface-raised);
   --accent-foreground: var(--fg-1);
   --background: var(--surface);
-  --border: var(--line);
   --card: var(--surface-raised);
   --card-foreground: var(--fg-1);
   --chart-1: var(--action-primary);
@@ -15,28 +14,28 @@
   --chart-3: var(--warning);
   --chart-4: var(--accent-pink);
   --chart-5: var(--fg-3);
-  --destructive: var(--action-danger);
+  --destructive: var(--error);
   --destructive-foreground: var(--error);
   --foreground: var(--fg-1);
   --input: var(--surface-raised);
   --muted: var(--surface-raised);
   --muted-foreground: var(--fg-2);
-  --popover: var(--surface-overlay);
+  --popover: var(--surface-sheet);
   --popover-foreground: var(--fg-1);
   --primary: var(--action-primary);
   --primary-foreground: var(--on-action-primary);
   --radius: 16px;
-  --ring: var(--link);
+  --ring: var(--focus-ring);
   --secondary: var(--surface-raised);
   --secondary-foreground: var(--fg-1);
   --sidebar: var(--surface);
-  --sidebar-accent: var(--line);
+  --sidebar-accent: var(--surface-raised);
   --sidebar-accent-foreground: var(--fg-1);
-  --sidebar-border: var(--line);
+  --sidebar-border: var(--border);
   --sidebar-foreground: var(--fg-3);
   --sidebar-primary: var(--action-primary);
   --sidebar-primary-foreground: var(--on-action-primary);
-  --sidebar-ring: var(--link);
+  --sidebar-ring: var(--focus-ring);
 }
 
 @theme inline {

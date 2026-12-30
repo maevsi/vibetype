@@ -4,70 +4,126 @@
 /* stylelint-disable plugin/no-unsupported-browser-features */
 
 /*
-  Design system tokens. Light follows the Figma variables of the redesigned
-  app, dark follows the prototype theme layer, where lightness is elevation.
-  Text and link colors use the WCAG-audited values instead of Figma's raw
-  neutral-4 and neutral-5, and the action green is darkened from #1ba732 to
-  #15852a so white 15px labels reach 4.5:1.
+  Design system tokens, redesign-2027.1: the design system's roles in light
+  and dark, where dark is pure black and lightness is elevation. Names the
+  redesign renamed stay as aliases of the new roles (`line` is `border`,
+  `glass` is `surface-glass` …) until their components move. Link, info,
+  warning, pink and the tints keep their values until their components become
+  the redesign's text links and notices. `.light` repeats the light values,
+  so a part can show the light scheme inside the dark one.
 */
-:root {
+:root,
+.light {
   --accent-pink: #ff3167;
   --action-danger-hover: #a3002c;
   --action-danger: #c20034;
   --action-primary-hover: #117a23;
   --action-primary: #15852a;
   --action-warning: #decd35;
+  --avatar-1: #e2d5fc;
+  --avatar-2: #feced7;
+  --avatar-3: #c2e0ff;
+  --avatar-4: #f7d6b7;
+  --border-control: #737874;
+  --border: #e3e4e3;
   --danger-tint: #ffb8cb;
   --error: #c20034;
+  --fg-1-on-hero: #fff;
   --fg-1: #000;
-  --fg-2: #5f6461;
-  --fg-3: #646965;
-  --glass-raised: rgb(239 240 239 / 90%);
-  --glass: rgb(255 255 255 / 90%);
-  --handle: #9ca09d;
+  --fg-2-on-hero: #aec0b3;
+  --fg-2: #474a48;
+  --fg-3: #646865;
+  --focus-ring: #1877fb;
+  --glass-raised: var(--surface-on-glass);
+  --glass: var(--surface-glass);
+  --handle: var(--surface-raised-hover);
   --info-tint: #b9d6fe;
   --info: #0351bf;
   --inverse: #000;
-  --line: #dbdcdb;
+  --line: var(--border);
   --link-hover: #0f6a1e;
   --link: #117a23;
+  --mark-off: #858a86;
+  --nav-current: #117a23;
   --on-action-primary: #fff;
   --on-action-warning: #000;
+  --on-avatar-1: #4c336e;
+  --on-avatar-2: #6c273b;
+  --on-avatar-3: #0a4475;
+  --on-avatar-4: #653400;
   --on-inverse: #fff;
+  --on-status-going: #107020;
+  --on-status-pending: #5c4f00;
+  --on-surface-fixed: #000;
+  --scrim: rgb(0 0 0 / 40%);
+  --shadow-float-value: 0 1px 2px rgb(0 0 0 / 6%), 0 12px 32px -8px rgb(0 0 0 / 18%);
+  --status-going: #c2f5ca;
+  --status-pending: #f5f0c2;
   --success-tint: #c2f5ca;
-  --surface-overlay: #fff;
+  --surface-fade: rgb(255 255 255 / 0%);
+  --surface-fixed: #fff;
+  --surface-glass: rgb(255 255 255 / 90%);
+  --surface-hero-raised: #1c3326;
+  --surface-hero: #0f2217;
+  --surface-nested: #fff;
+  --surface-on-glass: #eff0ef;
+  --surface-overlay: var(--surface-sheet);
+  --surface-raised-hover: #dbdcdb;
   --surface-raised: #eff0ef;
+  --surface-sheet-nested: #fff;
+  --surface-sheet-raised-hover: #e3e4e3;
+  --surface-sheet-raised: #eff0ef;
+  --surface-sheet: #fff;
 
   /* mirrored in `THEME_COLOR` (checked by `tests/unit/app/assets/themeColor.test.ts`) and in `themeColor` of maevsi/android's `app/build.gradle.kts`, which needs a manual update */
   --surface: #fff;
+  --switch-on: #15852a;
   --warning-tint: #f5f0c2;
   --warning: #a7991b;
 }
 
 .dark {
-  --action-primary-hover: #117a23;
+  --action-primary: #158428;
   --action-warning: #e4d658;
+  --border: #333533;
   --danger-tint: #450a0a;
-  --error: #ff1453;
+  --error: #ff4b7b;
   --fg-1: #fff;
-  --fg-2: #9ca09d;
-  --fg-3: #9ca09d;
-  --glass-raised: rgb(31 33 31 / 90%);
-  --glass: rgb(18 19 18 / 88%);
-  --handle: #555856;
+  --fg-2: #a9aeaa;
+  --fg-3: #8f948f;
+  --focus-ring: #5c9dff;
+  --handle: var(--border);
   --info-tint: #0d2b57;
   --info: #68a6fd;
   --inverse: #fff;
-  --line: #2e302e;
   --link-hover: #70e884;
   --link: #35de51;
+  --mark-off: #8f948f;
+  --nav-current: #70e884;
   --on-inverse: #000;
+  --on-status-going: #0b3d14;
+  --on-status-pending: #4a3f00;
+  --scrim: rgb(0 0 0 / 60%);
+  --shadow-float-value: none;
+  --status-going: #9fefac;
+  --status-pending: #ebd96a;
   --success-tint: #12361a;
-  --surface-overlay: #2c2e2c;
-  --surface-raised: #1f211f;
+  --surface-fade: rgb(0 0 0 / 0%);
+  --surface-glass: rgb(25 26 25 / 90%);
+  --surface-hero-raised: #284434;
+  --surface-hero: #16291d;
+  --surface-nested: #282a28;
+  --surface-on-glass: #282a28;
+  --surface-raised-hover: #282a28;
+  --surface-raised: #191a19;
+  --surface-sheet-nested: #333533;
+  --surface-sheet-raised-hover: #333533;
+  --surface-sheet-raised: #282a28;
+  --surface-sheet: #191a19;
 
   /* mirrored in `THEME_COLOR_DARK` (checked by `tests/unit/app/assets/themeColor.test.ts`) and in `themeColorDark` of maevsi/android's `app/build.gradle.kts`, which needs a manual update */
-  --surface: #121312;
+  --surface: #000;
+  --switch-on: #158428;
   --warning-tint: #36320f;
   --warning: #cab921;
 
@@ -109,76 +165,139 @@
   }
 
   --color-accent-pink: var(--accent-pink);
-  --color-action-danger: var(--action-danger);
   --color-action-danger-hover: var(--action-danger-hover);
-  --color-action-primary: var(--action-primary);
+  --color-action-danger: var(--action-danger);
   --color-action-primary-hover: var(--action-primary-hover);
+  --color-action-primary: var(--action-primary);
   --color-action-warning: var(--action-warning);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-border-control: var(--border-control);
   --color-danger-tint: var(--danger-tint);
   --color-error: var(--error);
+  --color-fg-1-on-hero: var(--fg-1-on-hero);
   --color-fg-1: var(--fg-1);
+  --color-fg-2-on-hero: var(--fg-2-on-hero);
   --color-fg-2: var(--fg-2);
   --color-fg-3: var(--fg-3);
-  --color-glass: var(--glass);
+  --color-focus-ring: var(--focus-ring);
   --color-glass-raised: var(--glass-raised);
+  --color-glass: var(--glass);
   --color-handle: var(--handle);
-  --color-info: var(--info);
   --color-info-tint: var(--info-tint);
+  --color-info: var(--info);
   --color-inverse: var(--inverse);
   --color-line: var(--line);
-  --color-link: var(--link);
   --color-link-hover: var(--link-hover);
+  --color-link: var(--link);
+  --color-mark-off: var(--mark-off);
+  --color-nav-current: var(--nav-current);
   --color-on-action-primary: var(--on-action-primary);
   --color-on-action-warning: var(--on-action-warning);
+  --color-on-avatar-1: var(--on-avatar-1);
+  --color-on-avatar-2: var(--on-avatar-2);
+  --color-on-avatar-3: var(--on-avatar-3);
+  --color-on-avatar-4: var(--on-avatar-4);
   --color-on-inverse: var(--on-inverse);
+  --color-on-status-going: var(--on-status-going);
+  --color-on-status-pending: var(--on-status-pending);
+  --color-on-surface-fixed: var(--on-surface-fixed);
+  --color-scrim: var(--scrim);
+  --color-status-going: var(--status-going);
+  --color-status-pending: var(--status-pending);
   --color-success-tint: var(--success-tint);
-  --color-surface: var(--surface);
+  --color-surface-fade: var(--surface-fade);
+  --color-surface-fixed: var(--surface-fixed);
+  --color-surface-glass: var(--surface-glass);
+  --color-surface-hero-raised: var(--surface-hero-raised);
+  --color-surface-hero: var(--surface-hero);
+  --color-surface-nested: var(--surface-nested);
+  --color-surface-on-glass: var(--surface-on-glass);
   --color-surface-overlay: var(--surface-overlay);
+  --color-surface-raised-hover: var(--surface-raised-hover);
   --color-surface-raised: var(--surface-raised);
-  --color-warning: var(--warning);
+  --color-surface-sheet-nested: var(--surface-sheet-nested);
+  --color-surface-sheet-raised-hover: var(--surface-sheet-raised-hover);
+  --color-surface-sheet-raised: var(--surface-sheet-raised);
+  --color-surface-sheet: var(--surface-sheet);
+  --color-surface: var(--surface);
+  --color-switch-on: var(--switch-on);
   --color-warning-tint: var(--warning-tint);
+  --color-warning: var(--warning);
   --default-font-family: var(--font-raleway);
+  --ease-ios-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-vt-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-vt-out: cubic-bezier(0.25, 0.1, 0.25, 1);
   --font-raleway: 'Raleway Variable', ui-sans-serif, system-ui, sans-serif;
+  --radius-bar: 32px;
+  --radius-card: 28px;
+  --radius-control: 12px;
   --radius-full: 9999px;
+  --radius-hero: 32px;
+  --radius-inner: 16px;
   --radius-large: 24px;
   --radius-medium: 16px;
   --radius-pill: 20px;
+  --radius-sheet: 40px;
   --radius-small: 8px;
-  --shadow-bubble: 0 4px 12px rgb(0 0 0 / 16%);
-  --text-body: 15px;
-  --text-body--font-weight: 600;
-  --text-body--letter-spacing: -0.4px;
-  --text-body--line-height: 20px;
-
-  /* paragraphs read for minutes, like an event's description, tire at the interface's semibold 15px with tight tracking and leading */
-  --text-body-long: 17px;
+  --radius-tab-create: 10px;
+  --radius-tab: 28px;
+  --radius-tag: 8px;
+  --radius-track: 20px;
+  --shadow-bubble: var(--shadow-float);
+  --shadow-float: var(--shadow-float-value);
+  --text-body--font-weight: 500;
+  --text-body--line-height: 24px;
   --text-body-long--font-weight: 500;
-  --text-body-long--letter-spacing: 0px;
-  --text-body-long--line-height: 26px;
-  --text-body-small: 13px;
-  --text-body-small--font-weight: 600;
-  --text-body-small--letter-spacing: -0.4px;
-  --text-body-small--line-height: 18px;
-  --text-caption: 11px;
+  --text-body-long--line-height: 24px;
+
+  /* kept for long-form text; the redesign reads it in the body style */
+  --text-body-long: 16px;
+  --text-body-small--font-weight: 500;
+  --text-body-small--line-height: 20px;
+  --text-body-small-emphasized--font-weight: 600;
+  --text-body-small-emphasized--line-height: 20px;
+  --text-body-small-emphasized: 14px;
+  --text-body-small: 14px;
+  --text-body: 16px;
+  --text-button--font-weight: 600;
+  --text-button--line-height: 16px;
+  --text-button: 16px;
   --text-caption--font-weight: 600;
-  --text-caption--letter-spacing: -0.4px;
-  --text-caption--line-height: 13px;
-  --text-heading-large: 28px;
+  --text-caption--line-height: 16px;
+  --text-caption1--font-weight: 600;
+  --text-caption1--line-height: 16px;
+  --text-caption1-strong--font-weight: 700;
+  --text-caption1-strong--line-height: 16px;
+  --text-caption1-strong: 12px;
+  --text-caption1: 12px;
+  --text-caption: 12px;
   --text-heading-large--font-weight: 700;
-  --text-heading-large--letter-spacing: -0.4px;
-  --text-heading-large--line-height: 34px;
-  --text-heading-medium: 22px;
+  --text-heading-large--letter-spacing: -0.02em;
+  --text-heading-large--line-height: 32px;
+  --text-heading-large: 26px;
   --text-heading-medium--font-weight: 700;
-  --text-heading-medium--letter-spacing: -0.4px;
-  --text-heading-medium--line-height: 28px;
-  --text-headline: 17px;
+  --text-heading-medium--letter-spacing: -0.01em;
+  --text-heading-medium--line-height: 24px;
+  --text-heading-medium: 20px;
   --text-headline--font-weight: 600;
-  --text-headline--letter-spacing: -0.4px;
-  --text-headline--line-height: 22px;
+  --text-headline--line-height: 20px;
+  --text-headline: 16px;
+  --text-initials--font-weight: 700;
+  --text-initials--line-height: 14px;
+  --text-initials-small--font-weight: 700;
+  --text-initials-small--line-height: 12px;
+  --text-initials-small: 12px;
+  --text-initials-xs--font-weight: 700;
+  --text-initials-xs--line-height: 10px;
+  --text-initials-xs: 10px;
+  --text-initials: 14px;
+  --text-title3--font-weight: 700;
+  --text-title3--letter-spacing: -0.01em;
+  --text-title3--line-height: 24px;
   --text-title3: 20px;
-  --text-title3--font-weight: 600;
-  --text-title3--letter-spacing: -0.4px;
-  --text-title3--line-height: 25px;
   --text-3xl--line-height: calc(2.5 / 1.875);
   --text-4xl--line-height: calc(3 / 2.25);
   --text-5xl--line-height: calc(4 / 3);
