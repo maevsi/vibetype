@@ -36,10 +36,9 @@ appTest.describe('address', () => {
 })
 
 appTest.describe('link', () => {
-  // Google Analytics only loads in production, so its entry point is replaced
-  // string expressions, as the tests are type checked without the DOM library
-  const GTAG_STUB =
-    'window.gtagCalls = []; window.gtag = (...call) => window.gtagCalls.push(call)'
+  // a string expression, as the tests are type checked without the DOM library
+  const CLICKS_QUEUED =
+    "Array.from(window.dataLayer ?? [], (entry) => Array.from(entry)).filter(([, name]) => name === 'click')"
   const URL = 'https://example.com/community-meetup'
 
   const leave = async (defaultPage: {
@@ -49,7 +48,8 @@ appTest.describe('link', () => {
     const { page } = defaultPage
 
     await page.context().route(URL, (route) => route.fulfill({ body: '' }))
-    await page.addInitScript(GTAG_STUB)
+    // keeps test runs out of the production statistics
+    await page.context().route(/\/gtag\/js|\/collect/, (route) => route.abort())
     await defaultPage.goto(PAGE_PATH)
     await page.getByRole('link', { name: URL }).click()
 
@@ -57,7 +57,7 @@ appTest.describe('link', () => {
     await page.getByRole('button', { name: 'Continue' }).click()
     await popup
 
-    return page.evaluate('window.gtagCalls')
+    return page.evaluate(CLICKS_QUEUED)
   }
 
   appTest(
