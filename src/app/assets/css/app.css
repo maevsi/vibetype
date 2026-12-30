@@ -112,12 +112,12 @@
 
 /* `@tailwindcss/typography` keeps the structure (list markers, block spacing in `em`) while the design system's tokens set type and color, and as unlayered CSS these rules win over the plugin's */
 .prose {
-  @apply text-body-long;
+  @apply text-body;
 
   --tw-prose-body: var(--fg-1);
   --tw-prose-headings: var(--fg-1);
   --tw-prose-lead: var(--fg-2);
-  --tw-prose-links: var(--link);
+  --tw-prose-links: var(--fg-1);
   --tw-prose-bold: var(--fg-1);
   --tw-prose-counters: var(--fg-2);
   --tw-prose-bullets: var(--handle);
@@ -141,7 +141,7 @@
   }
 
   :where(h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    @apply text-title3;
+    @apply text-headline;
   }
 
   :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
@@ -153,9 +153,9 @@
     @apply font-bold;
   }
 
-  /* the plugin's fixed 500 would render a link inside bold text lighter than its surroundings */
+  /* the plugin's fixed 500 would render a link inside bold text lighter than its surroundings, and the underline alone sets a link apart from the text around it */
   :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    @apply hover:text-link-hover;
+    @apply decoration-border underline-offset-3 hover:decoration-2;
 
     font-weight: inherit;
   }
