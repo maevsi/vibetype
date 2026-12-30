@@ -1,8 +1,11 @@
 <template>
   <AppIconPreference v-slot="attributes">
-    <IVibetypeColoredCategoryArtAndCulture
+    <img
       v-bind="attributes"
-      :aria-label="t('ariaLabel')"
+      :alt="t('ariaLabel')"
+      height="128"
+      src="/assets/static/pictures/category-art-and-culture.webp"
+      width="128"
     />
   </AppIconPreference>
 </template>
